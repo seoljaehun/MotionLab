@@ -5,3 +5,33 @@
 - 결정: 착수 문서 `kickoff/core-foundation.md`를 입력으로 사용. 착수 조건(헌법 확정)은 `5b3c6b2`로 충족. clarify 후보 중 구간 보간 방식·외력 프레임·reset 세부 범위는 kickoff가 설계 시점으로 지정해 plan으로 넘김.
 - 대기: 맡겨진 미결정 결과(허용 접촉 범위, margin 규칙, 성능 기준 없음)를 docflow Update로 `docs/architecture.md §위험과 미결정`·`docs/requirements.md §미결정`에 반영할지 사용자 결정.
 - 다음: 실행 B(plan → checklist → tasks → analyze). plan에서 허용차·margin 기본값·구간 표본 정책·데이터 계약 정의 위치를 정함.
+
+## 2026-12-13 20:41 · Claude Code · 실행 B plan (Phase 0) 질문 직전
+- 상태: 브랜치 `001-core-foundation`, 마지막 커밋 `834f4c6`. 미커밋: `plan.md`(템플릿 상태), `research.md` 작성 완료.
+- 결정: 베이스 원통–shoulder_link가 Home에서 9.6 cm 겹쳐 물리 접촉 제외 추가(research R4). 판정 규칙 "거리 ≤ margin이면 무효"(R5).
+- 대기: margin 기본값, 구간 `max_joint_step`, 허용차 제안표(research R14) 승인.
+- 다음: 답을 research R14와 설정 값에 반영한 뒤 data-model·contracts·quickstart·plan 작성.
+
+## 2026-12-13 20:43 · Claude Code · 실행 B plan (Phase 0) 답 직후
+- 결정: margin 기본값 `0.002 m`, `max_joint_step` `0.005 rad`, research R14 허용차 제안표 승인(사용자 답). R14를 확정으로 갱신.
+- 다음: data-model·contracts·quickstart·plan 작성 후 checklist → tasks → analyze.
+
+## 2026-12-13 20:49 · Claude Code · 실행 B 멈춤 (analyze 뒤)
+- 상태: plan·research·data-model·contracts 4개·quickstart·checklists/contracts-validation.md(31항목, 검토자 미표시)·tasks.md(61 task) 작성. 브랜치 `001-core-foundation`, 마지막 커밋 `834f4c6`, 위 파일 모두 미커밋.
+- 대기: analyze C1(CRITICAL) — T044 접촉력 평형·T041 액추에이터 응답의 합격 조건과 허용차가 research R14에 없음. 사용자 승인으로 R14에 추가 필요.
+- 대기: analyze H1(HIGH) — T036의 Home 최소 거리 기대값 `0.003899 m`가 Core와 같은 계산(mj_geomDistance)에서 나옴. 독립 기준값으로 바꾸거나 수치 기대를 빼야 함.
+- 대기: checklists/contracts-validation.md 미검토(0/31) — implement 관문에서 걸림. 맡겨진 미결정의 docflow 반영 여부(이전 항목) 그대로.
+- 다음: 위 지적 처리(tasks·research 수정, 필요 시 tasks부터 재실행) 후 실행 C.
+
+## 2026-12-13 20:53 · Claude Code · 실행 B analyze 지적 처리 (답 직후)
+- 결정: C1 — 액추에이터 응답 "shoulder_pan +0.2 rad, 1.0 s 뒤 오차 < 처음 오차의 50%", 접촉력 "Σ Jᵀf와 제약력 절대 1e-6 N·m 일치, 법선력 > 0"(정지 평형 조건 삭제)을 R14에 추가(사용자 승인). H1 — Home 수치 기대 삭제, VALID와 최소 쌍만 확인(사용자 선택). M1–M3·L1·L2는 문구 수정.
+- 다음: 수정 반영 후 analyze 재실행.
+
+## 2026-12-13 20:53 · Claude Code · 실행 B analyze 재실행 멈춤
+- 상태: C1·H1·M1·M2·M3·L1·L2 반영. 재실행 결과 CRITICAL 0, HIGH 0, 남은 것은 L3(FR-017 확인 task 없음, 선택)뿐. 실행 B 산출물 미커밋.
+- 대기: checklists/contracts-validation.md 검토(0/31 표시) — implement 관문. 맡겨진 미결정의 docflow 반영은 구현·시험 뒤.
+- 다음: 커밋 승인 후 실행 C(첫 대상 Phase 1–3, MVP).
+
+## 2026-12-13 20:56 · Claude Code · 실행 B analyze L3 보완
+- 결정: FR-017은 `contracts.py`의 `FIELD_FRAMES_UNITS` 등록표(T008)와 완전성·일치 시험 T062로 확인. ID 재번호를 피하려고 T062를 Phase 9에 추가. analyze 지적은 모두 처리(남은 지적 0).
+- 다음: 실행 B 산출물 커밋 승인 후 실행 C.
