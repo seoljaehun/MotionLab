@@ -1,0 +1,49 @@
+# MotionLab Core — 아키텍처
+
+> **문서 상태** — 확정  
+> **갱신일** — 2026-12-13  
+> **근거** — `MOTIONLAB-PROJECT-BRIEF.md` §3–5, `MOTIONLAB-FEATURE-NOTES.md` §3–4, §14–16, 로컬 자산 확인, 2026-12-13 공유 계약 담당·결정 시점 승인
+
+## 구성요소
+
+| 구성요소 | 책임과 입출력 | 관련 요구 | 상태 |
+| --- | --- | --- | --- |
+| Ubuntu Core · 시뮬레이션·모델·장면 `C01–C03` | 원본 모델과 장면을 로드하고 시뮬레이션 상태·시간·수명주기를 관리한다. | [FR-001](requirements.md), [FR-002](requirements.md), [CON-002](requirements.md) | 확정 |
+| Ubuntu Core · 계산·검증 `C04–C08`, `C10` | 단위와 좌표 변환, 링크·TCP 기구학, 기본 동역학, 관절 상태·구동·외력, 충돌·거리·유효성 판정을 담당한다. | [FR-002](requirements.md), [FR-003](requirements.md), [FR-004](requirements.md), [NFR-001](requirements.md) | 확정 |
+| Ubuntu Core · 인터페이스·실행 `C09`, `C11–C12` | 명령을 받고 공통 상태와 검증 결과를 제공한다. YAML 설정, 로그·CSV, 시간·자원 계측을 관리한다. | [FR-005](requirements.md), [NFR-002](requirements.md), [NFR-003](requirements.md), [NFR-004](requirements.md) | 확정 |
+| Windows Visualization `V01` | 사용자 명령을 전달하고 Core가 제공한 모델·장면·상태·판정 결과를 표시한다. 카메라와 화면 갱신을 관리한다. | [FR-005](requirements.md), [NFR-003](requirements.md), [NFR-004](requirements.md) | 확정 |
+| Benchmark `B01` | 검증용 장면·관절 상태·사용 가능한 경로·기대 결과를 제공한다. Core는 이 자산을 선택적으로 읽는다. | [FR-001](requirements.md), [FR-006](requirements.md), [CON-004](requirements.md) | 확정 |
+
+## 데이터·제어 흐름
+
+Windows의 장면·관절·실행 명령을 Core가 검증하고 처리한다. Core가 모델·장면·로봇 상태와 계산·검증 결과의 정본이며, Windows는 수신 상태를 동일 모델로 표시한다. 통신 오류가 발생하면 Windows는 오류를 표시하고 정상 상태 갱신을 중지한다. 렌더링 갱신은 물리 시간 및 실행시간 계측과 독립적으로 동작한다.
+
+## 구성요소 간 약속
+
+| 약속 | 값 또는 정의 위치 | 적용 대상 | 상태·근거 |
+| --- | --- | --- | --- |
+| 로봇 모델 정본 | [원본 MJCF](../third_party/menagerie/universal_robots_ur5e/ur5e.xml)와 Menagerie 자산을 사용한다. 확인된 Menagerie 커밋은 `8161bba264d7fa7c99ca301e91e7fb44737676ad`다. Home·관절 제한·구동 설정은 원본 MJCF에서 읽고 TCP는 `attachment_site`를 사용한다. | Core, Visualization, Benchmark | 확정 · 프로젝트 인계 §4.1, 로컬 자산 대조 |
+| 베이스 충돌 형상 | 단일 `pose_base_proxy`를 `base`에 부착한다. 반지름 `0.075526 m`, 반높이 `0.049551 m`, 로컬 중심 `(0, 0, 0.04955) m`, 로컬 Quaternion `(1, 0, 0, 0)`을 유지한다. | 장면, 충돌, Benchmark | 확정 · 기능 인계 §4, E00 기준 장면 대조 |
+| 단위·정밀도·프레임 | 내부는 SI와 `float64`, 화면의 위치·각도는 `mm`·`degree`를 사용한다. World는 오른손 Z-up이며 Base·Link·TCP 프레임을 구분한다. | Core, Visualization, Benchmark | 확정 · 프로젝트 인계 §4.2 |
+| 관절·자세 표현 | 원본 J1→J6의 연속 관절각을 사용한다. Pose는 XYZ와 단위 Quaternion `(w, x, y, z)`로 표현한다. RPY는 고정축 X→Y→Z, 회전 행렬은 능동 회전·열벡터, 좌표 변환은 4×4 SE(3)를 따른다. | Core, Visualization, Benchmark | 확정 · 프로젝트 인계 §4.2 |
+| Pose 오차 | 위치는 유클리드 거리, 방향은 두 자세 사이의 최소 상대 회전각으로 판정한다. | 계산, 검증, Visualization | 확정 · 프로젝트 인계 §4.2 |
+| 실행 모드와 시간 | 기구학적 재생은 참조 관절각을 직접 적용한다. 물리 기반 실행은 원본 위치 액추에이터에 목표 관절각을 전달하고 시뮬레이션 시간을 진행한다. 참조 상태와 실제 상태를 구분한다. | Core, Visualization, Benchmark | 확정 · 프로젝트 인계 §4.3, 기능 인계 §14 |
+
+## 외부 의존성과 저장소 구조
+
+- 시뮬레이션에는 **MuJoCo**, 수학에는 **NumPy·SciPy**, Windows 화면에는 **PySide6·MuJoCo/OpenGL**을 사용한다.
+- 환경 구성과 설치 정보의 출처는 2026-12-13 사용자 제공 첨부 `DEVELOPMENT-ENVIRONMENT.md` §2–5, §7이다. 실행 환경 확인의 근거는 같은 날 MotionLab 대화에 기록한 Ubuntu·Windows 읽기 전용 환경 점검이다.
+- `core/`, `visualization/`, `benchmark/`, `third_party/menagerie/`가 각 책임의 상위 위치다. `tests/`와 `configs/`는 지원 구조이며, `baseline/`과 `experiment/`는 예약 위치다.
+
+## 위험과 미결정
+
+공유 계약의 담당 Spec Kit 기능, 구성요소별 책임과 결정 시점은 확정이다. 계약의 세부 내용은 아래 시점에 정한다. 확정 후 이 절에서 계약의 의미, 적용 구성요소, 정의 위치를 참조한다. 구현 중 조정할 값은 해당 설정이나 기능 설계 한 곳에서 관리한다.
+
+| 공유 계약 | Spec Kit 기능 | 담당 구성요소 | 결정 시점 | 계약 세부 상태 |
+| --- | --- | --- | --- | --- |
+| 상태·장면 데이터 형식 — 모델·장면 ID, 관절 상태, 검증 결과 | [core-foundation](roadmap.md#단계) | 공통 데이터 인터페이스 `C09` | **1단계**, Core가 상태·장면 데이터를 사용하는 범위를 설계할 때 | 미결정 |
+| 충돌·유효 판정 — 허용 접촉, 거리 기준, 구간 표본, 검사 미완료 판정 | [core-foundation](roadmap.md#단계) | 충돌·검증 `C08`, `C10` | **1단계**, 충돌 검사 구현 전. 2단계의 Benchmark 재검증에 적용 | 미결정 |
+| 재생 입력과 결과 — waypoint·시간 정보, 참조 관절각과 실제 관절각, 모드별 판정 | [benchmark-path-execution](roadmap.md#단계) | 기구학적 재생·물리 기반 실행 담당과 공통 데이터 인터페이스 `C09` | **2단계**, 두 실행 모드 구현·시험 전 | 미결정 |
+| Ubuntu–Windows 통신 — 명령·응답, 상태 갱신, 타임아웃, 단절 시 동작 | [windows-integration](roadmap.md#단계) | 시각화 인터페이스 `C11` 주관, Windows Visualization `V01` 공동 확인 | **3단계 초반**, 양쪽 통신 코드 구현 전 | 미결정 |
+
+Windows 모델 로딩 방식과 실제 렌더링 조건은 `V01`이 [로드맵](roadmap.md) 3단계 초반에 실제 환경에서 확인한다.
