@@ -43,7 +43,7 @@ PYTHONPATH=core $PY -m motionlab_core.run --config configs/runs/example.yaml
 ## 4. 오류 처리 확인 (spec SC-008)
 
 ```bash
-PYTHONPATH=core $PY -m motionlab_core.run --config tests/fixtures/runs/unknown_key.yaml; echo "exit=$?"
+PYTHONPATH=core $PY -m motionlab_core.run --config tests/fixtures/runs/invalid_unknown_key.yaml; echo "exit=$?"
 ```
 
 기대: `exit=2`, 기록 폴더를 만들지 않고 설정 오류 메시지를 출력한다.

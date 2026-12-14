@@ -5,3 +5,6 @@ third_party/
 __pycache__/
 *.pyc
 .pytest_cache/
+
+# Run records from configs/runs/*.yaml (output_dir)
+/runs/

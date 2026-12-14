@@ -3,6 +3,7 @@
 값은 설정 파일 한 곳에만 둔다(specs/001-core-foundation/research.md R14):
 - ``configs/validation/tolerances.yaml``: 검증 허용차
 - ``configs/collision/default.yaml``: 충돌·유효 판정 정책(contracts/collision-policy.md)
+- ``configs/runs/*.yaml``: 실행 설정(contracts/run-config-and-records.md §실행 설정)
 
 키는 엄격하게 확인하고(알 수 없는 키·중복 키·빠진 키·타입 불일치), 수치는 유한한 양수여야 한다.
 위반은 ``CoreError(INVALID_CONFIG)``다.
@@ -16,7 +17,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from .contracts import JOINT_NAMES
+from .contracts import JOINT_COUNT, JOINT_NAMES
 from .errors import CoreError, ErrorCode
 from .yaml_io import check_keys, expect_type, join_path, load_yaml
 
@@ -26,8 +27,10 @@ __all__ = [
     "REPO_ROOT",
     "ActuatorResponseTolerance",
     "CollisionPolicyConfig",
+    "RunConfig",
     "Tolerances",
     "load_collision_policy",
+    "load_run_config",
     "load_tolerances",
 ]
 
@@ -154,6 +157,93 @@ def load_tolerances(path: str | Path = DEFAULT_TOLERANCES_PATH) -> Tolerances:
         ),
         source=str(path),
     )
+
+
+# ---------------------------------------------------------------------------
+# 실행 설정
+# ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class RunConfig:
+    """``configs/runs/*.yaml`` (contracts/run-config-and-records.md §실행 설정).
+
+    경로는 설정 파일이 있는 폴더 기준으로 푼 절대 경로다(작업 폴더와 무관).
+    """
+
+    scene: Path
+    collision_policy: Path
+    output_dir: Path  # 기록 상위 폴더. 기본값 없음(research R12)
+    steps: int  # ≥ 1
+    actuator_targets: tuple[float, ...] | None  # (6,) rad. None이면 장면 초기 관절 상태
+    timeseries: bool = False
+    timeseries_every: int = 1  # ≥ 1
+    seed: int = 0  # 기록용. 계산은 난수를 쓰지 않는다
+    source: Path | None = None  # 읽은 설정 파일(절대 경로)
+
+
+_RUN_REQUIRED = ("scene", "collision_policy", "output_dir", "steps")
+_RUN_KEYS = (*_RUN_REQUIRED, "actuator_targets", "timeseries", "timeseries_every", "seed")
+
+
+def load_run_config(path: str | Path) -> RunConfig:
+    """실행 설정을 읽는다. 위반은 실행 전에 ``CoreError(INVALID_CONFIG)``다(CLI 종료 코드 2)."""
+    source = Path(path).resolve()
+    data = load_yaml(source, error_code=_CODE)
+    check_keys(data, allowed=_RUN_KEYS, required=_RUN_REQUIRED, error_code=_CODE)
+    base = source.parent
+
+    timeseries = data.get("timeseries", False)
+    if not isinstance(timeseries, bool):
+        raise CoreError(_CODE, f"expected bool, got {type(timeseries).__name__}", field="timeseries")
+    seed = expect_type(data.get("seed", 0), int, path="seed", error_code=_CODE)
+    targets = data.get("actuator_targets")
+
+    return RunConfig(
+        scene=_path(data, "scene", base),
+        collision_policy=_path(data, "collision_policy", base),
+        output_dir=_path(data, "output_dir", base),
+        steps=_positive_int(data, "steps", None),
+        actuator_targets=None if targets is None else _actuator_targets(targets),
+        timeseries=timeseries,
+        timeseries_every=_positive_int(data, "timeseries_every", None) if "timeseries_every" in data else 1,
+        seed=seed,
+        source=source,
+    )
+
+
+def _path(mapping: Mapping[str, Any], key: str, base: Path) -> Path:
+    value = expect_type(mapping[key], str, path=key, error_code=_CODE)
+    if not value.strip():
+        raise CoreError(_CODE, "must not be empty", field=key)
+    p = Path(value).expanduser()
+    return p if p.is_absolute() else (base / p).resolve()
+
+
+def _actuator_targets(raw: Any) -> tuple[float, ...]:
+    """6개 유한 실수, 원본 로봇 ``ctrlrange`` 안(경계 포함, 잘라내지 않음 — FR-016과 같은 규칙)."""
+    field = "actuator_targets"
+    if not isinstance(raw, list) or len(raw) != JOINT_COUNT:
+        raise CoreError(_CODE, f"expected a list of {JOINT_COUNT} numbers", field=field)
+    values = tuple(_target_value(v, i) for i, v in enumerate(raw))
+    from .model import load_robot_model  # MuJoCo 모델 컴파일은 목표가 있을 때만
+
+    ranges = load_robot_model().ctrl_ranges
+    for i, v in enumerate(values):
+        lo, hi = float(ranges[i, 0]), float(ranges[i, 1])
+        if not lo <= v <= hi:
+            raise CoreError(
+                _CODE, f"{JOINT_NAMES[i]} target {v} outside ctrlrange [{lo}, {hi}]", field=join_path(field, i)
+            )
+    return values
+
+
+def _target_value(value: Any, index: int) -> float:
+    path = join_path("actuator_targets", index)
+    v = expect_type(value, float, path=path, error_code=_CODE)
+    if not math.isfinite(v):
+        raise CoreError(_CODE, f"must be finite, got {v}", field=path)
+    return v
 
 
 # ---------------------------------------------------------------------------

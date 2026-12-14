@@ -182,11 +182,11 @@ description: "Task list for core-foundation implementation"
 
 ### Implementation for User Story 6
 
-- [ ] T052 [US6] Implement `RunConfig` loading (keys and defaults from `contracts/run-config-and-records.md`; `output_dir` required, no implicit default) in `core/motionlab_core/config.py`
-- [ ] T053 [US6] Implement `RunRecorder` (RunId folder, `run.log`, `config.yaml` copy, `summary.csv` on every exit path, optional `timeseries.csv`, environment/package versions, git commit/dirty, wall time via `perf_counter`, CPU user/system and RSS peak/end via psutil) in `core/motionlab_core/recording.py`
-- [ ] T054 [US6] Implement CLI `python -m motionlab_core.run --config <path>` with exit codes 0/1/2 in `core/motionlab_core/run.py`
-- [ ] T055 [P] [US6] Create `configs/runs/example.yaml` (default scene, collision policy path, explicit `output_dir`, `steps`, `timeseries: false`)
-- [ ] T056 [US6] Add pytest option `--motionlab-record-dir` writing a session summary (pass/fail counts + resource columns) in `tests/conftest.py`
+- [x] T052 [US6] Implement `RunConfig` loading (keys and defaults from `contracts/run-config-and-records.md`; `output_dir` required, no implicit default) in `core/motionlab_core/config.py`
+- [x] T053 [US6] Implement `RunRecorder` (RunId folder, `run.log`, `config.yaml` copy, `summary.csv` on every exit path, optional `timeseries.csv`, environment/package versions, git commit/dirty, wall time via `perf_counter`, CPU user/system and RSS peak/end via psutil) in `core/motionlab_core/recording.py`
+- [x] T054 [US6] Implement CLI `python -m motionlab_core.run --config <path>` with exit codes 0/1/2 in `core/motionlab_core/run.py`
+- [x] T055 [P] [US6] Create `configs/runs/example.yaml` (default scene, collision policy path, explicit `output_dir`, `steps`, `timeseries: false`)
+- [x] T056 [US6] Add pytest option `--motionlab-record-dir` writing a session summary (pass/fail counts + resource columns) in `tests/conftest.py`
 
 **Checkpoint**: All user stories pass
 

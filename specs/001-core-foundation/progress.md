@@ -141,10 +141,17 @@
 - 참고: `joint_state().accelerations`(`qacc`)도 같은 이유로 마지막 step의 적분 전 값이다(US1 기존 동작, 이번 범위 밖).
 - 다음: Phase 7 체크포인트(US1–US5 통과) 충족. 커밋 후 Phase 8(US6, T048~).
 
-## 2026-12-14 16:50 · Claude Code · 실행 C T048–T051 멈춤 (US6 시험 먼저)
+## 2026-12-14 16:40 · Claude Code · 실행 C T048–T051 멈춤 (US6 시험 먼저)
 - 상태: fixture `tests/fixtures/runs/`(valid, valid_full, invalid 5종, README), `tests/unit/test_run_config.py`, `tests/integration/test_recording.py`, `tests/integration/test_cli.py` 작성, T048–T051 체크. 새 시험은 `RunConfig`·`load_run_config`·`motionlab_core.recording`·`motionlab_core.run`이 없어 수집 오류 2개(test_run_config·test_recording)와 CLI 7 failed(`No module named motionlab_core.run`) — 예상대로. 기존 579 passed 유지. ruff 미실행(환경에 없음). 미커밋(마지막 커밋 `09d0afd`).
 - 결정(사용자가 추천안으로 위임): 설정 안의 상대 경로는 설정 파일이 있는 폴더 기준(작업 폴더와 무관). `Simulation.close()`의 model/data 해제는 T058 범위로 두고, US6은 기록기가 Simulation 참조를 놓는 것까지만 확인.
 - 결정(시험이 정한 API 뜻): `load_run_config(path) -> RunConfig`(경로는 절대 경로 `Path`, `actuator_targets`는 6개 float 튜플 또는 None, `source`는 설정 파일 절대 경로). 목표 범위는 `load_run_config`가 원본 로봇 `ctrlrange`(`load_robot_model().ctrl_ranges`)로 검사해 `INVALID_CONFIG`(`field` `actuator_targets[i]`, 경계값 허용) — 계획의 "장면 합성 뒤 검사"보다 단순하고 로봇 모델은 장면과 무관하게 고정이라 이렇게 정함. bool은 정수·실수로 받지 않음, 빈 경로 문자열 거절.
 - 결정: `execute_run(config, *, on_step=None) -> RunResult(run_id, run_dir, status, error_code)`. `on_step(k)`는 k번째 step(1부터) 직후. 일반 예외는 기록 후 `failed` 결과 반환(`error_code`는 `CoreError`면 코드, 아니면 예외 클래스 이름), `KeyboardInterrupt`는 기록 후 다시 올림, 기록 폴더 생성 실패는 `CoreError(RECORD_WRITE_FAILED)`. 시계열 행은 step 0(초기 상태)과 `timeseries_every` 배수 step. `SUMMARY_COLUMNS`·`TIMESERIES_COLUMNS` 순서는 계약 표 순서. `rss_peak_mib ≥ rss_end_mib`. `git_dirty` ∈ true/false/unknown.
 - 결정(CLI): 설정 오류 2(stderr에 `INVALID_CONFIG`, 폴더 없음), 기록 실패 1(stderr에 `RECORD_WRITE_FAILED`), 정상 0(stdout에 기록 폴더 경로). 쓰기 불가 폴더는 "output_dir 자리에 일반 파일"로 만듦(root·Windows 권한과 무관).
 - 다음: T052(`RunConfig`) → T053(`recording.py`) → T054(`run.py`) → T055(`configs/runs/example.yaml`) → T056(conftest 세션 기록).
+
+## 2026-12-14 16:47 · Claude Code · 실행 C T052–T056 멈춤 (Phase 8 끝)
+- 상태: `config.py`(`RunConfig`·`load_run_config`), 새 `recording.py`(`execute_run`·`RunRecorder`·`ResourceMeter`·`environment_info`·`write_summary`), 새 `run.py`(CLI), `configs/runs/example.yaml`, `tests/conftest.py`(`--motionlab-record-dir`) 작성, T052–T056 체크. 전체 `pytest` 633 passed(579 + US6 54), US6 시험 재실행 54 passed. CLI 수동 확인: example.yaml 종료 0(run.log·config.yaml·summary.csv), `invalid_unknown_key.yaml` 종료 2. 세션 기록 확인: 쓰기 가능 폴더에 summary.csv, 쓰기 불가 경로면 종료 1. ruff 미실행(환경에 없음). 미커밋(마지막 커밋 `acdf884`).
+- 결정: 진행은 실행 스레드 없이 `step(1)` 반복(결정성). `resources_released`는 실행 스레드 없음(`sim._thread is None`)·기록 파일 핸들 모두 closed·Simulation 참조 해제(`weakref` + `gc.collect()`) 모두 참일 때 true. scratch에서 Simulation 참조를 일부러 남기면 false가 되는 것 확인. CPU는 실행 시작 대비 증가분, 최대 RSS는 시작·100 step마다·끝에서 잰 값의 최대(psutil은 Linux 최대값 없음). 부동소수 셀은 `repr`(왕복 가능). integrator·solver는 MuJoCo enum 이름에서 접두어를 뗀 소문자(`implicitfast`, `newton`).
+- 결정: 설정·장면·충돌 정책 오류(`INVALID_CONFIG`·`INVALID_SCENE`)는 폴더 생성 전에 올리고 CLI 2, 그 밖의 `CoreError`·실패·중단은 1. 세션 기록 열은 요약 열 중 세션에 해당하는 항목 + `tests_passed`·`tests_failed`·`tests_errors`(setup·teardown 실패)·`tests_skipped`, 상태는 pytest 종료 코드 OK→completed, INTERRUPTED→interrupted, 나머지 failed(error_code는 ExitCode 이름). 세션 기록 실패는 세션 종료 코드를 1로 바꿈.
+- 결정: example.yaml의 `output_dir`은 저장소 루트 `runs/`(`../../runs`)로 두고 `.gitignore`에 `/runs/`(루트 고정, `configs/runs/`·`tests/fixtures/runs/`는 무시되지 않음) 추가. quickstart §4의 fixture 이름을 실제 이름 `invalid_unknown_key.yaml`로 고침.
+- 다음: Phase 8 체크포인트(전체 user story 통과) 충족. 커밋 후 Phase 9(T057~). 성능 기준선 `baseline/core-foundation/` 기록(quickstart §2)은 Phase 9 task에서 다룸.
