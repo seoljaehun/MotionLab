@@ -1,0 +1,10 @@
+# T030: pan +1.2 rad의 TCP 위치에 놓인 상자를 관통하는 목표 경로.
+path_id: physics-arc-box
+scene: scenes/physics-arc-box.yaml
+scene_id: physics-arc-box@sha256:7cf05fb5f961
+purpose: normal
+waypoints:
+  - [-1.5708, -1.5708, 1.5708, -1.5708, -1.5708, 0.0]
+  - [0.8292, -1.5708, 1.5708, -1.5708, -1.5708, 0.0]
+times: [0.0, 4.8]
+provenance: {kind: test_fixture, author: tests, created_on: 2026-12-14, basis: analytic}

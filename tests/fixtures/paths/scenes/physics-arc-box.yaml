@@ -1,0 +1,9 @@
+# T030: TCP 원호의 중간에 상자를 둔다. 중심은 Rz(1.2) · p_tcp(Home)이다.
+name: physics-arc-box
+base_proxy: pose_base_proxy
+obstacles:
+  - name: probe
+    shape: box
+    position: [-0.5071, 0.0535, 0.488]
+    orientation: [1.0, 0.0, 0.0, 0.0]
+    size: [0.16, 0.16, 0.2]

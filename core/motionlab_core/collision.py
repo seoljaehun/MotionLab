@@ -41,6 +41,9 @@ from .validation import check_joint_positions
 
 __all__ = ["CollisionChecker", "GeomPair", "PairTable", "classify_pairs", "geom_labels"]
 
+# 허용 접촉 쌍이 물리 접촉으로 보고될 때의 Contact.category
+ALLOWED_CONTACT_CATEGORY = "allowed"
+
 _WORLD_BODY_ID = 0
 _OTHER_TO_PAIR = {
     GeomCategory.ROBOT_LINK: PairCategory.SELF,

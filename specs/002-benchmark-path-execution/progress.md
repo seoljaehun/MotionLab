@@ -67,3 +67,8 @@
 - 결정: 길이 0인 구간은 001 `collision-policy/1` §길이 0대로 `n = 0`(표본 1개)로 둔다. 그래서 시간 있는 경로의 정지 구간은 앞 표본을 공유하고 새 표본이 없다. `s = 1` 표본은 보간식 대신 waypoint 값을 그대로 쓴다(`reference_at`과 같은 규칙, 부동소수 오차로 공유 끝점이 waypoint와 달라지지 않게). 공유 표본은 두 구간 판정에 모두 들어가고 표본 기록의 `segment`는 앞 구간(`s = 1`)이다. 앞 구간이 표본 한도로 건너뛰어지면 다음 구간의 시작 표본을 따로 검사한다.
 - 결정: `new_execution`은 `timetable_rule`이 없으면 기본값을 넣지 않고 계약대로 `INVALID_CONFIG`를 낸다. PHYSICS는 Phase 5(T032)까지 `NotImplementedError`다. 예외가 난 tick은 실행을 `STOPPED(ERROR)`로 끝낸 뒤 예외를 다시 올린다(실행이 남아 시뮬레이션을 막지 않게, T035 범위의 일부를 미리 넣음). `start/pause/resume/stop/wait`와 `reset()`·`close()`의 실행 종료 처리는 Phase 6(T035·T036)에 남겼다.
 - 다음: 커밋 승인 → 실행 C Phase 5(US3, T030부터).
+
+## 2026-12-14 21:00 · Codex · 실행 C Phase 5 (US3)
+- 상태: 마지막 커밋은 `d483602`이며 Phase 5 변경은 미커밋이다. 전체 885개 시험 통과, skip 0개. 실제 MuJoCo 수치 경고를 주입한 별도 확인에서도 첫 step에서 `STOPPED(NUMERICAL_ERROR)`로 끝났다.
+- 결정: `physics` 생략 시 승인된 프로젝트 설정을 사용한다. 수치 오류의 최종 오차는 마지막 유한 표본(없으면 시작 자세) 기준으로 남긴다. T031의 CSV 계약은 결과 객체의 참조·실제 TCP Pose로 대조했고, CSV 생성은 Phase 7이다.
+- 다음: 커밋 승인 후 실행 C Phase 6(T033부터). Phase 7 설정 로더 착수 시 YAML 계약의 `settle_s ≥ 0`과 현재 `PhysicsSettings`의 0 거부를 맞춰야 한다.

@@ -29,3 +29,11 @@ pan을 `Δ`만큼 돌리면 로봇 전체가 강체로 돌고 TCP는 `Rz(Δ) · 
   (`index = 0`)이 무효다.
 
 `scene_id`의 해시는 판정 기대값이 아니고 장면 ID 정규화 규칙으로 구한 식별자다.
+
+## 물리 fixture (T030, US3)
+
+- `physics_hold.yaml`은 Home 정지, `physics_short_pan.yaml`은 Home에서 shoulder_pan만 +0.2 rad 움직인다. 짧은 경로는 마지막 step이
+  정기 기록과 겹치지 않게 시간을 정했다.
+- `physics_arc_box.yaml`의 상자는 Home TCP를 World z축으로 1.2 rad 돌린 위치에 있다. 같은 높이에서 pan만 +2.4 rad 도는 참조 경로의
+  중간을 덮고, Home TCP는 상자 밖에 있다. 팔이 원호를 따라 회전하면 손목과 상자가 접촉한다.
+- 시작 상태 거부에는 기존 `kin_start_in_probe.yaml`을 재사용한다. Home TCP가 장애물 안에 있는 장면이다.

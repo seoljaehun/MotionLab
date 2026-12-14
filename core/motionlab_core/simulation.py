@@ -28,8 +28,8 @@ from typing import Any
 import mujoco
 import numpy as np
 
-from .collision import CollisionChecker, geom_labels
-from .config import CollisionPolicyConfig, load_collision_policy
+from .collision import ALLOWED_CONTACT_CATEGORY, CollisionChecker, geom_labels
+from .config import CollisionPolicyConfig, load_collision_policy, load_tolerances
 from .contracts import (
     JOINT_COUNT,
     ActuatorTargets,
@@ -43,6 +43,7 @@ from .contracts import (
     SimulationSnapshot,
     SimulationStatus,
     TimetableRule,
+    Verdict,
     _to_enum,
 )
 from .dynamics import Dynamics
@@ -57,8 +58,12 @@ __all__ = ["Simulation"]
 
 # research R7: snapshot은 전체 적분 상태(구동 입력·외력·warmstart 포함)
 _STATE_SPEC = mujoco.mjtState.mjSTATE_INTEGRATION
-# 허용 접촉 쌍이 물리 접촉으로 보고될 때의 Contact.category
-ALLOWED_CONTACT_CATEGORY = "allowed"
+_NUMERICAL_STEP_WARNINGS = (
+    mujoco.mjtWarning.mjWARN_BADQPOS,
+    mujoco.mjtWarning.mjWARN_BADQVEL,
+    mujoco.mjtWarning.mjWARN_BADQACC,
+    mujoco.mjtWarning.mjWARN_BADCTRL,
+)
 
 
 class Simulation:
@@ -270,6 +275,7 @@ class Simulation:
 
         ``PAUSED``이고 진행 중 실행이 없을 때만 허용한다(아니면 INVALID_STATE, spec FR-025). 장면·모델 불일치는
         MODEL_SCENE_MISMATCH, 관절 한계 밖은 OUT_OF_RANGE, 시간 정보와 규칙이 모두 없으면 INVALID_CONFIG다.
+        PHYSICS는 시작점이 VALID일 때만 허용하고, physics 생략 시 프로젝트 재생 설정을 쓴다.
         ``on_tick(k)``는 k번째 tick 직후 호출된다(시험용 주입 지점).
         """
         if not isinstance(path, JointPath):
@@ -284,7 +290,13 @@ class Simulation:
             self._require_no_execution("new_execution")
             validate_path(path, self._scene)
             timetable = build_timetable(path, timetable_rule)
-            execution = PathExecution(self, path, mode, timetable, on_tick=on_tick)
+            if mode is ReplayMode.PHYSICS:
+                if self._collision.check_state(path.waypoints[0]).verdict is not Verdict.VALID:
+                    raise CoreError(ErrorCode.INVALID_START_STATE, "first waypoint must be VALID", field="waypoints[0]")
+                if physics is None:
+                    tolerances = load_tolerances()
+                    physics = PhysicsSettings(tolerances.replay_settle_s, tolerances.replay_final_reach_tolerance_rad)
+            execution = PathExecution(self, path, mode, timetable, physics=physics, on_tick=on_tick)
             self._execution = execution
             return execution
 
@@ -466,6 +478,20 @@ class Simulation:
             if actuator_targets is not None:
                 self._data.ctrl[:JOINT_COUNT] = actuator_targets
             mujoco.mj_forward(self._model, self._data)
+
+    def _executor_step(self, actuator_targets: np.ndarray) -> tuple[float, bool]:
+        """실행기 전용: 목표 적용과 한 step을 함께 수행하고 시각과 수치 오류를 반환한다."""
+        with self._lock:
+            self._require_paused("path execution")
+            data = self._data
+            warnings_before = tuple(data.warning[kind].number for kind in _NUMERICAL_STEP_WARNINGS)
+            data.ctrl[:JOINT_COUNT] = actuator_targets
+            mujoco.mj_step(self._model, data)
+            # MuJoCo가 잘못된 상태를 자동 초기화한 경우에도 수치 중단으로 보고한다.
+            numerical_error = any(
+                data.warning[kind].number != before for kind, before in zip(_NUMERICAL_STEP_WARNINGS, warnings_before)
+            )
+            return float(data.time), numerical_error
 
     def _install_locked(self, composed: ComposedScene) -> None:
         """합성한 장면으로 모델·데이터·기구학을 바꾸고 reset한다. 실행 스레드가 없을 때 lock 안에서 부른다.

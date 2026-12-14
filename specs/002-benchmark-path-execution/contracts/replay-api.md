@@ -43,6 +43,7 @@ class Simulation:                                    # 1단계 클래스에 추�
         # PAUSED이고 진행 중(READY·RUNNING·PAUSED) 실행이 없을 때만. 아니면 INVALID_STATE (spec FR-025)
         # 경로 검증과 시간표 생성은 여기서 한다(실행 전에 오류).
         # PHYSICS는 첫 waypoint 판정이 VALID가 아니면 INVALID_START_STATE.
+        # physics를 생략하면 tolerances.yaml의 승인된 마무리 구간·최종 도달 허용차와 기본 기록 간격을 쓴다.
         # on_tick(k)는 k번째 tick 직후 호출(시험용 주입 지점, 1단계 execute_run의 on_step과 같은 용도)
     def active_execution(self) -> PathExecution | None
     # reset()은 진행 중 실행을 STOPPED(RESET)로 끝낸 뒤 1단계 reset을 한다.
@@ -58,7 +59,8 @@ class PhysicsSettings:
 - 실행 시작(첫 tick 전): 첫 waypoint를 속도 0으로 `set_joint_state`, 액추에이터 목표도 첫 waypoint(spec FR-021).
 - `KINEMATIC` tick: 다음 표본의 관절 상태 적용 → TCP·단일 상태 판정 기록. 시뮬레이션 시간 불변(research R8).
 - `PHYSICS` tick: `ref((k)·timestep)`를 목표로 설정 → `step(1)` → 실제 상태·접촉 확인. 금지 접촉이면 `STOPPED(FORBIDDEN_CONTACT)`,
-  비유한 상태면 `STOPPED(NUMERICAL_ERROR)`(research R7, R9).
+  비유한 상태 또는 MuJoCo 수치 경고가 있으면 `STOPPED(NUMERICAL_ERROR)`(research R7, R9). 수치 오류가 난 step의 표본은 남기지 않고
+  마지막 유한 표본(없으면 시작 자세)을 최종 오차 계산에 쓴다.
 - 실행이 진행 중인 동안 `Simulation`의 상태 변경 API(`set_joint_state`, `restore`, `switch_scene`, `step`, `run`)는 `INVALID_STATE`다.
   조회와 진단 계산은 허용한다.
 

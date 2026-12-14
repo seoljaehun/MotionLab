@@ -1,6 +1,6 @@
-"""경로 실행(재생) (specs/002-benchmark-path-execution/contracts/replay-api.md §경로 실행, research R8·R10).
+"""경로 실행(재생) (specs/002-benchmark-path-execution/contracts/replay-api.md §경로 실행).
 
-``PathExecution``은 ``Simulation.new_execution(...)``으로만 만든다. 진행 단위(tick)는 ``KINEMATIC``에서 표본 1개다.
+``PathExecution``은 ``Simulation.new_execution(...)``으로만 만든다. tick은 기구학 표본 하나 또는 물리 step 하나다.
 
 기구학적 재생(research R8):
 
@@ -14,6 +14,8 @@
   첫 무효에서 멈추지 않고 끝까지 검사한다(1단계 ``check_interval``은 첫 무효에서 멈추므로 쓰지 않는다).
 - 판정 합치기: 표본 → 구간 → 경로. ``INVALID``가 하나라도 있으면 ``INVALID``, 아니면 ``INCOMPLETE``가 있으면 ``INCOMPLETE``,
   아니면 ``VALID``. ``STOPPED``면 경로 판정은 ``INCOMPLETE``다.
+
+물리 실행(research R7·R9)은 매 step에 관절 목표와 실제 상태를 같은 경로 시각에서 비교한다.
 """
 
 from __future__ import annotations
@@ -25,22 +27,34 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
+from .collision import ALLOWED_CONTACT_CATEGORY
 from .contracts import (
+    JOINT_COUNT,
+    Acceptance,
+    AcceptanceReason,
     ExecutionStatus,
+    ForbiddenContact,
     IncompleteReason,
     IntervalCheckPolicy,
     JointPath,
     KinematicFirstInvalid,
     KinematicReplayResult,
     KinematicSample,
+    PathPurpose,
+    PhysicsExecutionResult,
+    PhysicsSample,
+    PhysicsSettings,
     ReplayMode,
     SegmentSummary,
     StateCheckPolicy,
     StopReason,
     Timetable,
+    TrackingSummary,
     Verdict,
 )
 from .errors import CoreError, ErrorCode
+from .paths import reference_at
+from .transforms import pose_error
 
 if TYPE_CHECKING:
     from .simulation import Simulation
@@ -82,10 +96,9 @@ class PathExecution:
         mode: ReplayMode,
         timetable: Timetable,
         *,
+        physics: PhysicsSettings | None = None,
         on_tick: Callable[[int], None] | None = None,
     ) -> None:
-        if mode is not ReplayMode.KINEMATIC:
-            raise NotImplementedError(f"{mode.value} execution is not implemented yet")
         self._sim = sim
         self._path = path
         self._mode = mode
@@ -98,16 +111,35 @@ class PathExecution:
         self._stop_reason: StopReason | None = None
         self._stop_message: str | None = None
         self._error_code: ErrorCode | None = None
-        self._result: KinematicReplayResult | None = None
+        self._result: KinematicReplayResult | PhysicsExecutionResult | None = None
 
         checker = sim.collision
         cfg = checker.policy
         self._state_policy = StateCheckPolicy(margin_m=cfg.margin_m)
-        self._sample_policy = IntervalCheckPolicy(
-            max_joint_step_rad=cfg.max_joint_step_rad, max_samples=cfg.max_samples, margin_m=cfg.margin_m
-        )
-        self._segments, self._plan = _plan_samples(path.waypoints, cfg.max_joint_step_rad, cfg.max_samples)
-        self._samples: list[KinematicSample] = []
+        self._physics = physics if mode is ReplayMode.PHYSICS else None
+        if mode is ReplayMode.PHYSICS:
+            if self._physics is None:
+                raise CoreError(ErrorCode.INVALID_CONFIG, "PHYSICS requires settings", field="physics")
+            self._timestep = sim.timestep
+            steps = (timetable.duration_s + self._physics.settle_s) / self._timestep
+            if not math.isfinite(steps):
+                raise CoreError(ErrorCode.INVALID_CONFIG, "physics step count must be finite", field="physics")
+            self._total_ticks = math.ceil(steps)
+            self._physics_samples: list[PhysicsSample] = []
+            self._last_physics_sample: PhysicsSample | None = None
+            self._forbidden_contact: ForbiddenContact | None = None
+            self._sim_time_end = 0.0
+            self._max_joint_error = np.zeros(JOINT_COUNT)
+            self._joint_error_squares = np.zeros(JOINT_COUNT)
+            self._max_tcp_position_error = 0.0
+            self._max_tcp_rotation_error = 0.0
+        else:
+            self._sample_policy = IntervalCheckPolicy(
+                max_joint_step_rad=cfg.max_joint_step_rad, max_samples=cfg.max_samples, margin_m=cfg.margin_m
+            )
+            self._segments, self._plan = _plan_samples(path.waypoints, cfg.max_joint_step_rad, cfg.max_samples)
+            self._samples: list[KinematicSample] = []
+            self._total_ticks = len(self._plan)
 
     # ------------------------------------------------------------------
     # 공개 API
@@ -140,18 +172,21 @@ class PathExecution:
             try:
                 if not self._started:
                     self._start()
-                for _ in range(min(int(n), len(self._plan) - self._ticks)):
-                    self._tick()
-                    self._ticks += 1
-                    if self._on_tick is not None:
-                        self._on_tick(self._ticks)
+                for _ in range(min(int(n), self._total_ticks - self._ticks)):
+                    if self._physics is None:
+                        self._tick()
+                        self._tick_completed()
+                    else:
+                        self._physics_tick(self._physics)
+                    if self._status is ExecutionStatus.STOPPED:
+                        return self._status
             except CoreError as exc:
                 self._finish_stopped(StopReason.ERROR, exc.message, exc.code)
                 raise
             except Exception as exc:
                 self._finish_stopped(StopReason.ERROR, f"{type(exc).__name__}: {exc}", None)
                 raise
-            if self._ticks >= len(self._plan):
+            if self._ticks >= self._total_ticks:
                 self._status = ExecutionStatus.COMPLETED
             else:
                 self._status = ExecutionStatus.PAUSED
@@ -159,15 +194,17 @@ class PathExecution:
 
     def progress(self) -> tuple[int, int]:
         """(진행한 tick, 전체 tick)."""
-        return self._ticks, len(self._plan)
+        return self._ticks, self._total_ticks
 
-    def result(self) -> KinematicReplayResult:
+    def result(self) -> KinematicReplayResult | PhysicsExecutionResult:
         """``COMPLETED``·``STOPPED``에서만. 그 밖은 ``INVALID_STATE``."""
         with self._lock:
             if self._status not in (ExecutionStatus.COMPLETED, ExecutionStatus.STOPPED):
                 raise CoreError(ErrorCode.INVALID_STATE, f"result() is not available while {self._status.value}")
             if self._result is None:
-                self._result = self._build_result()
+                self._result = (
+                    self._build_result() if self._physics is None else self._build_physics_result(self._physics)
+                )
             return self._result
 
     # ------------------------------------------------------------------
@@ -189,7 +226,14 @@ class PathExecution:
         """첫 tick 전: 첫 waypoint를 속도 0으로 적용하고 액추에이터 목표도 첫 waypoint로 둔다(spec FR-021)."""
         q0 = self._path.waypoints[0]
         self._sim._executor_apply(q0, actuator_targets=q0)
+        if self._physics is not None:
+            self._sim_time_end = self._sim.time()
         self._started = True
+
+    def _tick_completed(self) -> None:
+        self._ticks += 1
+        if self._on_tick is not None:
+            self._on_tick(self._ticks)
 
     def _tick(self) -> None:
         index = self._ticks
@@ -211,6 +255,102 @@ class PathExecution:
                 tcp_pose=tcp,
                 check=check,
             )
+        )
+
+    def _physics_tick(self, physics: PhysicsSettings) -> None:
+        step = self._ticks + 1
+        ref = reference_at(self._path, self._timetable, step * self._timestep)
+        sim_time, numerical_error = self._sim._executor_step(ref)
+        if math.isfinite(sim_time):
+            self._sim_time_end = sim_time
+        if numerical_error:
+            self._ticks += 1
+            self._finish_stopped(StopReason.NUMERICAL_ERROR, "MuJoCo reported a numerical error", None)
+            return
+
+        self._tick_completed()
+        state = self._sim.joint_state()
+        if not all(np.isfinite(value).all() for value in (state.positions, state.velocities, state.accelerations, state.sim_time)):
+            self._finish_stopped(StopReason.NUMERICAL_ERROR, "non-finite physics state", None)
+            return
+
+        contact = next((c for c in self._sim.contacts() if c.category != ALLOWED_CONTACT_CATEGORY), None)
+        ref_tcp = self._sim.kinematics.tcp_pose(ref)
+        tcp = self._sim.kinematics.tcp_pose()
+        position_error, rotation_error = pose_error(ref_tcp, tcp)
+        joint_error = state.positions - ref
+        sample = PhysicsSample(
+            step=step,
+            sim_time_s=self._sim_time_end,
+            ref_positions=ref,
+            positions=state.positions,
+            velocities=state.velocities,
+            joint_error=joint_error,
+            ref_tcp=ref_tcp,
+            tcp=tcp,
+            tcp_position_error_m=position_error,
+            tcp_rotation_error_rad=rotation_error,
+        )
+        self._last_physics_sample = sample
+        np.maximum(self._max_joint_error, np.abs(joint_error), out=self._max_joint_error)
+        self._joint_error_squares += joint_error**2
+        self._max_tcp_position_error = max(self._max_tcp_position_error, position_error)
+        self._max_tcp_rotation_error = max(self._max_tcp_rotation_error, rotation_error)
+        if step % physics.record_every_steps == 0:
+            self._physics_samples.append(sample)
+        if contact is not None:
+            self._forbidden_contact = ForbiddenContact(sample.sim_time_s, step, contact)
+            self._finish_stopped(StopReason.FORBIDDEN_CONTACT, f"{contact.geom1} / {contact.geom2}", None)
+
+    def _build_physics_result(self, physics: PhysicsSettings) -> PhysicsExecutionResult:
+        samples = tuple(self._physics_samples)
+        last_sample = self._last_physics_sample
+        # 비유한 상태로 중단하면 마지막 유한 상태(없으면 시작 자세)까지 결과를 남긴다.
+        final_positions = self._path.waypoints[0]
+        summary = None
+        if last_sample is not None:
+            final_positions = last_sample.positions
+            if not samples or samples[-1].step != last_sample.step:
+                samples += (last_sample,)
+            summary = TrackingSummary(
+                max_abs_joint_error=self._max_joint_error,
+                rms_joint_error=np.sqrt(self._joint_error_squares / last_sample.step),
+                max_tcp_position_error_m=self._max_tcp_position_error,
+                max_tcp_rotation_error_rad=self._max_tcp_rotation_error,
+            )
+
+        final_error = final_positions - self._path.waypoints[-1]
+        reasons: list[AcceptanceReason] = []
+        acceptance = Acceptance.NOT_EVALUATED
+        if self._path.purpose is PathPurpose.NORMAL:
+            if self._status is not ExecutionStatus.COMPLETED:
+                reasons.append(AcceptanceReason.NOT_COMPLETED)
+            if self._forbidden_contact is not None:
+                reasons.append(AcceptanceReason.FORBIDDEN_CONTACT)
+            if np.max(np.abs(final_error)) > physics.final_reach_tolerance_rad:
+                reasons.append(AcceptanceReason.FINAL_REACH_EXCEEDED)
+            acceptance = Acceptance.FAIL if reasons else Acceptance.PASS
+
+        return PhysicsExecutionResult(
+            path_id=self._path.path_id,
+            model_id=self._path.model_id,
+            scene_id=self._path.scene_id,
+            timetable=self._timetable,
+            status=self._status,
+            policy=self._state_policy,
+            samples=samples,
+            steps_completed=self._ticks,
+            sim_time_end_s=self._sim_time_end,
+            settle_s=physics.settle_s,
+            forbidden_contacts=() if self._forbidden_contact is None else (self._forbidden_contact,),
+            tracking_summary=summary,
+            final_error=final_error,
+            final_reach_tolerance_rad=physics.final_reach_tolerance_rad,
+            acceptance=acceptance,
+            acceptance_reasons=tuple(reasons),
+            stop_reason=self._stop_reason,
+            stop_message=self._stop_message,
+            error_code=self._error_code,
         )
 
     def _build_result(self) -> KinematicReplayResult:
