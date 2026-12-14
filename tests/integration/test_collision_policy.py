@@ -121,7 +121,7 @@ def test_geom_labels(composed):
     for g in composed.scene.collision_geoms:
         if g.name is not None:
             assert labels[g.geom_id] == g.name
-    assert BASE_PROXY in labels.values() and "floor" in labels.values()
+    assert BASE_PROXY.name in labels.values() and "floor" in labels.values()
     table = classify_pairs(composed)
     for p in table.checked + table.allowed:
         assert (p.geom1, p.geom2) == (labels[p.geom1_id], labels[p.geom2_id])

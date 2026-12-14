@@ -5,12 +5,14 @@
 
 from . import contracts as _contracts
 from .contracts import *  # noqa: F403 - 데이터 타입은 contracts.__all__ 그대로 공개
+from .collision import CollisionChecker
 from .errors import CoreError, ErrorCode
 from .kinematics import Kinematics
 from .scene import Scene, load_scene
 from .simulation import Simulation
 
 __all__ = [
+    "CollisionChecker",
     "CoreError",
     "ErrorCode",
     "Kinematics",

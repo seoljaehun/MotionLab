@@ -18,6 +18,8 @@ from typing import Any
 import mujoco
 import numpy as np
 
+from .collision import CollisionChecker
+from .config import load_collision_policy
 from .contracts import JOINT_COUNT, JointState, SceneDefinition, SimulationSnapshot, SimulationStatus
 from .errors import CoreError, ErrorCode
 from .kinematics import Kinematics
@@ -36,6 +38,7 @@ class Simulation:
     def __init__(self, scene: SceneDefinition) -> None:
         _require_definition(scene)
         composed = compose_scene(scene)
+        self._collision_policy = load_collision_policy()  # 정책 값은 설정 한 곳(collision-policy §설정 값)
         self._lock = threading.Lock()
         self._stop = threading.Event()
         self._thread: threading.Thread | None = None
@@ -63,6 +66,11 @@ class Simulation:
     def kinematics(self) -> Kinematics:
         """진단 계산: 링크·TCP Pose와 Jacobian. 시뮬레이션 상태를 바꾸지 않는다(research R8)."""
         return self._kinematics
+
+    @property
+    def collision(self) -> CollisionChecker:
+        """충돌·유효 판정. 판정 전용 데이터를 쓰므로 시뮬레이션 상태를 바꾸지 않는다(collision-policy)."""
+        return self._collision
 
     # ------------------------------------------------------------------
     # 수명주기
@@ -224,7 +232,8 @@ class Simulation:
     def _install_locked(self, composed: ComposedScene) -> None:
         """합성한 장면으로 모델·데이터·기구학을 바꾸고 reset한다. 실행 스레드가 없을 때 lock 안에서 부른다.
 
-        이전 ``Kinematics`` 객체는 이전 모델을 계속 참조하므로 전환 뒤에는 ``kinematics``를 다시 얻어야 한다.
+        이전 ``Kinematics``·``CollisionChecker`` 객체는 이전 모델을 계속 참조하므로 전환 뒤에는 ``kinematics``·
+        ``collision``을 다시 얻어야 한다.
         """
         self._model = composed.model
         self._info = composed.info
@@ -234,6 +243,7 @@ class Simulation:
         self._dof_adr = np.array(self._info.joint_dof_adr, dtype=np.intp)
         self._state_size = mujoco.mj_stateSize(self._model, _STATE_SPEC)
         self._kinematics = Kinematics(self._model, self._info, self._copy_qpos)
+        self._collision = CollisionChecker(composed, policy=self._collision_policy, current_qpos=self._copy_qpos)
         self._reset_locked()
 
     def _reset_locked(self) -> None:

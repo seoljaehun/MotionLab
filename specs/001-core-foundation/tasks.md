@@ -136,9 +136,9 @@ description: "Task list for core-foundation implementation"
 
 ### Implementation for User Story 4
 
-- [ ] T038 [US4] Implement pair classification from geom categories and kinematic tree adjacency in `core/motionlab_core/collision.py`
-- [ ] T039 [US4] Implement `CollisionChecker.check_state` and `distance` on a separate `MjData` with `mj_kinematics` + `mj_geomDistance`, rule `d ≤ margin` → `INVALID`, non-finite → `INCOMPLETE`, always reporting min distance and policy in `core/motionlab_core/collision.py`
-- [ ] T040 [US4] Implement `CollisionChecker.check_interval` (joint-linear interpolation, endpoints included, ordered early stop, sample limit) and expose `Simulation.collision` in `core/motionlab_core/collision.py`
+- [x] T038 [US4] Implement pair classification from geom categories and kinematic tree adjacency in `core/motionlab_core/collision.py`
+- [x] T039 [US4] Implement `CollisionChecker.check_state` and `distance` on a separate `MjData` with `mj_kinematics` + `mj_geomDistance`, rule `d ≤ margin` → `INVALID`, non-finite → `INCOMPLETE`, always reporting min distance and policy in `core/motionlab_core/collision.py`
+- [x] T040 [US4] Implement `CollisionChecker.check_interval` (joint-linear interpolation, endpoints included, ordered early stop, sample limit) and expose `Simulation.collision` in `core/motionlab_core/collision.py`
 
 **Checkpoint**: US1–US4 tests pass
 

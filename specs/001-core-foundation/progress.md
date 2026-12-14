@@ -111,3 +111,11 @@
 - 결정: 해석해 비교는 로봇 캡슐–구 장애물(닿음·근접·떨어짐), 캡슐–바닥(떨어짐·침투)을 checker로, 구–구·구–평면·상자–평면·상자–구(중심이 안·밖)는 판정이 쓰는 `_geom_distance`를 단독 모델에서 비교(로봇 형상은 캡슐·원통뿐이라 그 조합은 checker 쌍에 없음). scratch에서 6종 모두 `mj_geomDistance`와 1e-16 이내 일치 확인.
 - 대기(사용자 확인): T036 문구는 "Home 최소 거리 쌍 = 베이스 원통–upper_arm_link"이지만 실측은 **바닥–shoulder_link 3.000 mm**(shoulder 캡슐 아래 끝, 어느 자세에서나 같음) < 베이스 원통–upper_arm 3.899 mm. 시험은 실측(바닥–shoulder_link)으로 씀. Home은 여전히 VALID지만 research R14의 "여유 약 1.9 mm"는 실제 1.0 mm. tasks.md T036 문구와 research R14 근거 갱신 여부 결정 필요.
 - 다음: T038(쌍 분류) → T039(`check_state`·`distance`) → T040(`check_interval`, `Simulation.collision`).
+
+## 2026-12-14 15:59 · Claude Code · 실행 C T038–T040 멈춤 (Phase 6 끝)
+- 상태: `core/motionlab_core/collision.py`(쌍 분류·`CollisionChecker`), `Simulation.collision`, `motionlab_core.CollisionChecker` export 작성, T038–T040 체크. US4 시험 74 passed(판정 시험 3회 반복 통과), 전체 `pytest` 484 passed. quickstart §5 실행: `VALID`, 최소 거리 `floor`–`shoulder_link/0` 3.0 mm. ruff는 환경에 없어 미실행. 미커밋(마지막 커밋 `f9cd3e3`).
+- 결정: 인접성은 `model.body_parentid`(부모–자식 body, World 제외)로 판단 — 베이스 원통(base body)–shoulder_link가 자연히 허용 쌍. 쌍 분류는 `CollisionChecker` 생성 시 한 번. 판정 전용 `MjData` + 자체 lock, 현재 상태는 `Simulation._copy_qpos`. `Simulation`은 정책을 생성 시 한 번 읽고 `_install_locked`에서 `CollisionChecker`를 새 모델로 다시 만든다(장면 전환 대응).
+- 결정: 거리 `min(d, distance_report_max)`, 비유한 거리 또는 최근접점이 하나라도 있으면 `INCOMPLETE`(이때 `violations = ()`, `min_distance`는 유한한 쌍 중 최소). 구간 표본 `q0 + (k/n)(q1 − q0)`, 구간 전체를 lock 하나로 검사, 보간 표본은 관절 한계를 다시 검사하지 않음(끝점만 검사, 반올림 1 ulp 초과 방지).
+- 수정: T035 시험 버그 — `contracts.BASE_PROXY`는 `BaseProxyGeometry`라 라벨 비교를 `BASE_PROXY.name`으로 바꿈.
+- 대기(사용자 확인, 이전 항목에서 이어짐): Home 최소 거리 쌍이 실측 바닥–shoulder_link 3.0 mm인데 tasks.md T036 문구, research R14 근거("여유 약 1.9 mm"), quickstart §5 기대 설명("베이스 원통–upper_arm_link 약 3.9 mm")은 베이스 원통–upper_arm 기준. 세 곳 갱신 여부 결정 필요.
+- 다음: Phase 6 체크포인트(US1–US4 통과) 충족. 커밋 후 Phase 7(US5, T041~).
