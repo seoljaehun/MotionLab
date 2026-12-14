@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import math
 import threading
+import time
 from collections.abc import Callable, Iterable
 from typing import TYPE_CHECKING
 
@@ -96,6 +97,8 @@ class PathExecution:
         mode: ReplayMode,
         timetable: Timetable,
         *,
+        initial_positions: np.ndarray,
+        initial_time_s: float,
         physics: PhysicsSettings | None = None,
         on_tick: Callable[[int], None] | None = None,
     ) -> None:
@@ -104,7 +107,11 @@ class PathExecution:
         self._mode = mode
         self._timetable = timetable
         self._on_tick = on_tick
-        self._lock = threading.Lock()  # 상태 전이와 tick 진행
+        self._condition = threading.Condition()
+        self._worker: threading.Thread | None = None
+        self._driver: threading.Thread | None = None
+        self._pause_requested = False
+        self._stop_requested: StopReason | None = None
         self._status = ExecutionStatus.READY
         self._ticks = 0
         self._started = False
@@ -128,7 +135,8 @@ class PathExecution:
             self._physics_samples: list[PhysicsSample] = []
             self._last_physics_sample: PhysicsSample | None = None
             self._forbidden_contact: ForbiddenContact | None = None
-            self._sim_time_end = 0.0
+            self._sim_time_end = initial_time_s
+            self._physics_start_positions = initial_positions
             self._max_joint_error = np.zeros(JOINT_COUNT)
             self._joint_error_squares = np.zeros(JOINT_COUNT)
             self._max_tcp_position_error = 0.0
@@ -161,44 +169,65 @@ class PathExecution:
     def timetable(self) -> Timetable:
         return self._timetable
 
+    def start(self) -> None:
+        """READY 실행을 백그라운드에서 시작한다."""
+        with self._condition:
+            self._require_status("start", ExecutionStatus.READY)
+            self._run_in_background()
+
     def advance(self, n: int = 1) -> ExecutionStatus:
         """동기로 tick ``n``개를 진행한다. ``READY``·``PAUSED``에서만. 끝까지 가면 ``COMPLETED``, 아니면 ``PAUSED``."""
         if isinstance(n, bool) or not isinstance(n, (int, np.integer)) or n < 1:
             raise CoreError(ErrorCode.INVALID_INPUT, f"n must be an integer ≥ 1, got {n!r}", field="n")
-        with self._lock:
-            if self._status not in (ExecutionStatus.READY, ExecutionStatus.PAUSED):
-                raise CoreError(ErrorCode.INVALID_STATE, f"advance() is not allowed while {self._status.value}")
+        with self._condition:
+            self._require_status("advance", ExecutionStatus.READY, ExecutionStatus.PAUSED)
+            self._driver = threading.current_thread()
             self._status = ExecutionStatus.RUNNING
-            try:
-                if not self._started:
-                    self._start()
-                for _ in range(min(int(n), self._total_ticks - self._ticks)):
-                    if self._physics is None:
-                        self._tick()
-                        self._tick_completed()
-                    else:
-                        self._physics_tick(self._physics)
-                    if self._status is ExecutionStatus.STOPPED:
-                        return self._status
-            except CoreError as exc:
-                self._finish_stopped(StopReason.ERROR, exc.message, exc.code)
-                raise
-            except Exception as exc:
-                self._finish_stopped(StopReason.ERROR, f"{type(exc).__name__}: {exc}", None)
-                raise
-            if self._ticks >= self._total_ticks:
-                self._status = ExecutionStatus.COMPLETED
-            else:
+        return self._drive(int(n))
+
+    def pause(self) -> None:
+        """현재 tick이 있으면 끝난 뒤 일시정지한다."""
+        with self._condition:
+            self._require_status("pause", *_ACTIVE)
+            if self._driver is None:
                 self._status = ExecutionStatus.PAUSED
-            return self._status
+                self._condition.notify_all()
+            else:
+                self._pause_requested = True
+                if self._driver is not threading.current_thread():
+                    self._condition.wait_for(lambda: not self._pause_requested)
+
+    def resume(self) -> None:
+        """PAUSED 실행을 현재 위치에서 백그라운드로 이어간다."""
+        with self._condition:
+            self._require_status("resume", ExecutionStatus.PAUSED)
+            self._run_in_background()
+
+    def stop(self) -> None:
+        """현재 tick까지의 결과를 남기고 USER_STOP으로 끝낸다."""
+        self._terminate(StopReason.USER_STOP)
+
+    def wait(self, timeout: float | None = None) -> ExecutionStatus:
+        """일시정지, 종료 또는 타임아웃 시 현재 상태를 반환한다."""
+        deadline = None if timeout is None else time.monotonic() + timeout
+        with self._condition:
+            if self._driver is threading.current_thread():
+                return self._status
+            self._condition.wait_for(lambda: self._status is not ExecutionStatus.RUNNING, timeout)
+            status = self._status
+            worker = self._worker if not self._active else None
+        if worker is not None:
+            worker.join(None if deadline is None else max(0.0, deadline - time.monotonic()))
+        return status
 
     def progress(self) -> tuple[int, int]:
         """(진행한 tick, 전체 tick)."""
-        return self._ticks, self._total_ticks
+        with self._condition:
+            return self._ticks, self._total_ticks
 
     def result(self) -> KinematicReplayResult | PhysicsExecutionResult:
         """``COMPLETED``·``STOPPED``에서만. 그 밖은 ``INVALID_STATE``."""
-        with self._lock:
+        with self._condition:
             if self._status not in (ExecutionStatus.COMPLETED, ExecutionStatus.STOPPED):
                 raise CoreError(ErrorCode.INVALID_STATE, f"result() is not available while {self._status.value}")
             if self._result is None:
@@ -215,12 +244,98 @@ class PathExecution:
     def _active(self) -> bool:
         return self._status in _ACTIVE
 
-    def _finish_stopped(self, reason: StopReason, message: str | None, code: ErrorCode | None) -> None:
-        """실행을 ``STOPPED``로 끝낸다. 이미 끝났으면 아무 일도 하지 않는다. ``self._lock`` 안에서 부른다."""
-        if not self._active:
-            return
-        self._status = ExecutionStatus.STOPPED
+    def _require_status(self, action: str, *allowed: ExecutionStatus) -> None:
+        if self._status not in allowed:
+            raise CoreError(ErrorCode.INVALID_STATE, f"{action}() is not allowed while {self._status.value}")
+
+    def _run_in_background(self) -> None:
+        if self._worker is None:
+            worker = threading.Thread(target=self._worker_loop, name="motionlab-path-execution", daemon=True)
+            worker.start()
+            self._worker = worker
+        self._status = ExecutionStatus.RUNNING
+        self._condition.notify_all()
+
+    def _worker_loop(self) -> None:
+        while True:
+            with self._condition:
+                self._condition.wait_for(
+                    lambda: not self._active or (self._status is ExecutionStatus.RUNNING and self._driver is None)
+                )
+                if not self._active:
+                    return
+                self._driver = threading.current_thread()
+            try:
+                self._drive(None)
+            except BaseException:
+                # _drive가 결과에 오류를 기록한다. 호출자는 wait() 뒤 result()로 확인한다.
+                return
+
+    def _drive(self, remaining: int | None) -> ExecutionStatus:
+        """호출 스레드가 tick을 독점하고, 제어 요청은 tick 경계에서 처리한다."""
+        while True:
+            try:
+                stopped = None
+                if not self._started:
+                    self._start()
+                if self._ticks < self._total_ticks:
+                    if self._physics is None:
+                        self._tick()
+                        self._tick_completed()
+                    else:
+                        stopped = self._physics_tick(self._physics)
+            except BaseException as exc:
+                with self._condition:
+                    message = exc.message if isinstance(exc, CoreError) else f"{type(exc).__name__}: {exc}"
+                    code = exc.code if isinstance(exc, CoreError) else None
+                    self._finish_stopped(StopReason.ERROR, message, code)
+                    self._release_driver()
+                raise
+
+            if remaining is not None:
+                remaining -= 1
+            with self._condition:
+                if stopped is not None:
+                    self._finish_stopped(*stopped)
+                elif self._stop_requested is not None:
+                    self._finish_stopped(self._stop_requested)
+                elif self._ticks >= self._total_ticks:
+                    self._status = ExecutionStatus.COMPLETED
+                elif self._pause_requested or remaining == 0:
+                    self._status = ExecutionStatus.PAUSED
+                else:
+                    continue
+                self._release_driver()
+                return self._status
+
+    def _release_driver(self) -> None:
+        self._driver = None
+        self._pause_requested = False
+        self._stop_requested = None
+        self._condition.notify_all()
+
+    def _terminate(self, reason: StopReason) -> None:
+        """실행을 끝내고 호출 스레드가 tick 밖에 있으면 작업 스레드도 기다린다."""
+        with self._condition:
+            from_tick = self._driver is threading.current_thread()
+            if from_tick and reason is not StopReason.USER_STOP:
+                raise CoreError(ErrorCode.INVALID_STATE, "cannot reset or close the simulation from its replay tick")
+            if self._active:
+                if self._driver is None:
+                    self._finish_stopped(reason)
+                    self._condition.notify_all()
+                elif self._stop_requested is None:
+                    self._stop_requested = reason
+                if from_tick:
+                    return
+                self._condition.wait_for(lambda: not self._active)
+            worker = self._worker
+        if worker is not None:
+            worker.join()
+
+    def _finish_stopped(self, reason: StopReason, message: str | None = None, code: ErrorCode | None = None) -> None:
         self._stop_reason, self._stop_message, self._error_code = reason, message, code
+        self._status = ExecutionStatus.STOPPED
 
     def _start(self) -> None:
         """첫 tick 전: 첫 waypoint를 속도 0으로 적용하고 액추에이터 목표도 첫 waypoint로 둔다(spec FR-021)."""
@@ -228,10 +343,12 @@ class PathExecution:
         self._sim._executor_apply(q0, actuator_targets=q0)
         if self._physics is not None:
             self._sim_time_end = self._sim.time()
+            self._physics_start_positions = q0
         self._started = True
 
     def _tick_completed(self) -> None:
-        self._ticks += 1
+        with self._condition:
+            self._ticks += 1
         if self._on_tick is not None:
             self._on_tick(self._ticks)
 
@@ -257,22 +374,21 @@ class PathExecution:
             )
         )
 
-    def _physics_tick(self, physics: PhysicsSettings) -> None:
+    def _physics_tick(self, physics: PhysicsSettings) -> tuple[StopReason, str] | None:
         step = self._ticks + 1
         ref = reference_at(self._path, self._timetable, step * self._timestep)
         sim_time, numerical_error = self._sim._executor_step(ref)
         if math.isfinite(sim_time):
             self._sim_time_end = sim_time
         if numerical_error:
-            self._ticks += 1
-            self._finish_stopped(StopReason.NUMERICAL_ERROR, "MuJoCo reported a numerical error", None)
-            return
+            with self._condition:
+                self._ticks += 1
+            return StopReason.NUMERICAL_ERROR, "MuJoCo reported a numerical error"
 
         self._tick_completed()
         state = self._sim.joint_state()
         if not all(np.isfinite(value).all() for value in (state.positions, state.velocities, state.accelerations, state.sim_time)):
-            self._finish_stopped(StopReason.NUMERICAL_ERROR, "non-finite physics state", None)
-            return
+            return StopReason.NUMERICAL_ERROR, "non-finite physics state"
 
         contact = next((c for c in self._sim.contacts() if c.category != ALLOWED_CONTACT_CATEGORY), None)
         ref_tcp = self._sim.kinematics.tcp_pose(ref)
@@ -300,13 +416,14 @@ class PathExecution:
             self._physics_samples.append(sample)
         if contact is not None:
             self._forbidden_contact = ForbiddenContact(sample.sim_time_s, step, contact)
-            self._finish_stopped(StopReason.FORBIDDEN_CONTACT, f"{contact.geom1} / {contact.geom2}", None)
+            return StopReason.FORBIDDEN_CONTACT, f"{contact.geom1} / {contact.geom2}"
+        return None
 
     def _build_physics_result(self, physics: PhysicsSettings) -> PhysicsExecutionResult:
         samples = tuple(self._physics_samples)
         last_sample = self._last_physics_sample
-        # 비유한 상태로 중단하면 마지막 유한 상태(없으면 시작 자세)까지 결과를 남긴다.
-        final_positions = self._path.waypoints[0]
+        # 표본 없이 중단하면 첫 tick 전의 실제 자세를 사용한다.
+        final_positions = self._physics_start_positions
         summary = None
         if last_sample is not None:
             final_positions = last_sample.positions

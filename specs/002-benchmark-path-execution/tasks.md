@@ -128,13 +128,13 @@ description: "Task list for benchmark-path-execution"
 
 ### Tests for User Story 4
 
-- [ ] T033 [P] [US4] `tests/integration/test_replay_control.py`: 두 모드 각각 — (1) data-model §ExecutionStatus 동작표의 모든 칸(허용 전이와 `INVALID_STATE`), (2) `advance`로 중간 정지 후 재개한 결과와 한 번에 끝낸 결과가 완전히 같음(결과 객체 전체 비교, spec SC-010), (3) 백그라운드 `start()` 중 `on_tick`에서 `pause()` → `resume()` → `wait()` 결과도 같음, (4) `stop()` 결과 `STOPPED(USER_STOP)`, 기구학 판정 `INCOMPLETE`, 물리 `acceptance = FAIL`, 중단 시점까지의 샘플 유지, (5) 실행 중 `Simulation.reset()` → `STOPPED(RESET)`, 장면 초기 관절 상태·시간 0, (6) 진행 중 실행이 있을 때 다른 모드 `new_execution`은 `INVALID_STATE`, 끝난 뒤에는 허용, (7) 실행 중 `set_joint_state`·`step`·`switch_scene`은 `INVALID_STATE`, 조회는 허용
-- [ ] T034 [P] [US4] `tests/integration/test_replay_resources.py`: 연속 실행 중 `Simulation.close()` → 실행 `STOPPED(CLOSED)`, 실행 스레드 종료, 1단계 자원 해제 확인 항목 그대로 통과. 예외가 난 tick(주입) 뒤에도 스레드가 남지 않음(spec FR-030, SC-011)
+- [x] T033 [P] [US4] `tests/integration/test_replay_control.py`: 두 모드 각각 — (1) data-model §ExecutionStatus 동작표의 모든 칸(허용 전이와 `INVALID_STATE`), (2) `advance`로 중간 정지 후 재개한 결과와 한 번에 끝낸 결과가 완전히 같음(결과 객체 전체 비교, spec SC-010), (3) 백그라운드 `start()` 중 `on_tick`에서 `pause()` → `resume()` → `wait()` 결과도 같음, (4) `stop()` 결과 `STOPPED(USER_STOP)`, 기구학 판정 `INCOMPLETE`, 물리 `acceptance = FAIL`, 중단 시점까지의 샘플 유지, (5) 실행 중 `Simulation.reset()` → `STOPPED(RESET)`, 장면 초기 관절 상태·시간 0, (6) 진행 중 실행이 있을 때 다른 모드 `new_execution`은 `INVALID_STATE`, 끝난 뒤에는 허용, (7) 실행 중 `set_joint_state`·`step`·`switch_scene`은 `INVALID_STATE`, 조회는 허용
+- [x] T034 [P] [US4] `tests/integration/test_replay_resources.py`: 연속 실행 중 `Simulation.close()` → 실행 `STOPPED(CLOSED)`, 실행 스레드 종료, 1단계 자원 해제 확인 항목 그대로 통과. 예외가 난 tick(주입) 뒤에도 스레드가 남지 않음(spec FR-030, SC-011)
 
 ### Implementation for User Story 4
 
-- [ ] T035 [US4] `core/motionlab_core/replay.py`에 `start()`(백그라운드 스레드, tick 사이 제어 확인), `pause()`, `resume()`, `stop()`, `wait()`, `progress()`를 동작표대로 구현하고, 예외 tick은 `STOPPED(ERROR)`와 오류 code로 끝낸다
-- [ ] T036 [US4] `core/motionlab_core/simulation.py`의 `reset()`·`close()`가 진행 중 실행을 각각 `STOPPED(RESET)`·`STOPPED(CLOSED)`로 끝내고 스레드를 정리한 뒤 1단계 동작을 하도록 고친다. 1단계 시험이 모두 그대로 통과해야 한다. T033·T034 통과
+- [x] T035 [US4] `core/motionlab_core/replay.py`에 `start()`(백그라운드 스레드, tick 사이 제어 확인), `pause()`, `resume()`, `stop()`, `wait()`, `progress()`를 동작표대로 구현하고, 예외 tick은 `STOPPED(ERROR)`와 오류 code로 끝낸다
+- [x] T036 [US4] `core/motionlab_core/simulation.py`의 `reset()`·`close()`가 진행 중 실행을 각각 `STOPPED(RESET)`·`STOPPED(CLOSED)`로 끝내고 스레드를 정리한 뒤 1단계 동작을 하도록 고친다. 1단계 시험이 모두 그대로 통과해야 한다. T033·T034 통과
 
 **Checkpoint**: 실행 제어 완료
 

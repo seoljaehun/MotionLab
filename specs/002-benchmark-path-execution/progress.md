@@ -72,3 +72,8 @@
 - 상태: 마지막 커밋은 `d483602`이며 Phase 5 변경은 미커밋이다. 전체 885개 시험 통과, skip 0개. 실제 MuJoCo 수치 경고를 주입한 별도 확인에서도 첫 step에서 `STOPPED(NUMERICAL_ERROR)`로 끝났다.
 - 결정: `physics` 생략 시 승인된 프로젝트 설정을 사용한다. 수치 오류의 최종 오차는 마지막 유한 표본(없으면 시작 자세) 기준으로 남긴다. T031의 CSV 계약은 결과 객체의 참조·실제 TCP Pose로 대조했고, CSV 생성은 Phase 7이다.
 - 다음: 커밋 승인 후 실행 C Phase 6(T033부터). Phase 7 설정 로더 착수 시 YAML 계약의 `settle_s ≥ 0`과 현재 `PhysicsSettings`의 0 거부를 맞춰야 한다.
+
+## 2026-12-14 21:11 · Codex · 실행 C Phase 6 (US4)
+- 상태: Ubuntu headless 전체 911개 통과, skip 0개. 마지막 커밋은 `45d2e8b`이며 Phase 6 변경은 미커밋이다. 시험 기록은 `runs/phase-6-tests/20261214T121024Z-49eb1d/summary.csv`에 있다.
+- 결정: `wait()`는 일시정지·종료·타임아웃에서 현재 상태를 반환한다. `on_tick`의 일시정지와 사용자 중단 요청은 tick 경계에 적용한다. 실행 스레드를 기다려야 하는 reset·close는 tick 외부에서 호출한다. 시작 전 물리 실행을 중단하면 실행 생성 시점의 관절 상태와 시간을 사용한다.
+- 다음: 커밋 승인 후 실행 C Phase 7(T037부터).

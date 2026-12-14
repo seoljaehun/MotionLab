@@ -42,6 +42,7 @@ from .contracts import (
     SceneDefinition,
     SimulationSnapshot,
     SimulationStatus,
+    StopReason,
     TimetableRule,
     Verdict,
     _to_enum,
@@ -179,9 +180,17 @@ class Simulation:
 
     def reset(self) -> None:
         """장면 초기 상태로 되돌린다(data-model §SimulationSnapshot의 reset 결과)."""
-        with self._lock:
-            self._require_paused("reset")
-            self._reset_locked()
+        while True:
+            with self._lock:
+                self._require_paused("reset")
+                execution = self._execution
+            if execution is not None:
+                execution._terminate(StopReason.RESET)
+            with self._lock:
+                self._require_paused("reset")
+                if self._execution is execution:
+                    self._reset_locked()
+                    return
 
     def switch_scene(self, scene: SceneDefinition) -> None:
         """다른 장면으로 바꾸고 그 장면의 초기 상태로 reset한다(core-api). ``PAUSED``에서만."""
@@ -195,13 +204,18 @@ class Simulation:
     def close(self) -> None:
         """실행 스레드를 멈추고 MuJoCo 모델·데이터 참조를 놓는다. 여러 번 불러도 된다(spec SC-009)."""
         while True:
-            if self._status is SimulationStatus.CLOSED:
-                return
+            with self._lock:
+                if self._status is SimulationStatus.CLOSED:
+                    return
+                execution = self._execution
+            if execution is not None:
+                execution._terminate(StopReason.CLOSED)
             self._stop_thread()
             with self._lock:
                 if self._status is SimulationStatus.CLOSED:
                     return
-                if self._thread is None:  # 기다리는 사이 다른 스레드가 run()을 시작하지 않았으면 닫는다
+                # 스레드를 기다리는 동안 다른 실행이 시작됐으면 그 실행도 정리한다.
+                if self._thread is None and self._execution is execution:
                     self._status = SimulationStatus.CLOSED
                     self._release_locked()
                     return
@@ -296,7 +310,16 @@ class Simulation:
                 if physics is None:
                     tolerances = load_tolerances()
                     physics = PhysicsSettings(tolerances.replay_settle_s, tolerances.replay_final_reach_tolerance_rad)
-            execution = PathExecution(self, path, mode, timetable, physics=physics, on_tick=on_tick)
+            execution = PathExecution(
+                self,
+                path,
+                mode,
+                timetable,
+                initial_positions=self._data.qpos[self._qpos_adr],
+                initial_time_s=float(self._data.time),
+                physics=physics,
+                on_tick=on_tick,
+            )
             self._execution = execution
             return execution
 
