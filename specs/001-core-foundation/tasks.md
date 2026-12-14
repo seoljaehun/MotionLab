@@ -251,3 +251,7 @@ Task: "T035 Write pair-policy tests in tests/integration/test_collision_policy.p
 1. US1(MVP) → US2(기구학) → US3(장면) → US4(충돌 정책, 2단계 계약) → US5(동역학) → US6(기록) → Polish
 2. 각 이야기 끝에서 그때까지의 모든 시험을 다시 실행한다
 3. 작업 묶음(Phase)마다 체크포인트를 `progress.md`에 남긴다
+
+## Phase 10: Convergence
+
+- [ ] T063 Update `specs/001-core-foundation/contracts/core-api.md §실행과 기록` to the implemented and tested run API: `load_run_config` lives in `motionlab_core.config`; `execute_run(config, *, on_step=None) -> RunResult(run_id, run_dir, status, error_code)` in `motionlab_core.recording` is the run entry point; `RunRecorder(config)` exposes `open`·`log`·`timeseries_row`·`close`·`write_summary` (no `simulation` argument, no context manager, no `sample()`), with `summary.csv` written by `execute_run` after the other files close — or, if the documented signature is preferred, change the code and tests to match it instead per FR-026, FR-029, plan: C12 RunRecorder (contradicts)
