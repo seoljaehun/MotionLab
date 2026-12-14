@@ -1,1 +1,19 @@
-"""MotionLab Core: UR5e 원본 모델 기반 시뮬레이션·기구학·동역학·충돌 판정."""
+"""MotionLab Core: UR5e 원본 모델 기반 시뮬레이션·기구학·동역학·충돌 판정.
+
+공개 API는 specs/001-core-foundation/contracts/core-api.md가 정본이다. 여기에 없는 이름은 내부용이다.
+"""
+
+from . import contracts as _contracts
+from .contracts import *  # noqa: F403 - 데이터 타입은 contracts.__all__ 그대로 공개
+from .errors import CoreError, ErrorCode
+from .scene import Scene, load_scene
+from .simulation import Simulation
+
+__all__ = [
+    "CoreError",
+    "ErrorCode",
+    "Scene",
+    "Simulation",
+    "load_scene",
+]
+__all__ += _contracts.__all__

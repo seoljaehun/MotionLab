@@ -74,3 +74,11 @@
 - 결정: 시간은 `N × timestep` 곱이 아니라 timestep 누적값과 정확히 비교(MuJoCo `time += timestep`; 1234 step에서 곱셈값과 다름 확인). reset의 구동 입력·외력 초기화는 공개 API가 US5(T045·T047)에서 생기므로 그 전까지 `Simulation._data`로 확인(T021은 `_data` 이름 유지). reset 직후 physics_state가 새 Simulation과 정확히 같아야 함(warmstart 포함 → reset에 `mj_resetData` 사용 필요). `step(n≤0)`은 `INVALID_INPUT`, RUNNING 중 `run()`도 `INVALID_STATE`.
 - 결정: T022 `load_scene` export와 시험 fixture가 `load_scene`·`SceneId`를 필요로 하므로 T020에서 최소 `load_scene`(최상위 키·기본 타입)과 정규화 `SceneId`를 먼저 구현하고, 장애물 schema 전체 검증은 T029에서 보강.
 - 다음: T019(model.py)부터 구현. 합성 시제(add_geom은 base의 childclass `ur5e`를 물려받아 contype=conaffinity=1, add_exclude 후 Home 접촉 0개)는 scratch로 확인함.
+
+## 2026-12-14 15:09 · Claude Code · 실행 C T019–T022 멈춤 (Phase 3 끝)
+- 상태: `model.py`·`scene.py`·`simulation.py`·`__init__.py` 작성, T019–T022 체크. 전체 `pytest` 256 passed(US1 46 추가), lifecycle 5회 반복 통과, quickstart §5 첫 줄 `default@sha256:39cde05b94d9 0.0`, 종료 후 남은 스레드 없음. 미커밋(마지막 커밋 `71b9202`).
+- 결정: T016 시험의 경로 버그 수정 — `menagerie_dir` fixture는 `third_party/menagerie`라 `universal_robots_ur5e/`를 붙임. 베이스 원통 geom은 `contype`·`conaffinity` = 1을 명시(childclass 상속에 기대지 않음).
+- 결정: `load_scene`·`compose_scene`은 장애물이 있으면 `INVALID_SCENE`("not supported yet")로 거절 — T029(schema)·T030(합성)에서 교체. `SceneId` 정규화는 장애물 포함 형식까지 이미 구현. `Scene`의 충돌 형상 목록(범주)은 T030.
+- 결정: `pause()`는 lock 밖에서 스레드 join(스레드가 step마다 lock을 잡음). `realtime_factor`는 유한한 양수만(`INVALID_INPUT`), 벽시계 대비 `Event.wait`로 맞춤. `restore`는 길이 불일치 `DIMENSION_MISMATCH`, 비유한값 `NON_FINITE`, `mj_setState` 뒤 `mj_forward`(재현 시험 통과로 warmstart 영향 없음 확인).
+- 대기: `close()` 뒤 호출 동작은 여전히 미정 — 현재 `close()`는 실행 스레드만 멈추고(여러 번 호출 가능) 이후 호출을 막지 않음. SC-009 자원 해제 확인(T058) 때 정할 것을 추천.
+- 다음: Phase 3 체크포인트 충족. 커밋 후 Phase 4(US2, T023~).

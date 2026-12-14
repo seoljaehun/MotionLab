@@ -69,10 +69,10 @@ description: "Task list for core-foundation implementation"
 
 ### Implementation for User Story 1
 
-- [ ] T019 [US1] Implement original model loading via `MjSpec` from `third_party/menagerie/universal_robots_ur5e/scene.xml`, `ModelId` from `MENAGERIE_COMMIT` + sha256 of `ur5e.xml`, joint/actuator/Home/TCP info read from the model in `core/motionlab_core/model.py`
-- [ ] T020 [US1] Implement default scene composition: add `BASE_PROXY` cylinder to body `base`, add `base`–`shoulder_link` contact exclusion, resolve initial joint state (scene value or Home) in `core/motionlab_core/scene.py`
-- [ ] T021 [US1] Implement `Simulation` lifecycle (`PAUSED`/`RUNNING`, lock-protected background run thread with optional `realtime_factor`, `step`, `run`, `pause`, `reset`, `close`, context manager) and state API (`time`, `joint_state`, `set_joint_state`, `snapshot` via full integration state, `restore`) in `core/motionlab_core/simulation.py`
-- [ ] T022 [US1] Export public API (`Simulation`, `load_scene`, data types, `CoreError`) in `core/motionlab_core/__init__.py`
+- [x] T019 [US1] Implement original model loading via `MjSpec` from `third_party/menagerie/universal_robots_ur5e/scene.xml`, `ModelId` from `MENAGERIE_COMMIT` + sha256 of `ur5e.xml`, joint/actuator/Home/TCP info read from the model in `core/motionlab_core/model.py`
+- [x] T020 [US1] Implement default scene composition: add `BASE_PROXY` cylinder to body `base`, add `base`–`shoulder_link` contact exclusion, resolve initial joint state (scene value or Home) in `core/motionlab_core/scene.py`
+- [x] T021 [US1] Implement `Simulation` lifecycle (`PAUSED`/`RUNNING`, lock-protected background run thread with optional `realtime_factor`, `step`, `run`, `pause`, `reset`, `close`, context manager) and state API (`time`, `joint_state`, `set_joint_state`, `snapshot` via full integration state, `restore`) in `core/motionlab_core/simulation.py`
+- [x] T022 [US1] Export public API (`Simulation`, `load_scene`, data types, `CoreError`) in `core/motionlab_core/__init__.py`
 
 **Checkpoint**: US1 tests pass; quickstart §5 prints scene ID and `0.0`
 

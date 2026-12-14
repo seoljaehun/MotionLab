@@ -58,8 +58,9 @@ def direct_model() -> mujoco.MjModel:
 
 
 def test_original_paths_point_to_menagerie(menagerie_dir):
-    assert ORIGINAL_SCENE_XML == menagerie_dir / "scene.xml"
-    assert ORIGINAL_ROBOT_XML == menagerie_dir / "ur5e.xml"
+    robot_dir = menagerie_dir / "universal_robots_ur5e"
+    assert ORIGINAL_SCENE_XML == robot_dir / "scene.xml"
+    assert ORIGINAL_ROBOT_XML == robot_dir / "ur5e.xml"
 
 
 def test_six_joints_in_order_with_ranges(info, direct_model):
@@ -114,7 +115,7 @@ def test_model_id_format_and_content(info, menagerie_dir):
     model_id = compute_model_id()
     assert isinstance(model_id, ModelId)
     assert re.fullmatch(r"menagerie/universal_robots_ur5e@[0-9a-f]{40}\+sha256:[0-9a-f]{12}", str(model_id))
-    digest = hashlib.sha256((menagerie_dir / "ur5e.xml").read_bytes()).hexdigest()[:12]
+    digest = hashlib.sha256((menagerie_dir / "universal_robots_ur5e" / "ur5e.xml").read_bytes()).hexdigest()[:12]
     assert str(model_id) == f"menagerie/universal_robots_ur5e@{MENAGERIE_COMMIT}+sha256:{digest}"
     assert info.model_id == model_id
 
