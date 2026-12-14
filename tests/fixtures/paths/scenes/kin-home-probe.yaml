@@ -1,0 +1,9 @@
+# US2(T025): Home 자세의 TCP 위치에 반지름 0.03 m 구를 둔다 → 첫 waypoint(Home)가 무효(README §기구학 fixture)
+name: kin-home-probe
+base_proxy: pose_base_proxy
+obstacles:
+  - name: probe
+    shape: sphere
+    position: [-0.134, 0.492, 0.488]
+    orientation: [1.0, 0.0, 0.0, 0.0]
+    size: [0.03]

@@ -12,6 +12,9 @@
 - 물리 접촉(``contacts``)은 기하 판정(``collision``)과 별개 결과다(spec FR-022).
 - ``close()``는 실행 스레드를 멈추고 MuJoCo 모델·데이터와 그것을 쥔 진단 객체 참조를 놓는다(spec SC-009). 그 뒤
   상태는 ``CLOSED``이고, ``status``와 ``close()`` 말고는 모두 INVALID_STATE다.
+- 경로 실행(002 contracts/replay-api.md): ``new_execution``은 ``PAUSED``이고 진행 중(READY·RUNNING·PAUSED) 실행이 없을 때만
+  만든다. 진행 중 실행이 있으면 상태 변경 API(``set_joint_state``, ``restore``, ``switch_scene``, ``step``, ``run``)는 INVALID_STATE다.
+  실행기는 ``_executor_*`` 내부 메서드로 상태를 바꾼다(시뮬레이션 상태는 ``PAUSED`` 그대로, research R10).
 """
 
 from __future__ import annotations
@@ -19,6 +22,7 @@ from __future__ import annotations
 import math
 import threading
 import time as _wallclock
+from collections.abc import Callable
 from typing import Any
 
 import mujoco
@@ -31,14 +35,21 @@ from .contracts import (
     ActuatorTargets,
     Contact,
     ExternalForce,
+    JointPath,
     JointState,
+    PhysicsSettings,
+    ReplayMode,
     SceneDefinition,
     SimulationSnapshot,
     SimulationStatus,
+    TimetableRule,
+    _to_enum,
 )
 from .dynamics import Dynamics
 from .errors import CoreError, ErrorCode
 from .kinematics import Kinematics
+from .paths import build_timetable, validate_path
+from .replay import PathExecution
 from .scene import ComposedScene, Scene, compose_scene
 from .validation import check_finite, check_ids, check_joint_positions, check_range, check_vector
 
@@ -68,6 +79,7 @@ class Simulation:
         self._stop = threading.Event()
         self._thread: threading.Thread | None = None
         self._status = SimulationStatus.PAUSED
+        self._execution: PathExecution | None = None
         with self._lock:
             self._install_locked(composed)
 
@@ -116,6 +128,7 @@ class Simulation:
             raise CoreError(ErrorCode.INVALID_INPUT, f"n must be an integer ≥ 1, got {n!r}", field="n")
         with self._lock:
             self._require_paused("step")
+            self._require_no_execution("step")
             for _ in range(int(n)):
                 mujoco.mj_step(self._model, self._data)
 
@@ -132,6 +145,7 @@ class Simulation:
                 )
         with self._lock:
             self._require_paused("run")
+            self._require_no_execution("run")
             self._stop.clear()
             self._status = SimulationStatus.RUNNING
             self._thread = threading.Thread(
@@ -169,6 +183,7 @@ class Simulation:
         _require_definition(scene)
         with self._lock:
             self._require_paused("switch_scene")
+            self._require_no_execution("switch_scene")
             composed = compose_scene(scene)  # 실패하면 아무것도 바꾸지 않는다
             self._install_locked(composed)
 
@@ -222,6 +237,7 @@ class Simulation:
             raise CoreError(ErrorCode.INVALID_INPUT, f"expected JointState, got {type(state).__name__}")
         with self._lock:
             self._require_paused("set_joint_state")
+            self._require_no_execution("set_joint_state")
             check_ids(
                 state.model_id,
                 state.scene_id,
@@ -236,6 +252,46 @@ class Simulation:
             self._data.qpos[self._qpos_adr] = q
             self._data.qvel[self._dof_adr] = qd
             mujoco.mj_forward(self._model, self._data)
+
+    # ------------------------------------------------------------------
+    # 경로 실행 (002 contracts/replay-api.md)
+    # ------------------------------------------------------------------
+
+    def new_execution(
+        self,
+        path: JointPath,
+        mode: ReplayMode,
+        *,
+        timetable_rule: TimetableRule | None = None,
+        physics: PhysicsSettings | None = None,
+        on_tick: Callable[[int], None] | None = None,
+    ) -> PathExecution:
+        """경로 실행을 만든다(``READY``). 경로 검증과 시간표 생성은 여기서 한다(실행 전에 오류).
+
+        ``PAUSED``이고 진행 중 실행이 없을 때만 허용한다(아니면 INVALID_STATE, spec FR-025). 장면·모델 불일치는
+        MODEL_SCENE_MISMATCH, 관절 한계 밖은 OUT_OF_RANGE, 시간 정보와 규칙이 모두 없으면 INVALID_CONFIG다.
+        ``on_tick(k)``는 k번째 tick 직후 호출된다(시험용 주입 지점).
+        """
+        if not isinstance(path, JointPath):
+            raise CoreError(ErrorCode.INVALID_INPUT, f"expected JointPath, got {type(path).__name__}", field="path")
+        mode = _to_enum(ReplayMode, mode, "mode")
+        if physics is not None and not isinstance(physics, PhysicsSettings):
+            raise CoreError(ErrorCode.INVALID_CONFIG, f"expected PhysicsSettings, got {type(physics).__name__}", field="physics")
+        if on_tick is not None and not callable(on_tick):
+            raise CoreError(ErrorCode.INVALID_INPUT, "on_tick must be callable", field="on_tick")
+        with self._lock:
+            self._require_paused("new_execution")
+            self._require_no_execution("new_execution")
+            validate_path(path, self._scene)
+            timetable = build_timetable(path, timetable_rule)
+            execution = PathExecution(self, path, mode, timetable, on_tick=on_tick)
+            self._execution = execution
+            return execution
+
+    def active_execution(self) -> PathExecution | None:
+        """진행 중(READY·RUNNING·PAUSED) 실행. 없으면 None."""
+        execution = self._execution
+        return execution if execution is not None and execution._active else None
 
     # ------------------------------------------------------------------
     # 구동과 외력
@@ -328,6 +384,7 @@ class Simulation:
             raise CoreError(ErrorCode.INVALID_INPUT, f"expected SimulationSnapshot, got {type(snap).__name__}")
         with self._lock:
             self._require_paused("restore")
+            self._require_no_execution("restore")
             check_ids(
                 snap.model_id,
                 snap.scene_id,
@@ -389,6 +446,26 @@ class Simulation:
     def _require_paused(self, action: str) -> None:
         if self._status is not SimulationStatus.PAUSED:
             raise CoreError(ErrorCode.INVALID_STATE, f"{action}() is not allowed while {self._status.value}")
+
+    def _require_no_execution(self, action: str) -> None:
+        execution = self._execution
+        if execution is not None and execution._active:
+            raise CoreError(
+                ErrorCode.INVALID_STATE, f"{action}() is not allowed while a path execution is {execution.status.value}"
+            )
+
+    def _executor_apply(self, positions: np.ndarray, *, actuator_targets: np.ndarray | None = None) -> None:
+        """실행기 전용: 관절 위치를 속도 0으로 적용하고(시간 불변) 필요하면 액추에이터 목표도 둔다.
+
+        경로는 ``new_execution``에서 관절 한계를 검증했으므로 다시 검사하지 않는다.
+        """
+        with self._lock:
+            self._require_paused("path execution")
+            self._data.qpos[self._qpos_adr] = positions
+            self._data.qvel[self._dof_adr] = 0.0
+            if actuator_targets is not None:
+                self._data.ctrl[:JOINT_COUNT] = actuator_targets
+            mujoco.mj_forward(self._model, self._data)
 
     def _install_locked(self, composed: ComposedScene) -> None:
         """합성한 장면으로 모델·데이터·기구학을 바꾸고 reset한다. 실행 스레드가 없을 때 lock 안에서 부른다.

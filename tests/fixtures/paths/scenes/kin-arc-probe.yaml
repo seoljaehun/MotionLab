@@ -1,0 +1,10 @@
+# US2(T025): shoulder_pan을 Home에서 +1.8 rad 돌렸을 때의 TCP 위치에 반지름 0.03 m 구를 둔다(README §기구학 fixture).
+# 위치 = Rz(1.8) · p_tcp(Home), p_tcp(Home) = (-0.13400, 0.49200, 0.48800) m
+name: kin-arc-probe
+base_proxy: pose_base_proxy
+obstacles:
+  - name: probe
+    shape: sphere
+    position: [-0.4487, -0.2423, 0.488]
+    orientation: [1.0, 0.0, 0.0, 0.0]
+    size: [0.03]

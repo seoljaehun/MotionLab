@@ -88,14 +88,14 @@ description: "Task list for benchmark-path-execution"
 
 ### Tests for User Story 2
 
-- [ ] T025 [P] [US2] `tests/fixtures/paths/`에 기구학 fixture 장면·경로를 더한다: 기본 장면에서 shoulder_pan만 도는 경로(장애물 없음, 해석적으로 유효), shoulder_pan을 돌 때 TCP가 지나는 원호 위에 상자를 둔 장면과 같은 경로(해석적으로 둘째 구간 안에서 무효), waypoint 3개짜리 경로(공유 끝점 확인용), 첫 waypoint가 상자와 겹치는 장면과 경로(해석적으로 첫 표본 무효)
-- [ ] T026 [P] [US2] `tests/integration/test_replay_kinematic.py`: (1) 표본 수가 구간마다 `n = max(1, ceil(max_j|Δq_j| / max_joint_step))`, 공유 끝점 1회로 전체 `Σ n_i + 1`인지(research R8), (2) 각 표본 `path_time_s = t_i + s·Δt_i`, (3) 적용 관절 상태가 보간식과 같고 TCP가 1단계 `Kinematics.tcp_pose`와 같은지, (4) 유효 경로 `verdict = VALID`·적용 정책·표본 정책 기록, (5) 관통 경로 `verdict = INVALID`·`first_invalid`의 구간이 상자가 있는 구간·무효 표본을 끝까지 모두 기록(첫 무효 뒤 표본도 검사됨), (6) 구간 표본 수가 `max_samples`를 넘으면 `INCOMPLETE`(`SAMPLE_LIMIT_EXCEEDED`)이고 유효로 보고되지 않음, (7) 재생 전후 시뮬레이션 시간 불변(spec FR-013), (8) 첫 waypoint가 무효인 경로는 `new_execution`이 거절하지 않고 첫 표본(`index = 0`)에서 `INVALID`를 보고(spec Edge Cases). 이 시험은 Benchmark 자산을 쓰지 않는다(spec FR-031, SC-013)
-- [ ] T027 [P] [US2] `tests/integration/test_replay_benchmark_collision.py`: `benchmark/e01_v6/paths/`의 `purpose: expected_collision` 경로를 기구학적 재생하면 모두 `INVALID`이고 첫 무효 표본의 형상쌍 범주가 원본 기대 범주 중 하나인지 확인한다(기대값은 원본 `collision.pairs[].category`, spec SC-005)
+- [x] T025 [P] [US2] `tests/fixtures/paths/`에 기구학 fixture 장면·경로를 더한다: 기본 장면에서 shoulder_pan만 도는 경로(장애물 없음, 해석적으로 유효), shoulder_pan을 돌 때 TCP가 지나는 원호 위에 상자를 둔 장면과 같은 경로(해석적으로 둘째 구간 안에서 무효), waypoint 3개짜리 경로(공유 끝점 확인용), 첫 waypoint가 상자와 겹치는 장면과 경로(해석적으로 첫 표본 무효)
+- [x] T026 [P] [US2] `tests/integration/test_replay_kinematic.py`: (1) 표본 수가 구간마다 `n = max(1, ceil(max_j|Δq_j| / max_joint_step))`, 공유 끝점 1회로 전체 `Σ n_i + 1`인지(research R8), (2) 각 표본 `path_time_s = t_i + s·Δt_i`, (3) 적용 관절 상태가 보간식과 같고 TCP가 1단계 `Kinematics.tcp_pose`와 같은지, (4) 유효 경로 `verdict = VALID`·적용 정책·표본 정책 기록, (5) 관통 경로 `verdict = INVALID`·`first_invalid`의 구간이 상자가 있는 구간·무효 표본을 끝까지 모두 기록(첫 무효 뒤 표본도 검사됨), (6) 구간 표본 수가 `max_samples`를 넘으면 `INCOMPLETE`(`SAMPLE_LIMIT_EXCEEDED`)이고 유효로 보고되지 않음, (7) 재생 전후 시뮬레이션 시간 불변(spec FR-013), (8) 첫 waypoint가 무효인 경로는 `new_execution`이 거절하지 않고 첫 표본(`index = 0`)에서 `INVALID`를 보고(spec Edge Cases). 이 시험은 Benchmark 자산을 쓰지 않는다(spec FR-031, SC-013)
+- [x] T027 [P] [US2] `tests/integration/test_replay_benchmark_collision.py`: `benchmark/e01_v6/paths/`의 `purpose: expected_collision` 경로를 기구학적 재생하면 모두 `INVALID`이고 첫 무효 표본의 형상쌍 범주가 원본 기대 범주 중 하나인지 확인한다(기대값은 원본 `collision.pairs[].category`, spec SC-005)
 
 ### Implementation for User Story 2
 
-- [ ] T028 [US2] `core/motionlab_core/replay.py`: `PathExecution` 뼈대(상태, tick 카운트, `advance(n)`, `result()`)와 기구학 tick — 시작 시 첫 waypoint를 속도 0으로 적용, 구간별 표본(1단계 `collision-policy/1` 표본 규칙, 공유 끝점 1회), 표본마다 `set_joint_state`·`tcp_pose`·`check_state`, 판정 합치기(표본 → 구간 → 경로), 첫 무효·무효 목록. `STOPPED`면 판정 `INCOMPLETE`
-- [ ] T029 [US2] `core/motionlab_core/simulation.py`: `new_execution(path, mode, *, timetable_rule, physics, on_tick)`과 `active_execution()`을 더한다. `PAUSED`이고 진행 중 실행이 없을 때만 허용(아니면 `INVALID_STATE`), 경로 검증·시간표 생성을 여기서 한다. 진행 중 실행이 있으면 상태 변경 API(`set_joint_state`, `restore`, `switch_scene`, `step`, `run`)를 `INVALID_STATE`로 막는다(실행기 내부 호출은 허용). T026·T027 통과
+- [x] T028 [US2] `core/motionlab_core/replay.py`: `PathExecution` 뼈대(상태, tick 카운트, `advance(n)`, `result()`)와 기구학 tick — 시작 시 첫 waypoint를 속도 0으로 적용, 구간별 표본(1단계 `collision-policy/1` 표본 규칙, 공유 끝점 1회), 표본마다 `set_joint_state`·`tcp_pose`·`check_state`, 판정 합치기(표본 → 구간 → 경로), 첫 무효·무효 목록. `STOPPED`면 판정 `INCOMPLETE`
+- [x] T029 [US2] `core/motionlab_core/simulation.py`: `new_execution(path, mode, *, timetable_rule, physics, on_tick)`과 `active_execution()`을 더한다. `PAUSED`이고 진행 중 실행이 없을 때만 허용(아니면 `INVALID_STATE`), 경로 검증·시간표 생성을 여기서 한다. 진행 중 실행이 있으면 상태 변경 API(`set_joint_state`, `restore`, `switch_scene`, `step`, `run`)를 `INVALID_STATE`로 막는다(실행기 내부 호출은 허용). T026·T027 통과
 
 **Checkpoint**: 기구학적 재생이 독립적으로 동작함
 

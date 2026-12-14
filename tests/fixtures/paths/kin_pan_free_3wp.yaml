@@ -1,0 +1,10 @@
+# US2(T025) 정상: 장애물 없는 기본 장면, Home → shoulder_pan +1.2 → +2.4 rad. waypoint 3개(공유 끝점 확인용), 시간 없음
+path_id: kin-pan-free-3wp
+scene: ../../../configs/scenes/default.yaml
+scene_id: default@sha256:39cde05b94d9
+purpose: test
+waypoints:
+  - [-1.5708, -1.5708, 1.5708, -1.5708, -1.5708, 0.0]
+  - [-0.3708, -1.5708, 1.5708, -1.5708, -1.5708, 0.0]
+  - [0.8292, -1.5708, 1.5708, -1.5708, -1.5708, 0.0]
+provenance: {kind: test_fixture, author: tests, created_on: 2026-12-14, basis: analytic}

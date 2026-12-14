@@ -11,6 +11,7 @@ from .dynamics import Dynamics
 from .errors import CoreError, ErrorCode
 from .kinematics import Kinematics
 from .paths import build_timetable, load_path, reference_at, validate_path
+from .replay import PathExecution
 from .scene import Scene, load_scene
 from .simulation import Simulation
 
@@ -20,6 +21,7 @@ __all__ = [
     "Dynamics",
     "ErrorCode",
     "Kinematics",
+    "PathExecution",
     "Scene",
     "Simulation",
     "build_timetable",

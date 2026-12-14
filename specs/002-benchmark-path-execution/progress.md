@@ -61,3 +61,9 @@
 - 결정: `revalidation.csv`에 `source_dataset`·`source_sha256` 열을 더했다(spec SC-002, contracts·data-model 반영). 비교 사유 코드 5개를 추가했다(`ENDPOINT_INPUT_REJECTED`, `DIRECT_NOT_INVALID`, `CATEGORY_DIFFERS`, `EXPECTED_INPUT_ERROR_DIFFERS`, `ENDPOINT_VALID_UNDER_CORE`). `cases.yaml`은 결정적 출력을 위해 판독 시각(`read_at_utc`)을 쓰지 않는다. 대신 실행 시각은 재검증 기록 `<RunId>/summary.csv`에 남긴다. 원본 SHA 전후 비교는 변환 때 `cases.yaml`의 `source_integrity`에 기록하고, 재검증 보고서는 이를 옮겨 적은 뒤 다시 확인한다. 금지 키가 검출되면 사례 단위가 아니라 전체 오류로 처리한다. 로봇 형상은 원본과 Core를 완전 일치로 비교했고 모두 같았다. INVALID-START/GOAL의 bounds·collision 구분은 `case_id` 접미사로 한다.
 - 대기: T023 불일치 8건 보고(DEV 끝점 5건 `ENDPOINT_INVALID_UNDER_CORE_MARGIN`, NEAR-CONTACT 3건 `POLICY_THRESHOLD_DIFFERS`). Core 기준은 바꾸지 않았고 다음 작업을 막지 않는다. 정상 재생 후보는 FREE 4건뿐이다. R5대로 OBS 장면에는 수작업 경로가 필요하다(Phase 8).
 - 다음: 커밋 승인 → 실행 C Phase 4(US2, T025부터).
+
+## 2026-12-14 19:56 · Claude Code · 실행 C Phase 4 (US2)
+- 상태: T025–T029를 구현했다. 새 시험 26개를 포함해 전체 877개가 통과했다. 미커밋(마지막 커밋 `0aa2d76`).
+- 결정: 길이 0인 구간은 001 `collision-policy/1` §길이 0대로 `n = 0`(표본 1개)로 둔다. 그래서 시간 있는 경로의 정지 구간은 앞 표본을 공유하고 새 표본이 없다. `s = 1` 표본은 보간식 대신 waypoint 값을 그대로 쓴다(`reference_at`과 같은 규칙, 부동소수 오차로 공유 끝점이 waypoint와 달라지지 않게). 공유 표본은 두 구간 판정에 모두 들어가고 표본 기록의 `segment`는 앞 구간(`s = 1`)이다. 앞 구간이 표본 한도로 건너뛰어지면 다음 구간의 시작 표본을 따로 검사한다.
+- 결정: `new_execution`은 `timetable_rule`이 없으면 기본값을 넣지 않고 계약대로 `INVALID_CONFIG`를 낸다. PHYSICS는 Phase 5(T032)까지 `NotImplementedError`다. 예외가 난 tick은 실행을 `STOPPED(ERROR)`로 끝낸 뒤 예외를 다시 올린다(실행이 남아 시뮬레이션을 막지 않게, T035 범위의 일부를 미리 넣음). `start/pause/resume/stop/wait`와 `reset()`·`close()`의 실행 종료 처리는 Phase 6(T035·T036)에 남겼다.
+- 다음: 커밋 승인 → 실행 C Phase 5(US3, T030부터).
