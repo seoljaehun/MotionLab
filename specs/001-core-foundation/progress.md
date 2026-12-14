@@ -195,3 +195,8 @@
 - F1: `contracts/core-api.md §실행과 기록`의 `RunRecorder(config, simulation)` 컨텍스트 매니저와 `sample()` 계약이 실제 API와 어긋난다. 실제 API는 `RunRecorder(config)`의 `open`·`log`·`timeseries_row`·`close`·`write_summary`와 `execute_run`·`RunResult`이고, US6 시험이 이 API를 고정한다. `execute_run`·`RunResult`는 계약에 없다.
 - 그 밖에 확인한 것: transforms 함수 17개, Kinematics·Dynamics·CollisionChecker 시그니처, 구간 검사 edge case(길이 0, 무효 끝점, 표본 한도), seed(설정·config.yaml 사본에 기록), FR-002(core에 Home·한계 값을 직접 쓰지 않음). 차이는 없었다.
 - 다음: 실행 C T063. 추천은 계약 문서를 코드에 맞추는 쪽이다.
+
+## 2026-12-14 17:34 · Claude Code · 실행 C T063 멈춤 (Convergence 끝)
+- 상태: `contracts/core-api.md §실행과 기록`을 실제 API에 맞췄다. 반영한 것은 `motionlab_core.config.load_run_config`, `motionlab_core.recording.execute_run`·`RunResult`, `RunRecorder(config)`의 `open`·`log`·`timeseries_row`·`close`·`write_summary`, 오류·종료 경로와 summary를 마지막에 쓰는 순서다. T063을 체크했다. 코드와 시험은 바꾸지 않았다. 관련 시험(recording·cli·resource_cleanup·run_config)을 다시 실행해 통과했다. 미커밋(마지막 커밋 `232b241`).
+- 결정(사용자 선택): 계약 문서를 코드에 맞춘다. US6 시험이 실제 API를 고정하고 있고, summary를 마지막에 쓰는 순서가 SC-009 확인과 맞기 때문이다.
+- 다음: tasks.md의 task가 모두 체크됐다. 확인을 원하면 converge를 다시 실행한다. 로드맵 진행 상태는 docflow Update로 갱신한다.
