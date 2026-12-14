@@ -102,6 +102,11 @@ class Tolerances:
     determinism: str  # "exact"
     actuator_response: ActuatorResponseTolerance
     contact_consistency_nm: float
+    replay_final_reach_tolerance_rad: float  # specs/002-benchmark-path-execution/research.md R13
+    replay_settle_s: float
+    replay_max_joint_speed_rad_s: float
+    replay_min_segment_s: float
+    replay_min_clearance_m: float
     source: str = ""
 
 
@@ -113,6 +118,7 @@ _TOLERANCE_GROUPS: Mapping[str, tuple[str, ...]] = {
     "gravity_torque": ("nm",),
     "distance": ("m",),
     "contact": ("consistency_nm",),
+    "replay": ("final_reach_tolerance_rad", "settle_s", "max_joint_speed_rad_s", "min_segment_s", "min_clearance_m"),
 }
 _ACTUATOR_KEYS = ("joint", "step_rad", "duration_s", "max_error_ratio")
 

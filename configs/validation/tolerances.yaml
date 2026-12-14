@@ -34,3 +34,13 @@ actuator_response:     # Home에서 목표 계단 입력 후 오차 감소 확�
 contact:
   consistency_nm: 1.0e-6 # |Σ Jᵀf − 물리 제약력| 관절별 절대
   # 법선력 > 0 (엄격 부등호, 정지 평형은 요구하지 않음)
+
+# 경로 실행(재생) 정량 값.
+# 출처: specs/002-benchmark-path-execution/research.md R13 (2026-12-14 사용자 승인으로 확정).
+# 기록 간격 record_every_steps(10)은 실행 설정(configs/replay/*.yaml)에 둔다.
+replay:
+  final_reach_tolerance_rad: 0.03 # 최종 도달 허용차, 관절별 최대 절대값
+  settle_s: 2.0                   # 마지막 waypoint 시간 뒤 마무리 구간
+  max_joint_speed_rad_s: 0.5      # 시간표 규칙 constant_joint_speed 기본 관절 속도
+  min_segment_s: 0.1              # 시간표 규칙 구간 최소 시간
+  min_clearance_m: 0.02           # 정상 경로 승인 후보의 경로 전체 최소 거리

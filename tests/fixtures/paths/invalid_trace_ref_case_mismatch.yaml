@@ -1,0 +1,15 @@
+# INVALID_PATH provenance.trace_ref: # 뒤 사례 ID가 source_case와 다름
+path_id: bad-trace-case
+scene: ../../../configs/scenes/default.yaml
+scene_id: default@sha256:39cde05b94d9
+purpose: expected_collision
+waypoints:
+  - [-1.5708, -1.5708, 1.5708, -1.5708, -1.5708, 0.0]
+  - [-1.2708, -1.5708, 1.5708, -1.5708, -1.5708, 0.0]
+provenance:
+  kind: benchmark_direct
+  source_case: EDGE-HIT-OBS-simple
+  trace_ref: benchmark/e01_v6/revalidation.csv#DEV-OBS-BOX-simple
+  author: tests
+  created_on: 2026-12-14
+  basis: benchmark_expectation

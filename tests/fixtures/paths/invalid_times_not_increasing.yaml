@@ -1,0 +1,11 @@
+# INVALID_TIMING: times[2]가 앞과 같음
+path_id: bad-times-not-increasing
+scene: ../../../configs/scenes/default.yaml
+scene_id: default@sha256:39cde05b94d9
+purpose: test
+waypoints:
+  - [-1.5708, -1.5708, 1.5708, -1.5708, -1.5708, 0.0]
+  - [-1.5708, -1.5708, 1.5708, -1.5708, -1.5708, 0.0]
+  - [-1.3708, -1.5708, 1.5708, -1.5708, -1.5708, 0.0]
+times: [0.0, 1.0, 1.0]
+provenance: {kind: test_fixture, author: tests, created_on: 2026-12-14, basis: analytic}

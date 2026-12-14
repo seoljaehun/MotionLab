@@ -1,0 +1,11 @@
+# 시간 있음: 0–0.5 s 정지(Home 유지), 0.5–1.5 s shoulder_pan +0.2 rad
+path_id: fixture-hold
+scene: ../../../configs/scenes/default.yaml
+scene_id: default@sha256:39cde05b94d9
+purpose: test
+waypoints:
+  - [-1.5708, -1.5708, 1.5708, -1.5708, -1.5708, 0.0]
+  - [-1.5708, -1.5708, 1.5708, -1.5708, -1.5708, 0.0]
+  - [-1.3708, -1.5708, 1.5708, -1.5708, -1.5708, 0.0]
+times: [0.0, 0.5, 1.5]
+provenance: {kind: test_fixture, author: tests, created_on: 2026-12-14, basis: analytic}

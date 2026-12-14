@@ -1,0 +1,11 @@
+# INVALID_TIMING: waypoint 3개에 times 2개
+path_id: bad-times-length
+scene: ../../../configs/scenes/default.yaml
+scene_id: default@sha256:39cde05b94d9
+purpose: test
+waypoints:
+  - [-1.5708, -1.5708, 1.5708, -1.5708, -1.5708, 0.0]
+  - [-1.5708, -1.5708, 1.5708, -1.5708, -1.5708, 0.0]
+  - [-1.3708, -1.5708, 1.5708, -1.5708, -1.5708, 0.0]
+times: [0.0, 1.0]
+provenance: {kind: test_fixture, author: tests, created_on: 2026-12-14, basis: analytic}

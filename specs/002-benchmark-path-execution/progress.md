@@ -44,3 +44,14 @@
 - 상태: T001–T003을 구현했다. 새 시험 3개와 전체 698개가 통과했다. 미커밋(마지막 커밋 `e13b39e`).
 - 결정: git이 빈 폴더를 추적하지 않아 T002의 빈 폴더 6개에 `.gitkeep`을 두었다(실제 파일이 생기면 지워도 된다). T003은 주석·docstring에 걸리지 않도록 문자열 검색 대신 `ast`로 import 문만 검사하고, T001 경로 설정도 확인하도록 `motionlab_benchmark` import 위치 시험을 더했다.
 - 다음: 커밋 승인 → 실행 C Phase 2(T005부터, T004는 완료).
+
+## 2026-12-14 19:14 · Claude Code · 실행 C Phase 2 (Foundational)
+- 상태: T005–T012를 구현했다. 전체 시험 784개가 통과했다(이전 698개 + 새 시험 86개). 미커밋(마지막 커밋 `0e81bdf`).
+- 결정:
+  - T005: `tolerances.yaml`에 `replay:` 절이 생겨 `config.py`의 `load_tolerances`도 이 묶음을 받게 했다(필드 `replay_*`). 기존 값은 바꾸지 않았다.
+  - T007: data-model에 없는 보조 타입을 더했다 — `TimetableSource`, `Acceptance`·`AcceptanceReason`, `SegmentSummary`, `KinematicFirstInvalid`, `TrackingSummary`.
+  - T007: `JointPath`에 `scene_path`(경로 파일 기준으로 푼 장면 절대 경로)를 더했다. replay-config 계약의 "장면은 경로 파일의 scene을 쓴다"를 실행 쪽에서 쓰기 위해서다.
+  - T007: 결과의 중단 정보는 `stop_reason`·`stop_message`·`error_code` 세 필드로 나눴다.
+  - T007: 재생 타입을 `test_field_units.py`의 등록 대상 목록에도 더했다.
+  - T011: `validate_path`의 관절 한계는 원본 모델 한계(`load_robot_model().joint_ranges`, 캐시)에서 읽는다. `reference_at`은 음수·비유한 시간을 `INVALID_INPUT`으로 거절하고, waypoint 시간에서는 waypoint 값을 그대로 돌려준다.
+- 다음: 커밋 승인 → 실행 C Phase 3(US1, T013부터).

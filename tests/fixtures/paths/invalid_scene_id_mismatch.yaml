@@ -1,0 +1,9 @@
+# MODEL_SCENE_MISMATCH scene_id: 장면 파일의 ID와 다른 해시
+path_id: bad-scene
+scene: ../../../configs/scenes/default.yaml
+scene_id: default@sha256:000000000000
+purpose: test
+waypoints:
+  - [-1.5708, -1.5708, 1.5708, -1.5708, -1.5708, 0.0]
+  - [-1.2708, -1.5708, 1.5708, -1.5708, -1.5708, 0.0]
+provenance: {kind: test_fixture, author: tests, created_on: 2026-12-14, basis: analytic}

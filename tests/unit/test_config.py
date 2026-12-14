@@ -89,6 +89,8 @@ def _tolerance_text(configs_dir: Path) -> str:
         ("step_rad: 0.2", "step_rad: 0.0", "actuator_response.step_rad"),
         ("max_error_ratio: 0.5", "max_error_ratio: 1.0", "actuator_response.max_error_ratio"),
         ("  m: 1.0e-6", "  m: 1.0e-6\n  mm: 1.0e-3", "distance.mm"),
+        ("settle_s: 2.0", "settle_s: 0.0", "replay.settle_s"),
+        ("min_clearance_m: 0.02", "min_clearance_m: -0.02", "replay.min_clearance_m"),
     ],
 )
 def test_tolerances_bad_values(tmp_path, configs_dir, old, new, field):
@@ -101,3 +103,13 @@ def test_tolerances_bad_values(tmp_path, configs_dir, old, new, field):
 def test_tolerances_missing_group(tmp_path, configs_dir):
     text = _tolerance_text(configs_dir).replace("gravity_torque:\n  nm: 1.0e-9", "")
     _config_error(load_tolerances, _write(tmp_path, text))
+
+
+def test_replay_tolerances_match_approved_values(configs_dir):
+    """specs/002-benchmark-path-execution/research.md R13(2026-12-14 사용자 승인, 확정) 값과 같다."""
+    tol = load_tolerances(configs_dir / "validation" / "tolerances.yaml")
+    assert tol.replay_final_reach_tolerance_rad == 0.03
+    assert tol.replay_settle_s == 2.0
+    assert tol.replay_max_joint_speed_rad_s == 0.5
+    assert tol.replay_min_segment_s == 0.1
+    assert tol.replay_min_clearance_m == 0.02

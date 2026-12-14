@@ -1,0 +1,10 @@
+# INVALID_PATH: 알 수 없는 최상위 키 speed
+path_id: bad-key
+scene: ../../../configs/scenes/default.yaml
+scene_id: default@sha256:39cde05b94d9
+purpose: test
+speed: 0.5
+waypoints:
+  - [-1.5708, -1.5708, 1.5708, -1.5708, -1.5708, 0.0]
+  - [-1.2708, -1.5708, 1.5708, -1.5708, -1.5708, 0.0]
+provenance: {kind: test_fixture, author: tests, created_on: 2026-12-14, basis: analytic}

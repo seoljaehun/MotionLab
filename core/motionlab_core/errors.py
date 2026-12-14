@@ -1,6 +1,7 @@
 """Core 오류 타입.
 
-오류 code와 뜻은 specs/001-core-foundation/data-model.md §오류가 정본이다.
+오류 code와 뜻은 specs/001-core-foundation/data-model.md §오류와
+specs/002-benchmark-path-execution/data-model.md §오류가 정본이다.
 검사 미완료(INCOMPLETE)는 예외가 아니라 판정 결과이므로 여기에 두지 않는다.
 """
 
@@ -23,6 +24,10 @@ class ErrorCode(str, Enum):
     INVALID_INPUT = "INVALID_INPUT"
     INVALID_STATE = "INVALID_STATE"
     RECORD_WRITE_FAILED = "RECORD_WRITE_FAILED"
+    # specs/002-benchmark-path-execution/data-model.md §오류
+    INVALID_PATH = "INVALID_PATH"
+    INVALID_TIMING = "INVALID_TIMING"
+    INVALID_START_STATE = "INVALID_START_STATE"
 
     def __str__(self) -> str:
         return self.value
