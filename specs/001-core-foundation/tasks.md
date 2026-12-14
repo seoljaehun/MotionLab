@@ -196,8 +196,8 @@ description: "Task list for core-foundation implementation"
 
 **Purpose**: 성공 기준 전체 확인과 기준선 기록
 
-- [ ] T057 [P] Add an error-code coverage test asserting one test case exists and raises the expected distinct code for each input-violation kind in spec SC-008 in `tests/integration/test_error_coverage.py`
-- [ ] T058 [P] Add resource-cleanup test that `Simulation.close()` and context exit stop the run thread (thread not alive) and release model/data references, and that `RunRecorder` exit leaves no open handle to files in the run folder (psutil `open_files()`), for normal, failure, and interrupt paths (spec SC-009) in `tests/integration/test_resource_cleanup.py`
+- [X] T057 [P] Add an error-code coverage test asserting one test case exists and raises the expected distinct code for each input-violation kind in spec SC-008 in `tests/integration/test_error_coverage.py`
+- [X] T058 [P] Add resource-cleanup test that `Simulation.close()` and context exit stop the run thread (thread not alive) and release model/data references, and that `RunRecorder` exit leaves no open handle to files in the run folder (psutil `open_files()`), for normal, failure, and interrupt paths (spec SC-009) in `tests/integration/test_resource_cleanup.py`
 - [ ] T059 Run full suite `pytest` and record results; run quickstart §1–§6 and note any deviation in `specs/001-core-foundation/progress.md`
 - [ ] T060 Record performance baseline with `pytest --motionlab-record-dir baseline/core-foundation` (spec SC-011)
 - [ ] T061 Re-check plan Constitution Check gates against the implemented code and update `specs/001-core-foundation/plan.md` if any gate changed

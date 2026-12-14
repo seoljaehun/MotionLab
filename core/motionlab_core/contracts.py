@@ -254,6 +254,7 @@ class PairCategory(str, Enum):
 class SimulationStatus(str, Enum):
     PAUSED = "PAUSED"
     RUNNING = "RUNNING"
+    CLOSED = "CLOSED"  # close() 뒤. 다시 열 수 없다(data-model §SimulationStatus)
 
 
 class Verdict(str, Enum):

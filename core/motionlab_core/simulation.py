@@ -1,6 +1,6 @@
 """시뮬레이션 수명주기와 상태 (docs/architecture.md C01·C07, research R7, data-model §시뮬레이션 상태).
 
-- 상태는 ``PAUSED``(로드·reset 직후 포함)와 ``RUNNING`` 두 가지다.
+- 상태는 ``PAUSED``(로드·reset 직후 포함), ``RUNNING``, ``CLOSED``다.
 - ``run()``은 백그라운드 스레드에서 step을 반복하고 ``pause()``는 그 스레드를 멈추고 기다린다.
 - MjData를 만지는 모든 변경과 조회는 lock 안에서 하며, 조회 결과는 복사본이다.
 - ``step``·``reset``·관절 상태 적용·snapshot 복원·장면 전환은 ``PAUSED``에서만 허용한다(그 밖은 INVALID_STATE).
@@ -10,6 +10,8 @@
   구동 입력은 원본 ``ctrlrange``, 외력은 로봇 링크 body만 받고 잘라내지 않는다(spec FR-016).
 - 외력은 World 프레임 wrench를 body COM에 건다(MuJoCo ``xfrc_applied``). 같은 body에 다시 적용하면 더해진다.
 - 물리 접촉(``contacts``)은 기하 판정(``collision``)과 별개 결과다(spec FR-022).
+- ``close()``는 실행 스레드를 멈추고 MuJoCo 모델·데이터와 그것을 쥔 진단 객체 참조를 놓는다(spec SC-009). 그 뒤
+  상태는 ``CLOSED``이고, ``status``와 ``close()`` 말고는 모두 INVALID_STATE다.
 """
 
 from __future__ import annotations
@@ -68,6 +70,7 @@ class Simulation:
 
     @property
     def scene(self) -> Scene:
+        self._require_open()
         return self._scene
 
     @property
@@ -76,21 +79,25 @@ class Simulation:
 
     @property
     def timestep(self) -> float:
+        self._require_open()
         return self._info.timestep
 
     @property
     def dynamics(self) -> Dynamics:
         """진단 계산: 질량 행렬·bias·순·역동역학. 시뮬레이션 상태를 바꾸지 않는다(research R8)."""
+        self._require_open()
         return self._dynamics
 
     @property
     def kinematics(self) -> Kinematics:
         """진단 계산: 링크·TCP Pose와 Jacobian. 시뮬레이션 상태를 바꾸지 않는다(research R8)."""
+        self._require_open()
         return self._kinematics
 
     @property
     def collision(self) -> CollisionChecker:
         """충돌·유효 판정. 판정 전용 데이터를 쓰므로 시뮬레이션 상태를 바꾸지 않는다(collision-policy)."""
+        self._require_open()
         return self._collision
 
     # ------------------------------------------------------------------
@@ -130,6 +137,10 @@ class Simulation:
 
     def pause(self) -> None:
         """실행 스레드를 멈추고 끝날 때까지 기다린다. ``PAUSED``에서는 아무 일도 하지 않는다."""
+        self._require_open()
+        self._stop_thread()
+
+    def _stop_thread(self) -> None:
         thread = self._thread
         if thread is None:
             return
@@ -155,8 +166,18 @@ class Simulation:
             self._install_locked(composed)
 
     def close(self) -> None:
-        """실행 스레드를 멈춘다. 여러 번 불러도 된다."""
-        self.pause()
+        """실행 스레드를 멈추고 MuJoCo 모델·데이터 참조를 놓는다. 여러 번 불러도 된다(spec SC-009)."""
+        while True:
+            if self._status is SimulationStatus.CLOSED:
+                return
+            self._stop_thread()
+            with self._lock:
+                if self._status is SimulationStatus.CLOSED:
+                    return
+                if self._thread is None:  # 기다리는 사이 다른 스레드가 run()을 시작하지 않았으면 닫는다
+                    self._status = SimulationStatus.CLOSED
+                    self._release_locked()
+                    return
 
     def __enter__(self) -> Simulation:
         return self
@@ -170,10 +191,12 @@ class Simulation:
 
     def time(self) -> float:
         with self._lock:
+            self._require_open()
             return float(self._data.time)
 
     def joint_state(self) -> JointState:
         with self._lock:
+            self._require_open()
             d = self._data
             return JointState(
                 model_id=self._scene.model_id,
@@ -215,6 +238,7 @@ class Simulation:
             raise CoreError(ErrorCode.INVALID_INPUT, f"expected ActuatorTargets, got {type(targets).__name__}")
         ctrl = check_vector(targets.positions, JOINT_COUNT, name="positions")
         with self._lock:
+            self._require_open()
             lim = self._info.ctrl_ranges
             check_range(ctrl, lim[:, 0], lim[:, 1], name="positions")
             self._data.ctrl[:JOINT_COUNT] = ctrl
@@ -222,6 +246,7 @@ class Simulation:
     def actuator_targets(self) -> ActuatorTargets:
         """목표(참조) 값. 실제 관절 상태는 ``joint_state()``."""
         with self._lock:
+            self._require_open()
             return ActuatorTargets(positions=self._data.ctrl[:JOINT_COUNT])
 
     def apply_external_force(self, force: ExternalForce) -> None:
@@ -230,11 +255,13 @@ class Simulation:
             raise CoreError(ErrorCode.INVALID_INPUT, f"expected ExternalForce, got {type(force).__name__}")
         wrench = check_vector(force.wrench, 6, name="wrench")
         with self._lock:
+            self._require_open()
             body_id = self._robot_body_id(force.body)
             self._data.xfrc_applied[body_id] += wrench
 
     def clear_external_forces(self) -> None:
         with self._lock:
+            self._require_open()
             self._data.xfrc_applied[:] = 0.0
 
     # ------------------------------------------------------------------
@@ -250,8 +277,9 @@ class Simulation:
         """
         out: list[Contact] = []
         force = np.zeros(6)
-        state = np.empty(self._state_size)
         with self._lock:
+            self._require_open()
+            state = np.empty(self._state_size)
             m, d = self._model, self._contact_data
             mujoco.mj_getState(m, self._data, state, _STATE_SPEC)
             mujoco.mj_setState(m, d, state, _STATE_SPEC)
@@ -276,6 +304,7 @@ class Simulation:
 
     def snapshot(self) -> SimulationSnapshot:
         with self._lock:
+            self._require_open()
             state = np.empty(self._state_size)
             mujoco.mj_getState(self._model, self._data, state, _STATE_SPEC)
             return SimulationSnapshot(
@@ -313,11 +342,13 @@ class Simulation:
     def _copy_qpos(self) -> np.ndarray:
         """진단 계산용 현재 qpos 복사본."""
         with self._lock:
+            self._require_open()
             return self._data.qpos.copy()
 
     def _copy_state(self) -> tuple[np.ndarray, np.ndarray]:
         """진단 계산용 현재 ``(qpos, qvel)`` 복사본."""
         with self._lock:
+            self._require_open()
             return self._data.qpos.copy(), self._data.qvel.copy()
 
     def _robot_body_id(self, name: Any) -> int:
@@ -331,6 +362,20 @@ class Simulation:
         if body_id == 0:  # World(장애물·바닥이 붙은 곳)는 로봇 링크가 아니다
             raise CoreError(ErrorCode.INVALID_INPUT, f"{name!r} is not a robot link", field="body")
         return body_id
+
+    def _require_open(self) -> None:
+        if self._status is SimulationStatus.CLOSED:
+            raise CoreError(ErrorCode.INVALID_STATE, "Simulation is closed")
+
+    def _release_locked(self) -> None:
+        """MuJoCo 모델·데이터와 그것을 쥔 객체의 참조를 놓는다. 실행 스레드가 없을 때 lock 안에서 부른다.
+
+        밖에서 얻어 둔 ``kinematics``·``dynamics``·``collision`` 객체가 남아 있으면 그 객체가 모델을 계속 쥔다.
+        """
+        self._model = self._data = self._contact_data = None  # type: ignore[assignment]
+        self._kinematics = self._dynamics = self._collision = None  # type: ignore[assignment]
+        self._info = self._scene = None  # type: ignore[assignment]
+        self._contact_labels, self._contact_categories = (), {}
 
     def _require_paused(self, action: str) -> None:
         if self._status is not SimulationStatus.PAUSED:

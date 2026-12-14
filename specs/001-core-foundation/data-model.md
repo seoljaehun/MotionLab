@@ -90,15 +90,18 @@
 
 ### SimulationStatus
 
-`PAUSED` | `RUNNING`. 불러온 직후와 reset 직후는 `PAUSED`다.
+`PAUSED` | `RUNNING` | `CLOSED`. 불러온 직후와 reset 직후는 `PAUSED`다. `close()`(컨텍스트 종료 포함) 뒤에는
+`CLOSED`이고 다시 열 수 없다. 이때 실행 스레드는 끝나 있고 MuJoCo 모델·데이터 참조는 해제되어 있다(spec SC-009).
 
-| 동작 | `PAUSED`에서 | `RUNNING`에서 |
-| --- | --- | --- |
-| `step(n)` | 허용 | `INVALID_STATE` |
-| `run()` | `RUNNING`으로 | `INVALID_STATE` |
-| `pause()` | 아무 변화 없음 | `PAUSED`로 |
-| `reset()`, 관절 상태 적용, snapshot 복원, 장면 전환 | 허용 | `INVALID_STATE` |
-| 조회, 구동 입력·외력 설정, 진단 계산 | 허용 | 허용 |
+| 동작 | `PAUSED`에서 | `RUNNING`에서 | `CLOSED`에서 |
+| --- | --- | --- | --- |
+| `step(n)` | 허용 | `INVALID_STATE` | `INVALID_STATE` |
+| `run()` | `RUNNING`으로 | `INVALID_STATE` | `INVALID_STATE` |
+| `pause()` | 아무 변화 없음 | `PAUSED`로 | `INVALID_STATE` |
+| `reset()`, 관절 상태 적용, snapshot 복원, 장면 전환 | 허용 | `INVALID_STATE` | `INVALID_STATE` |
+| 조회, 구동 입력·외력 설정, 진단 계산 | 허용 | 허용 | `INVALID_STATE` |
+| `close()` | `CLOSED`로 | 스레드 정지 후 `CLOSED`로 | 아무 변화 없음 |
+| `status` | 허용 | 허용 | 허용 |
 
 ### SimulationSnapshot
 

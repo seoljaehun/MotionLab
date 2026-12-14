@@ -155,3 +155,9 @@
 - 결정: 설정·장면·충돌 정책 오류(`INVALID_CONFIG`·`INVALID_SCENE`)는 폴더 생성 전에 올리고 CLI 2, 그 밖의 `CoreError`·실패·중단은 1. 세션 기록 열은 요약 열 중 세션에 해당하는 항목 + `tests_passed`·`tests_failed`·`tests_errors`(setup·teardown 실패)·`tests_skipped`, 상태는 pytest 종료 코드 OK→completed, INTERRUPTED→interrupted, 나머지 failed(error_code는 ExitCode 이름). 세션 기록 실패는 세션 종료 코드를 1로 바꿈.
 - 결정: example.yaml의 `output_dir`은 저장소 루트 `runs/`(`../../runs`)로 두고 `.gitignore`에 `/runs/`(루트 고정, `configs/runs/`·`tests/fixtures/runs/`는 무시되지 않음) 추가. quickstart §4의 fixture 이름을 실제 이름 `invalid_unknown_key.yaml`로 고침.
 - 다음: Phase 8 체크포인트(전체 user story 통과) 충족. 커밋 후 Phase 9(T057~). 성능 기준선 `baseline/core-foundation/` 기록(quickstart §2)은 Phase 9 task에서 다룸.
+
+## 2026-12-14 16:55 · Claude Code · 실행 C T057–T058 멈춤
+- 상태: `tests/integration/test_error_coverage.py`(T057, 8 passed)와 `tests/integration/test_resource_cleanup.py`(T058, 31 passed)를 작성하고, T058이 요구하는 `Simulation.close()` 자원 해제를 구현했다. T057·T058 체크. 전체 `pytest` 672 passed(633 + 39). T058 시험은 구현 전에 25 failed(예상대로)였다. ruff는 환경에 없어 실행하지 않았다. 미커밋(마지막 커밋 `6aca769`).
+- 결정(사용자 선택, 대기 해소): `close()` 뒤 동작. `SimulationStatus.CLOSED`를 추가했다. `close()`는 실행 스레드를 멈추고 `_model`·`_data`·`_contact_data`·`Kinematics`·`Dynamics`·`CollisionChecker` 참조를 놓으며, 여러 번 불러도 된다. 그 뒤 `status`·`close()`를 뺀 모든 메서드·속성(`pause` 포함)은 `INVALID_STATE`다. 밖에서 얻어 둔 진단 객체도 현재 상태를 읽으려 하면 `INVALID_STATE`다(`_copy_qpos`·`_copy_state` 가드). data-model §SimulationStatus 표와 core-api `close` 줄에 반영했다.
+- 결정(시험): T057은 SC-008 6종마다 대표 사례 하나로 코드가 일치하고 서로 다름을 본다. 세부 경우는 기능별 시험이 맡는다. T058의 Simulation 해제 확인은 객체가 살아 있는 채로 MjModel·MjData weakref가 죽는지 보므로, 기존 `execute_run`의 Simulation 전체 weakref 판정보다 강하다. 기록 파일은 `psutil.open_files()`로 정상·실패·중단 경로와 `RunRecorder` 단독 경로를 본다.
+- 다음: T062(등록부 시험, [P]) → T059(전체 검증·quickstart) → T060(기준선; `baseline/` 커밋 여부 확인 필요) → T061.

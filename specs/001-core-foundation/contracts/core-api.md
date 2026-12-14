@@ -22,7 +22,8 @@ class Simulation:
     def pause(self) -> None
     def reset(self) -> None                              # 장면 초기 상태로 (data-model 참고)
     def switch_scene(self, scene: SceneDefinition) -> None        # PAUSED에서만, 전환 후 reset
-    def close(self) -> None                              # 실행 스레드 정지, 자원 해제. 컨텍스트 매니저 지원
+    def close(self) -> None                              # 실행 스레드 정지, 모델·데이터 참조 해제 → CLOSED. 여러 번 호출 가능,
+                                                         # 컨텍스트 매니저 지원. 그 뒤 status 외 호출은 INVALID_STATE
 
     # 상태
     def time(self) -> float
