@@ -38,8 +38,8 @@ CSV(`samples.csv`, `timeseries.csv`, `contacts.csv`, `revalidation.csv`)
 **Scale/Scope**: 사례 36개, 정상 재생 경로 3개 이상(장면 3개 이상), 기구학적 재생 경로당 표본 수백~수천 개, 물리 기반 실행 경로당
 수천 step(예: 경로 3 s + 마무리 2 s = 2500 step)
 
-**정량 값**: 최종 도달 허용차, 마무리 구간, 기본 관절 속도, 구간 최소 시간, 기록 간격, 정상 경로 최소 여유, 반복 수는 research R13의 **제안 값**이다. 설계를 막지
-않으므로 이 plan에서 멈추지 않으며, 시험 실행 전(늦어도 실행 C 착수 전 확인)에 사용자 승인을 받는다(헌법 III).
+**정량 값**: 최종 도달 허용차, 마무리 구간, 기본 관절 속도, 구간 최소 시간, 기록 간격, 정상 경로 최소 여유, 반복 수는 research R13에 있다.
+설계를 막지 않아 plan에서는 제안으로 두었고, 시험 실행 전인 2026-12-14 사용자 승인으로 확정했다(헌법 III, tasks T004).
 
 ## Constitution Check
 
@@ -47,7 +47,7 @@ CSV(`samples.csv`, `timeseries.csv`, `contacts.csv`, `revalidation.csv`)
 
 | # | 관문 (헌법 §개발 워크플로와 품질 관문) | 설계 전 | 설계 후 | 근거 |
 | --- | --- | --- | --- | --- |
-| 1 | docflow 항목을 경로+ID로 참조하고 `미결정`을 임의로 채우지 않음 (I) | PASS | PASS | 정량 값은 제안 상태로 두고 승인 전 시험하지 않음(R13). 재생 계약은 이 기능에 맡겨진 미결정(`docs/architecture.md §위험과 미결정`) |
+| 1 | docflow 항목을 경로+ID로 참조하고 `미결정`을 임의로 채우지 않음 (I) | PASS | PASS | 정량 값은 제안으로 두었다가 시험 전 사용자 승인으로 확정(R13, 2026-12-14). 재생 계약은 이 기능에 맡겨진 미결정(`docs/architecture.md §위험과 미결정`) |
 | 2 | 원본 Menagerie·Benchmark 자산 수정 없음 (II) | PASS | PASS | 공개 필드 투영·SHA-256 대조(R1), 변환 결과는 `benchmark/e01_v6/`에 별도 저장, 원본 전후 해시 비교(benchmark-trace) |
 | 3 | 독립 기준값, 정상·경계·오류 사례, 시험 전 확정 허용차 (III) | PASS | PASS | 원본 기대 결과·해석적 fixture·사용자 승인(R14). Core 결과를 기대값으로 저장하지 않음(R3). 허용차는 승인 후 시험 |
 | 4 | Core가 GUI·Visualization에 의존하지 않고 headless 시험 가능 (IV) | PASS | PASS | 새 코드는 `core/`(재생)와 `benchmark/`(판독·변환)로 나누고 `benchmark → core` 방향만 허용(R15). 두 모드 별도 경로(R8, R9) |

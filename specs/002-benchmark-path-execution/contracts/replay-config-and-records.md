@@ -22,7 +22,7 @@
 | `timeseries` | bool | 아니오 | `true` | 물리 기반 실행 `timeseries.csv` 기록 여부 |
 | `seed` | 정수 | 아니오 | `0` | 기록용. 난수를 쓰지 않는다 |
 
-## `configs/validation/tolerances.yaml`에 더할 절 (값은 research R13 제안, 승인 후 기록)
+## `configs/validation/tolerances.yaml`에 더할 절 (값은 research R13 확정 값, 2026-12-14 승인)
 
 ```yaml
 replay:

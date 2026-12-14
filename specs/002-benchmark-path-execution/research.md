@@ -209,10 +209,11 @@ plan 작성 중 DEV 20개를 Core로 한 번 판정해 본 결과다. 설계 판
 - **Rationale**: 1단계 기록 방식을 쓰라는 착수 문서와 `docs/requirements.md NFR-002`. 판정(유효·합격)과 실행 상태(완료·중단)를 다른 열로
   두어 "완료됐지만 불합격"을 구분한다.
 
-## R13. 정량 값 (제안 — 시험 전 사용자 승인 필요)
+## R13. 정량 값 (확정 — 2026-12-14 사용자 승인)
 
-`docs/requirements.md §미결정` 정량 수용 기준 중 이 기능 몫이다. 아래 값은 **제안**이며, 실행 C 착수 전 확인에서 승인받은 뒤
-`configs/validation/tolerances.yaml`과 `configs/replay/*.yaml`에 둔다. 1단계 확정 값(001 R14)은 바꾸지 않는다.
+`docs/requirements.md §미결정` 정량 수용 기준 중 이 기능 몫이다. 아래 값은 계획 단계의 제안대로 **2026-12-14 사용자가 승인해 확정**했다
+(수정 없음, tasks T004). 구현에서 `configs/validation/tolerances.yaml`과 `configs/replay/*.yaml`에 둔다(T005). 시험이 실패한 뒤 허용차를
+넓히려면 사용자 승인과 근거 기록이 필요하다(헌법 III). 1단계 확정 값(001 R14)은 바꾸지 않는다.
 
 | 항목 | 제안 값 | 근거 |
 | --- | --- | --- |

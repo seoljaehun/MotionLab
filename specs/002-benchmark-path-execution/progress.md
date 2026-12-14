@@ -33,3 +33,9 @@
 - 결정: CHK003 — research R3에 비교 상태 순서 표(`EXCLUDED` → `INCOMPLETE` → `MISMATCH` → `MATCH`)를 추가하고, R2에 `UNSUPPORTED_SHAPE`, 사유 코드 `CORE_CHECK_INCOMPLETE`를 추가했다. CHK004 — data-model에 사례 종류별 `uses` 표를 추가했다. CHK005 — research R5에 `user_provided` 행을 추가했다(시험 기대값으로 쓰지 않음). CHK016 — research R5에 장애물 배치 비교 기준을 정의했다(`(shape, size, position, orientation)` 정렬 목록, `w ≥ 0` 부호 맞춤, 빈 장면은 한 배치). tasks T015·T016·T047도 맞췄다.
 - 대기: research R13 정량 값 승인(T004).
 - 다음: 커밋 승인 → 실행 C.
+
+## 2026-12-14 18:55 · Claude Code · R13 정량 값 승인 기록
+- 상태: 사용자가 research R13 제안 값을 수정 없이 승인했다. research R13을 확정으로 바꾸고 plan·contracts(replay-api, replay-config-and-records)의 표기를 맞췄으며 tasks T004를 완료로 표시했다. 실행 C는 사용자 지시("아직 실행은 하지마")로 시작하지 않았다. 미커밋(마지막 커밋 `2af2242`).
+- 결정: 확정 값 — 최종 도달 허용차 0.03 rad, 마무리 구간 2.0 s, 기본 관절 속도 0.5 rad/s, 구간 최소 시간 0.1 s, 기록 간격 10 step, 정상 경로 최소 여유 0.02 m, 반복 수 사례당 1회(결정성·일시정지 비교 시험은 2회, 완전 일치).
+- 대기: 없음.
+- 다음: 커밋 승인 → 실행 C(첫 작업 T001부터, `configs/validation/tolerances.yaml` 반영은 T005).

@@ -50,8 +50,8 @@ class Simulation:                                    # 1단계 클래스에 추�
 
 @dataclass(frozen=True)
 class PhysicsSettings:
-    settle_s: float                                  # research R13 (제안 2.0)
-    final_reach_tolerance_rad: float                 # research R13 (제안 0.03)
+    settle_s: float                                  # research R13 (확정 2.0)
+    final_reach_tolerance_rad: float                 # research R13 (확정 0.03)
     record_every_steps: int = 10
 ```
 
