@@ -111,10 +111,10 @@ description: "Task list for core-foundation implementation"
 
 ### Implementation for User Story 3
 
-- [ ] T029 [US3] Implement `load_scene` with schema from `data-model.md` §장면 (`name` `[a-z0-9_-]{1,64}`; `base_proxy` only `pose_base_proxy`; obstacle `shape` ∈ `box`·`cylinder`·`sphere`; size counts box 3 / cylinder 2 / sphere 1, all `> 0`; unit quaternion; unique names; optional `initial_joint_positions` finite and within limits) and canonical `SceneId` in `core/motionlab_core/scene.py`
-- [ ] T030 [US3] Implement obstacle composition (static world geoms with collision enabled) and geom category map (`robot_link`, `base_proxy`, `floor`, `obstacle`) in `core/motionlab_core/scene.py`
-- [ ] T031 [US3] Implement `Simulation.switch_scene` (PAUSED only, rebuild model/data, reset) in `core/motionlab_core/simulation.py`
-- [ ] T032 [P] [US3] Create example scene `configs/scenes/three-obstacles.yaml` per `contracts/scene-schema.md`
+- [x] T029 [US3] Implement `load_scene` with schema from `data-model.md` §장면 (`name` `[a-z0-9_-]{1,64}`; `base_proxy` only `pose_base_proxy`; obstacle `shape` ∈ `box`·`cylinder`·`sphere`; size counts box 3 / cylinder 2 / sphere 1, all `> 0`; unit quaternion; unique names; optional `initial_joint_positions` finite and within limits) and canonical `SceneId` in `core/motionlab_core/scene.py`
+- [x] T030 [US3] Implement obstacle composition (static world geoms with collision enabled) and geom category map (`robot_link`, `base_proxy`, `floor`, `obstacle`) in `core/motionlab_core/scene.py`
+- [x] T031 [US3] Implement `Simulation.switch_scene` (PAUSED only, rebuild model/data, reset) in `core/motionlab_core/simulation.py`
+- [x] T032 [P] [US3] Create example scene `configs/scenes/three-obstacles.yaml` per `contracts/scene-schema.md`
 
 **Checkpoint**: US1–US3 tests pass
 

@@ -96,3 +96,10 @@
 - 결정: T030 API — `Scene.collision_geoms`: 충돌 geom(contype 또는 conaffinity ≠ 0)마다 하나, 항목은 `.name`·`.body`(body 이름, World는 `"world"`)·`.category`(`GeomCategory`). 장애물은 World body 직속 geom(body·joint 추가 없음), `geom_size` 앞 n칸 = size. tasks에 없는 시험 추가: tasks 외 fixture(알 수 없는 장애물 키, size 누락, position NaN, base_proxy 값 오류, 장면 이름 패턴), YAML 정수·실수 같은 ID, 무효 정의로 `switch_scene` 시 기존 장면·상태 유지, 전환 후 이전 snapshot `MODEL_SCENE_MISMATCH`, 전환 결과 = 새 Simulation(물리 상태·기구학).
 - 결정: T036이 쓸 겹침 장면은 `valid_obstacle_overlaps_robot.yaml`(Home에서 로봇과 겹치는 구 `blocker`). 겹침 전제는 `mj_geomDistance < 0`으로 시험 안에서 확인.
 - 다음: T029(`load_scene` 장애물 schema) → T030(합성·범주 표) → T031(`switch_scene`, `_kinematics` 재생성) → T032.
+
+## 2026-12-14 16:00 · Claude Code · 실행 C T029–T032 멈춤 (Phase 5 끝)
+- 상태: `scene.py`(장애물 schema·합성·충돌 형상 범주), `simulation.py`(`switch_scene`), `configs/scenes/three-obstacles.yaml` 작성, T029–T032 체크. US3 시험 55 passed(`test_scene_composition` 3회 반복 통과), 전체 `pytest` 410 passed. `three-obstacles@sha256:5cce7ba4bddf` 두 번 실행 동일, 기본 장면 ID `default@sha256:39cde05b94d9` 변화 없음. ruff는 환경에 없어 미실행. 미커밋(마지막 커밋 `cbbe6dc`).
+- 결정: 장애물 검증 순서는 키 → 타입 → 이름(패턴·예약 이름) → shape(`base_proxy` 예약 → enum) → position → orientation → size(개수·유한·> 0), 이름 중복은 전체 항목 뒤. 같은 값 규칙을 `_check_definition`이 코드로 만든 정의에도 적용(`compose_scene` 진입 시). `compose_scene`도 `SceneDefinition`이 아니면 `INVALID_INPUT`.
+- 결정: `CollisionGeom(geom_id, name, body, category)`를 `scene.py`에 둠(geom 번호 순, 이름 없는 로봇 충돌 형상은 `name=None`이라 US4 쌍 보고는 `geom_id`·`body`로 식별 가능). 범주: 이름 `pose_base_proxy` → base_proxy, 장애물 이름 → obstacle, World의 `floor` → floor, World 밖 → robot_link, 그 밖의 World 충돌 형상은 `RuntimeError`(원본 scene.xml이 바뀐 경우를 숨기지 않음).
+- 결정: `switch_scene`은 lock을 잡은 채 PAUSED 확인 → 새 장면 합성 → `_install_locked`(model·data·주소·state size·`Kinematics` 교체 후 reset). 합성 실패 시 기존 장면·상태 유지. 이전에 얻은 `Kinematics` 객체는 이전 모델을 계속 참조(같은 로봇이라 결과는 같지만 `sim.kinematics`를 다시 얻는 것이 원칙, docstring에 적음).
+- 다음: Phase 5 체크포인트 충족. 커밋 후 Phase 6(US4, T033~).
