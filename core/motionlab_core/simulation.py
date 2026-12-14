@@ -18,6 +18,7 @@ import numpy as np
 
 from .contracts import JOINT_COUNT, JointState, SceneDefinition, SimulationSnapshot, SimulationStatus
 from .errors import CoreError, ErrorCode
+from .kinematics import Kinematics
 from .scene import Scene, compose_scene
 from .validation import check_finite, check_ids, check_joint_positions, check_vector
 
@@ -48,6 +49,7 @@ class Simulation:
         self._status = SimulationStatus.PAUSED
         with self._lock:
             self._reset_locked()
+        self._kinematics = Kinematics(self._model, self._info, self._copy_qpos)
 
     # ------------------------------------------------------------------
     # 속성
@@ -64,6 +66,11 @@ class Simulation:
     @property
     def timestep(self) -> float:
         return self._info.timestep
+
+    @property
+    def kinematics(self) -> Kinematics:
+        """진단 계산: 링크·TCP Pose와 Jacobian. 시뮬레이션 상태를 바꾸지 않는다(research R8)."""
+        return self._kinematics
 
     # ------------------------------------------------------------------
     # 수명주기
@@ -204,6 +211,11 @@ class Simulation:
     # ------------------------------------------------------------------
     # 내부
     # ------------------------------------------------------------------
+
+    def _copy_qpos(self) -> np.ndarray:
+        """진단 계산용 현재 qpos 복사본."""
+        with self._lock:
+            return self._data.qpos.copy()
 
     def _require_paused(self, action: str) -> None:
         if self._status is not SimulationStatus.PAUSED:

@@ -82,3 +82,10 @@
 - 결정: `pause()`는 lock 밖에서 스레드 join(스레드가 step마다 lock을 잡음). `realtime_factor`는 유한한 양수만(`INVALID_INPUT`), 벽시계 대비 `Event.wait`로 맞춤. `restore`는 길이 불일치 `DIMENSION_MISMATCH`, 비유한값 `NON_FINITE`, `mj_setState` 뒤 `mj_forward`(재현 시험 통과로 warmstart 영향 없음 확인).
 - 대기: `close()` 뒤 호출 동작은 여전히 미정 — 현재 `close()`는 실행 스레드만 멈추고(여러 번 호출 가능) 이후 호출을 막지 않음. SC-009 자원 해제 확인(T058) 때 정할 것을 추천.
 - 다음: Phase 3 체크포인트 충족. 커밋 후 Phase 4(US2, T023~).
+
+## 2026-12-14 15:21 · Claude Code · 실행 C T023–T025 멈춤 (Phase 4 끝)
+- 상태: 기준 FK·기구학 시험·`Kinematics` 작성, T023–T025 체크. 구현 전 99 failed(예상) → 구현 후 99 passed, 전체 `pytest` 355 passed. 실측 최대 오차 FK 2.5e-16 m·8.9e-16 rad, Jacobian 대 차분 2.1e-10(허용차 1e-9·1e-6). 미커밋(마지막 커밋 `01650b5`).
+- 결정: 기준 FK는 `<default>` class 상속(joint `class` → 조상 body `childclass` → 부모 default, MuJoCo 기본 axis `0 0 1`)을 직접 해석하고, hinge가 body 원점이 아니면 거절. 회전 비교는 대각합·반대칭 성분 atan2(작은 각에서 arccos 정밀도 손실 회피), Quaternion 부호와 무관.
+- 결정: Pose Quaternion은 body·site 모두 `xmat → transforms.matrix_to_quat`로 `w ≥ 0` 정규형. 진단 `MjData`는 `Kinematics`가 하나 갖고 자체 lock으로 보호, 현재 상태는 `Simulation._copy_qpos`(sim lock)로 복사. 관절각을 주면 `qpos0`에 관절만 덮어씀. `mj_kinematics`(+Jacobian은 `mj_comPos`)만 호출. RUNNING 중 진단 허용(data-model 표).
+- 결정: 시험 추가 사례 — 관절 한계 밖 `OUT_OF_RANGE`, base Jacobian = 0(경계), 결과 배열 읽기 전용, 현재 상태 사용. `Kinematics`를 `motionlab_core`에서 export(core-api 계약의 클래스).
+- 다음: 장면 전환(T031) 구현 시 `Simulation._kinematics`를 새 모델로 다시 만들 것. 다음은 Phase 5(US3, T026~).

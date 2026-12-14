@@ -86,12 +86,12 @@ description: "Task list for core-foundation implementation"
 
 ### Tests for User Story 2
 
-- [ ] T023 [P] [US2] Implement independent reference FK that parses body `pos`/`quat` and joint axes directly from `ur5e.xml` with NumPy (no MuJoCo calls) in `tests/reference/ref_kinematics.py`
-- [ ] T024 [US2] Write kinematics tests: TCP and all link poses vs reference FK at Home, all-zero, and 5 fixed random states within FK tolerance; zero-configuration TCP vs hand-computed offsets; Jacobian vs central finite difference (`h = 1e-6`) within Jacobian tolerance; diagnostics leave `Simulation.time()` and `joint_state()` unchanged; wrong length / NaN / unknown body raise distinct errors in `tests/integration/test_kinematics.py`
+- [x] T023 [P] [US2] Implement independent reference FK that parses body `pos`/`quat` and joint axes directly from `ur5e.xml` with NumPy (no MuJoCo calls) in `tests/reference/ref_kinematics.py`
+- [x] T024 [US2] Write kinematics tests: TCP and all link poses vs reference FK at Home, all-zero, and 5 fixed random states within FK tolerance; zero-configuration TCP vs hand-computed offsets; Jacobian vs central finite difference (`h = 1e-6`) within Jacobian tolerance; diagnostics leave `Simulation.time()` and `joint_state()` unchanged; wrong length / NaN / unknown body raise distinct errors in `tests/integration/test_kinematics.py`
 
 ### Implementation for User Story 2
 
-- [ ] T025 [US2] Implement `Kinematics` (`link_pose`, `tcp_pose`, `jacobian` for `"tcp"` or body) computed on a separate `MjData` (research R8, R9) and expose as `Simulation.kinematics` in `core/motionlab_core/kinematics.py`
+- [x] T025 [US2] Implement `Kinematics` (`link_pose`, `tcp_pose`, `jacobian` for `"tcp"` or body) computed on a separate `MjData` (research R8, R9) and expose as `Simulation.kinematics` in `core/motionlab_core/kinematics.py`
 
 **Checkpoint**: US1 + US2 tests pass
 
