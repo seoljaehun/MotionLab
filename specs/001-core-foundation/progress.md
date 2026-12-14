@@ -237,4 +237,4 @@
 - 그대로 둔 것:
   - lock 공정성: 실측 결과 `joint_state` 대기가 최대 1.2 ms였다.
   - 원본 자산이 없을 때 CLI traceback: 설정 오류가 아니고 종료 코드는 1이다.
-- 대기(사용자 확인): step 직후 `joint_state().accelerations`는 적분 전 상태의 값이다(한 step 늦음, 기존 동작). 값을 다시 계산할지, 문서에 늦은 값이라고 적을지 결정이 필요하다.
+- 해소(사용자 결정, 문서화): step 직후 `joint_state().accelerations`가 한 step 늦은 값(적분 전 상태의 `qacc`)이라는 점을 data-model §JointState, `contracts.py` 주석, `Simulation.joint_state` docstring에 적었다. 동작은 바꾸지 않았다.

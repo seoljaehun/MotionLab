@@ -58,7 +58,7 @@
 | `model_id`, `scene_id` | 식별자 | 다른 장면에 적용하면 `MODEL_SCENE_MISMATCH` |
 | `positions` | 6 실수 [rad] | 필수 |
 | `velocities` | 6 실수 [rad/s] | 조회 시 채움, 적용 시 선택(없으면 0) |
-| `accelerations` | 6 실수 [rad/s²] | 조회 전용 |
+| `accelerations` | 6 실수 [rad/s²] | 조회 전용. MuJoCo `qacc` 그대로다. `step` 뒤에는 그 step을 적분하는 데 쓴 가속도, 곧 step 직전 상태에서 계산한 값이다(위치·속도보다 한 step 늦음). reset·관절 상태 적용·snapshot 복원 직후에는 현재 상태의 값이다 |
 | `sim_time` | 실수 [s] | 조회 전용 |
 
 ### ActuatorTargets

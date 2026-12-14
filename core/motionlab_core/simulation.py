@@ -202,6 +202,8 @@ class Simulation:
             return float(self._data.time)
 
     def joint_state(self) -> JointState:
+        """현재 관절 상태. ``accelerations``는 MuJoCo ``qacc``로, ``step`` 뒤에는 그 step 직전 상태에서 계산한 값이다
+        (위치·속도보다 한 step 늦음, data-model §JointState)."""
         with self._lock:
             self._require_open()
             d = self._data

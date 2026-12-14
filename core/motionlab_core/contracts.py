@@ -316,7 +316,7 @@ class JointState(_ArrayEq):
     scene_id: SceneId
     positions: np.ndarray  # (6,) rad
     velocities: np.ndarray | None = None  # (6,) rad/s. 적용 시 없으면 0
-    accelerations: np.ndarray | None = None  # (6,) rad/s². 조회 전용
+    accelerations: np.ndarray | None = None  # (6,) rad/s². 조회 전용. step 뒤에는 step 직전 상태의 qacc(data-model §JointState)
     sim_time: float | None = None  # s. 조회 전용
 
     def __post_init__(self) -> None:
