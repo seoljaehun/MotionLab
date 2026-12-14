@@ -1,0 +1,6 @@
+path: ../paths/kin_pan_free_3wp.yaml
+mode: kinematic
+collision_policy: ../../../configs/collision/default.yaml
+tolerances: ../../../configs/validation/tolerances.yaml
+output_dir: ../../../runs/replay-tests
+timetable: {rule: constant_joint_speed, max_joint_speed_rad_s: 0.5, min_segment_s: 0.1}

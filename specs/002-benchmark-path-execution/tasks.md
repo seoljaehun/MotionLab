@@ -148,16 +148,16 @@ description: "Task list for benchmark-path-execution"
 
 ### Tests for User Story 5
 
-- [ ] T037 [P] [US5] `tests/fixtures/replay/`에 실행 설정을 만든다: 정상 기구학·물리 설정, 오류 설정 — 알 수 없는 키, 중복 키, `mode` 값 오류, 시간 없는 경로인데 `timetable` 없음, `settle_s < 0`, `final_reach_tolerance_rad ≤ 0`, `record_every_steps = 0`, 쓸 수 없는 `output_dir`
-- [ ] T038 [P] [US5] `tests/unit/test_replay_config.py`: T037 오류 설정이 모두 `INVALID_CONFIG`(쓸 수 없는 폴더는 `RECORD_WRITE_FAILED`)이고 기록 폴더 전에 거절되는지, 생략 값이 `tolerances.yaml` `replay` 절에서 오는지 확인한다(contracts/replay-config-and-records.md)
-- [ ] T039 [P] [US5] `tests/integration/test_replay_records.py`: 두 모드 실행의 기록 폴더 파일(`run.log`, `config.yaml`, `path.yaml`, `timetable.csv`, `summary.csv`, 기구학 `samples.csv`, 물리 `timeseries.csv`·`contacts.csv`)과 `summary.csv` 열이 계약 표와 같은지, `wall_time_s`와 `sim_time_end_s`가 따로 있는지, 기구학 `steps_completed = 0`, Benchmark 경로는 `benchmark_trace_ref`가 채워지는지, `resources_released = true`인지, 같은 설정 두 번 실행의 결과(RunId·시각·성능 열 제외)가 완전히 같은지 확인한다(spec SC-008, SC-012)
-- [ ] T040 [P] [US5] `tests/integration/test_replay_cli.py`: `python -m motionlab_core.replay_run --config` 종료 코드 0(완료, 판정과 무관 — 무효 경로도 0), 1(실행 실패·중단), 2(설정·장면·경로 오류), KeyboardInterrupt 주입 시 기록 뒤 `interrupted`, Benchmark 자산 없이 `tests/fixtures/replay/` 설정으로 두 모드를 CLI로 실행해 완료됨(spec SC-013)
+- [X] T037 [P] [US5] `tests/fixtures/replay/`에 실행 설정을 만든다: 정상 기구학·물리 설정, 오류 설정 — 알 수 없는 키, 중복 키, `mode` 값 오류, 시간 없는 경로인데 `timetable` 없음, `settle_s < 0`, `final_reach_tolerance_rad ≤ 0`, `record_every_steps = 0`, 쓸 수 없는 `output_dir`
+- [X] T038 [P] [US5] `tests/unit/test_replay_config.py`: T037 오류 설정이 모두 `INVALID_CONFIG`(쓸 수 없는 폴더는 `RECORD_WRITE_FAILED`)이고 기록 폴더 전에 거절되는지, 생략 값이 `tolerances.yaml` `replay` 절에서 오는지 확인한다(contracts/replay-config-and-records.md)
+- [X] T039 [P] [US5] `tests/integration/test_replay_records.py`: 두 모드 실행의 기록 폴더 파일(`run.log`, `config.yaml`, `path.yaml`, `timetable.csv`, `summary.csv`, 기구학 `samples.csv`, 물리 `timeseries.csv`·`contacts.csv`)과 `summary.csv` 열이 계약 표와 같은지, `wall_time_s`와 `sim_time_end_s`가 따로 있는지, 기구학 `steps_completed = 0`, Benchmark 경로는 `benchmark_trace_ref`가 채워지는지, `resources_released = true`인지, 같은 설정 두 번 실행의 결과(RunId·시각·성능 열 제외)가 완전히 같은지 확인한다(spec SC-008, SC-012)
+- [X] T040 [P] [US5] `tests/integration/test_replay_cli.py`: `python -m motionlab_core.replay_run --config` 종료 코드 0(완료, 판정과 무관 — 무효 경로도 0), 1(실행 실패·중단), 2(설정·장면·경로 오류), KeyboardInterrupt 주입 시 기록 뒤 `interrupted`, Benchmark 자산 없이 `tests/fixtures/replay/` 설정으로 두 모드를 CLI로 실행해 완료됨(spec SC-013)
 
 ### Implementation for User Story 5
 
-- [ ] T041 [US5] `core/motionlab_core/recording.py`: 1단계 `RunRecorder`에 경로 실행용 추가 파일·열을 쓰는 방법을 더한다. 1단계 `execute_run` 기록 열과 순서(요약은 마지막)는 바꾸지 않는다. 1단계 기록 시험이 그대로 통과해야 한다
-- [ ] T042 [US5] `core/motionlab_core/replay_run.py`: `load_replay_config`(contracts/replay-config-and-records.md 표, 상대 경로는 설정 파일 기준), `execute_replay`(1단계 `execute_run`과 같은 오류·정리 순서), `ReplayRunResult`, CLI(`__main__`). T038–T040 통과
-- [ ] T043 [P] [US5] `configs/replay/kinematic-example.yaml`, `configs/replay/physics-example.yaml`을 만든다(경로는 `tests/fixtures/paths/`가 아닌 `configs/paths/example-pan.yaml` 새 예시 경로 사용, 출처 주석)
+- [X] T041 [US5] `core/motionlab_core/recording.py`: 1단계 `RunRecorder`에 경로 실행용 추가 파일·열을 쓰는 방법을 더한다. 1단계 `execute_run` 기록 열과 순서(요약은 마지막)는 바꾸지 않는다. 1단계 기록 시험이 그대로 통과해야 한다
+- [X] T042 [US5] `core/motionlab_core/replay_run.py`: `load_replay_config`(contracts/replay-config-and-records.md 표, 상대 경로는 설정 파일 기준), `execute_replay`(1단계 `execute_run`과 같은 오류·정리 순서), `ReplayRunResult`, CLI(`__main__`). T038–T040 통과
+- [X] T043 [P] [US5] `configs/replay/kinematic-example.yaml`, `configs/replay/physics-example.yaml`을 만든다(경로는 `tests/fixtures/paths/`가 아닌 `configs/paths/example-pan.yaml` 새 예시 경로 사용, 출처 주석)
 
 **Checkpoint**: 모든 스토리가 독립적으로 동작함
 

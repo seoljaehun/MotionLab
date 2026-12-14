@@ -260,7 +260,7 @@ def test_physics_settings():
     s = PhysicsSettings(settle_s=2.0, final_reach_tolerance_rad=0.03)
     assert s.record_every_steps == 10
     for kw, field in [
-        ({"settle_s": 0.0}, "settle_s"),
+        ({"settle_s": -0.1}, "settle_s"),
         ({"final_reach_tolerance_rad": -0.03}, "final_reach_tolerance_rad"),
         ({"record_every_steps": 0}, "record_every_steps"),
         ({"record_every_steps": True}, "record_every_steps"),

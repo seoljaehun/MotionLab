@@ -55,8 +55,10 @@ class CollisionPolicyConfig:
     source: str = ""  # 읽은 파일 경로(기록용)
 
 
-def load_collision_policy(path: str | Path = DEFAULT_COLLISION_POLICY_PATH) -> CollisionPolicyConfig:
-    data = load_yaml(path, error_code=_CODE)
+def load_collision_policy(
+    path: str | Path = DEFAULT_COLLISION_POLICY_PATH, *, content: bytes | None = None,
+) -> CollisionPolicyConfig:
+    data = load_yaml(path, error_code=_CODE, content=content)
     keys = ("margin_m", "max_joint_step_rad", "max_samples", "distance_report_max_m")
     check_keys(data, allowed=keys, required=keys, error_code=_CODE)
     # margin 0은 허용한다(collision-policy.md §단일 상태 판정 경계: margin = 0이면 맞닿음과 침투만 무효).

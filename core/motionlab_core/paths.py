@@ -49,7 +49,7 @@ _APPROVAL_KEYS = ("approved_by", "approved_on", "scope", "revalidation_ref", "mi
 # ---------------------------------------------------------------------------
 
 
-def load_path(path: str | Path) -> JointPath:
+def load_path(path: str | Path, *, content: bytes | None = None) -> JointPath:
     """YAML 경로 파일을 읽고 형식을 검증한다.
 
     ``scene``은 경로 파일 위치 기준 상대 경로로 읽고, 그 장면의 ID가 파일의 ``scene_id``와 다르면
@@ -57,7 +57,7 @@ def load_path(path: str | Path) -> JointPath:
     관절 한계는 확인하지 않는다(``validate_path``).
     """
     file = Path(path)
-    data = load_yaml(file, error_code=_CODE)
+    data = load_yaml(file, error_code=_CODE, content=content)
     check_keys(data, allowed=_TOP_KEYS, required=_TOP_REQUIRED, error_code=_CODE)
 
     path_id = expect_type(data["path_id"], str, path="path_id", error_code=_CODE)

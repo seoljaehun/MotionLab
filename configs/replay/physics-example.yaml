@@ -1,0 +1,6 @@
+# 기본 장면의 단일 관절 이동 예시. 물리 기본값은 tolerances.yaml의 replay 절을 따른다.
+path: ../paths/example-pan.yaml
+mode: physics
+collision_policy: ../collision/default.yaml
+tolerances: ../validation/tolerances.yaml
+output_dir: ../../runs/replay

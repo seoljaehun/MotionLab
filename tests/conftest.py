@@ -157,3 +157,21 @@ class _SessionRecorder:
         tw = session.config.get_terminal_writer()
         tw.line()
         tw.line(f"motionlab session record: {run_dir / 'summary.csv'}")
+
+
+@pytest.fixture
+def replay_config_file(fixtures_dir, tmp_path):
+    """실행 설정 fixture의 상대 입력 경로를 보존하고 출력만 임시 디렉터리로 보낸다."""
+    def write(mode="physics", **overrides):
+        fixture = fixtures_dir / "replay" / f"{mode}.yaml"
+        lines = {}
+        for line in fixture.read_text(encoding="utf-8").splitlines():
+            key, value = line.split(": ", 1)
+            lines[key] = (fixture.parent / value).resolve() if key in {"path", "collision_policy", "tolerances"} else value
+        lines["output_dir"] = tmp_path / "records"
+        lines.update(overrides)
+        config = tmp_path / "replay.yaml"
+        config.write_text("".join(f"{key}: {value}\n" for key, value in lines.items()), encoding="utf-8")
+        return config
+
+    return write

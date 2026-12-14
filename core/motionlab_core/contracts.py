@@ -876,7 +876,10 @@ class PhysicsSettings:
 
     def __post_init__(self) -> None:
         code = ErrorCode.INVALID_CONFIG
-        _set(self, "settle_s", _finite_float(self.settle_s, "settle_s", code, positive=True))
+        settle = _finite_float(self.settle_s, "settle_s", code)
+        if settle < 0.0:
+            raise CoreError(code, f"must be non-negative, got {settle}", field="settle_s")
+        _set(self, "settle_s", settle)
         _set(
             self,
             "final_reach_tolerance_rad",
