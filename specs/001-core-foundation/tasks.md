@@ -47,9 +47,9 @@ description: "Task list for core-foundation implementation"
 - [X] T010 Implement input validation helpers (length 6, finite, joint limits, quaternion norm `1 ± 1e-9`, model·scene ID match) returning distinct `ErrorCode`s in `core/motionlab_core/validation.py`
 - [X] T011 [P] Write unit tests for transforms against SciPy `Rotation` and hand cases (90° rotations, `q` vs `-q` pose error 0, RPY at pitch ±π/2, mm↔m and deg↔rad round trips within `1e-12`) in `tests/unit/test_transforms.py`
 - [X] T012 Implement unit conversion, quaternion ops, `rpy_to_quat`/`quat_to_rpy` (fixed-axis X→Y→Z), SE(3) helpers, `pose_error` (minimal relative rotation angle), and the only `(x, y, z, w)` SciPy boundary functions `to_scipy_quat`/`from_scipy_quat` in `core/motionlab_core/transforms.py`
-- [ ] T013 [P] Implement tolerance and collision-policy config loading (strict keys, positive values) in `core/motionlab_core/config.py`
-- [ ] T014 [P] Create `tests/conftest.py` with fixtures for repo paths, tolerance table from `configs/validation/tolerances.yaml`, and default scene
-- [ ] T015 [P] Create sha256 manifest of the 27 original files under `third_party/menagerie/` in `tests/fixtures/menagerie_sha256.json` and a session-scoped autouse fixture in `tests/conftest.py` that hashes the files at session start and fails at teardown if any hash changed, plus a standalone comparison test in `tests/integration/test_asset_integrity.py`
+- [X] T013 [P] Implement tolerance and collision-policy config loading (strict keys, positive values) in `core/motionlab_core/config.py`
+- [X] T014 [P] Create `tests/conftest.py` with fixtures for repo paths, tolerance table from `configs/validation/tolerances.yaml`, and default scene
+- [X] T015 [P] Create sha256 manifest of the 27 original files under `third_party/menagerie/` in `tests/fixtures/menagerie_sha256.json` and a session-scoped autouse fixture in `tests/conftest.py` that hashes the files at session start and fails at teardown if any hash changed, plus a standalone comparison test in `tests/integration/test_asset_integrity.py`
 
 **Checkpoint**: Foundation ready — `pytest tests/unit tests/integration/test_asset_integrity.py` passes
 

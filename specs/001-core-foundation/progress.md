@@ -60,3 +60,10 @@
 - 결정: `quat_to_rpy`는 짐벌 잠금(pitch = ±π/2)에서 `roll = 0`, pitch는 `atan2(−R20, hypot(R00, R10))`(`asin`은 ±π/2 근처에서 2e-8 오차로 1e-12 시험 실패). `matrix_to_quat`·SE(3)는 직교성·행렬식 허용차 1e-9(Quaternion 노름 허용차와 같은 수준)로 회전 행렬이 아니면 `INVALID_INPUT`.
 - 결정: 시험 허용차는 `tolerances.yaml`의 `roundtrip.abs`를 시험 모듈에서 직접 읽음. T014 conftest 작성 시 fixture로 옮길 수 있음.
 - 다음: T013(config 로딩), T014(conftest), T015(자산 무결성).
+
+## 2026-12-14 14:54 · Claude Code · 실행 C T013–T015 멈춤 (Phase 2 끝)
+- 상태: Phase 2 체크포인트 `pytest tests/unit tests/integration/test_asset_integrity.py` 210 passed. 세션 teardown 실패는 임시 probe 시험(해시 결과 변조, 원본 미변경)으로 확인 후 probe 삭제. 미커밋(마지막 커밋 `4a8b22f`).
+- 결정: 충돌 정책 `margin_m`은 0 허용(collision-policy §경계), `distance_report_max_m > margin_m` 강제(잘린 거리가 margin 이하면 판정과 보고가 어긋남). 허용차는 `determinism`만 문자열 `exact` 고정, `actuator_response.joint`는 `JOINT_NAMES` 중 하나, `max_error_ratio` < 1, `step_rad` ≠ 0(부호 허용).
+- 결정: tasks에 없는 `tests/unit/test_config.py` 추가(T013 검증). 해시 도구는 `tests/_asset_integrity.py`로 분리해 conftest·통합 시험이 공유. 자산 폴더가 없으면 autouse fixture는 비교를 건너뛰고 통합 시험이 실패시킴(`third_party/`는 git 밖). manifest에 커밋·파일 수 포함.
+- 결정: `default_scene_path` fixture만 둠 — `load_scene`이 생기면 장면 객체 fixture 추가. `test_transforms`의 허용차는 `load_tolerances().roundtrip_abs`로 바꿈.
+- 다음: Phase 3(US1, MVP) 시작 전 커밋.

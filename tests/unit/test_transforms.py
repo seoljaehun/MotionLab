@@ -4,7 +4,6 @@
 """
 
 import math
-from pathlib import Path
 
 import numpy as np
 import pytest
@@ -31,10 +30,9 @@ from motionlab_core.transforms import (
     to_display_position,
     to_scipy_quat,
 )
-from motionlab_core.yaml_io import load_yaml
+from motionlab_core.config import load_tolerances
 
-REPO = Path(__file__).resolve().parents[2]
-TOL = load_yaml(REPO / "configs/validation/tolerances.yaml", error_code=ErrorCode.INVALID_CONFIG)["roundtrip"]["abs"]
+TOL = load_tolerances().roundtrip_abs
 
 H = math.sqrt(0.5)
 RNG = np.random.default_rng(20261214)
