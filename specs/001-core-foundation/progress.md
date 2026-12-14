@@ -35,3 +35,9 @@
 ## 2026-12-13 20:56 · Claude Code · 실행 B analyze L3 보완
 - 결정: FR-017은 `contracts.py`의 `FIELD_FRAMES_UNITS` 등록표(T008)와 완전성·일치 시험 T062로 확인. ID 재번호를 피하려고 T062를 Phase 9에 추가. analyze 지적은 모두 처리(남은 지적 0).
 - 다음: 실행 B 산출물 커밋 승인 후 실행 C.
+
+## 2026-12-14 14:16 · Claude Code · 실행 C 전 contracts-validation 체크리스트 검토
+- 상태: checklists/contracts-validation.md 31/31 통과. 26개는 기존 문서로 충족, 5개는 문서 보완 후 체크. 미커밋.
+- 결정: CHK003 — 미완료 원인을 단일 상태 `NON_FINITE_DISTANCE`, 구간 `SAMPLE_LIMIT_EXCEEDED`·`NON_FINITE_DISTANCE`로 한정(data-model). CHK008 — 접촉 normal은 geom1→geom2, `force_world`는 geom1이 geom2에 가하는 힘, 법선 성분 > 0이 밀어냄(MuJoCo 바닥 위 구 사례로 확인, data-model·research R9·T044). CHK019 — 구성요소 ID에 `docs/architecture.md` 경로 표기(plan·research R11·core-api). CHK020 — SC-004의 허용 접촉 사례를 self·base·floor 범주로 한정, Home에서 인접 링크·베이스 원통–shoulder·베이스 원통–바닥이 겹침/맞닿음을 확인해 T036에 반영. CHK022 — SC-009 대상 자원(실행 스레드, 기록 파일 핸들, 시뮬레이션 데이터)을 명시하고 T058·`resources_released` 정의에 반영.
+- 대기: `close()` 이후 호출 동작, 중단 시 CLI 종료 코드는 미정(체크리스트 범위 밖, 필요 시 결정). spec.md가 plan·tasks보다 나중에 수정됐지만 SC 문구 보완뿐이라 재실행 불필요로 판단.
+- 다음: 변경 커밋 승인 후 실행 C(Phase 1–3).

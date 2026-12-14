@@ -74,6 +74,8 @@ specs/001-core-foundation/
 
 ### Source Code (repository root)
 
+아래 주석의 `C01`–`C12`는 `docs/architecture.md §구성요소`의 구성요소 ID다.
+
 ```text
 pyproject.toml                     # pytest 설정(pythonpath=core, testpaths=tests). 패키지 설치용 아님
 .gitignore                         # __pycache__, .pytest_cache

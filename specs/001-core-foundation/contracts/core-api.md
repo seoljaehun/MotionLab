@@ -2,7 +2,7 @@
 
 **Module root**: `core/motionlab_core/` (import 이름 `motionlab_core`) | 데이터 형식: [data-model.md](../data-model.md)
 
-이 API는 Ubuntu에서 GUI 없이 쓰는 Core의 공개 인터페이스다. 3단계 시각화 인터페이스(`C11`)도 이 API 위에서 만든다.
+이 API는 Ubuntu에서 GUI 없이 쓰는 Core의 공개 인터페이스다. 3단계 시각화 인터페이스(`docs/architecture.md C11`)도 이 API 위에서 만든다.
 여기에 없는 이름은 내부용이며 후속 기능이 직접 쓰지 않는다. 모든 오류는 `CoreError(code=...)`로 올린다.
 
 ## 장면과 시뮬레이션

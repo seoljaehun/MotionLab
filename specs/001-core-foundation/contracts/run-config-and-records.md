@@ -42,7 +42,7 @@
 | `cpu_user_s`, `cpu_system_s` | 프로세스 CPU 시간 |
 | `rss_peak_mib`, `rss_end_mib` | 메모리 |
 | `final_q1` … `final_q6` | 마지막 실제 관절각 [rad] |
-| `resources_released` | `true`/`false` |
+| `resources_released` | `true`/`false`. 실행 스레드 종료, 기록 파일 핸들 닫힘, 시뮬레이션 데이터 해제가 모두 확인되면 `true`(spec SC-009). `summary.csv`는 다른 기록 파일을 닫은 뒤 마지막에 쓴다 |
 
 성능 값은 기록만 하며 합격 기준이 아니다(spec FR-028).
 

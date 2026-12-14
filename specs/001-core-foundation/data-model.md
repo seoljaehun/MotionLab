@@ -84,7 +84,7 @@
 | `DynamicsTerms` | `mass_matrix`(6×6), `bias_force`(6), `gravity_force`(6) | kg·m², N·m |
 | `InverseDynamicsResult` | `joint_forces`(6) | N·m. 입력은 위치·속도·가속도 |
 | `ForwardDynamicsResult` | `joint_accelerations`(6) | rad/s². 입력은 위치·속도·관절 힘 |
-| `Contact` | `geom1`, `geom2`, `category`, `position`(3), `normal`(3), `force_world`(3), `distance` | World, N, m. 물리 시뮬레이션의 접촉(기하 판정과 별개, spec FR-022) |
+| `Contact` | `geom1`, `geom2`, `category`, `position`(3), `normal`(3), `force_world`(3), `distance` | World, N, m. 물리 시뮬레이션의 접촉(기하 판정과 별개, spec FR-022). `normal`은 geom1 → geom2 방향 단위 벡터, `force_world`는 geom1이 geom2에 가하는 힘(geom1이 받는 힘은 `−force_world`), 법선 성분 `force_world · normal > 0`은 두 형상을 밀어내는 힘, `distance < 0`은 침투. geom1·geom2 순서는 MuJoCo 접촉 순서를 따른다 |
 
 ## 시뮬레이션 상태
 
@@ -127,7 +127,7 @@ reset 결과: `qpos` = 장면 초기 관절 상태, `qvel` = 0, 구동 입력 = 
 | `violations` | 거리 ≤ margin인 PairDistance 목록(무효일 때) |
 | `min_distance` | 판정 대상 쌍 중 최소 PairDistance |
 | `policy` | 적용한 정책 값(margin, 허용 접촉 규칙 버전) |
-| `incomplete_reason` | `NON_FINITE_DISTANCE` 등(미완료일 때) |
+| `incomplete_reason` | `NON_FINITE_DISTANCE`(미완료일 때). 단일 상태 판정의 미완료 원인은 이것뿐이다 |
 
 ### IntervalCheckResult
 
@@ -138,7 +138,7 @@ reset 결과: `qpos` = 장면 초기 관절 상태, `qvel` = 0, 구동 입력 = 
 | `policy` | `interpolation="joint_linear"`, `max_joint_step`, `max_samples`, margin |
 | `sample_count`, `checked_count` | 계획한 표본 수, 실제 검사한 표본 수 |
 | `first_invalid` | 처음 무효인 표본의 index·보간 비율 `s ∈ [0, 1]`·StateCheckResult |
-| `incomplete_reason` | `SAMPLE_LIMIT_EXCEEDED` · `NON_FINITE_DISTANCE` |
+| `incomplete_reason` | `SAMPLE_LIMIT_EXCEEDED` · `NON_FINITE_DISTANCE` 두 가지뿐이다([collision-policy](contracts/collision-policy.md) §관절 구간 판정) |
 
 ## 오류
 
