@@ -79,11 +79,13 @@
 
 ## R7. 시뮬레이션 수명주기와 연속 실행
 
-- **Decision**: `Simulation`이 MjModel·MjData를 소유한다. 상태는 `PAUSED`(로드 직후 포함)와 `RUNNING` 두 가지다.
+- **Decision**: `Simulation`이 MjModel·MjData를 소유한다. 상태는 `PAUSED`(로드 직후 포함), `RUNNING`, `CLOSED`다.
   `run()`은 백그라운드 스레드에서 step을 반복하고 `pause()`는 그 스레드를 멈춘다. 모든 상태 변경과 조회는 lock 안에서
   하고, 조회 결과는 복사본이다. `step`·`reset`·관절 상태 적용·장면 전환·snapshot 복원은 `PAUSED`에서만 허용한다.
   reset은 `qpos`=장면 초기 관절 상태, `qvel`=0, `ctrl`=초기 관절 상태, 외력=0, `time`=0으로 만들고 `mj_forward`로 파생값을 갱신한다.
   snapshot은 `mj_getState`의 전체 물리 상태(`mjSTATE_INTEGRATION`)와 모델·장면 ID를 담는다.
+  `close()`(컨텍스트 종료 포함)는 실행 스레드를 멈추고 MjModel·MjData 참조를 놓은 뒤 `CLOSED`로 바꾼다. 그 뒤에는
+  `status`·`close()`만 허용하고 나머지는 `INVALID_STATE`다(spec SC-009, T058에서 사용자 결정, 동작표는 data-model §SimulationStatus).
 - **Rationale**: spec의 실행·일시정지 시나리오를 GUI 없이 만족하면서, 3단계 Windows 연동이 같은 API를 그대로 쓸 수 있다.
   reset 때 `ctrl`을 초기 관절 상태로 두면 위치 액추에이터가 초기 자세를 유지한다(원본 Home keyframe의 `ctrl`과 같은 방식).
 - **Alternatives considered**: 동기식 `run(n_steps)`만 제공(일시정지 시나리오를 만족하지 못함), asyncio(외부 호출자에게 이벤트 루프를 강요).

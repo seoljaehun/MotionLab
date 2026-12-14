@@ -210,3 +210,7 @@
 - F1: `plan.md §설계 요약`과 `research.md R7`은 수명주기 상태가 `PAUSED`·`RUNNING` 두 가지라고 적고 있다. T058에서 사용자 결정으로 추가한 `CLOSED`(data-model·core-api에는 반영함)가 빠져 있다.
 - 사용자 지시("문제가 발견되면 push하지 않음")에 따라 push하지 않았다. 미커밋(마지막 커밋 `015f276`).
 - 다음: 실행 C T064 → converge → 이상이 없으면 push.
+
+## 2026-12-14 17:37 · Claude Code · 실행 C T064 멈춤
+- 상태: `plan.md §설계 요약`의 수명주기 설명과 `research.md R7` Decision에 `CLOSED` 상태(close() 동작과 그 뒤 호출 규칙)를 넣고, 동작표 정의 위치로 data-model §SimulationStatus를 가리켰다. T064를 체크했다. 문서만 바꿨으므로 시험은 실행하지 않았다. 미커밋(마지막 커밋 `1d8495f`).
+- 다음: converge → 이상이 없으면 push(사용자 지시).

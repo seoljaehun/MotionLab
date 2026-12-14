@@ -258,4 +258,4 @@ Task: "T035 Write pair-policy tests in tests/integration/test_collision_policy.p
 
 ## Phase 11: Convergence
 
-- [ ] T064 Update the lifecycle state description in `specs/001-core-foundation/plan.md §설계 요약` (수명주기: `PAUSED`·`RUNNING`) and `specs/001-core-foundation/research.md R7` (상태는 `PAUSED`와 `RUNNING` 두 가지) to include the implemented `CLOSED` state (after `close()`: run thread stopped, MuJoCo model/data released, every call but `status`/`close()` is `INVALID_STATE`), pointing to `data-model.md §SimulationStatus` as the definition per plan: 수명주기 decision, SC-009 (contradicts)
+- [X] T064 Update the lifecycle state description in `specs/001-core-foundation/plan.md §설계 요약` (수명주기: `PAUSED`·`RUNNING`) and `specs/001-core-foundation/research.md R7` (상태는 `PAUSED`와 `RUNNING` 두 가지) to include the implemented `CLOSED` state (after `close()`: run thread stopped, MuJoCo model/data released, every call but `status`/`close()` is `INVALID_STATE`), pointing to `data-model.md §SimulationStatus` as the definition per plan: 수명주기 decision, SC-009 (contradicts)
