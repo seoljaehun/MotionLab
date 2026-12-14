@@ -200,3 +200,13 @@
 - 상태: `contracts/core-api.md §실행과 기록`을 실제 API에 맞췄다. 반영한 것은 `motionlab_core.config.load_run_config`, `motionlab_core.recording.execute_run`·`RunResult`, `RunRecorder(config)`의 `open`·`log`·`timeseries_row`·`close`·`write_summary`, 오류·종료 경로와 summary를 마지막에 쓰는 순서다. T063을 체크했다. 코드와 시험은 바꾸지 않았다. 관련 시험(recording·cli·resource_cleanup·run_config)을 다시 실행해 통과했다. 미커밋(마지막 커밋 `232b241`).
 - 결정(사용자 선택): 계약 문서를 코드에 맞춘다. US6 시험이 실제 API를 고정하고 있고, summary를 마지막에 쓰는 순서가 SC-009 확인과 맞기 때문이다.
 - 다음: tasks.md의 task가 모두 체크됐다. 확인을 원하면 converge를 다시 실행한다. 로드맵 진행 상태는 docflow Update로 갱신한다.
+
+## 2026-12-14 17:36 · Claude Code · converge 재실행 멈춤 (push 안 함)
+- 상태: converge를 다시 실행했다. 이번에는 지난 범위에 더해 아래를 확인했다.
+  - scene-schema·collision-policy 계약과 코드
+  - plan 구조에 적힌 파일이 실제로 있는지
+  - 예시 장면 두 개(default, three-obstacles)를 실제로 불러오는지
+- 결과: 발견 1건(contradicts, LOW). `tasks.md`에 Phase 11: Convergence를 만들고 T064를 덧붙였다. 코드는 바꾸지 않았다.
+- F1: `plan.md §설계 요약`과 `research.md R7`은 수명주기 상태가 `PAUSED`·`RUNNING` 두 가지라고 적고 있다. T058에서 사용자 결정으로 추가한 `CLOSED`(data-model·core-api에는 반영함)가 빠져 있다.
+- 사용자 지시("문제가 발견되면 push하지 않음")에 따라 push하지 않았다. 미커밋(마지막 커밋 `015f276`).
+- 다음: 실행 C T064 → converge → 이상이 없으면 push.

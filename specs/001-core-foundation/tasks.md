@@ -255,3 +255,7 @@ Task: "T035 Write pair-policy tests in tests/integration/test_collision_policy.p
 ## Phase 10: Convergence
 
 - [X] T063 Update `specs/001-core-foundation/contracts/core-api.md §실행과 기록` to the implemented and tested run API: `load_run_config` lives in `motionlab_core.config`; `execute_run(config, *, on_step=None) -> RunResult(run_id, run_dir, status, error_code)` in `motionlab_core.recording` is the run entry point; `RunRecorder(config)` exposes `open`·`log`·`timeseries_row`·`close`·`write_summary` (no `simulation` argument, no context manager, no `sample()`), with `summary.csv` written by `execute_run` after the other files close — or, if the documented signature is preferred, change the code and tests to match it instead per FR-026, FR-029, plan: C12 RunRecorder (contradicts)
+
+## Phase 11: Convergence
+
+- [ ] T064 Update the lifecycle state description in `specs/001-core-foundation/plan.md §설계 요약` (수명주기: `PAUSED`·`RUNNING`) and `specs/001-core-foundation/research.md R7` (상태는 `PAUSED`와 `RUNNING` 두 가지) to include the implemented `CLOSED` state (after `close()`: run thread stopped, MuJoCo model/data released, every call but `status`/`close()` is `INVALID_STATE`), pointing to `data-model.md §SimulationStatus` as the definition per plan: 수명주기 decision, SC-009 (contradicts)
