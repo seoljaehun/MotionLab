@@ -1,0 +1,4 @@
+# 관절 한계 밖(shoulder_pan 범위 ±6.28319, ur5e.xml) — 모델이 있어야 확인되므로 compose 단계에서 거절
+name: bad
+base_proxy: pose_base_proxy
+initial_joint_positions: [7.0, -1.5708, 1.5708, -1.5708, -1.5708, 0.0]

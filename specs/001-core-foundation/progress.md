@@ -89,3 +89,10 @@
 - 결정: Pose Quaternion은 body·site 모두 `xmat → transforms.matrix_to_quat`로 `w ≥ 0` 정규형. 진단 `MjData`는 `Kinematics`가 하나 갖고 자체 lock으로 보호, 현재 상태는 `Simulation._copy_qpos`(sim lock)로 복사. 관절각을 주면 `qpos0`에 관절만 덮어씀. `mj_kinematics`(+Jacobian은 `mj_comPos`)만 호출. RUNNING 중 진단 허용(data-model 표).
 - 결정: 시험 추가 사례 — 관절 한계 밖 `OUT_OF_RANGE`, base Jacobian = 0(경계), 결과 배열 읽기 전용, 현재 상태 사용. `Kinematics`를 `motionlab_core`에서 export(core-api 계약의 클래스).
 - 다음: 장면 전환(T031) 구현 시 `Simulation._kinematics`를 새 모델로 다시 만들 것. 다음은 Phase 5(US3, T026~).
+
+## 2026-12-14 15:40 · Claude Code · 실행 C T026–T028 멈춤 (US3 시험 먼저)
+- 상태: 장면 fixture 25개(`tests/fixtures/scenes/`, valid 4·invalid 20·README)와 시험 2개(`tests/unit/test_scene_definition.py`, `tests/integration/test_scene_composition.py`) 작성, T026–T028 체크. 신규 55개 중 31 failed·11 errors(예상: 장애물 미지원, `Scene.collision_geoms`·`Simulation.switch_scene` 없음), 13 passed(장애물 없는 오류 사례·정규화 JSON). 전체 `pytest` 368 passed(기존 355 유지). 미커밋(마지막 커밋 `6080199`).
+- 결정: 시험이 정한 field 경로 — 장애물은 `obstacles[i].<필드>`(알 수 없는 키는 `obstacles[i].<키>`, 빠진 키도 그 키), 이름 중복은 뒤에 나온 항목 `obstacles[1].name`, 예약 이름은 `.name`, shape `base_proxy`는 `.shape`, 초기 관절 상태 오류는 `initial_joint_positions`. 관절 한계 위반만 `compose_scene` 단계에서 거절(모델 필요), 나머지는 `load_scene`. 코드로 만든 `SceneDefinition`도 `compose_scene`에서 같은 규칙(이름·중복·예약 이름·size > 0)으로 거절.
+- 결정: T030 API — `Scene.collision_geoms`: 충돌 geom(contype 또는 conaffinity ≠ 0)마다 하나, 항목은 `.name`·`.body`(body 이름, World는 `"world"`)·`.category`(`GeomCategory`). 장애물은 World body 직속 geom(body·joint 추가 없음), `geom_size` 앞 n칸 = size. tasks에 없는 시험 추가: tasks 외 fixture(알 수 없는 장애물 키, size 누락, position NaN, base_proxy 값 오류, 장면 이름 패턴), YAML 정수·실수 같은 ID, 무효 정의로 `switch_scene` 시 기존 장면·상태 유지, 전환 후 이전 snapshot `MODEL_SCENE_MISMATCH`, 전환 결과 = 새 Simulation(물리 상태·기구학).
+- 결정: T036이 쓸 겹침 장면은 `valid_obstacle_overlaps_robot.yaml`(Home에서 로봇과 겹치는 구 `blocker`). 겹침 전제는 `mj_geomDistance < 0`으로 시험 안에서 확인.
+- 다음: T029(`load_scene` 장애물 schema) → T030(합성·범주 표) → T031(`switch_scene`, `_kinematics` 재생성) → T032.

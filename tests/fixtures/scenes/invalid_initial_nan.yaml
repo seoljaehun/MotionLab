@@ -1,0 +1,3 @@
+name: bad
+base_proxy: pose_base_proxy
+initial_joint_positions: [-1.5708, .nan, 1.5708, -1.5708, -1.5708, 0.0]
