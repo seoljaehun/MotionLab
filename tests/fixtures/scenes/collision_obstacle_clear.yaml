@@ -1,0 +1,10 @@
+# US4(T034): Home에서 forearm_link 캡슐과 구 사이 거리 약 50 mm → VALID. 캡슐–구 해석해 비교에도 쓴다
+# 구 중심 z = 0.588 + 0.038 + 0.05 + 0.050
+name: collision-obstacle-clear
+base_proxy: pose_base_proxy
+obstacles:
+  - name: probe
+    shape: sphere
+    position: [-0.007, 0.2, 0.726]
+    orientation: [1.0, 0.0, 0.0, 0.0]
+    size: [0.05]
