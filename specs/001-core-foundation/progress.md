@@ -214,3 +214,12 @@
 ## 2026-12-14 17:37 · Claude Code · 실행 C T064 멈춤
 - 상태: `plan.md §설계 요약`의 수명주기 설명과 `research.md R7` Decision에 `CLOSED` 상태(close() 동작과 그 뒤 호출 규칙)를 넣고, 동작표 정의 위치로 data-model §SimulationStatus를 가리켰다. T064를 체크했다. 문서만 바꿨으므로 시험은 실행하지 않았다. 미커밋(마지막 커밋 `1d8495f`).
 - 다음: converge → 이상이 없으면 push(사용자 지시).
+
+## 2026-12-14 17:38 · Claude Code · converge 재실행: 수렴, push
+- 상태: converge를 다시 실행했고 발견이 0건이어서 `tasks.md`를 바꾸지 않았다.
+  - T063·T064 반영 뒤 spec·plan·research·계약 문서에 낡은 수명주기·RunRecorder 서술이 남지 않았다.
+  - 띄어 쓴 형태 `--motionlab-record-dir`는 tasks.md의 완료된 T060 문구에만 남아 있다(기록 보존).
+  - 전체 `pytest` 689 passed. 체크리스트 2개에 미체크 항목 없음.
+- 참고(발견 아님): plan.md 구조도의 `.gitignore` 주석은 `/runs/`·`third_party/` 항목을 나열하지 않는다. 설명용 주석이라 task로 만들지 않았다.
+- push: 사용자 지시("이상 없으면 push")에 따라 `001-core-foundation`을 origin에 push했다(`da1f11d..842d129`, 커밋 25개). 커밋 메시지에 도구 표기가 없음을 확인했다.
+- 다음: PR 생성·검토. 로드맵 1단계 진행 상태는 docflow Update로 갱신한다.
