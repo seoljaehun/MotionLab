@@ -175,10 +175,10 @@ description: "Task list for core-foundation implementation"
 
 ### Tests for User Story 6
 
-- [ ] T048 [P] [US6] Create run config fixtures (valid, unknown key, duplicate key, missing `output_dir`, `steps: 0`, target out of range) in `tests/fixtures/runs/`
-- [ ] T049 [P] [US6] Write run-config unit tests (each fixture accepted or `INVALID_CONFIG`) in `tests/unit/test_run_config.py`
-- [ ] T050 [US6] Write recording tests: `summary.csv` has every column in `contracts/run-config-and-records.md`; `timeseries.csv` exists only when `timeseries: true` with `step`, `sim_time_s`, `ref_q1..6`, `q1..6`, `qd1..6`; two runs with the same config give identical `final_q1..6` and `sim_time_end_s`; unwritable output dir gives `RECORD_WRITE_FAILED`; an injected exception and a `KeyboardInterrupt` produce `status` `failed`/`interrupted`, `resources_released = true`, and no live run thread in `tests/integration/test_recording.py`
-- [ ] T051 [US6] Write CLI tests: exit code 0 with records, 2 for config error without creating a run folder, 1 for runtime failure in `tests/integration/test_cli.py`
+- [x] T048 [P] [US6] Create run config fixtures (valid, unknown key, duplicate key, missing `output_dir`, `steps: 0`, target out of range) in `tests/fixtures/runs/`
+- [x] T049 [P] [US6] Write run-config unit tests (each fixture accepted or `INVALID_CONFIG`) in `tests/unit/test_run_config.py`
+- [x] T050 [US6] Write recording tests: `summary.csv` has every column in `contracts/run-config-and-records.md`; `timeseries.csv` exists only when `timeseries: true` with `step`, `sim_time_s`, `ref_q1..6`, `q1..6`, `qd1..6`; two runs with the same config give identical `final_q1..6` and `sim_time_end_s`; unwritable output dir gives `RECORD_WRITE_FAILED`; an injected exception and a `KeyboardInterrupt` produce `status` `failed`/`interrupted`, `resources_released = true`, and no live run thread in `tests/integration/test_recording.py`
+- [x] T051 [US6] Write CLI tests: exit code 0 with records, 2 for config error without creating a run folder, 1 for runtime failure in `tests/integration/test_cli.py`
 
 ### Implementation for User Story 6
 

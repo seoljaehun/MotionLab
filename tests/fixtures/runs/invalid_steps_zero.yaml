@@ -1,0 +1,5 @@
+# 형식: specs/001-core-foundation/contracts/run-config-and-records.md (상대 경로는 이 파일이 있는 폴더 기준)
+scene: ../../../configs/scenes/default.yaml
+collision_policy: ../../../configs/collision/default.yaml
+output_dir: out
+steps: 0
