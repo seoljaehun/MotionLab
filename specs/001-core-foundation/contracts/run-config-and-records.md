@@ -56,5 +56,5 @@
 
 ## pytest 세션 기록
 
-`pytest --motionlab-record-dir <dir>`로 실행하면 시험 세션 전체의 요약(위 요약 열 중 해당 항목과 시험 통과·실패 수)을
+`pytest --motionlab-record-dir=<dir>`로 실행하면 시험 세션 전체의 요약(위 요약 열 중 해당 항목과 시험 통과·실패 수)을
 같은 형식으로 남긴다. 성능 기준선은 `baseline/core-foundation/`에 저장한다(spec SC-011).

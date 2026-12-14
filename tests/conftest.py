@@ -4,8 +4,10 @@
 - 허용차 표: configs/validation/tolerances.yaml (허용차는 이 파일에서만 읽는다, tasks.md Tests 규칙)
 - 기본 장면 정의 파일
 - 원본 자산 보호: 시험 세션 시작과 끝의 sha256을 비교해 바뀌었으면 실패(헌법 II, T015)
-- ``--motionlab-record-dir <dir>``: 시험 세션 요약을 ``<dir>/<RunId>/summary.csv``로 남긴다(T056,
+- ``--motionlab-record-dir=<dir>``: 시험 세션 요약을 ``<dir>/<RunId>/summary.csv``로 남긴다(T056,
   contracts/run-config-and-records.md §pytest 세션 기록, spec SC-011). 성능 값은 기록만 하며 합격 기준이 아니다.
+  ``=``로 붙여 쓴다. 띄어 쓰면 폴더가 이미 있을 때 pytest가 그 폴더를 시험 경로로 보고 이 conftest를 읽기 전에
+  옵션을 해석해 ``unrecognized arguments``로 끝난다.
 """
 
 from __future__ import annotations

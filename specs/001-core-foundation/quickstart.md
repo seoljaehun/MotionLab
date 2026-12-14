@@ -26,8 +26,11 @@ $PY -m pytest
 ## 2. 성능 기준선 기록 (spec SC-011)
 
 ```bash
-$PY -m pytest --motionlab-record-dir baseline/core-foundation
+$PY -m pytest --motionlab-record-dir=baseline/core-foundation
 ```
+
+`=`로 붙여 쓴다. 띄어 쓰면 폴더가 이미 있을 때 pytest가 그 폴더를 시험 경로로 보고 `tests/conftest.py`를 읽기 전에
+옵션을 해석해 `unrecognized arguments`로 끝난다.
 
 기대: `baseline/core-foundation/<RunId>/summary.csv`에 실행 시간·CPU·메모리와 시험 통과 수가 있다. 합격 기준은 없다.
 

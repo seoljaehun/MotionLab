@@ -180,3 +180,8 @@
   - VII: `close()`의 `CLOSED`·참조 해제로 근거가 오히려 강해졌다.
   - II: §6 시험으로 확인했다.
 - 다음: 모든 task를 체크했으므로 converge를 제안한다. 로드맵 진행 상태 갱신은 docflow Update로 안내한다.
+
+## 2026-12-14 17:27 · Claude Code · T060 기준선 재기록, quickstart §2 명령 정정
+- 상태: T062를 `5563f36`으로 커밋했다. 이전 기준선(`git_dirty=true`)을 지우고 다시 기록했다: `baseline/core-foundation/20261214T082637Z-380fbb/summary.csv`(`git_commit=5563f36`, `git_dirty=false`). 측정값: wall 35.6 s, CPU user 25.1 s / system 6.74 s, RSS peak 721 MiB / end 438 MiB, 689 passed.
+- 발견: `pytest --motionlab-record-dir baseline/core-foundation`(띄어 쓴 형태)는 기록 폴더가 이미 있으면 `unrecognized arguments`로 실패한다. pytest가 처음 conftest를 찾을 때 옵션 값을 시험 경로로 읽어 `tests/conftest.py`를 불러오지 않기 때문이다. 처음 기록할 때는 폴더가 없어서 통과했다. `--motionlab-record-dir=<dir>` 형태는 항상 동작한다.
+- 수정: quickstart §2, run-config-and-records.md §pytest 세션 기록, `tests/conftest.py` docstring의 명령을 `=` 형태로 바꾸고 이유를 적었다. 동작 코드는 바꾸지 않았다. tasks.md T060 문구는 기록으로 남겨 두고 고치지 않았다.
