@@ -10,52 +10,52 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 허용 접촉 세 가지 외의 모든 로봇 형상 접촉이 무효라는 규칙이 자기·베이스·바닥·외부 장애물 네 범주 모두에 대해 명시돼 있는가? [Completeness, Spec §FR-021, contracts/collision-policy.md]
-- [ ] CHK002 "인접 링크 쌍"이 구체적인 body 쌍 목록으로 정의돼 있어 해석의 여지가 없는가? [Clarity, contracts/collision-policy.md §판정 대상 형상쌍]
-- [ ] CHK003 검사 미완료가 되는 조건(표본 한도 초과, 비유한 거리)이 빠짐없이 열거돼 있는가? [Completeness, Spec §FR-020, contracts/collision-policy.md]
-- [ ] CHK004 상태·장면 데이터 형식의 필수·선택 필드, 차원, 단위, 프레임이 후속 기능이 쓸 모든 엔티티에 대해 정의돼 있는가? [Completeness, Spec §FR-023, data-model.md]
-- [ ] CHK005 reset이 초기화하는 항목(관절 위치·속도, 구동 입력, 외력, 시간)과 초기화 값이 모두 명시돼 있는가? [Completeness, Spec §FR-009, data-model.md §시뮬레이션 상태]
-- [ ] CHK006 snapshot이 담는 범위와 다른 장면에서 복원할 때의 동작이 정의돼 있는가? [Completeness, Spec §FR-010, data-model.md §SimulationSnapshot]
-- [ ] CHK007 실행 기록 요약에 필요한 모든 항목(환경, 설정, 모델 출처, 장면 ID, 결과, 실행 시간, CPU, 메모리, 종료 상태)이 열 단위로 정의돼 있는가? [Completeness, Spec §FR-026, contracts/run-config-and-records.md]
-- [ ] CHK008 접촉력의 기준 프레임과 부호, 외력의 적용 위치·프레임이 문서화돼 있는가? [Completeness, Spec §FR-017, research.md R9]
+- [x] CHK001 허용 접촉 세 가지 외의 모든 로봇 형상 접촉이 무효라는 규칙이 자기·베이스·바닥·외부 장애물 네 범주 모두에 대해 명시돼 있는가? [Completeness, Spec §FR-021, contracts/collision-policy.md]
+- [x] CHK002 "인접 링크 쌍"이 구체적인 body 쌍 목록으로 정의돼 있어 해석의 여지가 없는가? [Clarity, contracts/collision-policy.md §판정 대상 형상쌍]
+- [x] CHK003 검사 미완료가 되는 조건(표본 한도 초과, 비유한 거리)이 빠짐없이 열거돼 있는가? [Completeness, Spec §FR-020, contracts/collision-policy.md]
+- [x] CHK004 상태·장면 데이터 형식의 필수·선택 필드, 차원, 단위, 프레임이 후속 기능이 쓸 모든 엔티티에 대해 정의돼 있는가? [Completeness, Spec §FR-023, data-model.md]
+- [x] CHK005 reset이 초기화하는 항목(관절 위치·속도, 구동 입력, 외력, 시간)과 초기화 값이 모두 명시돼 있는가? [Completeness, Spec §FR-009, data-model.md §시뮬레이션 상태]
+- [x] CHK006 snapshot이 담는 범위와 다른 장면에서 복원할 때의 동작이 정의돼 있는가? [Completeness, Spec §FR-010, data-model.md §SimulationSnapshot]
+- [x] CHK007 실행 기록 요약에 필요한 모든 항목(환경, 설정, 모델 출처, 장면 ID, 결과, 실행 시간, CPU, 메모리, 종료 상태)이 열 단위로 정의돼 있는가? [Completeness, Spec §FR-026, contracts/run-config-and-records.md]
+- [x] CHK008 접촉력의 기준 프레임과 부호, 외력의 적용 위치·프레임이 문서화돼 있는가? [Completeness, Spec §FR-017, research.md R9]
 
 ## Requirement Clarity
 
-- [ ] CHK009 판정 경계 규칙("거리 ≤ margin이면 무효")이 margin = 0일 때의 맞닿음·침투 해석과 함께 명확히 적혀 있는가? [Clarity, Spec §Clarifications, contracts/collision-policy.md §단일 상태 판정]
-- [ ] CHK010 구간 표본 수 공식과 양 끝점 포함 여부, 길이 0 구간의 처리가 수식 수준으로 정의돼 있는가? [Clarity, Spec §FR-019, contracts/collision-policy.md §관절 구간 판정]
-- [ ] CHK011 "승인된 허용차"가 계산 종류마다 구체적인 수치로 연결돼 있는가? [Clarity, Spec §SC-003, research.md R14]
-- [ ] CHK012 Jacobian의 행 순서(선속도·각속도), 기준 프레임, 기준점이 모호함 없이 정의돼 있는가? [Clarity, Spec §FR-012, data-model.md §계산 결과]
-- [ ] CHK013 "같은 장면 정의"의 동일성 판단 기준(정규화 규칙, 장애물 순서의 의미)이 정의돼 있는가? [Clarity, Spec §FR-004, contracts/scene-schema.md §장면 ID 정규화]
-- [ ] CHK014 오류 code마다 어떤 입력 위반이 해당하는지 경계가 겹치지 않게 정의돼 있는가(예: 단위가 아닌 Quaternion이 `INVALID_SCENE`인지 `INVALID_INPUT`인지)? [Clarity, Spec §FR-024, data-model.md §오류]
+- [x] CHK009 판정 경계 규칙("거리 ≤ margin이면 무효")이 margin = 0일 때의 맞닿음·침투 해석과 함께 명확히 적혀 있는가? [Clarity, Spec §Clarifications, contracts/collision-policy.md §단일 상태 판정]
+- [x] CHK010 구간 표본 수 공식과 양 끝점 포함 여부, 길이 0 구간의 처리가 수식 수준으로 정의돼 있는가? [Clarity, Spec §FR-019, contracts/collision-policy.md §관절 구간 판정]
+- [x] CHK011 "승인된 허용차"가 계산 종류마다 구체적인 수치로 연결돼 있는가? [Clarity, Spec §SC-003, research.md R14]
+- [x] CHK012 Jacobian의 행 순서(선속도·각속도), 기준 프레임, 기준점이 모호함 없이 정의돼 있는가? [Clarity, Spec §FR-012, data-model.md §계산 결과]
+- [x] CHK013 "같은 장면 정의"의 동일성 판단 기준(정규화 규칙, 장애물 순서의 의미)이 정의돼 있는가? [Clarity, Spec §FR-004, contracts/scene-schema.md §장면 ID 정규화]
+- [x] CHK014 오류 code마다 어떤 입력 위반이 해당하는지 경계가 겹치지 않게 정의돼 있는가(예: 단위가 아닌 Quaternion이 `INVALID_SCENE`인지 `INVALID_INPUT`인지)? [Clarity, Spec §FR-024, data-model.md §오류]
 
 ## Requirement Consistency
 
-- [ ] CHK015 spec의 허용 접촉 정의(FR-021)와 물리 시뮬레이션의 접촉 제외(research R4)가 같은 정책을 따르는가? [Consistency, Spec §FR-021, Spec §FR-022]
-- [ ] CHK016 spec의 "초기 관절 상태"(FR-008, FR-009)와 data-model의 reset 결과, scene-schema의 `initial_joint_positions` 정의가 서로 일치하는가? [Consistency]
-- [ ] CHK017 액추에이터 입력 범위 위반 처리(FR-016 거절)와 data-model의 `ActuatorTargets` 규칙이 일치하는가? [Consistency, Spec §FR-016]
-- [ ] CHK018 성능 합격 기준을 두지 않는다는 결정(FR-028)이 plan의 Performance Goals와 기록 계약에 일관되게 반영돼 있는가? [Consistency, Spec §FR-028, plan.md §Technical Context]
-- [ ] CHK019 docflow 항목 참조가 모두 경로+ID 형식이고, 복사한 값에는 출처가 붙어 있는가? [Consistency, Constitution I]
+- [x] CHK015 spec의 허용 접촉 정의(FR-021)와 물리 시뮬레이션의 접촉 제외(research R4)가 같은 정책을 따르는가? [Consistency, Spec §FR-021, Spec §FR-022]
+- [x] CHK016 spec의 "초기 관절 상태"(FR-008, FR-009)와 data-model의 reset 결과, scene-schema의 `initial_joint_positions` 정의가 서로 일치하는가? [Consistency]
+- [x] CHK017 액추에이터 입력 범위 위반 처리(FR-016 거절)와 data-model의 `ActuatorTargets` 규칙이 일치하는가? [Consistency, Spec §FR-016]
+- [x] CHK018 성능 합격 기준을 두지 않는다는 결정(FR-028)이 plan의 Performance Goals와 기록 계약에 일관되게 반영돼 있는가? [Consistency, Spec §FR-028, plan.md §Technical Context]
+- [x] CHK019 docflow 항목 참조가 모두 경로+ID 형식이고, 복사한 값에는 출처가 붙어 있는가? [Consistency, Constitution I]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK020 SC-004의 "기대대로 판정"이 범주별 사례 종류(금지 충돌, 허용 접촉, 근접, 충돌 없음)와 기대 판정으로 구체화될 수 있을 만큼 정의돼 있는가? [Measurability, Spec §SC-004]
-- [ ] CHK021 SC-007의 "시뮬레이션 결과가 일치"가 비교 대상 값과 일치 기준(완전 일치)으로 정의돼 있는가? [Measurability, Spec §SC-007, research.md R14]
-- [ ] CHK022 SC-009의 "소유 자원이 남지 않는다"를 판정할 대상 자원(스레드, 파일 핸들 등)이 정의돼 있는가? [Measurability, Spec §SC-009, Gap]
-- [ ] CHK023 모든 독립 기준값의 출처가 검증 대상 코드와 독립적이라는 점이 계산 종류마다 명시돼 있는가? [Acceptance Criteria, Constitution III, research.md R13]
+- [x] CHK020 SC-004의 "기대대로 판정"이 범주별 사례 종류(금지 충돌, 허용 접촉, 근접, 충돌 없음)와 기대 판정으로 구체화될 수 있을 만큼 정의돼 있는가? [Measurability, Spec §SC-004]
+- [x] CHK021 SC-007의 "시뮬레이션 결과가 일치"가 비교 대상 값과 일치 기준(완전 일치)으로 정의돼 있는가? [Measurability, Spec §SC-007, research.md R14]
+- [x] CHK022 SC-009의 "소유 자원이 남지 않는다"를 판정할 대상 자원(스레드, 파일 핸들 등)이 정의돼 있는가? [Measurability, Spec §SC-009, Gap]
+- [x] CHK023 모든 독립 기준값의 출처가 검증 대상 코드와 독립적이라는 점이 계산 종류마다 명시돼 있는가? [Acceptance Criteria, Constitution III, research.md R13]
 
 ## Scenario & Edge Case Coverage
 
-- [ ] CHK024 연속 실행 중 허용·불허되는 동작이 모든 공개 동작에 대해 정의돼 있는가? [Coverage, Spec §User Story 1, data-model.md §SimulationStatus]
-- [ ] CHK025 장애물이 처음부터 로봇이나 베이스 원통과 겹치는 장면의 불러오기·판정 동작이 정의돼 있는가? [Edge Case, Spec §Edge Cases]
-- [ ] CHK026 정적 장애물끼리 또는 장애물과 베이스 원통이 겹치는 경우를 판정 대상에서 제외한다는 점이 명시돼 있는가? [Edge Case, Gap]
-- [ ] CHK027 기록 실패(폴더 생성 불가, 쓰기 실패) 시 실행 결과와 종료 코드가 정의돼 있는가? [Exception Flow, Spec §Edge Cases, contracts/run-config-and-records.md §기록 실패]
-- [ ] CHK028 실행 중단(사용자 인터럽트) 시 기록 상태(`interrupted`)와 자원 정리 요구가 정의돼 있는가? [Recovery, Spec §FR-029]
+- [x] CHK024 연속 실행 중 허용·불허되는 동작이 모든 공개 동작에 대해 정의돼 있는가? [Coverage, Spec §User Story 1, data-model.md §SimulationStatus]
+- [x] CHK025 장애물이 처음부터 로봇이나 베이스 원통과 겹치는 장면의 불러오기·판정 동작이 정의돼 있는가? [Edge Case, Spec §Edge Cases]
+- [x] CHK026 정적 장애물끼리 또는 장애물과 베이스 원통이 겹치는 경우를 판정 대상에서 제외한다는 점이 명시돼 있는가? [Edge Case, Gap]
+- [x] CHK027 기록 실패(폴더 생성 불가, 쓰기 실패) 시 실행 결과와 종료 코드가 정의돼 있는가? [Exception Flow, Spec §Edge Cases, contracts/run-config-and-records.md §기록 실패]
+- [x] CHK028 실행 중단(사용자 인터럽트) 시 기록 상태(`interrupted`)와 자원 정리 요구가 정의돼 있는가? [Recovery, Spec §FR-029]
 
 ## Dependencies & Assumptions
 
-- [ ] CHK029 원본 물리 값을 덮어쓰지 않는다는 가정과 그 근거(CON-002)가 문서화돼 있는가? [Assumption, research.md R3]
-- [ ] CHK030 Home에서 베이스 원통–upper_arm 거리(3.899 mm)와 margin 2 mm의 관계처럼, 정책 값이 기준 자세의 유효성에 미치는 영향이 기록돼 있는가? [Assumption, research.md R14]
-- [ ] CHK031 2단계가 이 기능의 계약을 참조할 정의 위치가 한 곳으로 명시돼 있는가? [Dependency, plan.md §docflow 반영 안내]
+- [x] CHK029 원본 물리 값을 덮어쓰지 않는다는 가정과 그 근거(CON-002)가 문서화돼 있는가? [Assumption, research.md R3]
+- [x] CHK030 Home에서 베이스 원통–upper_arm 거리(3.899 mm)와 margin 2 mm의 관계처럼, 정책 값이 기준 자세의 유효성에 미치는 영향이 기록돼 있는가? [Assumption, research.md R14]
+- [x] CHK031 2단계가 이 기능의 계약을 참조할 정의 위치가 한 곳으로 명시돼 있는가? [Dependency, plan.md §docflow 반영 안내]
 
 ## Notes
 

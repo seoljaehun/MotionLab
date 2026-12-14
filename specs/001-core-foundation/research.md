@@ -79,11 +79,13 @@
 
 ## R7. 시뮬레이션 수명주기와 연속 실행
 
-- **Decision**: `Simulation`이 MjModel·MjData를 소유한다. 상태는 `PAUSED`(로드 직후 포함)와 `RUNNING` 두 가지다.
+- **Decision**: `Simulation`이 MjModel·MjData를 소유한다. 상태는 `PAUSED`(로드 직후 포함), `RUNNING`, `CLOSED`다.
   `run()`은 백그라운드 스레드에서 step을 반복하고 `pause()`는 그 스레드를 멈춘다. 모든 상태 변경과 조회는 lock 안에서
   하고, 조회 결과는 복사본이다. `step`·`reset`·관절 상태 적용·장면 전환·snapshot 복원은 `PAUSED`에서만 허용한다.
   reset은 `qpos`=장면 초기 관절 상태, `qvel`=0, `ctrl`=초기 관절 상태, 외력=0, `time`=0으로 만들고 `mj_forward`로 파생값을 갱신한다.
   snapshot은 `mj_getState`의 전체 물리 상태(`mjSTATE_INTEGRATION`)와 모델·장면 ID를 담는다.
+  `close()`(컨텍스트 종료 포함)는 실행 스레드를 멈추고 MjModel·MjData 참조를 놓은 뒤 `CLOSED`로 바꾼다. 그 뒤에는
+  `status`·`close()`만 허용하고 나머지는 `INVALID_STATE`다(spec SC-009, T058에서 사용자 결정, 동작표는 data-model §SimulationStatus).
 - **Rationale**: spec의 실행·일시정지 시나리오를 GUI 없이 만족하면서, 3단계 Windows 연동이 같은 API를 그대로 쓸 수 있다.
   reset 때 `ctrl`을 초기 관절 상태로 두면 위치 액추에이터가 초기 자세를 유지한다(원본 Home keyframe의 `ctrl`과 같은 방식).
 - **Alternatives considered**: 동기식 `run(n_steps)`만 제공(일시정지 시나리오를 만족하지 못함), asyncio(외부 호출자에게 이벤트 루프를 강요).
@@ -100,7 +102,8 @@
 - **Decision**: Pose는 World 프레임 XYZ[m]와 Quaternion `(w, x, y, z)`로 반환한다. Jacobian은 `6 × 6`이며 위 3행이
   선속도, 아래 3행이 각속도이고 둘 다 World 프레임 기준이다. 선속도 기준점은 대상 site·body 원점이다. 동역학의 힘·토크는
   관절 공간 `[N·m]` 6벡터이고, 질량 행렬은 `6 × 6`이다. 외력은 body의 COM에 World 프레임 `[Fx, Fy, Fz, Tx, Ty, Tz]`로 건다.
-  접촉력은 World 프레임 힘 벡터와 접촉 형상쌍으로 보고한다. SciPy 회전과의 경계에서는 `(x, y, z, w)` 변환을 한 함수에서만 한다.
+  접촉력은 World 프레임 힘 벡터와 접촉 형상쌍으로 보고한다. 부호는 MuJoCo 접촉 규약을 따른다: normal은 geom1 → geom2,
+  힘은 geom1이 geom2에 가하는 힘이며 법선 성분이 양수면 밀어내는 힘이다(2026-12-13 바닥 위 구 사례로 확인, 법선력 = 무게). SciPy 회전과의 경계에서는 `(x, y, z, w)` 변환을 한 함수에서만 한다.
 - **Rationale**: `docs/architecture.md §구성요소 간 약속`의 단위·프레임·자세 표현 규약을 따르며, MuJoCo의 내부 규약
   (Jacobian 행 분리, `xfrc_applied`의 COM 기준)과 맞춰 변환 오류를 줄인다.
 - **Alternatives considered**: 각속도 먼저(일부 로봇 라이브러리 관례, MuJoCo와 달라 변환이 늘어남).
@@ -119,7 +122,7 @@
   중복 키를 조용히 덮어쓰므로 중복 키를 거절하는 로더를 쓴다). 장면 ID는 정규화한 장면 내용(JSON, 키 정렬, 실수 `repr`)의
   sha256 앞 12자리와 장면 이름의 조합이다. 베이스 원통의 형상 값은 `docs/architecture.md §구성요소 간 약속` 베이스 충돌 형상을
   코드 상수 한 곳에 출처와 함께 두고, 장면 파일은 `base_proxy: pose_base_proxy`로 그것을 가리킨다.
-- **Rationale**: YAML 설정은 아키텍처의 `C12` 책임이다. 내용 기반 ID는 같은 정의에서 같은 ID를 보장한다(spec FR-004).
+- **Rationale**: YAML 설정은 `docs/architecture.md C12`의 책임이다. 내용 기반 ID는 같은 정의에서 같은 ID를 보장한다(spec FR-004).
 - **Alternatives considered**: MJCF 조각 파일(원본 형식과 섞여 검증이 어려움), 파일 경로를 ID로 사용(같은 내용이 다른 ID가 됨).
 
 ## R12. 실행 기록과 자원 측정
@@ -162,7 +165,7 @@
 | 시험 반복 수 | 사례당 1회, 결정성 시험만 2회 | 결정적 계산 |
 | 액추에이터 응답 | Home에서 shoulder_pan 목표 `+0.2 rad`, `1.0 s`(500 step) 뒤 관절 오차 `< 처음 오차의 50%` (2026-12-13 사용자 승인) | spec 시나리오 "목표 쪽으로 움직인다"의 판정 기준. 원본 위치 액추에이터의 응답 확인 |
 | 접촉력 일관성 | `\|Σ Jᵀf − 물리 제약력\| ≤ 1e-6 N·m`(관절별 절대), 법선력 `> 0` (2026-12-13 사용자 승인) | 보고한 World 접촉력의 프레임·부호 변환 검증. 정지 평형은 요구하지 않음 |
-| margin 기본값 | `0.002 m` (2026-12-13 사용자 선택) | Home에서 베이스 원통–upper_arm 거리 `3.899 mm`보다 작아 Home이 유효(여유 약 1.9 mm) |
+| margin 기본값 | `0.002 m` (2026-12-13 사용자 선택) | Home의 최소 거리 쌍인 바닥–shoulder_link `3.000 mm`(shoulder_link 캡슐 아래 끝, 어느 자세에서나 같음)보다 작아 Home이 유효(여유 약 1.0 mm). 다음으로 가까운 베이스 원통–upper_arm은 `3.899 mm` |
 | 구간 최대 관절 이동량 `max_joint_step` | `0.005 rad` (2026-12-13 사용자 선택) | 표본당 TCP 이동 약 4.5 mm 이하, π rad 구간도 약 630표본 |
 | 구간 최대 표본 수 `max_samples` | `10000` (제안표 승인) | 넘으면 검사 미완료. `max_joint_step`과 함께 약 50 rad 이동까지 검사 |
 | 최소 거리 보고 상한 `distance_report_max` | `1.0 m` (제안표 승인) | 작업 공간 규모. 이보다 먼 거리는 상한값으로 보고 |

@@ -1,0 +1,21 @@
+# 정적 장애물 예시: 원본 UR5e + 베이스 원통 + Box·Cylinder·Sphere 장애물, Home 초기 자세
+# 형식: specs/001-core-foundation/contracts/scene-schema.md (예시: 정적 장애물 장면)
+name: three-obstacles
+base_proxy: pose_base_proxy
+initial_joint_positions: [-1.5708, -1.5708, 1.5708, -1.5708, -1.5708, 0.0]
+obstacles:
+  - name: table
+    shape: box
+    position: [0.5, 0.0, 0.2]
+    orientation: [1.0, 0.0, 0.0, 0.0]
+    size: [0.2, 0.3, 0.2]
+  - name: post
+    shape: cylinder
+    position: [-0.4, 0.3, 0.3]
+    orientation: [1.0, 0.0, 0.0, 0.0]
+    size: [0.04, 0.3]
+  - name: ball
+    shape: sphere
+    position: [0.0, -0.5, 0.6]
+    orientation: [1.0, 0.0, 0.0, 0.0]
+    size: [0.05]

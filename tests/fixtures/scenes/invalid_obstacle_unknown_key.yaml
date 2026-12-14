@@ -1,0 +1,9 @@
+name: bad
+base_proxy: pose_base_proxy
+obstacles:
+  - name: ball
+    shape: sphere
+    position: [0.0, -0.5, 0.6]
+    orientation: [1.0, 0.0, 0.0, 0.0]
+    size: [0.05]
+    color: red

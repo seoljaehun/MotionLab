@@ -1,0 +1,9 @@
+# 장애물 name이 원본 scene.xml의 geom 이름 floor와 겹침(합성 단계에서 거절)
+name: bad
+base_proxy: pose_base_proxy
+obstacles:
+  - name: floor
+    shape: box
+    position: [0.5, 0.0, 0.2]
+    orientation: [1.0, 0.0, 0.0, 0.0]
+    size: [0.1, 0.1, 0.1]

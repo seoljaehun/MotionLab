@@ -1,0 +1,10 @@
+# US4(T034): Home에서 forearm_link 충돌 형상(캡슐) 바로 위의 구가 약 10 mm 겹친다 → obstacle 금지 접촉(INVALID)
+# forearm 캡슐(Home): 중심 (-0.007, 0.2, 0.588), 축 y, 반지름 0.038. 구 중심 z = 0.588 + 0.038 + 0.05 - 0.010
+name: collision-obstacle-contact
+base_proxy: pose_base_proxy
+obstacles:
+  - name: probe
+    shape: sphere
+    position: [-0.007, 0.2, 0.666]
+    orientation: [1.0, 0.0, 0.0, 0.0]
+    size: [0.05]

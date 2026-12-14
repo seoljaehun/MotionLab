@@ -74,6 +74,8 @@ specs/001-core-foundation/
 
 ### Source Code (repository root)
 
+아래 주석의 `C01`–`C12`는 `docs/architecture.md §구성요소`의 구성요소 ID다.
+
 ```text
 pyproject.toml                     # pytest 설정(pythonpath=core, testpaths=tests). 패키지 설치용 아님
 .gitignore                         # __pycache__, .pytest_cache
@@ -119,7 +121,8 @@ baseline/core-foundation/          # 성능 기준선 기록(SC-011)
 
 - **장면 합성**: 원본 `scene.xml` → `MjSpec` → base body에 베이스 원통 추가 → 정적 장애물 추가 → base–shoulder_link 접촉
   제외 → compile. 초기 관절 상태는 장면 값 또는 Home keyframe(R2, R4).
-- **수명주기**: `PAUSED`·`RUNNING`, lock으로 보호한 백그라운드 실행 스레드, 상태 변경은 `PAUSED`에서만(R7, data-model §시뮬레이션 상태).
+- **수명주기**: `PAUSED`·`RUNNING`·`CLOSED`, lock으로 보호한 백그라운드 실행 스레드, 상태 변경은 `PAUSED`에서만. `close()`는 스레드를
+  멈추고 MuJoCo 모델·데이터 참조를 놓은 뒤 `CLOSED`가 되며, 그 뒤 `status`·`close()` 외 호출은 `INVALID_STATE`(R7, data-model §SimulationStatus).
 - **진단 계산**: 요청마다 별도 `MjData`에 관절 상태를 넣어 계산하고 시뮬레이션 상태를 바꾸지 않음(R8).
 - **충돌 판정**: 정책 대상 쌍 전체에 `mj_geomDistance`, `d ≤ margin` 무효, 구간은 관절 공간 선형 보간과 양 끝점 포함 표본(R5, R6).
 - **프레임·부호**: World 기준 Pose·Jacobian(선속도 3행 먼저), 외력은 COM에 World wrench, SciPy 경계 변환은 두 함수에서만(R9).

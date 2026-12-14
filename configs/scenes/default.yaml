@@ -1,0 +1,4 @@
+# 기본 장면: 원본 UR5e + 베이스 원통, 장애물 없음, Home 초기 자세
+# 형식: specs/001-core-foundation/contracts/scene-schema.md
+name: default
+base_proxy: pose_base_proxy

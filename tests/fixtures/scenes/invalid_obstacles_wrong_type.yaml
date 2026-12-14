@@ -1,0 +1,4 @@
+# obstacles가 목록이 아닌 빈 mapping(장애물 없음으로 받아들이면 안 됨)
+name: bad
+base_proxy: pose_base_proxy
+obstacles: {}

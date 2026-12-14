@@ -1,0 +1,36 @@
+# 검증 허용차 (한 곳에서만 정의)
+# 출처: specs/001-core-foundation/research.md R14 (2026-12-13 확정).
+# 허용차를 넓히려면 헌법 III에 따라 사용자 승인과 근거 기록이 필요하다.
+# 숫자는 PyYAML이 float로 읽도록 소수점을 포함한 지수 표기(1.0e-9)로 쓴다.
+
+fk:
+  position_m: 1.0e-9
+  orientation_rad: 1.0e-9
+
+jacobian:
+  abs: 1.0e-6          # 중앙 유한차분 대비 절대 허용차
+  fd_step_rad: 1.0e-6  # 차분 간격 h
+
+roundtrip:
+  abs: 1.0e-12         # 단위·자세 왕복, SciPy 대조
+
+inverse_forward:
+  accel_rad_s2: 1.0e-8 # 역동역학 → 순동역학 가속도
+
+gravity_torque:
+  nm: 1.0e-9           # 독립 계산 대비
+
+distance:
+  m: 1.0e-6            # 형상 거리 대 해석해
+
+determinism: exact     # 같은 설정 두 번 실행 결과 완전 일치 (허용차 아님)
+
+actuator_response:     # Home에서 목표 계단 입력 후 오차 감소 확인
+  joint: shoulder_pan
+  step_rad: 0.2
+  duration_s: 1.0      # 500 step
+  max_error_ratio: 0.5 # 관절 오차 < 처음 오차 × 0.5 (엄격 부등호)
+
+contact:
+  consistency_nm: 1.0e-6 # |Σ Jᵀf − 물리 제약력| 관절별 절대
+  # 법선력 > 0 (엄격 부등호, 정지 평형은 요구하지 않음)

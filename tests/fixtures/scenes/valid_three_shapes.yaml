@@ -1,0 +1,20 @@
+# 세 형상 장애물 + 초기 관절 상태(Home과 다름)
+name: three-shapes
+base_proxy: pose_base_proxy
+initial_joint_positions: [0.1, -1.2, 1.0, -1.4, -1.5708, 0.3]
+obstacles:
+  - name: table
+    shape: box
+    position: [0.5, 0.0, 0.2]
+    orientation: [1.0, 0.0, 0.0, 0.0]
+    size: [0.2, 0.3, 0.2]
+  - name: post
+    shape: cylinder
+    position: [-0.4, 0.3, 0.3]
+    orientation: [0.9238795325112867, 0.0, 0.3826834323650898, 0.0]
+    size: [0.04, 0.3]
+  - name: ball
+    shape: sphere
+    position: [0.0, -0.5, 0.6]
+    orientation: [1.0, 0.0, 0.0, 0.0]
+    size: [0.05]

@@ -1,0 +1,9 @@
+# Home에서 상완(upper_arm_link)·어깨와 겹치는 구. 로드는 성공해야 하고 상태 판정은 INVALID(T036)
+name: obstacle-overlaps-robot
+base_proxy: pose_base_proxy
+obstacles:
+  - name: blocker
+    shape: sphere
+    position: [0.0, 0.0, 0.3]
+    orientation: [1.0, 0.0, 0.0, 0.0]
+    size: [0.1]

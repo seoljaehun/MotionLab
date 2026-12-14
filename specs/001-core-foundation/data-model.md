@@ -58,7 +58,7 @@
 | `model_id`, `scene_id` | 식별자 | 다른 장면에 적용하면 `MODEL_SCENE_MISMATCH` |
 | `positions` | 6 실수 [rad] | 필수 |
 | `velocities` | 6 실수 [rad/s] | 조회 시 채움, 적용 시 선택(없으면 0) |
-| `accelerations` | 6 실수 [rad/s²] | 조회 전용 |
+| `accelerations` | 6 실수 [rad/s²] | 조회 전용. MuJoCo `qacc` 그대로다. `step` 뒤에는 그 step을 적분하는 데 쓴 가속도, 곧 step 직전 상태에서 계산한 값이다(위치·속도보다 한 step 늦음). reset·관절 상태 적용·snapshot 복원 직후에는 현재 상태의 값이다 |
 | `sim_time` | 실수 [s] | 조회 전용 |
 
 ### ActuatorTargets
@@ -84,21 +84,24 @@
 | `DynamicsTerms` | `mass_matrix`(6×6), `bias_force`(6), `gravity_force`(6) | kg·m², N·m |
 | `InverseDynamicsResult` | `joint_forces`(6) | N·m. 입력은 위치·속도·가속도 |
 | `ForwardDynamicsResult` | `joint_accelerations`(6) | rad/s². 입력은 위치·속도·관절 힘 |
-| `Contact` | `geom1`, `geom2`, `category`, `position`(3), `normal`(3), `force_world`(3), `distance` | World, N, m. 물리 시뮬레이션의 접촉(기하 판정과 별개, spec FR-022) |
+| `Contact` | `geom1`, `geom2`, `category`, `position`(3), `normal`(3), `force_world`(3), `distance` | World, N, m. 물리 시뮬레이션의 접촉(기하 판정과 별개, spec FR-022). `normal`은 geom1 → geom2 방향 단위 벡터, `force_world`는 geom1이 geom2에 가하는 힘(geom1이 받는 힘은 `−force_world`), 법선 성분 `force_world · normal > 0`은 두 형상을 밀어내는 힘, `distance < 0`은 침투. geom1·geom2 순서는 MuJoCo 접촉 순서를 따른다 |
 
 ## 시뮬레이션 상태
 
 ### SimulationStatus
 
-`PAUSED` | `RUNNING`. 불러온 직후와 reset 직후는 `PAUSED`다.
+`PAUSED` | `RUNNING` | `CLOSED`. 불러온 직후와 reset 직후는 `PAUSED`다. `close()`(컨텍스트 종료 포함) 뒤에는
+`CLOSED`이고 다시 열 수 없다. 이때 실행 스레드는 끝나 있고 MuJoCo 모델·데이터 참조는 해제되어 있다(spec SC-009).
 
-| 동작 | `PAUSED`에서 | `RUNNING`에서 |
-| --- | --- | --- |
-| `step(n)` | 허용 | `INVALID_STATE` |
-| `run()` | `RUNNING`으로 | `INVALID_STATE` |
-| `pause()` | 아무 변화 없음 | `PAUSED`로 |
-| `reset()`, 관절 상태 적용, snapshot 복원, 장면 전환 | 허용 | `INVALID_STATE` |
-| 조회, 구동 입력·외력 설정, 진단 계산 | 허용 | 허용 |
+| 동작 | `PAUSED`에서 | `RUNNING`에서 | `CLOSED`에서 |
+| --- | --- | --- | --- |
+| `step(n)` | 허용 | `INVALID_STATE` | `INVALID_STATE` |
+| `run()` | `RUNNING`으로 | `INVALID_STATE` | `INVALID_STATE` |
+| `pause()` | 아무 변화 없음 | `PAUSED`로 | `INVALID_STATE` |
+| `reset()`, 관절 상태 적용, snapshot 복원, 장면 전환 | 허용 | `INVALID_STATE` | `INVALID_STATE` |
+| 조회, 구동 입력·외력 설정, 진단 계산 | 허용 | 허용 | `INVALID_STATE` |
+| `close()` | `CLOSED`로 | 스레드 정지 후 `CLOSED`로 | 아무 변화 없음 |
+| `status` | 허용 | 허용 | 허용 |
 
 ### SimulationSnapshot
 
@@ -116,7 +119,7 @@ reset 결과: `qpos` = 장면 초기 관절 상태, `qvel` = 0, 구동 입력 = 
 
 ### PairDistance
 
-`geom1`, `geom2`, `category`(`self` · `base` · `floor` · `obstacle`), `distance`[m](`distance_report_max`에서 잘림), `points`(두 최근접점, World).
+`geom1`, `geom2`, `category`(`self` · `base` · `floor` · `obstacle`), `distance`[m](`distance_report_max`에서 잘림), `points`(두 최근접점, World). 거리가 `distance_report_max`에서 잘린 쌍은 MuJoCo가 최근접점을 계산하지 않으므로 `points`가 0으로 채워지며 의미가 없다.
 
 ### StateCheckResult
 
@@ -127,7 +130,7 @@ reset 결과: `qpos` = 장면 초기 관절 상태, `qvel` = 0, 구동 입력 = 
 | `violations` | 거리 ≤ margin인 PairDistance 목록(무효일 때) |
 | `min_distance` | 판정 대상 쌍 중 최소 PairDistance |
 | `policy` | 적용한 정책 값(margin, 허용 접촉 규칙 버전) |
-| `incomplete_reason` | `NON_FINITE_DISTANCE` 등(미완료일 때) |
+| `incomplete_reason` | `NON_FINITE_DISTANCE`(미완료일 때). 단일 상태 판정의 미완료 원인은 이것뿐이다 |
 
 ### IntervalCheckResult
 
@@ -138,7 +141,7 @@ reset 결과: `qpos` = 장면 초기 관절 상태, `qvel` = 0, 구동 입력 = 
 | `policy` | `interpolation="joint_linear"`, `max_joint_step`, `max_samples`, margin |
 | `sample_count`, `checked_count` | 계획한 표본 수, 실제 검사한 표본 수 |
 | `first_invalid` | 처음 무효인 표본의 index·보간 비율 `s ∈ [0, 1]`·StateCheckResult |
-| `incomplete_reason` | `SAMPLE_LIMIT_EXCEEDED` · `NON_FINITE_DISTANCE` |
+| `incomplete_reason` | `SAMPLE_LIMIT_EXCEEDED` · `NON_FINITE_DISTANCE` 두 가지뿐이다([collision-policy](contracts/collision-policy.md) §관절 구간 판정) |
 
 ## 오류
 

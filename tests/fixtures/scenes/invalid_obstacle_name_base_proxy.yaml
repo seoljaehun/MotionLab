@@ -1,0 +1,9 @@
+# 첫 장애물 name이 base_proxy 예약 이름(베이스 원통 개수 위반)
+name: bad
+base_proxy: pose_base_proxy
+obstacles:
+  - name: pose_base_proxy
+    shape: cylinder
+    position: [0.5, 0.0, 0.2]
+    orientation: [1.0, 0.0, 0.0, 0.0]
+    size: [0.075, 0.05]

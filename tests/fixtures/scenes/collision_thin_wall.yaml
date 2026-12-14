@@ -1,0 +1,10 @@
+# US4(T034): 얇은 판(두께 5 mm). Home에서 forearm_link 캡슐을 가로지르고,
+# shoulder_pan을 Home ± 0.6 rad로 돌린 양 끝 자세와는 떨어져 있다 → 끝점 유효·구간 중간 무효(T037)
+name: collision-thin-wall
+base_proxy: pose_base_proxy
+obstacles:
+  - name: wall
+    shape: box
+    position: [-0.007, 0.25, 0.588]
+    orientation: [1.0, 0.0, 0.0, 0.0]
+    size: [0.0025, 0.03, 0.03]

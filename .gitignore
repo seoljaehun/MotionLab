@@ -1,2 +1,10 @@
 # Menagerie original assets: kept locally, not committed (see docs/architecture.md §구성요소 간 약속)
 third_party/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Run records from configs/runs/*.yaml (output_dir)
+/runs/

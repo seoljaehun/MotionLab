@@ -1,0 +1,10 @@
+# 실행 설정 예시: 기본 장면에서 Home 자세를 목표로 2.0 s(1000 step × 0.002 s) 진행
+# 형식: specs/001-core-foundation/contracts/run-config-and-records.md §실행 설정
+# 상대 경로는 이 파일이 있는 폴더 기준이다(작업 폴더와 무관).
+# 실행: PYTHONPATH=core python -m motionlab_core.run --config configs/runs/example.yaml
+scene: ../scenes/default.yaml
+collision_policy: ../collision/default.yaml
+output_dir: ../../runs        # 저장소 루트 runs/ (git에 넣지 않음). 기본값은 없으므로 항상 적는다(research R12)
+steps: 1000
+timeseries: false
+# 생략한 키의 기본값: actuator_targets = 장면 초기 관절 상태, timeseries_every = 1, seed = 0
