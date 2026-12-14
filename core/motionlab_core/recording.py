@@ -35,7 +35,7 @@ import psutil
 from .config import REPO_ROOT, RunConfig, load_collision_policy
 from .contracts import JOINT_COUNT, MENAGERIE_COMMIT, ActuatorTargets
 from .errors import CoreError, ErrorCode
-from .scene import load_scene
+from .scene import compose_scene, load_scene
 from .simulation import Simulation
 
 __all__ = [
@@ -279,7 +279,8 @@ def execute_run(config: RunConfig, *, on_step: Callable[[int], None] | None = No
 
     # 실행 전 확인: 폴더를 만들기 전에 거절한다
     scene_def = load_scene(config.scene)
-    load_collision_policy(config.collision_policy)
+    compose_scene(scene_def)  # 관절 한계·이름 충돌처럼 합성해야 드러나는 장면 오류도 폴더 생성 전에 INVALID_SCENE
+    policy = load_collision_policy(config.collision_policy)
     row: dict[str, Any] = {
         "config_sha256": _sha256(config.source, ErrorCode.INVALID_CONFIG),
         "collision_policy_sha256": _sha256(config.collision_policy, ErrorCode.INVALID_CONFIG),
@@ -288,11 +289,13 @@ def execute_run(config: RunConfig, *, on_step: Callable[[int], None] | None = No
         "steps_completed": 0,
     }
 
+    # 환경 정보(git 호출 포함)와 측정 시작은 폴더를 만들기 전에 한다. 폴더가 생긴 뒤에는 모든 경로가 아래 finally를
+    # 거쳐 summary.csv를 남겨야 하기 때문이다.
+    row.update(environment_info())
+    meter = ResourceMeter()
     recorder = RunRecorder(config)  # 실패하면 RECORD_WRITE_FAILED
     row["run_id"] = recorder.run_id
     row["started_at_utc"] = utc_now()
-    meter = ResourceMeter()
-    row.update(environment_info())
 
     status = "completed"
     interrupt: KeyboardInterrupt | None = None
@@ -300,7 +303,7 @@ def execute_run(config: RunConfig, *, on_step: Callable[[int], None] | None = No
     try:
         recorder.open()
         recorder.log(f"run {recorder.run_id} started; config {config.source}")
-        sim = running = Simulation(scene_def)
+        sim = running = Simulation(scene_def, collision_policy=policy)
         _describe_model(running, row)
         recorder.log(f"scene {row['scene_id']}, model {row['model_id']}, steps {config.steps}")
 
@@ -324,7 +327,10 @@ def execute_run(config: RunConfig, *, on_step: Callable[[int], None] | None = No
         status = "interrupted"
         row["error_code"], row["error_message"] = "KeyboardInterrupt", str(exc) or "interrupted"
         _log_quietly(recorder, f"run interrupted at step {row['steps_completed']}")
-        interrupt = exc
+        _log_quietly(recorder, "".join(traceback.format_exception(exc)).rstrip())
+        # traceback은 중단된 frame(예: Simulation.step의 self)을 쥐므로 자원 해제 확인 전에 끊는다.
+        # 다시 올릴 때의 위치 정보는 위 로그에 남겼다.
+        interrupt = exc.with_traceback(None)
     except Exception as exc:  # noqa: BLE001 - 모든 실패를 기록한다
         status = "failed"
         row["error_code"] = exc.code.value if isinstance(exc, CoreError) else type(exc).__name__

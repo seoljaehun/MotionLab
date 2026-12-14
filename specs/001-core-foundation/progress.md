@@ -223,3 +223,18 @@
 - 참고(발견 아님): plan.md 구조도의 `.gitignore` 주석은 `/runs/`·`third_party/` 항목을 나열하지 않는다. 설명용 주석이라 task로 만들지 않았다.
 - push: 사용자 지시("이상 없으면 push")에 따라 `001-core-foundation`을 origin에 push했다(`da1f11d..842d129`, 커밋 25개). 커밋 메시지에 도구 표기가 없음을 확인했다.
 - 다음: PR 생성·검토. 로드맵 1단계 진행 상태는 docflow Update로 갱신한다.
+
+## 2026-12-14 17:50 · Claude Code · PR #1 code review 반영
+- 상태: /ship의 code review(high) 결과 10건을 코드와 대조했다. 실제 문제 7건 중 6건은 코드를 고쳤고, 1건(잘린 거리의 points)은 문서에 적었다. 전체 `pytest` 695 passed(689 + 회귀 시험 6). 실제 Ctrl+C 시험은 수정을 되돌리면 실패하는 것까지 확인했다.
+- 수정:
+  - 합성 단계 장면 오류(관절 한계, 원본 geom 이름과 장애물 이름 중복)를 기록 폴더 생성 전에 `INVALID_SCENE`으로 거절한다(CLI 2).
+  - 장애물 이름이 원본 geom 이름과 겹치면 `obstacles[i].name` `INVALID_SCENE`. 합성 실패는 `INVALID_SCENE`으로 감싼다.
+  - `obstacles`가 null이 아닌 잘못된 빈 값이면 거절한다.
+  - 중단 예외의 traceback을 로그에 남긴 뒤 끊어, `mj_step` 안에서 Ctrl+C가 나도 `resources_released=true`가 된다.
+  - 환경 정보와 측정 시작을 기록 폴더 생성 전으로 옮겼다.
+  - `Simulation(scene, *, collision_policy=None)`을 추가해 실행 설정의 정책이 실제 판정에 쓰이게 했다(core-api 반영).
+  - data-model과 contracts에 거리가 잘린 쌍의 `points`는 0이며 의미가 없다고 적었다.
+- 그대로 둔 것:
+  - lock 공정성: 실측 결과 `joint_state` 대기가 최대 1.2 ms였다.
+  - 원본 자산이 없을 때 CLI traceback: 설정 오류가 아니고 종료 코드는 1이다.
+- 대기(사용자 확인): step 직후 `joint_state().accelerations`는 적분 전 상태의 값이다(한 step 늦음, 기존 동작). 값을 다시 계산할지, 문서에 늦은 값이라고 적을지 결정이 필요하다.

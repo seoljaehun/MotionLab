@@ -25,7 +25,7 @@ import mujoco
 import numpy as np
 
 from .collision import CollisionChecker, geom_labels
-from .config import load_collision_policy
+from .config import CollisionPolicyConfig, load_collision_policy
 from .contracts import (
     JOINT_COUNT,
     ActuatorTargets,
@@ -53,10 +53,17 @@ ALLOWED_CONTACT_CATEGORY = "allowed"
 class Simulation:
     """원본 UR5e + 장면의 시뮬레이션. 컨텍스트 매니저로 쓰면 종료 시 ``close()``한다."""
 
-    def __init__(self, scene: SceneDefinition) -> None:
+    def __init__(self, scene: SceneDefinition, *, collision_policy: CollisionPolicyConfig | None = None) -> None:
+        """``collision_policy``가 None이면 기본 정책 파일을 읽는다(collision-policy §설정 값)."""
         _require_definition(scene)
+        if collision_policy is not None and not isinstance(collision_policy, CollisionPolicyConfig):
+            raise CoreError(
+                ErrorCode.INVALID_INPUT,
+                f"expected CollisionPolicyConfig, got {type(collision_policy).__name__}",
+                field="collision_policy",
+            )
         composed = compose_scene(scene)
-        self._collision_policy = load_collision_policy()  # 정책 값은 설정 한 곳(collision-policy §설정 값)
+        self._collision_policy = load_collision_policy() if collision_policy is None else collision_policy
         self._lock = threading.Lock()
         self._stop = threading.Event()
         self._thread: threading.Thread | None = None

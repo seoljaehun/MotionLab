@@ -119,7 +119,7 @@ reset 결과: `qpos` = 장면 초기 관절 상태, `qvel` = 0, 구동 입력 = 
 
 ### PairDistance
 
-`geom1`, `geom2`, `category`(`self` · `base` · `floor` · `obstacle`), `distance`[m](`distance_report_max`에서 잘림), `points`(두 최근접점, World).
+`geom1`, `geom2`, `category`(`self` · `base` · `floor` · `obstacle`), `distance`[m](`distance_report_max`에서 잘림), `points`(두 최근접점, World). 거리가 `distance_report_max`에서 잘린 쌍은 MuJoCo가 최근접점을 계산하지 않으므로 `points`가 0으로 채워지며 의미가 없다.
 
 ### StateCheckResult
 

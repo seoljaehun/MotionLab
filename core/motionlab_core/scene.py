@@ -137,7 +137,9 @@ def load_scene(path: str | Path) -> SceneDefinition:
     check_keys(data, allowed=_SCENE_KEYS, required=("name", "base_proxy"), error_code=_CODE)
     name = expect_type(data["name"], str, path="name", error_code=_CODE)
     base_proxy = expect_type(data["base_proxy"], str, path="base_proxy", error_code=_CODE)
-    raw_obstacles = data.get("obstacles") or []
+    raw_obstacles = data.get("obstacles")
+    if raw_obstacles is None:  # 키 생략과 null만 "장애물 없음". false·{}·"" 같은 잘못된 타입은 아래에서 거절
+        raw_obstacles = []
     expect_type(raw_obstacles, list, path="obstacles", error_code=_CODE)
     obstacles = tuple(_parse_obstacle(raw, i) for i, raw in enumerate(raw_obstacles))
     initial = data.get("initial_joint_positions")
@@ -240,8 +242,16 @@ def _add_base_proxy(spec: mujoco.MjSpec) -> None:
 
 
 def _add_obstacles(spec: mujoco.MjSpec, obstacles: tuple[Obstacle, ...]) -> None:
-    """장애물을 World body의 정적 충돌 geom으로 붙인다. MuJoCo size 3칸 중 남는 칸은 0이다."""
-    for ob in obstacles:
+    """장애물을 World body의 정적 충돌 geom으로 붙인다. MuJoCo size 3칸 중 남는 칸은 0이다.
+
+    원본 모델의 geom 이름(예: ``floor``)과 겹치는 장애물 이름은 ``INVALID_SCENE``이다.
+    """
+    taken = {g.name for g in spec.geoms if g.name}
+    for i, ob in enumerate(obstacles):
+        if ob.name in taken:
+            raise CoreError(
+                _CODE, f"obstacle name {ob.name!r} is already a geom of the original model", field=f"obstacles[{i}].name"
+            )
         size = np.zeros(3)
         size[: ob.size.shape[0]] = ob.size
         spec.worldbody.add_geom(
@@ -288,7 +298,10 @@ def compose_scene(definition: SceneDefinition) -> ComposedScene:
     _add_obstacles(spec, definition.obstacles)
     for body1, body2 in _EXCLUDED_BODY_PAIRS:
         spec.add_exclude(bodyname1=body1, bodyname2=body2)
-    model = spec.compile()
+    try:
+        model = spec.compile()
+    except ValueError as exc:  # 원본은 그대로 컴파일되므로 실패는 추가한 형상 때문이다(예: 원본 geom 이름 "floor"와 중복)
+        raise CoreError(_CODE, f"scene does not compile with the original model: {exc}", field="obstacles") from exc
 
     model_id = compute_model_id()
     info = read_model_info(model, model_id)

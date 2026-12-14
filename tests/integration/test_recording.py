@@ -259,3 +259,27 @@ def test_keyboard_interrupt_is_recorded_as_interrupted(run_config, timeseries):
     assert int(row["steps_completed"]) == FAIL_AT
     assert row["resources_released"] == "true"
     assert _no_run_thread()
+
+
+def test_configured_collision_policy_is_used(run_config, tmp_path, repo_root, monkeypatch):
+    """설정의 collision_policy가 실제 Simulation 판정에 쓰인다(summary의 해시와 같은 정책, code review)."""
+    import motionlab_core.recording as recording
+
+    custom = tmp_path / "policy.yaml"
+    custom.write_text(
+        (repo_root / "configs" / "collision" / "default.yaml").read_text(encoding="utf-8").replace(
+            "margin_m: 0.002", "margin_m: 0.01"
+        ),
+        encoding="utf-8",
+    )
+    seen = []
+
+    class Recording(recording.Simulation):
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, **kwargs)
+            seen.append(self.collision.policy.margin_m)
+
+    monkeypatch.setattr(recording, "Simulation", Recording)
+    result = execute_run(run_config(collision_policy=custom))
+    assert result.status == "completed"
+    assert seen == [0.01]

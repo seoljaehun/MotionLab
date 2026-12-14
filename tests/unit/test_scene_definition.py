@@ -44,6 +44,8 @@ INVALID_CASES = [
     ("invalid_initial_nan.yaml", "initial_joint_positions", "load"),
     ("invalid_initial_wrong_length.yaml", "initial_joint_positions", "load"),
     ("invalid_initial_out_of_limits.yaml", "initial_joint_positions", "compose"),
+    ("invalid_obstacles_wrong_type.yaml", "obstacles", "load"),
+    ("invalid_obstacle_name_floor.yaml", "obstacles[0].name", "compose"),  # 원본 geom 이름과 중복(code review)
 ]
 
 

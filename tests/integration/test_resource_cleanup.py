@@ -246,3 +246,22 @@ def test_recorder_close_leaves_no_open_handles(run_config, exc_type):
     finally:
         assert recorder.close() is True
     assert _open_files_under(recorder.run_dir) == []
+
+
+def test_execute_run_interrupt_inside_step_releases(run_config, monkeypatch):
+    """Ctrl+C가 Simulation.step 안(mj_step)에서 나도 traceback이 Simulation을 붙잡지 않는다(code review)."""
+    import motionlab_core.simulation as simulation_module
+
+    real_step = simulation_module.mujoco.mj_step
+    calls = {"n": 0}
+
+    def interrupting_step(model, data):
+        calls["n"] += 1
+        if calls["n"] == STEPS // 2:
+            raise KeyboardInterrupt
+        real_step(model, data)
+
+    monkeypatch.setattr(simulation_module.mujoco, "mj_step", interrupting_step)
+    with pytest.raises(KeyboardInterrupt):
+        execute_run(run_config)
+    _assert_run_released(_only_run_dir(run_config.output_dir))

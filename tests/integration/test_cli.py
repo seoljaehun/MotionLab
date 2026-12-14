@@ -105,3 +105,21 @@ def test_runtime_failure_exit_1(tmp_path, repo_root, cli_env):
     assert proc.returncode == 1, (proc.stdout, proc.stderr)
     assert "RECORD_WRITE_FAILED" in proc.stderr
     assert blocker.is_file()
+
+
+@pytest.mark.parametrize("scene", ["invalid_initial_out_of_limits.yaml", "invalid_obstacle_name_floor.yaml"])
+def test_compose_stage_scene_error_exit_2_without_run_folder(fixtures_dir, tmp_path, repo_root, cli_env, scene):
+    """합성 단계에서야 드러나는 장면 오류도 기록 폴더를 만들기 전에 거절한다(contracts/core-api.md execute_run)."""
+    out = tmp_path / "records"
+    path = tmp_path / "run.yaml"
+    path.write_text(
+        f"scene: {fixtures_dir / 'scenes' / scene}\n"
+        f"collision_policy: {repo_root / 'configs' / 'collision' / 'default.yaml'}\n"
+        f"output_dir: {out}\n"
+        f"steps: {STEPS}\n",
+        encoding="utf-8",
+    )
+    proc = _run_cli(path, tmp_path, cli_env)
+    assert proc.returncode == 2, (proc.stdout, proc.stderr)
+    assert "INVALID_SCENE" in proc.stderr
+    assert not out.exists()

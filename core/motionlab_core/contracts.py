@@ -448,7 +448,7 @@ class PairDistance(_ArrayEq):
     geom2: str
     category: PairCategory
     distance: float  # m, distance_report_max에서 잘림
-    points: np.ndarray  # (2, 3) 두 최근접점, m, World
+    points: np.ndarray  # (2, 3) 두 최근접점, m, World. distance가 distance_report_max에서 잘렸으면 0(의미 없음)
 
     def __post_init__(self) -> None:
         _set(self, "category", _to_enum(PairCategory, self.category, "category"))

@@ -11,7 +11,9 @@
 load_scene(path: str | Path) -> SceneDefinition          # YAML 장면 정의 읽기·검증 (INVALID_SCENE)
 
 class Simulation:
-    def __init__(self, scene: SceneDefinition) -> None   # 원본 모델 + 장면 합성, 초기 관절 상태, time=0, PAUSED
+    def __init__(self, scene: SceneDefinition, *, collision_policy: CollisionPolicyConfig | None = None) -> None
+                                                         # 원본 모델 + 장면 합성, 초기 관절 상태, time=0, PAUSED.
+                                                         # collision_policy가 None이면 configs/collision/default.yaml
     scene: Scene                                         # 현재 장면 (scene_id, model_id 포함)
     status: SimulationStatus
     timestep: float                                      # 원본 모델 값 [s]
