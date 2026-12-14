@@ -10,3 +10,15 @@
 - 상태: specify 질문 3건과 clarify 질문 4건의 답을 spec에 반영했다(specify 답은 FR-007·FR-012·FR-019, clarify 답은 `## Clarifications`). 품질 체크리스트 16/16. 미커밋(마지막 커밋 `e562de9`).
 - 결정: 직접 구간을 정상 재생 경로로 쓸 때의 "유효" 기대값이 검증 대상 코드에만 기대지 않도록, 경로마다 독립 근거를 기록하는 가정을 spec Assumptions에 추가했다(헌법 III). 근거의 종류는 plan에서 정한다.
 - 다음: 커밋 승인 → 실행 B. plan에서 정할 것: 시간표 규칙·보간·표본 정책, 최종 도달 허용차·마무리 구간·반복 수, 사례 ID 매핑과 manifest, 수작업 경로 형식과 승인 기록, 직접 구간 유효의 독립 근거, 재생 결과 계약의 정의 위치.
+
+## 2026-12-14 18:44 · Claude Code · 실행 B analyze 멈춤
+- 상태: plan, research(R1–R15), data-model, contracts 4개(replay-api, path-format, replay-config-and-records, benchmark-trace), quickstart, checklists/replay-benchmark.md(34개, 미검토), tasks.md(T001–T052)를 작성했다. 미커밋(마지막 커밋 `baa5c0c`). Constitution Check 7개 관문 설계 전후 모두 PASS.
+- 결정: 재생 계약 정본은 data-model.md + `core/motionlab_core/contracts.py`. Benchmark 코드는 `benchmark/motionlab_benchmark/`(core에만 의존). CLI는 `python -m motionlab_core.replay_run`. 시간표는 `constant_joint_speed`, 참조는 관절 선형 보간, 물리 참조는 매 step 갱신.
+- 대기: (1) research R13 정량 값 승인(T004 멈춤 지점; 제안 0.03 rad, 2.0 s, 0.5 rad/s, 0.1 s, 기록 간격 10, 반복 수). (2) analyze HIGH C1: 승인된 수작업 정상 경로의 기구학 `VALID` 기대값이 Core 재검증 결과에 기대어 헌법 III과 가깝다 — 승인 자료에 독립 근거를 넣을지, 그 시험을 회귀 확인으로 명시할지 결정 필요. (3) analyze MEDIUM 4건(I1 원본 누락·해시 불일치 처리, I2 timeseries.csv TCP Pose 열 누락, U1 `benchmark_trace_ref` 출처, G1 첫 waypoint 무효 기구학 시험 누락).
+- 다음: 지적 처리 방식 결정 → (고치면 plan 또는 tasks 재실행) → checklist 검토 → 커밋 승인 → 실행 C.
+
+## 2026-12-14 18:48 · Claude Code · 실행 B analyze 지적 반영
+- 상태: 사용자 지시("추천안대로 수정")로 analyze 지적 8건을 research·data-model·contracts·plan·tasks에 반영했다. 미커밋(마지막 커밋 `baa5c0c`). 다시 확인했을 때 CRITICAL·HIGH는 없다.
+- 결정: C1 — 정상 경로 승인 자료에 Core 판정과 따로 확인할 근거(장애물 목록, waypoint TCP 위치, 최소 거리·형상쌍)와 최소 여유 기준 `min_clearance_m`(제안 0.02 m, R13)을 넣는다. 승인 경로의 기구학 `VALID` 시험은 일관성·회귀 확인으로 명시했다. I1 — manifest 누락·불일치는 전체 오류, 개별 원본 누락·불일치는 그 사례만 `EXCLUDED`. I2 — `timeseries.csv`에 참조·실제 TCP Pose 열을 추가했다. U1 — 경로 출처에 `trace_ref`(`<파일>#<case_id>`)를 추가했고, Core는 이 값을 옮겨 적기만 한다. I3 — "중단" 판정의 대응표를 data-model에 추가했다. G1·G2·I4 — tasks T025/T026/T031/T040과 Phase 2 안내를 보강했다.
+- 대기: research R13 정량 값 승인(T004, `min_clearance_m` 포함). checklist `replay-benchmark.md` 검토.
+- 다음: 커밋 승인 → 실행 C.
