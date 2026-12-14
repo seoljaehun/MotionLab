@@ -67,3 +67,10 @@
 - 결정: tasks에 없는 `tests/unit/test_config.py` 추가(T013 검증). 해시 도구는 `tests/_asset_integrity.py`로 분리해 conftest·통합 시험이 공유. 자산 폴더가 없으면 autouse fixture는 비교를 건너뛰고 통합 시험이 실패시킴(`third_party/`는 git 밖). manifest에 커밋·파일 수 포함.
 - 결정: `default_scene_path` fixture만 둠 — `load_scene`이 생기면 장면 객체 fixture 추가. `test_transforms`의 허용차는 `load_tolerances().roundtrip_abs`로 바꿈.
 - 다음: Phase 3(US1, MVP) 시작 전 커밋.
+
+## 2026-12-14 15:03 · Claude Code · 실행 C T016–T018 멈춤 (US1 시험 먼저)
+- 상태: US1 시험 3개 작성, T016–T018 체크. 구현 전이라 3개 모두 수집 단계 ImportError(예상된 실패). 기존 210 passed. 미커밋(마지막 커밋 `5762501`).
+- 결정: 시험이 정한 내부 API — `model.py`: `ORIGINAL_SCENE_XML`·`ORIGINAL_ROBOT_XML`, `compute_model_id()`, `load_robot_model()` → `joint_names`(MJCF `<이름>_joint`)·`joint_ranges`·`actuator_names`(=`JOINT_NAMES`)·`actuator_joint_names`·`ctrl_ranges`·`home_qpos`·`home_ctrl`·`tcp_site`·`timestep`·`model_id`(배열 읽기 전용). `scene.py`: `compose_scene(SceneDefinition)` → `.model`(MjModel)·`.scene`(`initial_joint_positions` 포함). `motionlab_core`에서 `CoreError`·`Simulation`·`SimulationStatus`·`load_scene` export.
+- 결정: 시간은 `N × timestep` 곱이 아니라 timestep 누적값과 정확히 비교(MuJoCo `time += timestep`; 1234 step에서 곱셈값과 다름 확인). reset의 구동 입력·외력 초기화는 공개 API가 US5(T045·T047)에서 생기므로 그 전까지 `Simulation._data`로 확인(T021은 `_data` 이름 유지). reset 직후 physics_state가 새 Simulation과 정확히 같아야 함(warmstart 포함 → reset에 `mj_resetData` 사용 필요). `step(n≤0)`은 `INVALID_INPUT`, RUNNING 중 `run()`도 `INVALID_STATE`.
+- 결정: T022 `load_scene` export와 시험 fixture가 `load_scene`·`SceneId`를 필요로 하므로 T020에서 최소 `load_scene`(최상위 키·기본 타입)과 정규화 `SceneId`를 먼저 구현하고, 장애물 schema 전체 검증은 T029에서 보강.
+- 다음: T019(model.py)부터 구현. 합성 시제(add_geom은 base의 childclass `ur5e`를 물려받아 contype=conaffinity=1, add_exclude 후 Home 접촉 0개)는 scratch로 확인함.

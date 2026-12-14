@@ -63,9 +63,9 @@ description: "Task list for core-foundation implementation"
 
 ### Tests for User Story 1
 
-- [ ] T016 [P] [US1] Write model tests: 6 joint names/order/ranges, 6 position actuators with joint mapping and `ctrlrange`, Home keyframe, TCP `attachment_site`, `ModelId` format `menagerie/universal_robots_ur5e@<커밋 40자>+sha256:<12자>` in `tests/integration/test_model.py`
-- [ ] T017 [P] [US1] Write lifecycle tests: initial state = scene initial joint state (Home if unspecified) with `time == 0` and `PAUSED`; `step(N)` advances `N × timestep`; `run()` then `pause()` leaves time and state unchanged on later reads; `reset()` restores `qpos` = initial, `qvel` = 0, actuator targets = initial, external forces = 0, time = 0; `step`/`reset`/`set_joint_state`/`restore` raise `INVALID_STATE` while `RUNNING`; snapshot→restore→same inputs reproduces exact state; `set_joint_state` keeps time unchanged; restoring a snapshot from another scene raises `MODEL_SCENE_MISMATCH` in `tests/integration/test_simulation_lifecycle.py`
-- [ ] T018 [P] [US1] Write test that physics at Home has no base–shoulder_link contact after composition (research R4) in `tests/integration/test_scene_composition_base.py`
+- [x] T016 [P] [US1] Write model tests: 6 joint names/order/ranges, 6 position actuators with joint mapping and `ctrlrange`, Home keyframe, TCP `attachment_site`, `ModelId` format `menagerie/universal_robots_ur5e@<커밋 40자>+sha256:<12자>` in `tests/integration/test_model.py`
+- [x] T017 [P] [US1] Write lifecycle tests: initial state = scene initial joint state (Home if unspecified) with `time == 0` and `PAUSED`; `step(N)` advances `N × timestep`; `run()` then `pause()` leaves time and state unchanged on later reads; `reset()` restores `qpos` = initial, `qvel` = 0, actuator targets = initial, external forces = 0, time = 0; `step`/`reset`/`set_joint_state`/`restore` raise `INVALID_STATE` while `RUNNING`; snapshot→restore→same inputs reproduces exact state; `set_joint_state` keeps time unchanged; restoring a snapshot from another scene raises `MODEL_SCENE_MISMATCH` in `tests/integration/test_simulation_lifecycle.py`
+- [x] T018 [P] [US1] Write test that physics at Home has no base–shoulder_link contact after composition (research R4) in `tests/integration/test_scene_composition_base.py`
 
 ### Implementation for User Story 1
 
