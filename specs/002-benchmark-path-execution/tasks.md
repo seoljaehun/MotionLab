@@ -26,9 +26,9 @@ description: "Task list for benchmark-path-execution"
 
 **Purpose**: 새 패키지·폴더와 시험 경로 설정
 
-- [ ] T001 `pyproject.toml`의 pytest `pythonpath`에 `benchmark`를 더한다(기존 `core` 유지). 패키지 설치용 설정은 더하지 않는다(001 research R1)
-- [ ] T002 [P] 폴더를 만든다: `benchmark/motionlab_benchmark/__init__.py`(모듈 docstring에 "core만 import, core는 이 패키지를 import하지 않음"), `benchmark/e01_v6/scenes/`, `benchmark/e01_v6/paths/`, `configs/replay/`, `tests/fixtures/paths/`, `tests/fixtures/replay/`, `tests/fixtures/benchmark/`
-- [ ] T003 [P] `tests/unit/test_dependency_direction.py`: `core/motionlab_core/` 소스 어디에도 `motionlab_benchmark` import가 없음을 확인하는 시험(research R15, `docs/requirements.md FR-001`)
+- [x] T001 `pyproject.toml`의 pytest `pythonpath`에 `benchmark`를 더한다(기존 `core` 유지). 패키지 설치용 설정은 더하지 않는다(001 research R1)
+- [x] T002 [P] 폴더를 만든다: `benchmark/motionlab_benchmark/__init__.py`(모듈 docstring에 "core만 import, core는 이 패키지를 import하지 않음"), `benchmark/e01_v6/scenes/`, `benchmark/e01_v6/paths/`, `configs/replay/`, `tests/fixtures/paths/`, `tests/fixtures/replay/`, `tests/fixtures/benchmark/`
+- [x] T003 [P] `tests/unit/test_dependency_direction.py`: `core/motionlab_core/` 소스 어디에도 `motionlab_benchmark` import가 없음을 확인하는 시험(research R15, `docs/requirements.md FR-001`)
 
 ---
 
