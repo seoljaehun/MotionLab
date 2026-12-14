@@ -1,0 +1,10 @@
+# US5(T044): Home에서 shoulder_pan을 +0.5 rad 돌리면 wrist_2_link 충돌 형상이 닿는 상자(World 기준 135°, 반경 0.48 m)
+# Home 자세에서는 닿지 않는다(물리 접촉 0개). 상자 중심 = 0.48 (cos 135°, sin 135°), z = 0.55
+name: contact-block-in-reach
+base_proxy: pose_base_proxy
+obstacles:
+  - name: block
+    shape: box
+    position: [-0.339, 0.339, 0.55]
+    orientation: [1.0, 0.0, 0.0, 0.0]
+    size: [0.05, 0.05, 0.1]

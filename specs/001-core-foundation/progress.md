@@ -124,3 +124,11 @@
 - 상태: 사용자 승인으로 tasks.md T036 문구, research R14 margin 근거, quickstart §5 기대 설명을 실측(Home 최소 거리 쌍 바닥–shoulder_link 3.000 mm, margin 여유 약 1.0 mm)으로 고침. 코드·시험 변경 없음. 미커밋(마지막 커밋 `0f61a96`).
 - 결정: research §확인한 환경과 모델 사실 표(베이스 원통 합성 결과)의 베이스 원통–upper_arm 0.003899 m 기록은 사실이라 그대로 둠. margin 0.002 m 값은 바꾸지 않음(Home 유효 유지).
 - 다음: Phase 7(US5, T041~).
+
+## 2026-12-14 16:17 · Claude Code · 실행 C T041–T044 멈춤 (US5 시험 먼저)
+- 상태: 기준 중력 토크(`ref_kinematics.py`에 질량·COM·`<option gravity>` 파싱, `ref_com_jacobians`, `ref_gravity_torque`), fixture `contact_block_in_reach.yaml`, 시험 3개(`test_actuation_forces`·`test_dynamics`·`test_contacts`) 작성, T041–T044 체크. 새 시험 84 failed·8 errors 모두 `Simulation`에 `actuator_targets`·`set_actuator_targets`·`apply_external_force`·`dynamics`·`contacts`가 없어서 생긴 AttributeError(예상), 3 passed(계약 타입 길이 검사·코드 구분). 기존 484 passed 유지(전체 487 passed). 미커밋(마지막 커밋 `e3afd18`).
+- 결정(시험이 정한 API 뜻): `set_actuator_targets`는 `ActuatorTargets`만 받고(아니면 `INVALID_INPUT`), 비유한 `NON_FINITE`, `ctrlrange` 밖 `OUT_OF_RANGE`(경계값 허용), 거절 시 기존 목표 유지. `apply_external_force`는 로봇 링크 body만(`world`·장애물 이름·없는 이름 `INVALID_INPUT`), 같은 body에 다시 적용하면 누적(`xfrc_applied +=`). RUNNING 중 둘 다 허용.
+- 결정: `Dynamics`는 강체 식 `M q̈ + bias = τ`만 다룸(구동기·외력·접촉·한계 제약 제외) — `inverse = M q̈ + bias`, `forward = M⁻¹(τ − bias)`. `gravity_force`는 bias 부호(속도 0의 bias, 정지 유지 토크 `−Σ J_comᵀ m g`). `terms` 인수 `None`은 각각 현재 상태, `inverse`·`forward`의 `None`은 `INVALID_INPUT`. 오류 코드는 길이 `DIMENSION_MISMATCH`·비유한 `NON_FINITE`·관절 한계 `OUT_OF_RANGE`·변환 불가 `INVALID_INPUT`.
+- 결정: `Contact.geom1/geom2`는 `collision.geom_labels` 이름(판정 보고와 같은 규칙), `category`는 그 쌍의 `PairCategory` 값 문자열, 허용 접촉 쌍이면 `"allowed"`. 접촉력 일관성은 공개 `kinematics`의 body 원점 Jacobian을 접촉점으로 옮긴 `Σ (J2 − J1)ᵀ f`와 `efc_type` 접촉 행의 `efc_Jᵀ efc_force` 비교.
+- 실측(scratch): 목표 응답 오차비 0.0063(< 0.5), 기준 중력 토크 대 `qfrc_bias` 2.7e-14 N·m, COM Jacobian 3.9e-16, 접촉 장면 2.0 s 뒤 wrist_2_link(geom1)–`block`(geom2) 1개, 법선력 332 N, `Σ Jᵀf` 대 `qfrc_constraint` 2.8e-14 N·m.
+- 다음: T045(구동·외력) → T046(`dynamics.py`; 주의: `forward`에 `qfrc_applied`+`mj_forward`를 쓰면 affine 액추에이터 힘(ctrl=0에서도 bias 항)과 제약이 섞여 왕복이 수백 rad/s² 어긋남을 확인 → `mj_solveM`으로 `M⁻¹(τ − bias)` 계산 권장) → T047(`contacts()`).
