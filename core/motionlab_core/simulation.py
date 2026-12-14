@@ -6,6 +6,10 @@
 - ``step``·``reset``·관절 상태 적용·snapshot 복원·장면 전환은 ``PAUSED``에서만 허용한다(그 밖은 INVALID_STATE).
 - 장면 전환은 새 장면을 끝까지 합성한 뒤에 모델·데이터·기구학을 한꺼번에 바꾼다. 합성이 실패하면 기존 장면과
   상태가 그대로 남는다.
+- 구동 입력(위치 액추에이터 목표)과 외력 설정은 ``RUNNING``에서도 허용한다(data-model §SimulationStatus).
+  구동 입력은 원본 ``ctrlrange``, 외력은 로봇 링크 body만 받고 잘라내지 않는다(spec FR-016).
+- 외력은 World 프레임 wrench를 body COM에 건다(MuJoCo ``xfrc_applied``). 같은 body에 다시 적용하면 더해진다.
+- 물리 접촉(``contacts``)은 기하 판정(``collision``)과 별개 결과다(spec FR-022).
 """
 
 from __future__ import annotations
@@ -18,18 +22,30 @@ from typing import Any
 import mujoco
 import numpy as np
 
-from .collision import CollisionChecker
+from .collision import CollisionChecker, geom_labels
 from .config import load_collision_policy
-from .contracts import JOINT_COUNT, JointState, SceneDefinition, SimulationSnapshot, SimulationStatus
+from .contracts import (
+    JOINT_COUNT,
+    ActuatorTargets,
+    Contact,
+    ExternalForce,
+    JointState,
+    SceneDefinition,
+    SimulationSnapshot,
+    SimulationStatus,
+)
+from .dynamics import Dynamics
 from .errors import CoreError, ErrorCode
 from .kinematics import Kinematics
 from .scene import ComposedScene, Scene, compose_scene
-from .validation import check_finite, check_ids, check_joint_positions, check_vector
+from .validation import check_finite, check_ids, check_joint_positions, check_range, check_vector
 
 __all__ = ["Simulation"]
 
 # research R7: snapshot은 전체 적분 상태(구동 입력·외력·warmstart 포함)
 _STATE_SPEC = mujoco.mjtState.mjSTATE_INTEGRATION
+# 허용 접촉 쌍이 물리 접촉으로 보고될 때의 Contact.category
+ALLOWED_CONTACT_CATEGORY = "allowed"
 
 
 class Simulation:
@@ -61,6 +77,11 @@ class Simulation:
     @property
     def timestep(self) -> float:
         return self._info.timestep
+
+    @property
+    def dynamics(self) -> Dynamics:
+        """진단 계산: 질량 행렬·bias·순·역동역학. 시뮬레이션 상태를 바꾸지 않는다(research R8)."""
+        return self._dynamics
 
     @property
     def kinematics(self) -> Kinematics:
@@ -184,6 +205,75 @@ class Simulation:
             self._data.qvel[self._dof_adr] = qd
             mujoco.mj_forward(self._model, self._data)
 
+    # ------------------------------------------------------------------
+    # 구동과 외력
+    # ------------------------------------------------------------------
+
+    def set_actuator_targets(self, targets: ActuatorTargets) -> None:
+        """위치 액추에이터 목표 관절각 [rad]. 원본 ``ctrlrange`` 밖이면 OUT_OF_RANGE, 기존 목표는 그대로 둔다."""
+        if not isinstance(targets, ActuatorTargets):
+            raise CoreError(ErrorCode.INVALID_INPUT, f"expected ActuatorTargets, got {type(targets).__name__}")
+        ctrl = check_vector(targets.positions, JOINT_COUNT, name="positions")
+        with self._lock:
+            lim = self._info.ctrl_ranges
+            check_range(ctrl, lim[:, 0], lim[:, 1], name="positions")
+            self._data.ctrl[:JOINT_COUNT] = ctrl
+
+    def actuator_targets(self) -> ActuatorTargets:
+        """목표(참조) 값. 실제 관절 상태는 ``joint_state()``."""
+        with self._lock:
+            return ActuatorTargets(positions=self._data.ctrl[:JOINT_COUNT])
+
+    def apply_external_force(self, force: ExternalForce) -> None:
+        """로봇 링크 body COM에 World wrench ``[Fx, Fy, Fz, Tx, Ty, Tz]``를 더한다."""
+        if not isinstance(force, ExternalForce):
+            raise CoreError(ErrorCode.INVALID_INPUT, f"expected ExternalForce, got {type(force).__name__}")
+        wrench = check_vector(force.wrench, 6, name="wrench")
+        with self._lock:
+            body_id = self._robot_body_id(force.body)
+            self._data.xfrc_applied[body_id] += wrench
+
+    def clear_external_forces(self) -> None:
+        with self._lock:
+            self._data.xfrc_applied[:] = 0.0
+
+    # ------------------------------------------------------------------
+    # 물리 접촉
+    # ------------------------------------------------------------------
+
+    def contacts(self) -> tuple[Contact, ...]:
+        """현재 물리 상태의 접촉과 접촉력(World). 순서와 geom1·geom2 순서는 MuJoCo 접촉 순서를 따른다.
+
+        ``mj_step`` 뒤 시뮬레이션 ``MjData``의 접촉·제약 힘은 적분 전 자세의 값이다. 그래서 현재 적분 상태(구동 입력·
+        외력·warmstart 포함)를 접촉 전용 ``MjData``에 복사해 ``mj_forward``로 계산한다. 다음 step이 이 상태에서 쓸
+        접촉력과 같고, 시뮬레이션 상태는 바꾸지 않는다.
+        """
+        out: list[Contact] = []
+        force = np.zeros(6)
+        state = np.empty(self._state_size)
+        with self._lock:
+            m, d = self._model, self._contact_data
+            mujoco.mj_getState(m, self._data, state, _STATE_SPEC)
+            mujoco.mj_setState(m, d, state, _STATE_SPEC)
+            mujoco.mj_forward(m, d)
+            for i in range(d.ncon):
+                c = d.contact[i]
+                g1, g2 = int(c.geom1), int(c.geom2)
+                mujoco.mj_contactForce(m, d, i, force)  # 접촉 프레임, 0번 축 = 법선(geom1 → geom2)
+                frame = c.frame.reshape(3, 3)
+                out.append(
+                    Contact(
+                        geom1=self._contact_labels[g1],
+                        geom2=self._contact_labels[g2],
+                        category=self._contact_categories.get(frozenset((g1, g2)), ALLOWED_CONTACT_CATEGORY),
+                        position=c.pos,
+                        normal=frame[0],
+                        force_world=frame.T @ force[:3],  # geom1이 geom2에 가하는 힘
+                        distance=float(c.dist),
+                    )
+                )
+        return tuple(out)
+
     def snapshot(self) -> SimulationSnapshot:
         with self._lock:
             state = np.empty(self._state_size)
@@ -225,6 +315,23 @@ class Simulation:
         with self._lock:
             return self._data.qpos.copy()
 
+    def _copy_state(self) -> tuple[np.ndarray, np.ndarray]:
+        """진단 계산용 현재 ``(qpos, qvel)`` 복사본."""
+        with self._lock:
+            return self._data.qpos.copy(), self._data.qvel.copy()
+
+    def _robot_body_id(self, name: Any) -> int:
+        """로봇 링크 body 번호. World·없는 이름·문자열이 아니면 INVALID_INPUT. lock 안에서 부른다."""
+        if not isinstance(name, str):
+            raise CoreError(ErrorCode.INVALID_INPUT, f"body name must be str, got {type(name).__name__}", field="body")
+        try:
+            body_id = self._model.body(name).id
+        except KeyError:
+            raise CoreError(ErrorCode.INVALID_INPUT, f"unknown robot link {name!r}", field="body") from None
+        if body_id == 0:  # World(장애물·바닥이 붙은 곳)는 로봇 링크가 아니다
+            raise CoreError(ErrorCode.INVALID_INPUT, f"{name!r} is not a robot link", field="body")
+        return body_id
+
     def _require_paused(self, action: str) -> None:
         if self._status is not SimulationStatus.PAUSED:
             raise CoreError(ErrorCode.INVALID_STATE, f"{action}() is not allowed while {self._status.value}")
@@ -232,8 +339,8 @@ class Simulation:
     def _install_locked(self, composed: ComposedScene) -> None:
         """합성한 장면으로 모델·데이터·기구학을 바꾸고 reset한다. 실행 스레드가 없을 때 lock 안에서 부른다.
 
-        이전 ``Kinematics``·``CollisionChecker`` 객체는 이전 모델을 계속 참조하므로 전환 뒤에는 ``kinematics``·
-        ``collision``을 다시 얻어야 한다.
+        이전 ``Kinematics``·``Dynamics``·``CollisionChecker`` 객체는 이전 모델을 계속 참조하므로 전환 뒤에는
+        ``kinematics``·``dynamics``·``collision``을 다시 얻어야 한다.
         """
         self._model = composed.model
         self._info = composed.info
@@ -243,7 +350,14 @@ class Simulation:
         self._dof_adr = np.array(self._info.joint_dof_adr, dtype=np.intp)
         self._state_size = mujoco.mj_stateSize(self._model, _STATE_SPEC)
         self._kinematics = Kinematics(self._model, self._info, self._copy_qpos)
+        self._dynamics = Dynamics(self._model, self._info, self._copy_state)
+        self._contact_data = mujoco.MjData(self._model)  # contacts() 전용
         self._collision = CollisionChecker(composed, policy=self._collision_policy, current_qpos=self._copy_qpos)
+        # 접촉 보고: 이름은 판정 보고와 같은 규칙, 범주는 판정 대상 쌍의 범주(허용 접촉 쌍은 ALLOWED_CONTACT_CATEGORY)
+        self._contact_labels = geom_labels(composed.scene.collision_geoms)
+        self._contact_categories = {
+            frozenset((p.geom1_id, p.geom2_id)): p.category.value for p in self._collision.pairs.checked
+        }
         self._reset_locked()
 
     def _reset_locked(self) -> None:

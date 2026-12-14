@@ -159,9 +159,9 @@ description: "Task list for core-foundation implementation"
 
 ### Implementation for User Story 5
 
-- [ ] T045 [US5] Implement `set_actuator_targets`/`actuator_targets` (validate against `ctrlrange`), `apply_external_force`/`clear_external_forces` (World wrench at body COM) in `core/motionlab_core/simulation.py`
-- [ ] T046 [US5] Implement `Dynamics` (`terms`, `inverse`, `forward`) on a separate `MjData` and expose `Simulation.dynamics` in `core/motionlab_core/dynamics.py`
-- [ ] T047 [US5] Implement `Simulation.contacts()` returning `Contact` (geoms, category, position, normal, World force, distance) in `core/motionlab_core/simulation.py`
+- [x] T045 [US5] Implement `set_actuator_targets`/`actuator_targets` (validate against `ctrlrange`), `apply_external_force`/`clear_external_forces` (World wrench at body COM) in `core/motionlab_core/simulation.py`
+- [x] T046 [US5] Implement `Dynamics` (`terms`, `inverse`, `forward`) on a separate `MjData` and expose `Simulation.dynamics` in `core/motionlab_core/dynamics.py`
+- [x] T047 [US5] Implement `Simulation.contacts()` returning `Contact` (geoms, category, position, normal, World force, distance) in `core/motionlab_core/simulation.py`
 
 **Checkpoint**: US1–US5 tests pass
 

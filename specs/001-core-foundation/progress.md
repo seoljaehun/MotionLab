@@ -132,3 +132,11 @@
 - 결정: `Contact.geom1/geom2`는 `collision.geom_labels` 이름(판정 보고와 같은 규칙), `category`는 그 쌍의 `PairCategory` 값 문자열, 허용 접촉 쌍이면 `"allowed"`. 접촉력 일관성은 공개 `kinematics`의 body 원점 Jacobian을 접촉점으로 옮긴 `Σ (J2 − J1)ᵀ f`와 `efc_type` 접촉 행의 `efc_Jᵀ efc_force` 비교.
 - 실측(scratch): 목표 응답 오차비 0.0063(< 0.5), 기준 중력 토크 대 `qfrc_bias` 2.7e-14 N·m, COM Jacobian 3.9e-16, 접촉 장면 2.0 s 뒤 wrist_2_link(geom1)–`block`(geom2) 1개, 법선력 332 N, `Σ Jᵀf` 대 `qfrc_constraint` 2.8e-14 N·m.
 - 다음: T045(구동·외력) → T046(`dynamics.py`; 주의: `forward`에 `qfrc_applied`+`mj_forward`를 쓰면 affine 액추에이터 힘(ctrl=0에서도 bias 항)과 제약이 섞여 왕복이 수백 rad/s² 어긋남을 확인 → `mj_solveM`으로 `M⁻¹(τ − bias)` 계산 권장) → T047(`contacts()`).
+
+## 2026-12-14 16:24 · Claude Code · 실행 C T045–T047 멈춤 (Phase 7 끝)
+- 상태: `simulation.py`(구동 목표·외력·`contacts()`·`dynamics` 속성), 새 `dynamics.py`(`Dynamics`), `motionlab_core.Dynamics` export 작성, T045–T047 체크. US5 시험 95 passed, 전체 `pytest` 579 passed(2회). 실측: 중력 토크 대 기준 2.1e-14 N·m, 역→순 왕복 1.8e-15 rad/s², 접촉 `Σ Jᵀf` 대 엔진 2.8e-14 N·m(wrist_2_link/0–block, 법선력 332 N). 미커밋(마지막 커밋 `6d3e157`).
+- 결정: `contacts()`는 현재 적분 상태(`mjSTATE_INTEGRATION`, 구동 입력·외력·warmstart 포함)를 접촉 전용 `MjData`에 복사해 `mj_forward`로 계산. `mj_step` 뒤 시뮬레이션 `MjData`의 `contact`·`efc_*`는 적분 전 자세 값이라 현재 자세 Jacobian과 wrist_2에서 4.1e-4 N·m 어긋났음. `step()`에 `mj_forward`를 붙이는 안은 step 비용 증가와 US1 동작 변경이라 택하지 않음.
+- 수정: T044 시험의 엔진 기준값이 `sim._data`(적분 전 자세)를 읽던 것을, snapshot을 새 `MjData`에 넣고 `mj_forward`한 값으로 바꿈(비교 대상을 같은 현재 상태로 맞춤, 허용차 변경 없음).
+- 결정: `Dynamics`는 `mj_kinematics`→`mj_comPos`→`mj_makeM`→`mj_factorM`, bias는 `mj_comVel`→`mj_rne(flg_acc=0)`, inverse는 `mj_mulM`+bias, forward는 `mj_solveM`. `set_actuator_targets`의 `ctrlrange` 검사는 sim lock 안(장면 전환과 경합 방지).
+- 참고: `joint_state().accelerations`(`qacc`)도 같은 이유로 마지막 step의 적분 전 값이다(US1 기존 동작, 이번 범위 밖).
+- 다음: Phase 7 체크포인트(US1–US5 통과) 충족. 커밋 후 Phase 8(US6, T048~).

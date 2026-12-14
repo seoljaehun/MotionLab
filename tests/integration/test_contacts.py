@@ -7,8 +7,9 @@
 - 부호와 방향: data-model §`Contact` — `normal`은 geom1 → geom2 단위 벡터, `force_world`는 geom1이 geom2에 가하는 힘,
   `force_world · normal > 0`(밀어내는 힘, 엄격 부등호, 평형 상태는 요구하지 않음).
 - 관절 공간 일관성: 보고된 접촉마다 접촉점에서 geom2 쪽에 `+force_world`, geom1 쪽에 `−force_world`가 작용한다.
-  `Σ (J_geom2(p) − J_geom1(p))ᵀ f`(접촉점 선속도 Jacobian, World 기준 고정 body는 0)가 물리 엔진의 접촉 제약 힘
-  (MuJoCo `efc_J`·`efc_force`의 접촉 행)과 관절마다 `contact.consistency_nm` 1e-6 N·m 이내로 같아야 한다.
+  `Σ (J_geom2(p) − J_geom1(p))ᵀ f`(접촉점 선속도 Jacobian, World 기준 고정 body는 0)가 같은 현재 상태에서 물리 엔진이
+  푼 접촉 제약 힘(MuJoCo `efc_J`·`efc_force`의 접촉 행)과 관절마다 `contact.consistency_nm` 1e-6 N·m 이내로 같아야 한다.
+  "현재 상태"는 마지막 step의 적분 결과다(Jacobian도 그 자세에서 구하므로, 적분 전 자세의 접촉을 보고하면 어긋난다).
   Jacobian은 공개 API `Simulation.kinematics`(body 원점 기준)에서 `v_p = v_o + ω × (p − o)`로 접촉점에 옮긴다.
 
 이름과 범주(이 시험이 정한다)
@@ -76,8 +77,15 @@ def _point_jacobian(sim: Simulation, body: str, point: np.ndarray) -> np.ndarray
 
 
 def _engine_contact_joint_force(sim: Simulation) -> np.ndarray:
-    """물리 엔진의 접촉 제약 힘(관절 공간, 로봇 6관절). 관절 한계 등 다른 제약 행은 뺀다."""
-    m, d = sim._model, sim._data
+    """현재 상태에서 물리 엔진이 푼 접촉 제약 힘(관절 공간, 로봇 6관절). 관절 한계 등 다른 제약 행은 뺀다.
+
+    `mj_step` 뒤 `sim._data`의 제약 힘은 적분 전 자세의 값이므로, 현재 적분 상태(snapshot)를 새 `MjData`에 넣고
+    `mj_forward`로 다시 푼다.
+    """
+    m = sim._model
+    d = mujoco.MjData(m)
+    mujoco.mj_setState(m, d, np.array(sim.snapshot().physics_state), mujoco.mjtState.mjSTATE_INTEGRATION)
+    mujoco.mj_forward(m, d)
     if d.nefc == 0:
         return np.zeros(6)
     J = d.efc_J.reshape(d.nefc, m.nv)
