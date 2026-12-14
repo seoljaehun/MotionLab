@@ -43,4 +43,4 @@ replay:
   settle_s: 2.0                   # 마지막 waypoint 시간 뒤 마무리 구간
   max_joint_speed_rad_s: 0.5      # 시간표 규칙 constant_joint_speed 기본 관절 속도
   min_segment_s: 0.1              # 시간표 규칙 구간 최소 시간
-  min_clearance_m: 0.02           # 정상 경로 승인 후보의 경로 전체 최소 거리
+  min_clearance_m: 0.02           # 정상 후보의 기준 거리(고정 쌍 2개 제외, research R13, 2026-12-14 사용자 승인)

@@ -119,14 +119,16 @@ def test_expected_collision_paths_cover_matching_edge_hit_cases(cases_doc, rows)
     expected = {
         cid for cid, r in by_row.items() if by_id[cid]["original_type"].startswith("EDGE-HIT") and r["comparison"] == "MATCH"
     }
-    paths = sorted((BENCH / "paths").glob("*-direct.yaml"))
-    found = set()
-    for file in paths:
+    paths = []
+    for file in sorted((BENCH / "paths").glob("*.yaml")):
         path = load_path(file)
+        if path.purpose is PathPurpose.EXPECTED_COLLISION:
+            paths.append(path)
+    found = set()
+    for path in paths:
         case_id = path.provenance.source_case
         found.add(case_id)
         case = by_id[case_id]
-        assert path.purpose is PathPurpose.EXPECTED_COLLISION
         assert path.provenance.kind is ProvenanceKind.BENCHMARK_DIRECT
         assert path.provenance.basis is EvidenceBasis.BENCHMARK_EXPECTATION
         assert path.provenance.trace_ref == f"benchmark/e01_v6/revalidation.csv#{case_id}"

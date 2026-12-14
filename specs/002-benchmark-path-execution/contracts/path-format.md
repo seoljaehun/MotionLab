@@ -6,6 +6,7 @@
 
 - 인코딩 UTF-8, 확장자 `.yaml`. 위치는 Benchmark 경로 `benchmark/e01_v6/paths/`, 그 밖의 경로 `configs/paths/`, 시험용 `tests/fixtures/paths/`.
 - `provenance.source_case`가 있으면 `provenance.trace_ref`가 필수다(data-model §PathProvenance). 없거나 사례 ID가 다르면 `INVALID_PATH`.
+- `basis: user_approval`을 쓰는 Benchmark 정상 후보는 기구학 재검증 때 `approval`을 생략할 수 있다. 승인 후에 두 모드 합격 시험에 사용한다.
 - 최상위 키는 `path_id`, `scene`, `scene_id`, `purpose`, `waypoints`, `times`, `provenance`만 허용한다. 알 수 없는 키·중복 키·타입 불일치는 `INVALID_PATH`.
 - `scene`은 장면 정의 파일 경로(이 파일 기준 상대 경로). 불러온 장면의 `scene_id`가 파일의 `scene_id`와 다르면 `MODEL_SCENE_MISMATCH`.
   `model_id`는 장면 ID에 포함되므로 따로 적지 않는다(001 data-model §식별자).
@@ -35,7 +36,7 @@ provenance:
     approved_on: 2026-12-15
     scope: "정상 재생 합격 시험(두 모드)"
     revalidation_ref: "runs/<RunId>"
-    min_distance_m: 0.045
+    min_distance_m: 0.045  # research R13의 기준 거리(고정 쌍 제외)
 ```
 
 (값은 형식 예시다. 실제 경로는 구현 중 작성하고 재검증·승인을 거친다.)

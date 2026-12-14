@@ -439,7 +439,7 @@ class PathExecution:
         final_error = final_positions - self._path.waypoints[-1]
         reasons: list[AcceptanceReason] = []
         acceptance = Acceptance.NOT_EVALUATED
-        if self._path.purpose is PathPurpose.NORMAL:
+        if self._path.purpose is PathPurpose.NORMAL and not self._path.provenance.awaiting_approval:
             if self._status is not ExecutionStatus.COMPLETED:
                 reasons.append(AcceptanceReason.NOT_COMPLETED)
             if self._forbidden_contact is not None:

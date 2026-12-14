@@ -610,7 +610,7 @@ class TimetableSource(str, Enum):
 class Acceptance(str, Enum):
     PASS = "PASS"
     FAIL = "FAIL"
-    NOT_EVALUATED = "NOT_EVALUATED"  # 경로 purpose가 normal이 아님
+    NOT_EVALUATED = "NOT_EVALUATED"  # 정상 경로가 아니거나 사용자 승인 대기 중
 
 
 class AcceptanceReason(str, Enum):
@@ -741,7 +741,7 @@ class PathApproval:
     approved_on: _dt.date
     scope: str
     revalidation_ref: str  # 승인 때 확인한 재검증 기록의 경로와 RunId
-    min_distance_m: float  # 승인 때 확인한 경로 전체 최소 거리. 승인 후보 기준은 R13 min_clearance_m
+    min_distance_m: float  # 승인 때 확인한 기준 거리(고정 쌍 제외, research R13)
 
     def __post_init__(self) -> None:
         _req_str(self.approved_by, "provenance.approval.approved_by")
@@ -764,8 +764,12 @@ class PathProvenance:
     created_on: _dt.date
     basis: EvidenceBasis
     source_case: str | None = None  # benchmark_direct·hand_authored의 원본 사례 ID
-    approval: PathApproval | None = None  # basis = user_approval이면 필수
+    approval: PathApproval | None = None
     trace_ref: str | None = None  # "<파일>#<case_id>". source_case가 있으면 필수. Core는 옮겨 적기만 한다
+
+    @property
+    def awaiting_approval(self) -> bool:
+        return self.basis is EvidenceBasis.USER_APPROVAL and self.approval is None
 
     def __post_init__(self) -> None:
         _set(self, "kind", _path_enum(ProvenanceKind, self.kind, "provenance.kind"))
@@ -776,7 +780,10 @@ class PathProvenance:
         _opt_str(self.trace_ref, "provenance.trace_ref")
         if self.approval is not None and not isinstance(self.approval, PathApproval):
             raise _path_err(f"expected PathApproval, got {type(self.approval).__name__}", "provenance.approval")
-        if self.basis is EvidenceBasis.USER_APPROVAL and self.approval is None:
+        benchmark_candidate = self.source_case is not None and self.kind in (
+            ProvenanceKind.BENCHMARK_DIRECT, ProvenanceKind.HAND_AUTHORED
+        )
+        if self.awaiting_approval and not benchmark_candidate:
             raise _path_err("basis 'user_approval' requires an approval record", "provenance.approval")
         if self.source_case is not None:
             if self.trace_ref is None:
@@ -816,6 +823,8 @@ class JointPath(_ArrayEq):
         if not isinstance(self.provenance, PathProvenance):
             raise _path_err(f"expected PathProvenance, got {type(self.provenance).__name__}", "provenance")
         _set(self, "purpose", _path_enum(PathPurpose, self.purpose, "purpose"))
+        if self.provenance.awaiting_approval and self.purpose is not PathPurpose.NORMAL:
+            raise _path_err("pending approval is only supported for normal benchmark paths", "provenance.approval")
         if self.times is not None:
             _set(self, "times", _times_array(self.times, len(self.waypoints)))
         if self.scene_path is not None:

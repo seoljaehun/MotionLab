@@ -1,0 +1,21 @@
+# T044 FREE 직접 구간. 시작·목표는 E01 v6 변환값을 사용한다.
+path_id: dev-free-long-complex-direct
+scene: ../scenes/dev-free-long-complex.yaml
+scene_id: dev-free-long-complex@sha256:c78ea8cc276a
+purpose: normal
+waypoints:
+  - [-2.448097907050987, -1.7869892553456062, 2.107097056844177, -0.6139154655052614, -1.9640326678146474, 0.23365073198908637]  # 원본 q_start
+  - [-2.1975573725501936, -0.9079350703225939, 1.8387020242717234, -2.1041567448195995, -1.3860730378878034, -0.4795075133664119]  # 원본 q_goal
+provenance:
+  kind: benchmark_direct
+  source_case: DEV-FREE-LONG-complex
+  trace_ref: benchmark/e01_v6/revalidation.csv#DEV-FREE-LONG-complex
+  author: benchmark conversion
+  created_on: 2026-12-14
+  basis: user_approval
+  approval:
+    approved_by: 프로젝트 사용자
+    approved_on: 2026-12-14
+    scope: T047 정상 재생 합격 시험(기구학·물리)
+    revalidation_ref: runs/phase-8-kinematic/candidates/20261214T123347Z-36404d
+    min_distance_m: 0.03734571768097385

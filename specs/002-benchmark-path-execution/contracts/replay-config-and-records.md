@@ -30,7 +30,7 @@ replay:
   settle_s: <승인 값>
   max_joint_speed_rad_s: <승인 값>       # 시간표 규칙 기본값(시험 설정이 참조)
   min_segment_s: <승인 값>
-  min_clearance_m: <승인 값>          # 정상 재생 경로 승인 후보의 최소 여유(research R5). 실행 판정에는 쓰지 않음
+  min_clearance_m: <승인 값>          # 정상 후보의 기준 거리(고정 쌍 2개 제외, research R13). Core 실행 판정에는 쓰지 않음
 ```
 
 ## 기록 폴더 `<output_dir>/<RunId>/`

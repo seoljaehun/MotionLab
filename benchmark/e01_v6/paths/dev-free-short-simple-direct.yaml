@@ -1,0 +1,21 @@
+# T044 FREE 직접 구간. 시작·목표는 E01 v6 변환값을 사용한다.
+path_id: dev-free-short-simple-direct
+scene: ../scenes/dev-free-short-simple.yaml
+scene_id: dev-free-short-simple@sha256:8b65e7710ff0
+purpose: normal
+waypoints:
+  - [-1.6423232731893793, -2.2599641746477808, 1.7563792518505592, -1.6137048179703726, -1.0966234644992776, -0.12981041278243358]  # 원본 q_start
+  - [-1.5145637231545765, -1.4813649114433125, 1.5423561940069928, -1.4985636259316, -1.7482460852156267, -0.24830426885847562]  # 원본 q_goal
+provenance:
+  kind: benchmark_direct
+  source_case: DEV-FREE-SHORT-simple
+  trace_ref: benchmark/e01_v6/revalidation.csv#DEV-FREE-SHORT-simple
+  author: benchmark conversion
+  created_on: 2026-12-14
+  basis: user_approval
+  approval:
+    approved_by: 프로젝트 사용자
+    approved_on: 2026-12-14
+    scope: T047 정상 재생 합격 시험(기구학·물리)
+    revalidation_ref: runs/phase-8-kinematic/candidates/20261214T123349Z-c1e11a
+    min_distance_m: 0.03936488615233505

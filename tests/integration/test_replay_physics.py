@@ -23,6 +23,7 @@ from motionlab_core import (
     load_scene,
     reference_at,
 )
+from motionlab_core.contracts import PathProvenance
 from motionlab_core.config import load_tolerances
 from motionlab_core.transforms import pose_error
 
@@ -82,6 +83,28 @@ def test_targets_time_and_sample_schedule(short_pan):
         assert state.sim_time == pytest.approx(start_time + step * timestep)
     np.testing.assert_array_equal(observed[-1][1], execution.path.waypoints[-1])
     assert [sample.step for sample in result.samples] == [*range(10, total, 10), total]
+
+
+def test_benchmark_candidate_awaiting_approval_has_no_acceptance():
+    fixture = load_path(FIXTURES / "physics_short_pan.yaml")
+    candidate = replace(
+        fixture,
+        purpose="normal",
+        provenance=PathProvenance(
+            kind="benchmark_direct",
+            basis="user_approval",
+            author=fixture.provenance.author,
+            created_on=fixture.provenance.created_on,
+            source_case="FIXTURE",
+            trace_ref="revalidation.csv#FIXTURE",
+        ),
+    )
+    with Simulation(load_scene(candidate.scene_path)) as sim:
+        kinematic = sim.new_execution(candidate, ReplayMode.KINEMATIC, timetable_rule=RULE)
+        assert kinematic.advance(10**9) is ExecutionStatus.COMPLETED
+        physics = sim.new_execution(candidate, ReplayMode.PHYSICS, timetable_rule=RULE, physics=SETTINGS)
+        assert physics.advance(10**9) is ExecutionStatus.COMPLETED
+        assert physics.result().acceptance is Acceptance.NOT_EVALUATED
 
 
 def test_tracking_and_final_acceptance(short_pan):

@@ -33,13 +33,14 @@ Benchmark 변환·재검증 기록은 Core 계약이 아니며 `benchmark/` 쪽 
 | `author` | str | 작성자 |
 | `created_on` | 날짜 | ISO 8601 |
 | `basis` | enum `benchmark_expectation` · `user_approval` · `analytic` | 기대 판정의 독립 근거(research R14) |
-| `approval` | PathApproval 또는 없음 | `basis = user_approval`이면 필수. 없으면 그 경로는 합격 시험에 쓰지 않는다 |
+| `approval` | PathApproval 또는 없음 | `basis = user_approval`이면 필수. 다만 원본 사례와 일치하는 `trace_ref`를 가진 `benchmark_direct`·`hand_authored` 정상 후보는 승인 없이 기구학 재검증할 수 있다. 이 후보의 물리 합격 판정은 `NOT_EVALUATED`이며 합격 시험에서 제외한다 |
 | `trace_ref` | str 또는 없음 | Benchmark 추적 기록 참조 `<저장소 루트 기준 파일 경로>#<case_id>`(예: `benchmark/e01_v6/revalidation.csv#DEV-OBS-BOX-simple`). `source_case`가 있으면 필수이고 `#` 뒤가 `source_case`와 같아야 한다. Core는 이 문자열을 기록에 옮기기만 하고 파일을 읽지 않는다 |
 
 ### PathApproval
 
 `approved_by`(str), `approved_on`(날짜), `scope`(str, 승인 범위), `revalidation_ref`(승인 때 확인한 재검증 기록의 경로와 RunId),
-`min_distance_m`(승인 때 확인한 경로 전체 최소 거리, research R13 `min_clearance_m` 이상이어야 승인 후보).
+`min_distance_m`(승인 때 확인한 기준 거리. research R13의 고정 쌍을 제외하며 `min_clearance_m` 이상이어야 승인 후보).
+경로 전체 최소 거리와 그 형상 쌍은 재검증·승인 자료에 기록한다(2026-12-14 사용자 승인).
 승인 자료의 구성은 research R5를 따른다.
 
 ### TimetableRule
@@ -102,7 +103,7 @@ spec FR-023의 결과 판정 "중단"은 다음과 같이 나타난다. 어느 �
 | --- | --- | --- |
 | 실행 상태 `status` | `STOPPED` | `STOPPED` |
 | 중단 사유 | `stop_reason` | `stop_reason` |
-| 결과 판정 | `verdict = INCOMPLETE` | `acceptance = FAIL`(`NOT_COMPLETED` 포함). `purpose`가 `normal`이 아니면 `NOT_EVALUATED` |
+| 결과 판정 | `verdict = INCOMPLETE` | `acceptance = FAIL`(`NOT_COMPLETED` 포함). 정상 경로가 아니거나 사용자 승인을 기다리는 후보는 `NOT_EVALUATED` |
 | 기록 `summary.csv` | `status = stopped`, `stop_reason` | `status = stopped`, `stop_reason` |
 
 ## 재생 결과
@@ -177,7 +178,7 @@ spec FR-023의 결과 판정 "중단"은 다음과 같이 나타난다. 어느 �
 | `acceptance` | `PASS` · `FAIL` · `NOT_EVALUATED` |
 | `acceptance_reasons` | `FAIL`이면 `NOT_COMPLETED`·`FORBIDDEN_CONTACT`·`FINAL_REACH_EXCEEDED` 중 해당하는 것 전부 |
 
-`acceptance`: `PASS` ⇔ `status = COMPLETED` ∧ 금지 접촉 0개 ∧ `max_j |final_error_j| ≤ final_reach_tolerance_rad`(spec FR-019).
+물리 합격 판정 대상인 정상 경로에서 `acceptance`: `PASS` ⇔ `status = COMPLETED` ∧ 금지 접촉 0개 ∧ `max_j |final_error_j| ≤ final_reach_tolerance_rad`(spec FR-019).
 경로 `purpose`가 `normal`이 아니면 `NOT_EVALUATED`다.
 
 ## 오류 (1단계 표에 추가)
