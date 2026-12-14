@@ -41,6 +41,7 @@
   - 장애물: 원본 `obstacles[i]`의 `name`·`type`·`pos`·`quat`·`size`를 `Obstacle(name, shape, position, orientation, size)`에 1:1로 옮긴다.
     `type`은 `box`·`cylinder`만 나온다(DEV 16개, 기능 5개 확인). `size`는 MuJoCo 반크기 규약(box `[hx, hy, hz]`, cylinder
     `[radius, half_length]`)으로 001 형식과 같다. 단위·Quaternion 순서(`w, x, y, z`)도 같아 수치 변환은 하지 않는다.
+    그 밖의 `type`이 나오면 그 사례는 `제외`(사유 `UNSUPPORTED_SHAPE`).
   - 베이스 원통: 원본 `scene.geometry.base_proxy`의 크기·로컬 위치·로컬 Quaternion이 `docs/architecture.md §구성요소 간 약속`
     베이스 충돌 형상과 같은지 확인만 하고, 값은 Core 상수를 쓴다. 다르면 그 사례는 `제외`(사유 `BASE_PROXY_MISMATCH`).
   - 원본 로봇 충돌 형상(`scene.geometry`의 링크 geom)과 Core가 합성한 로봇 충돌 형상의 종류·크기·로컬 위치를 대조해 결과를 기록한다
@@ -67,6 +68,17 @@
 
   비교 상태는 `MATCH`(일치) · `MISMATCH`(불일치) · `EXCLUDED`(제외) · `INCOMPLETE`(검증 미완료) 네 가지다. 불일치는 사유 코드와 차이 내용을
   남기고, 기대값이 필요한 합격 시험과 정상 재생 후보에서 뺀다. Core 결과를 새 기대값으로 쓰지 않는다(spec FR-005, 헌법 III).
+  사례마다 아래 순서로 처음 해당하는 상태 하나를 붙인다.
+
+  | 순서 | 상태 | 조건 | 사유 코드 |
+  | --- | --- | --- | --- |
+  | 1 | `EXCLUDED` | 판독·변환 단계에서 빠져 재검증하지 않음 | `SOURCE_MISSING`·`SOURCE_HASH_MISMATCH`(R1), `BASE_PROXY_MISMATCH`·`MODEL_GEOMETRY_MISMATCH`·`UNSUPPORTED_SHAPE`(R2) |
+  | 2 | `INCOMPLETE` | 위 표에서 비교에 쓰는 Core 판정 중 하나라도 `INCOMPLETE`(구간 표본 한도 초과, 비유한 거리) | `CORE_CHECK_INCOMPLETE`(Core 쪽 미완료 사유를 `difference`에 적음) |
+  | 3 | `MISMATCH` | 비교 규칙 중 하나라도 맞지 않음 | 비교 항목별 사유(`ENDPOINT_INVALID_UNDER_CORE_MARGIN`, `POLICY_THRESHOLD_DIFFERS` 등) |
+  | 4 | `MATCH` | 비교 규칙이 모두 맞음 | 없음 |
+
+  비교하지 않고 기록만 하는 항목(성능 사례의 직접 구간)이 `INCOMPLETE`여도 상태는 바뀌지 않는다. 그 사례는 직접 구간이 `VALID`가 아니므로
+  정상 재생 후보가 되지 않는다.
 - **Rationale**: 원본은 자체 충돌 정책(`collision_policy_id` `f3cef316…`)으로 만들어졌고 문턱값·표본 정책이 Core와 다르다. 판정 종류와
   형상쌍 범주는 정책과 무관하게 비교할 수 있지만, 첫 충돌 비율·거리는 표본 정책에 따라 달라지므로 비교 대상에서 뺀다.
   `docs/decisions.md DEC-004`에 따라 Core 판정 기준은 바꾸지 않는다.
@@ -95,10 +107,14 @@ plan 작성 중 DEV 20개를 Core로 한 번 판정해 본 결과다. 설계 판
   | `benchmark_direct` | 기대 충돌 | 재검증 `MATCH`인 `EDGE-HIT-*` 사례의 `q_start → q_goal` | 원본 기대 결과 `rejected_collision` |
   | `hand_authored` | 정상 재생 | 장애물 장면에서 사람이 경유 waypoint를 넣어 장애물을 피해 가게 작성 | 사용자 승인 |
   | `test_fixture` | 오류·제어·물리 접촉 시험 | 시험 전용 장면과 경로. 해석적으로 결과가 정해지게 만든다(예: 목표 TCP 위치를 덮는 상자) | 해석적 구성 |
+  | `user_provided` | 사용자가 직접 지정한 장면·경로 실행(spec FR-031) | 사용자가 작성 | 이 기능의 시험 기대값으로 쓰지 않는다. `basis`는 사용자가 적은 값을 기록만 하고, 판정과 합격 여부는 실행 결과로 기록한다 |
 
   - 정상 재생 경로는 장애물 배치가 서로 다른 장면 3개 이상에서 확보한다(spec FR-012, SC-004). 후보는 장애물 없는 FREE 장면
     직접 구간 1개 이상과, `DEV-OBS-BOX-simple`·`DEV-OBS-CYL-simple`·`DEV-OBS-MULTI-simple` 중 둘 이상의 수작업 경로다.
     수작업 경로는 재검증 `MATCH`(시작·목표 유효)인 사례에서만 만든다.
+  - 장애물 배치 비교(spec SC-004): 장면마다 장애물을 `(shape, size, position, orientation)` 묶음으로 만든다. `orientation`은 `w ≥ 0`이 되게
+    부호를 맞춘다(`q`와 `−q`는 같은 자세). 묶음을 사전순으로 정렬한 목록이 다르면 서로 다른 배치다. 장애물 이름은 비교하지 않고, 값은 변환한
+    장면 파일 값 그대로 비교한다(반올림 없음). 장애물이 없는 장면은 모두 빈 목록 하나, 즉 같은 배치로 센다.
   - 정상 재생 경로의 "유효"는 기구학적 재생과 같은 정책으로 확인하므로, 독립 근거는 사용자 승인이다(spec Assumptions).
     경로 파일의 `approval` 항목(승인자, 승인일, 범위, 확인한 재검증 기록)이 비어 있으면 합격 시험에 쓰지 않는다.
   - 승인이 Core 판정을 그대로 옮긴 것이 되지 않도록, 승인 자료에는 Core 판정과 따로 사람이 확인할 수 있는 근거를 함께 보인다:

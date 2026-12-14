@@ -221,12 +221,21 @@ spec FR-023의 결과 판정 "중단"은 다음과 같이 나타난다. 어느 �
 | `core_model_id`, `core_scene_id`, `collision_policy`, `scene_schema` | 적용한 Core 기준 식별자(정책 버전과 정책 파일 SHA-256) |
 | `start_check`, `goal_check`, `direct_check`, `extra_checks` | 판정 요약(verdict, 최소 거리 쌍, 첫 무효 표본, 오류 code) |
 | `comparison` | `MATCH` · `MISMATCH` · `EXCLUDED` · `INCOMPLETE` |
-| `reason_code`, `reason`, `difference` | `MATCH`가 아니면 필수. 예: `POLICY_THRESHOLD_DIFFERS`, `ENDPOINT_INVALID_UNDER_CORE_MARGIN`, `BASE_PROXY_MISMATCH`, `MODEL_GEOMETRY_MISMATCH`, `SOURCE_HASH_MISMATCH`, `SOURCE_MISSING` |
+| `reason_code`, `reason`, `difference` | `MATCH`가 아니면 필수. 예: `POLICY_THRESHOLD_DIFFERS`, `ENDPOINT_INVALID_UNDER_CORE_MARGIN`, `BASE_PROXY_MISMATCH`, `MODEL_GEOMETRY_MISMATCH`, `UNSUPPORTED_SHAPE`, `SOURCE_HASH_MISMATCH`, `SOURCE_MISSING`, `CORE_CHECK_INCOMPLETE`. 상태를 정하는 순서는 research R3 |
 | `uses` | `normal_state` · `expected_collision` · `near` · `error` · `normal_replay_candidate` 중 해당하는 것(spec FR-006). `MISMATCH`·`EXCLUDED`·`INCOMPLETE`는 빈 목록 |
 | `run_id` | 재검증 실행의 RunId |
 
 판독 실패 처리(research R1): manifest 누락·해시 불일치는 변환 전체를 오류로 끝내고 기록을 쓰지 않는다. 개별 원본 파일 누락·해시
 불일치는 그 사례만 `EXCLUDED`(`SOURCE_MISSING`·`SOURCE_HASH_MISMATCH`)로 기록하고, `scene_file`과 판정 요약은 비운다.
+
+용도(`uses`)는 `comparison = MATCH`인 사례에만 사례 종류에 따라 붙는다(spec FR-006).
+
+| 사례 종류 | `uses` |
+| --- | --- |
+| 성능 사례(DEV) | `normal_state`. 직접 구간이 `VALID`이면 `normal_replay_candidate`도 |
+| `EDGE-HIT-*` | `expected_collision` |
+| `NEAR-CONTACT-*` | `near` |
+| `INVALID-START/GOAL-bounds`, `INVALID-START/GOAL-collision` | `error` |
 
 `normal_replay_candidate`는 `comparison = MATCH`이고 직접 구간이 `VALID`인 성능 사례에만 붙는다. 정상 재생 경로로 쓰려면 경로 승인이
 추가로 필요하다(§PathProvenance).

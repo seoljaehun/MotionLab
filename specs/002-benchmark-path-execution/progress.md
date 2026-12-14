@@ -22,3 +22,14 @@
 - 결정: C1 — 정상 경로 승인 자료에 Core 판정과 따로 확인할 근거(장애물 목록, waypoint TCP 위치, 최소 거리·형상쌍)와 최소 여유 기준 `min_clearance_m`(제안 0.02 m, R13)을 넣는다. 승인 경로의 기구학 `VALID` 시험은 일관성·회귀 확인으로 명시했다. I1 — manifest 누락·불일치는 전체 오류, 개별 원본 누락·불일치는 그 사례만 `EXCLUDED`. I2 — `timeseries.csv`에 참조·실제 TCP Pose 열을 추가했다. U1 — 경로 출처에 `trace_ref`(`<파일>#<case_id>`)를 추가했고, Core는 이 값을 옮겨 적기만 한다. I3 — "중단" 판정의 대응표를 data-model에 추가했다. G1·G2·I4 — tasks T025/T026/T031/T040과 Phase 2 안내를 보강했다.
 - 대기: research R13 정량 값 승인(T004, `min_clearance_m` 포함). checklist `replay-benchmark.md` 검토.
 - 다음: 커밋 승인 → 실행 C.
+
+## 2026-12-14 18:51 · Claude Code · checklist 검토
+- 상태: `checklists/replay-benchmark.md`의 34개 항목을 설계 문서와 대조했다. 30개 충족(`[x]`), 4개 미충족(CHK003·CHK004·CHK005·CHK016, 항목 아래에 사유를 적음). 미커밋(마지막 커밋 `058f225`).
+- 대기: 미충족 4건의 보완 여부 — CHK003은 비교 상태 `INCOMPLETE` 조건과 형상 미지원 제외 사유, CHK004는 사례 종류별 용도 규칙, CHK005는 `user_provided` 근거, CHK016은 장애물 배치 비교 기준. research R13 정량 값 승인(T004)도 남아 있다.
+- 다음: 보완 → 해당 항목 재검토 → 커밋 → 실행 C.
+
+## 2026-12-14 18:53 · Claude Code · checklist 미충족 보완
+- 상태: 사용자 지시("보완해줘")로 미충족 4건을 보완하고 다시 검토했다. checklist 34/34 충족. 미커밋(마지막 커밋 `058f225`).
+- 결정: CHK003 — research R3에 비교 상태 순서 표(`EXCLUDED` → `INCOMPLETE` → `MISMATCH` → `MATCH`)를 추가하고, R2에 `UNSUPPORTED_SHAPE`, 사유 코드 `CORE_CHECK_INCOMPLETE`를 추가했다. CHK004 — data-model에 사례 종류별 `uses` 표를 추가했다. CHK005 — research R5에 `user_provided` 행을 추가했다(시험 기대값으로 쓰지 않음). CHK016 — research R5에 장애물 배치 비교 기준을 정의했다(`(shape, size, position, orientation)` 정렬 목록, `w ≥ 0` 부호 맞춤, 빈 장면은 한 배치). tasks T015·T016·T047도 맞췄다.
+- 대기: research R13 정량 값 승인(T004).
+- 다음: 커밋 승인 → 실행 C.

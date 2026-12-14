@@ -10,55 +10,59 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Benchmark에서 읽어도 되는 필드와 읽지 않을 필드(비공개 witness, anchor·seed, 생성 기록)가 판정 가능한 목록으로 정의돼 있는가? [Completeness, Spec §FR-001, research R1]
-- [ ] CHK002 성능 사례와 기능 사례 각각에 대해 "원본 기대 결과"가 무엇인지(또는 없는지) 사례 종류별로 정의돼 있는가? [Completeness, research R3]
-- [ ] CHK003 재검증 비교 상태(일치·불일치·제외·검증 미완료)마다 그 상태가 되는 조건이 빠짐없이 정의돼 있는가? [Completeness, Spec §FR-004, data-model §RevalidationRecord]
-- [ ] CHK004 사례 용도(정상 상태, 기대 충돌, 근접, 오류, 정상 재생 후보)를 정하는 규칙이 사례 종류별로 정의돼 있는가? [Completeness, Spec §FR-006, data-model §RevalidationRecord]
-- [ ] CHK005 경로 출처 종류마다 기대 판정의 독립 근거가 무엇인지 정의돼 있는가? [Completeness, Spec §Assumptions, research R5]
-- [ ] CHK006 물리 기반 실행의 중단 사유가 빠짐없이 열거돼 있고 각 사유의 결과 판정이 정해져 있는가? [Completeness, Spec §FR-018, §FR-023, data-model §StopReason]
-- [ ] CHK007 재생 결과 계약에 3단계가 표시해야 할 항목(참조·실제 상태, 판정, 첫 실패 위치, 접촉, 중단 사유)이 모두 포함돼 있는가? [Completeness, Spec §FR-026, data-model §재생 결과]
-- [ ] CHK008 경로 실행 기록 항목이 spec이 요구한 목록(경로 출처, 시간표, 모드, 판정, 실행 시간·CPU·메모리)과 빠짐없이 대응하는가? [Completeness, Spec §FR-027, contracts/replay-config-and-records.md]
-- [ ] CHK009 수작업 경로의 승인 기록에 담을 항목(승인자, 날짜, 범위, 확인한 재검증 기록)이 정의돼 있는가? [Completeness, Spec §FR-012, data-model §PathApproval]
+- [x] CHK001 Benchmark에서 읽어도 되는 필드와 읽지 않을 필드(비공개 witness, anchor·seed, 생성 기록)가 판정 가능한 목록으로 정의돼 있는가? [Completeness, Spec §FR-001, research R1]
+- [x] CHK002 성능 사례와 기능 사례 각각에 대해 "원본 기대 결과"가 무엇인지(또는 없는지) 사례 종류별로 정의돼 있는가? [Completeness, research R3]
+- [x] CHK003 재검증 비교 상태(일치·불일치·제외·검증 미완료)마다 그 상태가 되는 조건이 빠짐없이 정의돼 있는가? [Completeness, Spec §FR-004, data-model §RevalidationRecord]
+  - 검토(2026-12-14): 처음 검토에서 미충족, 보완 후 충족 — research R3 상태 순서 표, R2 `UNSUPPORTED_SHAPE`
+- [x] CHK004 사례 용도(정상 상태, 기대 충돌, 근접, 오류, 정상 재생 후보)를 정하는 규칙이 사례 종류별로 정의돼 있는가? [Completeness, Spec §FR-006, data-model §RevalidationRecord]
+  - 검토(2026-12-14): 처음 검토에서 미충족, 보완 후 충족 — data-model §RevalidationRecord 사례 종류별 `uses` 표
+- [x] CHK005 경로 출처 종류마다 기대 판정의 독립 근거가 무엇인지 정의돼 있는가? [Completeness, Spec §Assumptions, research R5]
+  - 검토(2026-12-14): 처음 검토에서 미충족, 보완 후 충족 — research R5 표 `user_provided` 행
+- [x] CHK006 물리 기반 실행의 중단 사유가 빠짐없이 열거돼 있고 각 사유의 결과 판정이 정해져 있는가? [Completeness, Spec §FR-018, §FR-023, data-model §StopReason]
+- [x] CHK007 재생 결과 계약에 3단계가 표시해야 할 항목(참조·실제 상태, 판정, 첫 실패 위치, 접촉, 중단 사유)이 모두 포함돼 있는가? [Completeness, Spec §FR-026, data-model §재생 결과]
+- [x] CHK008 경로 실행 기록 항목이 spec이 요구한 목록(경로 출처, 시간표, 모드, 판정, 실행 시간·CPU·메모리)과 빠짐없이 대응하는가? [Completeness, Spec §FR-027, contracts/replay-config-and-records.md]
+- [x] CHK009 수작업 경로의 승인 기록에 담을 항목(승인자, 날짜, 범위, 확인한 재검증 기록)이 정의돼 있는가? [Completeness, Spec §FR-012, data-model §PathApproval]
 
 ## Requirement Clarity
 
-- [ ] CHK010 "시작–목표 직접 구간이 유효"가 어떤 정책·표본 규칙에서의 유효인지 명시돼 있는가? [Clarity, Spec §FR-006, research R8]
-- [ ] CHK011 기구학적 재생의 "정해진 표본"이 구간 경계 표본의 중복 처리까지 포함해 명확히 정의돼 있는가? [Clarity, Spec §FR-013, research R8]
-- [ ] CHK012 "첫 실패 위치"가 구간 번호·보간 비율·경로 시간 중 무엇으로 보고되는지 정해져 있는가? [Clarity, Spec §FR-015, data-model §KinematicReplayResult]
-- [ ] CHK013 "최종 도달 오차"의 측정 시점(마무리 구간 끝)과 계산식(관절별 최대 절대값)이 명확한가? [Clarity, Spec §FR-019, research R9]
-- [ ] CHK014 "금지 접촉"이 물리 접촉 중 어떤 범주를 뜻하는지 1단계 허용 접촉 규칙과 연결돼 정의돼 있는가? [Clarity, Spec §FR-018, research R9]
-- [ ] CHK015 시간표 규칙의 식과 기본값의 상태(제안·확정)가 명시돼 있는가? [Clarity, Spec §FR-010, research R6, R13]
-- [ ] CHK016 "장애물 배치가 서로 다른 장면"을 판정하는 기준(예: 장애물 목록이 같은지)이 정의돼 있는가? [Ambiguity, Spec §SC-004, research R5]
+- [x] CHK010 "시작–목표 직접 구간이 유효"가 어떤 정책·표본 규칙에서의 유효인지 명시돼 있는가? [Clarity, Spec §FR-006, research R8]
+- [x] CHK011 기구학적 재생의 "정해진 표본"이 구간 경계 표본의 중복 처리까지 포함해 명확히 정의돼 있는가? [Clarity, Spec §FR-013, research R8]
+- [x] CHK012 "첫 실패 위치"가 구간 번호·보간 비율·경로 시간 중 무엇으로 보고되는지 정해져 있는가? [Clarity, Spec §FR-015, data-model §KinematicReplayResult]
+- [x] CHK013 "최종 도달 오차"의 측정 시점(마무리 구간 끝)과 계산식(관절별 최대 절대값)이 명확한가? [Clarity, Spec §FR-019, research R9]
+- [x] CHK014 "금지 접촉"이 물리 접촉 중 어떤 범주를 뜻하는지 1단계 허용 접촉 규칙과 연결돼 정의돼 있는가? [Clarity, Spec §FR-018, research R9]
+- [x] CHK015 시간표 규칙의 식과 기본값의 상태(제안·확정)가 명시돼 있는가? [Clarity, Spec §FR-010, research R6, R13]
+- [x] CHK016 "장애물 배치가 서로 다른 장면"을 판정하는 기준(예: 장애물 목록이 같은지)이 정의돼 있는가? [Ambiguity, Spec §SC-004, research R5]
+  - 검토(2026-12-14): 처음 검토에서 미충족, 보완 후 충족 — research R5 장애물 배치 비교
 
 ## Requirement Consistency
 
-- [ ] CHK017 spec의 "물리 실행 중 금지 접촉 시 중단"과 기대 충돌 사례 검증 범위(기구학적 재생 담당)가 서로 어긋나지 않는가? [Consistency, Spec §FR-018, §Assumptions]
-- [ ] CHK018 일시정지·재개·중단·reset·모드 전환 규칙이 spec(User Story 4)과 data-model 동작표 사이에서 같은가? [Consistency, Spec §FR-022–FR-025, data-model §ExecutionStatus]
-- [ ] CHK019 기구학적 재생이 시뮬레이션 시간을 바꾸지 않는다는 요구와 실행 기록의 시간 열 정의가 서로 맞는가? [Consistency, Spec §FR-013, §FR-028, contracts/replay-config-and-records.md]
-- [ ] CHK020 재검증 불일치 사례를 시험에서 제외한다는 요구와 "기대 충돌 경로는 `EDGE-HIT-*` 직접 구간" 결정이 함께 성립하는가(불일치면 그 경로도 빠지는가)? [Consistency, Spec §FR-005, research R5]
-- [ ] CHK021 오류 code 목록이 spec SC-009의 잘못된 입력 종류와 1:1로 대응하는가? [Consistency, Spec §SC-009, data-model §오류]
-- [ ] CHK022 1단계 계약(데이터 형식, 충돌 정책, 기록)을 바꾸지 않고 확장만 한다는 원칙이 모든 계약 문서에서 지켜지는가? [Consistency, Spec §Assumptions, plan §Constitution Check 5]
+- [x] CHK017 spec의 "물리 실행 중 금지 접촉 시 중단"과 기대 충돌 사례 검증 범위(기구학적 재생 담당)가 서로 어긋나지 않는가? [Consistency, Spec §FR-018, §Assumptions]
+- [x] CHK018 일시정지·재개·중단·reset·모드 전환 규칙이 spec(User Story 4)과 data-model 동작표 사이에서 같은가? [Consistency, Spec §FR-022–FR-025, data-model §ExecutionStatus]
+- [x] CHK019 기구학적 재생이 시뮬레이션 시간을 바꾸지 않는다는 요구와 실행 기록의 시간 열 정의가 서로 맞는가? [Consistency, Spec §FR-013, §FR-028, contracts/replay-config-and-records.md]
+- [x] CHK020 재검증 불일치 사례를 시험에서 제외한다는 요구와 "기대 충돌 경로는 `EDGE-HIT-*` 직접 구간" 결정이 함께 성립하는가(불일치면 그 경로도 빠지는가)? [Consistency, Spec §FR-005, research R5]
+- [x] CHK021 오류 code 목록이 spec SC-009의 잘못된 입력 종류와 1:1로 대응하는가? [Consistency, Spec §SC-009, data-model §오류]
+- [x] CHK022 1단계 계약(데이터 형식, 충돌 정책, 기록)을 바꾸지 않고 확장만 한다는 원칙이 모든 계약 문서에서 지켜지는가? [Consistency, Spec §Assumptions, plan §Constitution Check 5]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK023 SC-004의 정상 재생 범위(장면 3개 이상)가 확보 실패 시의 판정(미완료 보고)과 함께 측정 가능하게 쓰여 있는가? [Measurability, Spec §SC-004, §Assumptions]
-- [ ] CHK024 SC-006의 합격 조건 세 가지가 각각 수치·상태로 판정 가능한가(허용차 값의 승인 시점 포함)? [Measurability, Spec §SC-006, research R13]
-- [ ] CHK025 SC-010의 "일시정지 없는 실행과 같다"가 비교 항목과 동일성 기준(완전 일치)까지 정해져 있는가? [Measurability, Spec §SC-010, research R13]
-- [ ] CHK026 SC-002·SC-003의 추적·보존 기준이 원본 저장소가 없는 환경에서 어떻게 판정되는지 정해져 있는가? [Measurability, Spec §SC-002, research R15]
+- [x] CHK023 SC-004의 정상 재생 범위(장면 3개 이상)가 확보 실패 시의 판정(미완료 보고)과 함께 측정 가능하게 쓰여 있는가? [Measurability, Spec §SC-004, §Assumptions]
+- [x] CHK024 SC-006의 합격 조건 세 가지가 각각 수치·상태로 판정 가능한가(허용차 값의 승인 시점 포함)? [Measurability, Spec §SC-006, research R13]
+- [x] CHK025 SC-010의 "일시정지 없는 실행과 같다"가 비교 항목과 동일성 기준(완전 일치)까지 정해져 있는가? [Measurability, Spec §SC-010, research R13]
+- [x] CHK026 SC-002·SC-003의 추적·보존 기준이 원본 저장소가 없는 환경에서 어떻게 판정되는지 정해져 있는가? [Measurability, Spec §SC-002, research R15]
 
 ## Scenario & Edge Case Coverage
 
-- [ ] CHK027 시간 정보가 있는 경로와 없는 경로, 두 경우의 요구가 모두 정의돼 있는가? [Coverage, Spec §FR-010, Edge Cases]
-- [ ] CHK028 같은 waypoint가 이어진 정지 구간이 기구학 표본과 물리 시간표 양쪽에서 어떻게 다뤄지는지 정의돼 있는가? [Edge Case, Spec §Edge Cases, research R6]
-- [ ] CHK029 원본 파일 누락·해시 불일치·형식 불일치 같은 판독 실패의 처리(사례 제외 대 전체 실패)가 구분돼 있는가? [Exception Flow, Spec §Edge Cases, contracts/benchmark-trace.md]
-- [ ] CHK030 경로 실행 중 시뮬레이션 `close()`가 호출되는 경우의 결과와 자원 정리 요구가 정의돼 있는가? [Recovery, Spec §FR-030, contracts/replay-api.md]
-- [ ] CHK031 물리 기반 실행에서 수치 불안정이 생긴 경우의 판정과 기록이 정의돼 있는가? [Exception Flow, Spec §Edge Cases, research R9]
+- [x] CHK027 시간 정보가 있는 경로와 없는 경로, 두 경우의 요구가 모두 정의돼 있는가? [Coverage, Spec §FR-010, Edge Cases]
+- [x] CHK028 같은 waypoint가 이어진 정지 구간이 기구학 표본과 물리 시간표 양쪽에서 어떻게 다뤄지는지 정의돼 있는가? [Edge Case, Spec §Edge Cases, research R6]
+- [x] CHK029 원본 파일 누락·해시 불일치·형식 불일치 같은 판독 실패의 처리(사례 제외 대 전체 실패)가 구분돼 있는가? [Exception Flow, Spec §Edge Cases, contracts/benchmark-trace.md]
+- [x] CHK030 경로 실행 중 시뮬레이션 `close()`가 호출되는 경우의 결과와 자원 정리 요구가 정의돼 있는가? [Recovery, Spec §FR-030, contracts/replay-api.md]
+- [x] CHK031 물리 기반 실행에서 수치 불안정이 생긴 경우의 판정과 기록이 정의돼 있는가? [Exception Flow, Spec §Edge Cases, research R9]
 
 ## Dependencies & Assumptions
 
-- [ ] CHK032 정량 값(최종 도달 허용차, 마무리 구간, 기본 관절 속도 등)이 제안 상태이며 시험 전 승인이 필요하다는 의존이 tasks 단계까지 추적되는가? [Dependency, research R13, plan §Technical Context]
-- [ ] CHK033 사전 탐색 결과(research R4)를 시험 기대값으로 쓰지 않는다는 제약이 명시돼 있는가? [Assumption, research R4, R14]
-- [ ] CHK034 Benchmark 원본 저장소 위치와 그 저장소가 없을 때의 동작이 문서화돼 있는가? [Dependency, Spec §Assumptions, research R15]
+- [x] CHK032 정량 값(최종 도달 허용차, 마무리 구간, 기본 관절 속도 등)이 제안 상태이며 시험 전 승인이 필요하다는 의존이 tasks 단계까지 추적되는가? [Dependency, research R13, plan §Technical Context]
+- [x] CHK033 사전 탐색 결과(research R4)를 시험 기대값으로 쓰지 않는다는 제약이 명시돼 있는가? [Assumption, research R4, R14]
+- [x] CHK034 Benchmark 원본 저장소 위치와 그 저장소가 없을 때의 동작이 문서화돼 있는가? [Dependency, Spec §Assumptions, research R15]
 
 ## Notes
 
