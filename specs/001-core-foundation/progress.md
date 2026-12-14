@@ -53,3 +53,10 @@
 - 결정: data-model에 이름만 있는 값을 타입으로 추가 — `StateCheckPolicy`·`IntervalCheckPolicy`(policy 필드), `FirstInvalid`, `GeomCategory`·`PairCategory`·`IncompleteReason`, `JOINT_NAMES`, `COLLISION_POLICY_VERSION`, `OBSTACLE_SIZE_LENGTH`. `Contact.category`는 data-model에 값 목록이 없어 `str`로 둠. 배열 필드 타입의 `==`는 배열 내용 비교, 해시 없음.
 - 결정: `FIELD_FRAMES_UNITS` 단위 표기 — 행마다 다른 단위는 `"N (0:3), N·m (3:6)"`, `"m/rad (rows 0:3), 1 (rows 3:6)"`, 무차원은 `"1"`. T062가 이 표기를 data-model과 대조.
 - 다음: T009(yaml_io 시험)부터 Phase 2 계속.
+
+## 2026-12-14 14:50 · Claude Code · 실행 C T009–T012 멈춤
+- 상태: `validation.py`·`transforms.py`와 시험 3개(`test_yaml_io`·`test_validation`·`test_transforms`) 작성, T009–T012 체크. `pytest tests/unit` 182 passed. 미커밋(마지막 커밋 `701440e`).
+- 결정: 관절 한계는 경계 포함(`lo ≤ q ≤ hi`, MJCF range 의미). 검사 순서는 차원 → 유한값 → 한계. 검증 함수는 `code` 인자로 모든 위반을 `INVALID_SCENE` 하나로 바꿀 수 있음(장면 로더용). 한계 값은 인자로 받음 — MJCF에서 읽는 것은 모델 로딩 task 몫.
+- 결정: `quat_to_rpy`는 짐벌 잠금(pitch = ±π/2)에서 `roll = 0`, pitch는 `atan2(−R20, hypot(R00, R10))`(`asin`은 ±π/2 근처에서 2e-8 오차로 1e-12 시험 실패). `matrix_to_quat`·SE(3)는 직교성·행렬식 허용차 1e-9(Quaternion 노름 허용차와 같은 수준)로 회전 행렬이 아니면 `INVALID_INPUT`.
+- 결정: 시험 허용차는 `tolerances.yaml`의 `roundtrip.abs`를 시험 모듈에서 직접 읽음. T014 conftest 작성 시 fixture로 옮길 수 있음.
+- 다음: T013(config 로딩), T014(conftest), T015(자산 무결성).
