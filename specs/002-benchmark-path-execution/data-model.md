@@ -218,6 +218,7 @@ spec FR-023의 결과 판정 "중단"은 다음과 같이 나타난다. 어느 �
 | 필드 | 내용 |
 | --- | --- |
 | `case_id` | ConvertedCase와 1:1 |
+| `source_dataset`, `source_sha256` | 원본 데이터셋 ID와 원본 파일 SHA-256(spec SC-002의 원본 식별자·버전·SHA) |
 | `core_model_id`, `core_scene_id`, `collision_policy`, `scene_schema` | 적용한 Core 기준 식별자(정책 버전과 정책 파일 SHA-256) |
 | `start_check`, `goal_check`, `direct_check`, `extra_checks` | 판정 요약(verdict, 최소 거리 쌍, 첫 무효 표본, 오류 code) |
 | `comparison` | `MATCH` · `MISMATCH` · `EXCLUDED` · `INCOMPLETE` |

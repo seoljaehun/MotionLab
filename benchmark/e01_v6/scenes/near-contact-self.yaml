@@ -1,0 +1,4 @@
+# motionlab_benchmark.convert (e01-convert/1)가 만든 파일. 직접 고치지 않는다.
+# 원본 사례는 ../cases.yaml에서 scene_file: scenes/near-contact-self.yaml인 항목
+name: near-contact-self
+base_proxy: pose_base_proxy

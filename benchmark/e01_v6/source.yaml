@@ -1,0 +1,8 @@
+# Benchmark 원본 데이터셋 (data-model §SourceDataset, contracts/benchmark-trace.md §source.yaml)
+# manifest_path는 저장소 루트 기준. manifest_sha256은 승인 값이며 불일치하면 변환하지 않는다(research R1)
+dataset_id: E1-fixture-v6.0
+manifest_path: ../robot-control-playground/experiment/E01/compound-self-obstacle-independent-replacement/U0-U8-20261122-01/dataset-manifest.v6.lock.json
+manifest_sha256: 94b5543317f76210e8542416c3ed39659ed6adf3239f5db6d9e9d9ca01be9b6b
+manifest_schema: E1-fixture-manifest-revised-core/1
+projection_rule: e01-public/1        # research R1의 공개 필드 목록
+selection: {performance_split: DEV, functional: all}

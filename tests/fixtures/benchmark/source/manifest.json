@@ -1,0 +1,66 @@
+{
+ "dataset_id": "E1-fixture-synthetic",
+ "functional_records": [
+  {
+   "case_id": "EDGE-HIT-OBS-fixture",
+   "family": "EDGE-HIT-OBS",
+   "source": {
+    "path": "functional.json",
+    "sha256": "395894e2c1b6d81652794faed0d4979679d794d763bdbe2d7dbeba097ca18962"
+   }
+  },
+  {
+   "case_id": "NEAR-CONTACT-SELF-fixture",
+   "family": "NEAR-CONTACT",
+   "source": {
+    "path": "functional.json",
+    "sha256": "395894e2c1b6d81652794faed0d4979679d794d763bdbe2d7dbeba097ca18962"
+   }
+  }
+ ],
+ "performance_records": [
+  {
+   "construction_style": "simple",
+   "evaluation_type": "FREE-SHORT",
+   "goal_hash": "gl-DEV-FIX-CLEAR-simple",
+   "scene_hash": "sh-DEV-FIX-CLEAR-simple",
+   "scene_id": "DEV-FIX-CLEAR-simple",
+   "source": {
+    "path": "performance/DEV-FIX-CLEAR-simple.json",
+    "sha256": "db117d7a574a18ff7c3b31c5914621eed953542fe44d7335cbb2dd29e46c0499"
+   },
+   "split_id": "DEV",
+   "start_hash": "st-DEV-FIX-CLEAR-simple"
+  },
+  {
+   "construction_style": "simple",
+   "evaluation_type": "OBS-BOX",
+   "goal_hash": "gl-DEV-FIX-NEAR-simple",
+   "scene_hash": "sh-DEV-FIX-NEAR-simple",
+   "scene_id": "DEV-FIX-NEAR-simple",
+   "source": {
+    "path": "performance/DEV-FIX-NEAR-simple.json",
+    "sha256": "4ceadefc7517afdb84b8d956311f551ea0fe3c84087a179db10cad3469c86300"
+   },
+   "split_id": "DEV",
+   "start_hash": "st-DEV-FIX-NEAR-simple"
+  },
+  {
+   "construction_style": "simple",
+   "evaluation_type": "FREE-SHORT",
+   "goal_hash": "gl-SCREEN-FIX-simple",
+   "scene_hash": "sh-SCREEN-FIX-simple",
+   "scene_id": "SCREEN-FIX-simple",
+   "source": {
+    "path": "performance/SCREEN-FIX-simple.json",
+    "sha256": "34dc28ebcbcdd421786e21a3ee2e8ce4b3dba3bb15a6902329df2862c97b6629"
+   },
+   "split_id": "SCREEN",
+   "start_hash": "st-SCREEN-FIX-simple"
+  }
+ ],
+ "private_note": {
+  "path": "private/never-read.json"
+ },
+ "schema": "E1-fixture-manifest-revised-core/1"
+}

@@ -1,0 +1,16 @@
+# 기대 충돌 경로 (T024, contracts/path-format.md, research R5 benchmark_direct 기대 충돌)
+# 원본 EDGE-HIT-BASE-1의 q_start → q_goal. 근거는 원본 기대 결과 rejected_collision(재검증 MATCH, revalidation.csv)
+path_id: edge-hit-base-1-direct
+scene: ../scenes/edge-hit-base-1.yaml
+scene_id: edge-hit-base-1@sha256:e2075003d9cf
+purpose: expected_collision
+waypoints:
+  - [-3.95611204791786, -0.7116622663063206, 2.5630896602269693, -3.580264938574222, 3.3827743257837133, 3.2011177407249543]   # 원본 q_start
+  - [-2.02690930081181, 3.307673624135698, 2.8413020107502116, -4.262592925487475, 4.981071866330654, -5.363900837738177]   # 원본 q_goal
+provenance:
+  kind: benchmark_direct
+  source_case: EDGE-HIT-BASE-1
+  trace_ref: benchmark/e01_v6/revalidation.csv#EDGE-HIT-BASE-1
+  author: benchmark conversion
+  created_on: 2026-12-14
+  basis: benchmark_expectation

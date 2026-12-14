@@ -51,6 +51,6 @@ PYTHONPATH=core:benchmark python -m motionlab_benchmark.revalidate --cases bench
 
 ## `revalidation.csv` 열
 
-`case_id`, `kind`, `original_type`, `core_model_id`, `core_scene_id`, `collision_policy_version`, `collision_policy_sha256`,
+`case_id`, `kind`, `original_type`, `source_dataset`, `source_sha256`, `core_model_id`, `core_scene_id`, `collision_policy_version`, `collision_policy_sha256`,
 `scene_schema`, `start_verdict`, `start_error_code`, `goal_verdict`, `goal_error_code`, `direct_verdict`, `direct_first_invalid_s`,
 `direct_first_invalid_category`, `extra_verdicts`, `comparison`, `reason_code`, `reason`, `difference`, `uses`, `run_id`.

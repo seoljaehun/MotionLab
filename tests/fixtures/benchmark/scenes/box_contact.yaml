@@ -1,0 +1,10 @@
+# T016: Home에서 forearm_link 캡슐(중심 (-0.007, 0.2, 0.588), 축 y, 반지름 0.038 — tests/fixtures/scenes/README.md) 바로 위 상자.
+# 상자 아랫면 z = 0.588 + 0.038 + (-0.010) → 캡슐과의 거리 -0.010 m. 상자 중심 z = 아랫면 + 반높이 0.02
+name: box-contact
+base_proxy: pose_base_proxy
+obstacles:
+  - name: pose_obstacle_1
+    shape: box
+    position: [-0.007, 0.2, 0.636]
+    orientation: [1.0, 0.0, 0.0, 0.0]
+    size: [0.02, 0.02, 0.02]

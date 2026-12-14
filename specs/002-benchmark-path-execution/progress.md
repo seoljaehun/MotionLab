@@ -55,3 +55,9 @@
   - T007: 재생 타입을 `test_field_units.py`의 등록 대상 목록에도 더했다.
   - T011: `validate_path`의 관절 한계는 원본 모델 한계(`load_robot_model().joint_ranges`, 캐시)에서 읽는다. `reference_at`은 음수·비유한 시간을 `INVALID_INPUT`으로 거절하고, waypoint 시간에서는 waypoint 값을 그대로 돌려준다.
 - 다음: 커밋 승인 → 실행 C Phase 3(US1, T013부터).
+
+## 2026-12-14 19:33 · Claude Code · 실행 C Phase 3 (US1)
+- 상태: T013–T024를 구현했다. 실제 원본으로 변환·재검증했고 결과는 MATCH 28, MISMATCH 8, EXCLUDED 0, INCOMPLETE 0이다(RunId `20261214T103044Z-858d8f`). 원본 25개 파일의 SHA-256은 실행 전후로 같다. 전체 시험 851개가 통과했고 skip은 0개다(원본이 있어 T018도 실행됨). 미커밋(마지막 커밋 `899a1b1`).
+- 결정: `revalidation.csv`에 `source_dataset`·`source_sha256` 열을 더했다(spec SC-002, contracts·data-model 반영). 비교 사유 코드 5개를 추가했다(`ENDPOINT_INPUT_REJECTED`, `DIRECT_NOT_INVALID`, `CATEGORY_DIFFERS`, `EXPECTED_INPUT_ERROR_DIFFERS`, `ENDPOINT_VALID_UNDER_CORE`). `cases.yaml`은 결정적 출력을 위해 판독 시각(`read_at_utc`)을 쓰지 않는다. 대신 실행 시각은 재검증 기록 `<RunId>/summary.csv`에 남긴다. 원본 SHA 전후 비교는 변환 때 `cases.yaml`의 `source_integrity`에 기록하고, 재검증 보고서는 이를 옮겨 적은 뒤 다시 확인한다. 금지 키가 검출되면 사례 단위가 아니라 전체 오류로 처리한다. 로봇 형상은 원본과 Core를 완전 일치로 비교했고 모두 같았다. INVALID-START/GOAL의 bounds·collision 구분은 `case_id` 접미사로 한다.
+- 대기: T023 불일치 8건 보고(DEV 끝점 5건 `ENDPOINT_INVALID_UNDER_CORE_MARGIN`, NEAR-CONTACT 3건 `POLICY_THRESHOLD_DIFFERS`). Core 기준은 바꾸지 않았고 다음 작업을 막지 않는다. 정상 재생 후보는 FREE 4건뿐이다. R5대로 OBS 장면에는 수작업 경로가 필요하다(Phase 8).
+- 다음: 커밋 승인 → 실행 C Phase 4(US2, T025부터).

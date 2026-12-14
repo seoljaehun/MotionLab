@@ -1,0 +1,7 @@
+# T013 합성 원본 (contracts/benchmark-trace.md §source.yaml 형식). manifest_path는 저장소 루트 기준
+dataset_id: E1-fixture-synthetic
+manifest_path: tests/fixtures/benchmark/source/manifest.json
+manifest_sha256: f19769d3f023947a231092e92c2a3538d4627cff7151599febb69a28a215011a
+manifest_schema: E1-fixture-manifest-revised-core/1
+projection_rule: e01-public/1
+selection: {performance_split: DEV, functional: all}

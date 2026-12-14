@@ -1,0 +1,387 @@
+{
+ "collision_policy_hash": "fixture-policy-hash",
+ "collision_policy_id": "fixture-policy",
+ "construction_style": "simple",
+ "goal_hash": "gl-DEV-FIX-NEAR-simple",
+ "model_hash": "fixture-model-hash",
+ "model_id": "fixture-model",
+ "q_goal": [
+  -1.5708,
+  -1.5708,
+  1.5708,
+  -1.5708,
+  -1.5708,
+  0.0
+ ],
+ "q_start": [
+  -1.5708,
+  -1.5708,
+  1.5708,
+  -1.5708,
+  -1.5708,
+  0.0
+ ],
+ "scene": {
+  "collision_policy_id": "fixture-policy",
+  "geometry": {
+   "base_proxy": {
+    "body": "base",
+    "conaffinity": 0,
+    "contype": 0,
+    "gap_m": 0.0,
+    "group": 5,
+    "id": 5,
+    "local_quat_wxyz": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "local_xyz_m": [
+     0.0,
+     0.0,
+     0.04955
+    ],
+    "margin_m": 0.0,
+    "mesh_id": -1,
+    "name": "pose_base_proxy",
+    "size_m": [
+     0.075526,
+     0.049551,
+     0.0
+    ],
+    "type": "mjGEOM_CYLINDER"
+   },
+   "forearm_link/0": {
+    "body": "forearm_link",
+    "conaffinity": 1,
+    "contype": 1,
+    "gap_m": 0.0,
+    "group": 3,
+    "id": 20,
+    "local_quat_wxyz": [
+     0.7071067811865475,
+     0.7071067811865475,
+     0.0,
+     0.0
+    ],
+    "local_xyz_m": [
+     0.0,
+     0.08,
+     0.0
+    ],
+    "margin_m": 0.0,
+    "mesh_id": -1,
+    "name": "",
+    "size_m": [
+     0.055,
+     0.06,
+     0.0
+    ],
+    "type": "mjGEOM_CAPSULE"
+   },
+   "forearm_link/1": {
+    "body": "forearm_link",
+    "conaffinity": 1,
+    "contype": 1,
+    "gap_m": 0.0,
+    "group": 3,
+    "id": 21,
+    "local_quat_wxyz": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "local_xyz_m": [
+     0.0,
+     0.0,
+     0.2
+    ],
+    "margin_m": 0.0,
+    "mesh_id": -1,
+    "name": "",
+    "size_m": [
+     0.038,
+     0.19,
+     0.0
+    ],
+    "type": "mjGEOM_CAPSULE"
+   },
+   "obstacle/pose_obstacle_1": {
+    "body": "world",
+    "local_quat_wxyz": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "local_xyz_m": [
+     -0.007,
+     0.2,
+     0.647
+    ],
+    "size_m": [
+     0.02,
+     0.02,
+     0.02
+    ],
+    "type": "mjGEOM_BOX"
+   },
+   "shoulder_link/0": {
+    "body": "shoulder_link",
+    "conaffinity": 1,
+    "contype": 1,
+    "gap_m": 0.0,
+    "group": 3,
+    "id": 9,
+    "local_quat_wxyz": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "local_xyz_m": [
+     0.0,
+     0.0,
+     -0.04
+    ],
+    "margin_m": 0.0,
+    "mesh_id": -1,
+    "name": "",
+    "size_m": [
+     0.06,
+     0.06,
+     0.0
+    ],
+    "type": "mjGEOM_CAPSULE"
+   },
+   "upper_arm_link/0": {
+    "body": "upper_arm_link",
+    "conaffinity": 1,
+    "contype": 1,
+    "gap_m": 0.0,
+    "group": 3,
+    "id": 14,
+    "local_quat_wxyz": [
+     0.7071067811865475,
+     0.7071067811865475,
+     0.0,
+     0.0
+    ],
+    "local_xyz_m": [
+     0.0,
+     -0.04,
+     0.0
+    ],
+    "margin_m": 0.0,
+    "mesh_id": -1,
+    "name": "",
+    "size_m": [
+     0.06,
+     0.06,
+     0.0
+    ],
+    "type": "mjGEOM_CAPSULE"
+   },
+   "upper_arm_link/1": {
+    "body": "upper_arm_link",
+    "conaffinity": 1,
+    "contype": 1,
+    "gap_m": 0.0,
+    "group": 3,
+    "id": 15,
+    "local_quat_wxyz": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "local_xyz_m": [
+     0.0,
+     0.0,
+     0.2
+    ],
+    "margin_m": 0.0,
+    "mesh_id": -1,
+    "name": "",
+    "size_m": [
+     0.05,
+     0.2,
+     0.0
+    ],
+    "type": "mjGEOM_CAPSULE"
+   },
+   "world/floor": {
+    "body": "world",
+    "conaffinity": 1,
+    "contype": 1,
+    "gap_m": 0.0,
+    "group": 0,
+    "id": 0,
+    "local_quat_wxyz": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "local_xyz_m": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "margin_m": 0.0,
+    "mesh_id": -1,
+    "name": "floor",
+    "size_m": [
+     0.0,
+     0.0,
+     0.05
+    ],
+    "type": "mjGEOM_PLANE"
+   },
+   "wrist_1_link/0": {
+    "body": "wrist_1_link",
+    "conaffinity": 1,
+    "contype": 1,
+    "gap_m": 0.0,
+    "group": 3,
+    "id": 25,
+    "local_quat_wxyz": [
+     0.7071067811865475,
+     0.7071067811865475,
+     0.0,
+     0.0
+    ],
+    "local_xyz_m": [
+     0.0,
+     0.05,
+     0.0
+    ],
+    "margin_m": 0.0,
+    "mesh_id": -1,
+    "name": "",
+    "size_m": [
+     0.04,
+     0.07,
+     0.0
+    ],
+    "type": "mjGEOM_CAPSULE"
+   },
+   "wrist_2_link/0": {
+    "body": "wrist_2_link",
+    "conaffinity": 1,
+    "contype": 1,
+    "gap_m": 0.0,
+    "group": 3,
+    "id": 29,
+    "local_quat_wxyz": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "local_xyz_m": [
+     0.0,
+     0.0,
+     0.04
+    ],
+    "margin_m": 0.0,
+    "mesh_id": -1,
+    "name": "",
+    "size_m": [
+     0.04,
+     0.06,
+     0.0
+    ],
+    "type": "mjGEOM_CAPSULE"
+   },
+   "wrist_2_link/1": {
+    "body": "wrist_2_link",
+    "conaffinity": 1,
+    "contype": 1,
+    "gap_m": 0.0,
+    "group": 3,
+    "id": 30,
+    "local_quat_wxyz": [
+     0.7071067811865475,
+     0.7071067811865475,
+     0.0,
+     0.0
+    ],
+    "local_xyz_m": [
+     0.0,
+     0.02,
+     0.1
+    ],
+    "margin_m": 0.0,
+    "mesh_id": -1,
+    "name": "",
+    "size_m": [
+     0.04,
+     0.04,
+     0.0
+    ],
+    "type": "mjGEOM_CAPSULE"
+   },
+   "wrist_3_link/0": {
+    "body": "wrist_3_link",
+    "conaffinity": 1,
+    "contype": 1,
+    "gap_m": 0.0,
+    "group": 3,
+    "id": 32,
+    "local_quat_wxyz": [
+     0.7071067811865475,
+     0.7071067811865475,
+     0.0,
+     0.0
+    ],
+    "local_xyz_m": [
+     0.0,
+     0.08,
+     0.0
+    ],
+    "margin_m": 0.0,
+    "mesh_id": -1,
+    "name": "",
+    "size_m": [
+     0.04,
+     0.02,
+     0.0
+    ],
+    "type": "mjGEOM_CYLINDER"
+   }
+  },
+  "model_id": "fixture-model",
+  "obstacles": [
+   {
+    "name": "pose_obstacle_1",
+    "pos": [
+     -0.007,
+     0.2,
+     0.647
+    ],
+    "quat": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "size": [
+     0.02,
+     0.02,
+     0.02
+    ],
+    "type": "box"
+   }
+  ],
+  "scene_hash": "fixture-scene",
+  "schema": "E1-C0-scene/1"
+ },
+ "scene_hash": "sh-DEV-FIX-NEAR-simple",
+ "scene_id": "DEV-FIX-NEAR-simple",
+ "seed": 12345,
+ "split_id": "DEV",
+ "start_hash": "st-DEV-FIX-NEAR-simple"
+}
