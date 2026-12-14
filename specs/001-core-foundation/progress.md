@@ -161,3 +161,22 @@
 - 결정(사용자 선택, 대기 해소): `close()` 뒤 동작. `SimulationStatus.CLOSED`를 추가했다. `close()`는 실행 스레드를 멈추고 `_model`·`_data`·`_contact_data`·`Kinematics`·`Dynamics`·`CollisionChecker` 참조를 놓으며, 여러 번 불러도 된다. 그 뒤 `status`·`close()`를 뺀 모든 메서드·속성(`pause` 포함)은 `INVALID_STATE`다. 밖에서 얻어 둔 진단 객체도 현재 상태를 읽으려 하면 `INVALID_STATE`다(`_copy_qpos`·`_copy_state` 가드). data-model §SimulationStatus 표와 core-api `close` 줄에 반영했다.
 - 결정(시험): T057은 SC-008 6종마다 대표 사례 하나로 코드가 일치하고 서로 다름을 본다. 세부 경우는 기능별 시험이 맡는다. T058의 Simulation 해제 확인은 객체가 살아 있는 채로 MjModel·MjData weakref가 죽는지 보므로, 기존 `execute_run`의 Simulation 전체 weakref 판정보다 강하다. 기록 파일은 `psutil.open_files()`로 정상·실패·중단 경로와 `RunRecorder` 단독 경로를 본다.
 - 다음: T062(등록부 시험, [P]) → T059(전체 검증·quickstart) → T060(기준선; `baseline/` 커밋 여부 확인 필요) → T061.
+
+## 2026-12-14 17:09 · Claude Code · 실행 C T059–T062 멈춤 (Phase 9 끝, 전체 task 체크)
+- 상태: 사용자 요청대로 T062 → T059 → T060 → T061 순서로 진행했고 모두 체크했다. 전체 `pytest` 689 passed(672 + T062 17). ruff는 환경에 없어 실행하지 않았다. 미커밋(마지막 커밋 `1b5255d`).
+- T062: `tests/unit/test_field_units.py`. 숫자 필드는 `typing.get_type_hints`로 `np.ndarray`·`float`와 그 Optional만 고른다. 등록표와 숫자 필드가 일대일로 맞고, 5개 타입 값이 data-model 값(출처 주석)과 같다. 등록표는 고칠 것이 없었다.
+- T059 quickstart 결과:
+  - §1: 689 passed.
+  - §2: T060으로 실행했다.
+  - §3: 종료 0. run.log·config.yaml·summary.csv가 생겼고, 두 번 실행한 `final_q1–6`·`sim_time_end_s`가 같다(2.0000000000000013 s). `timeseries: true`(scratchpad 설정)면 timeseries.csv가 1002줄(머리글 + step 0–1000)이다.
+  - §4: 종료 2, `INVALID_CONFIG`, 기록 폴더를 만들지 않았다.
+  - §5: 직접 실행해 확인했다. 장면 ID, 0.0, Home TCP Pose, `VALID`.
+  - §6: 3 passed.
+  - 예상과 다른 점은 없다.
+- T060: `baseline/core-foundation/20261214T080829Z-81c4f0/summary.csv`를 남겼다. 사용자 결정에 따라 저장소에 커밋한다. 측정값: wall 34.1 s, CPU user 24.75 s / system 6.01 s, RSS peak 691 MiB / end 411 MiB, 689 passed. `git_dirty=true`인 것은 T062 시험과 tasks.md가 아직 커밋되지 않아서다. Core 코드는 `1b5255d`와 같다.
+- T061: 관문 7개 모두 PASS이고 `plan.md`는 고치지 않았다.
+  - IV: core import는 MuJoCo·NumPy·PyYAML·psutil·표준 라이브러리뿐이고, SciPy는 core에서 쓰지 않는다.
+  - VI: `secrets`는 RunId 접미사에만 쓰고 시뮬레이션 난수가 아니다.
+  - VII: `close()`의 `CLOSED`·참조 해제로 근거가 오히려 강해졌다.
+  - II: §6 시험으로 확인했다.
+- 다음: 모든 task를 체크했으므로 converge를 제안한다. 로드맵 진행 상태 갱신은 docflow Update로 안내한다.
