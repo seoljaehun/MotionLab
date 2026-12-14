@@ -46,3 +46,10 @@
 - 상태: T001–T005 완료, 미커밋(마지막 커밋 `da1f11d`). `pytest --collect-only` exit 5(시험 0개, 정상), YAML 값·타입 확인.
 - 결정: `tolerances.yaml` 키는 항목별 묶음 + 단위 접미사(`fk.position_m`, `jacobian.fd_step_rad` 등). 숫자는 PyYAML이 float로 읽도록 `1.0e-9` 형식. `determinism: exact`는 문자열이라 T013의 "양수 값" 검사에서 예외 처리 필요. `.gitignore`에 `*.pyc` 추가. `tests/fixtures/`는 빈 폴더라 T015 전까지 git에 안 잡힘.
 - 다음: Phase 2(T006–T015). T013·T014는 위 키 구조를 따름.
+
+## 2026-12-14 14:42 · Claude Code · 실행 C T006–T008 멈춤
+- 상태: `errors.py`·`yaml_io.py`·`contracts.py` 작성, T006–T008 체크. 미커밋(마지막 커밋 `caf4277`). 수동 확인 스크립트로 중복 키·알 수 없는 키·타입 불일치·배열 읽기 전용·모양 오류·등록표 필드 존재 확인. `pytest` 시험 0개(정상).
+- 결정: `yaml_io`의 오류 code는 호출자가 넘김(장면 `INVALID_SCENE`, 설정 `INVALID_CONFIG`). `expect_type`은 `bool`을 숫자로 받지 않고 `int`를 `float`로 받음. 계약 타입의 배열 모양 오류는 `DIMENSION_MISMATCH`, 변환 불가·잘못된 enum·ID 형식은 `INVALID_INPUT` — 장면 로더는 이보다 먼저 검사해 `INVALID_SCENE`으로 올려야 함.
+- 결정: data-model에 이름만 있는 값을 타입으로 추가 — `StateCheckPolicy`·`IntervalCheckPolicy`(policy 필드), `FirstInvalid`, `GeomCategory`·`PairCategory`·`IncompleteReason`, `JOINT_NAMES`, `COLLISION_POLICY_VERSION`, `OBSTACLE_SIZE_LENGTH`. `Contact.category`는 data-model에 값 목록이 없어 `str`로 둠. 배열 필드 타입의 `==`는 배열 내용 비교, 해시 없음.
+- 결정: `FIELD_FRAMES_UNITS` 단위 표기 — 행마다 다른 단위는 `"N (0:3), N·m (3:6)"`, `"m/rad (rows 0:3), 1 (rows 3:6)"`, 무차원은 `"1"`. T062가 이 표기를 data-model과 대조.
+- 다음: T009(yaml_io 시험)부터 Phase 2 계속.
