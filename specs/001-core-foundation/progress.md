@@ -41,3 +41,8 @@
 - 결정: CHK003 — 미완료 원인을 단일 상태 `NON_FINITE_DISTANCE`, 구간 `SAMPLE_LIMIT_EXCEEDED`·`NON_FINITE_DISTANCE`로 한정(data-model). CHK008 — 접촉 normal은 geom1→geom2, `force_world`는 geom1이 geom2에 가하는 힘, 법선 성분 > 0이 밀어냄(MuJoCo 바닥 위 구 사례로 확인, data-model·research R9·T044). CHK019 — 구성요소 ID에 `docs/architecture.md` 경로 표기(plan·research R11·core-api). CHK020 — SC-004의 허용 접촉 사례를 self·base·floor 범주로 한정, Home에서 인접 링크·베이스 원통–shoulder·베이스 원통–바닥이 겹침/맞닿음을 확인해 T036에 반영. CHK022 — SC-009 대상 자원(실행 스레드, 기록 파일 핸들, 시뮬레이션 데이터)을 명시하고 T058·`resources_released` 정의에 반영.
 - 대기: `close()` 이후 호출 동작, 중단 시 CLI 종료 코드는 미정(체크리스트 범위 밖, 필요 시 결정). spec.md가 plan·tasks보다 나중에 수정됐지만 SC 문구 보완뿐이라 재실행 불필요로 판단.
 - 다음: 변경 커밋 승인 후 실행 C(Phase 1–3).
+
+## 2026-12-14 14:33 · Claude Code · 실행 C Phase 1 (T001–T005) 멈춤
+- 상태: T001–T005 완료, 미커밋(마지막 커밋 `da1f11d`). `pytest --collect-only` exit 5(시험 0개, 정상), YAML 값·타입 확인.
+- 결정: `tolerances.yaml` 키는 항목별 묶음 + 단위 접미사(`fk.position_m`, `jacobian.fd_step_rad` 등). 숫자는 PyYAML이 float로 읽도록 `1.0e-9` 형식. `determinism: exact`는 문자열이라 T013의 "양수 값" 검사에서 예외 처리 필요. `.gitignore`에 `*.pyc` 추가. `tests/fixtures/`는 빈 폴더라 T015 전까지 git에 안 잡힘.
+- 다음: Phase 2(T006–T015). T013·T014는 위 키 구조를 따름.

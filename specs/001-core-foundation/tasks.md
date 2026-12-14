@@ -26,11 +26,11 @@ description: "Task list for core-foundation implementation"
 
 **Purpose**: 패키지 설치 없이 실행·시험할 수 있는 저장소 구조를 만든다(research R1)
 
-- [ ] T001 Create `pyproject.toml` with `[tool.pytest.ini_options]` (`pythonpath = ["core", "."]`, `testpaths = ["tests"]`) and add `__pycache__/`, `.pytest_cache/` to the existing root `.gitignore` (keep its `third_party/` entry) — no build/install section
-- [ ] T002 [P] Create package skeleton `core/motionlab_core/__init__.py` and test folders `tests/unit/`, `tests/integration/`, `tests/reference/`, `tests/fixtures/` with empty `__init__.py` where needed
-- [ ] T003 [P] Create `configs/collision/default.yaml` with `margin_m: 0.002`, `max_joint_step_rad: 0.005`, `max_samples: 10000`, `distance_report_max_m: 1.0` and a source comment citing `specs/001-core-foundation/research.md R14`
-- [ ] T004 [P] Create `configs/validation/tolerances.yaml` with the R14 values (FK `1e-9 m`/`1e-9 rad`, Jacobian `1e-6` with `h = 1e-6`, round-trip `1e-12`, inverse→forward `1e-8`, gravity torque `1e-9`, distance `1e-6 m`, determinism exact, actuator response: shoulder_pan `+0.2 rad` step, `1.0 s`, error `< 50%` of initial, contact consistency `1e-6 N·m` with normal force `> 0`) and source comment
-- [ ] T005 [P] Create `configs/scenes/default.yaml` (`name: default`, `base_proxy: pose_base_proxy`) per `contracts/scene-schema.md`
+- [X] T001 Create `pyproject.toml` with `[tool.pytest.ini_options]` (`pythonpath = ["core", "."]`, `testpaths = ["tests"]`) and add `__pycache__/`, `.pytest_cache/` to the existing root `.gitignore` (keep its `third_party/` entry) — no build/install section
+- [X] T002 [P] Create package skeleton `core/motionlab_core/__init__.py` and test folders `tests/unit/`, `tests/integration/`, `tests/reference/`, `tests/fixtures/` with empty `__init__.py` where needed
+- [X] T003 [P] Create `configs/collision/default.yaml` with `margin_m: 0.002`, `max_joint_step_rad: 0.005`, `max_samples: 10000`, `distance_report_max_m: 1.0` and a source comment citing `specs/001-core-foundation/research.md R14`
+- [X] T004 [P] Create `configs/validation/tolerances.yaml` with the R14 values (FK `1e-9 m`/`1e-9 rad`, Jacobian `1e-6` with `h = 1e-6`, round-trip `1e-12`, inverse→forward `1e-8`, gravity torque `1e-9`, distance `1e-6 m`, determinism exact, actuator response: shoulder_pan `+0.2 rad` step, `1.0 s`, error `< 50%` of initial, contact consistency `1e-6 N·m` with normal force `> 0`) and source comment
+- [X] T005 [P] Create `configs/scenes/default.yaml` (`name: default`, `base_proxy: pose_base_proxy`) per `contracts/scene-schema.md`
 
 ---
 
