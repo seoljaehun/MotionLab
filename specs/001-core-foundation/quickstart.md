@@ -60,7 +60,7 @@ with Simulation(load_scene('configs/scenes/default.yaml')) as sim:
 "
 ```
 
-기대: 장면 ID, 시간 `0.0`, Home의 TCP Pose, `VALID`(Home에서 최소 거리는 베이스 원통–upper_arm_link 약 3.9 mm, margin 2 mm).
+기대: 장면 ID, 시간 `0.0`, Home의 TCP Pose, `VALID`(Home에서 최소 거리는 바닥–shoulder_link 약 3.0 mm, margin 2 mm).
 
 ## 6. 원본 자산 보존 (spec SC-010)
 

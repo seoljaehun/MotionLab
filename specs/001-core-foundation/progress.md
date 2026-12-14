@@ -119,3 +119,8 @@
 - 수정: T035 시험 버그 — `contracts.BASE_PROXY`는 `BaseProxyGeometry`라 라벨 비교를 `BASE_PROXY.name`으로 바꿈.
 - 대기(사용자 확인, 이전 항목에서 이어짐): Home 최소 거리 쌍이 실측 바닥–shoulder_link 3.0 mm인데 tasks.md T036 문구, research R14 근거("여유 약 1.9 mm"), quickstart §5 기대 설명("베이스 원통–upper_arm_link 약 3.9 mm")은 베이스 원통–upper_arm 기준. 세 곳 갱신 여부 결정 필요.
 - 다음: Phase 6 체크포인트(US1–US4 통과) 충족. 커밋 후 Phase 7(US5, T041~).
+
+## 2026-12-14 16:05 · Claude Code · Home 최소 거리 설명 정정 (대기 해소)
+- 상태: 사용자 승인으로 tasks.md T036 문구, research R14 margin 근거, quickstart §5 기대 설명을 실측(Home 최소 거리 쌍 바닥–shoulder_link 3.000 mm, margin 여유 약 1.0 mm)으로 고침. 코드·시험 변경 없음. 미커밋(마지막 커밋 `0f61a96`).
+- 결정: research §확인한 환경과 모델 사실 표(베이스 원통 합성 결과)의 베이스 원통–upper_arm 0.003899 m 기록은 사실이라 그대로 둠. margin 0.002 m 값은 바꾸지 않음(Home 유효 유지).
+- 다음: Phase 7(US5, T041~).
