@@ -259,3 +259,9 @@ Task: "연결 상태 시험 in tests/unit/test_viewer_connection.py"       # T01
 - [X] T065 `tests/windows/win_connection.py`: 실행 중 단절 시험을 기구학적 재생에서도 실행해 표시 시간, 일시정지 유지, 재개 뒤 판정·기록 일치를 확인한다. 지금은 물리 기반 실행만 시험한다 per SC-006 (partial)
 - [X] T066 `core/motionlab_core/service/session.py`: 장애물을 원래 값으로 되돌려 장면 정의가 목록의 원래 정의와 같아지면 `edited`를 `false`로 한다. 지금은 장면 ID가 같아도 `true`다. `tests/integration/test_service_commands.py`에 시험을 더한다 per data-model §SessionState (contradicts)
 - [X] T067 `core/motionlab_core/service/`: 허용차 파일에 `windows` 절이 없으면 서비스를 시작하지 않고 `INVALID_CONFIG`(종료 코드 2)로 끝낸다. 지금은 시작된 뒤 `welcome`을 만들지 못해 모든 연결이 끊긴다. GUI 없는 실행은 지금처럼 이 절 없이 동작해야 한다. `tests/integration/test_service_cli.py`에 시험을 더한다 per contracts/service.md §서비스 설정, Constitution VII (partial)
+
+---
+
+## Phase 10: Convergence
+
+- [ ] T068 `visualization/motionlab_viewer/presenter.py`: 읽지 못해 장면을 알 수 없는 경로(목록의 `error`가 있고 `scene_id`가 없음)가 있으면 실행 영역의 안내에 경로 이름, code, 이유를 보인다. 지금은 Core가 보낸 오류가 화면에서 빠져, 경로 파일이 잘못된 경우에도 "현재 장면에 맞는 경로가 없음"만 나온다. `tests/unit/test_viewer_presenter.py`에 시험을 더한다 per FR-019, contracts/service.md §서비스 설정 (partial)
