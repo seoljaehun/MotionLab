@@ -33,14 +33,14 @@
 | `key` | 목록 안에서 유일한 이름. 준비된 장면은 `scene/<name>`, Benchmark는 `case/<case_id>` |
 | `title`, `source` | 표시 이름, `scenes` 또는 `benchmark` |
 | `scene_id` | 파일을 읽어 계산한 장면 ID. 읽지 못하면 없음 |
-| `error` | 읽기·검증 오류(code, 이유). 있으면 선택할 수 없다 |
+| `error` | 읽기·검증 오류(code, 이유). 있으면 선택할 수 없고, 요청하면 이 code와 이유로 거절한다. 이름을 읽지 못하면 `key`는 `file/<파일 이름>`이다 |
 | `benchmark` | Benchmark일 때만: `comparison`, `reason_code`, `reason`, `uses`, `q_start`, `q_goal`(`benchmark/e01_v6/cases.yaml`, `revalidation.csv`의 값 그대로) |
 | `path_ids` | `scene_id`가 같은 경로들. 비어 있을 수 있다 |
 
 ### CatalogPath
 
-`path_id`, `scene_id`, `purpose`, `kind`, `approved`(승인 기록이 있음), `source_case`, `waypoint_count`, `error`. `path_id`가 겹치면 둘 다 `error`로 표시하고
-쓰지 않는다.
+`path_id`, `scene_id`, `purpose`, `kind`, `approved`(승인 기록이 있음), `source_case`, `waypoint_count`, `error`. `path_id`가 겹치면 모두 `error`(`INVALID_PATH`)로 표시하고
+쓰지 않는다. `path_id`를 읽지 못하면 `file/<파일 이름>`으로 표시한다. `error`가 있는 경로를 시작하라고 요청하면 그 code와 이유로 거절한다.
 
 ### SessionState
 
@@ -51,7 +51,7 @@ Core 세션의 현재 값이다. 세션은 프로세스마다 하나다.
 | `scene_key` | 마지막으로 고른 CatalogScene의 `key` |
 | `scene` | 현재 SceneDefinition과 `scene_id` |
 | `edited` | 현재 장면이 목록의 원래 정의와 다르면 `true` |
-| `execution` | 현재 또는 마지막 실행의 ExecutionInfo. 없으면 `None` |
+| `execution` | 현재 또는 마지막 실행의 ExecutionInfo. 없으면 `None`. 장면을 바꾸거나 편집하면 `None` |
 | `last_result` | 마지막으로 끝난 실행의 ExecutionResult. 장면을 바꾸거나 편집하면 `None` |
 
 ### StateSnapshot
@@ -70,7 +70,8 @@ Core 세션의 현재 값이다. 세션은 프로세스마다 하나다.
 | `execution` | ExecutionInfo 또는 `None` |
 
 실행 중에는 `observation()`의 관절 상태로, 그 밖에는 세션 잠금 안에서 읽은 관절 상태로 만든다. `check`가 관찰 값에 없으면 같은 관절각으로
-1단계 단일 상태 판정을 한다.
+1단계 단일 상태 판정을 한다. 실행을 시작했지만 첫 tick이 끝나지 않아 `observation()`이 `None`이면 세션 잠금 안에서 읽은 관절 상태를 쓰고, `execution`의 `tick`과
+`path_time_s`는 0, 참조와 오차 값은 없음으로 둔다.
 
 ### ExecutionInfo
 
@@ -106,7 +107,7 @@ Core 세션의 현재 값이다. 세션은 프로세스마다 하나다.
 `CHECKING_ACTIVE`에서 기존 연결의 생존 확인을 기다리고, 결과에 따라 `CLOSED`(`BUSY`)나 `WAITING_READY`가 된다(research R8). 확인 중에 온 세 번째 연결은 바로
 `BUSY`다. `ACTIVE`가 아닐 때 온 명령은 `NOT_READY`로 거절한다.
 
-단절은 `ACTIVE`에서 `CLOSED`가 되는 모든 경우(앱 종료, TCP 오류, 수신·전송 시간 초과, 연결 교체)다. 이때 실행이 `RUNNING`이면 세션이 `pause()`하고 `pause_cause`를
+단절은 `ACTIVE`에서 `CLOSED`가 되는 모든 경우(앱 종료, TCP 오류, 수신·전송 시간 초과, 프레임 길이 오류, 연결 교체)다. 이때 실행이 `RUNNING`이면 세션이 `pause()`하고 `pause_cause`를
 `CONNECTION_LOST`로 둔다(spec FR-026).
 
 ### ViewerConnection (Windows)
@@ -116,12 +117,13 @@ Core 세션의 현재 값이다. 세션은 프로세스마다 하나다.
 | `DISCONNECTED` | 연결 안 됨. 자동 재시도 중인지 함께 표시 | 막음 | `CONNECTING` |
 | `CONNECTING` | 연결·확인·모델 로딩 중 | 막음 | `LIVE`, `LOST`, `REJECTED` |
 | `LIVE` | 일치를 확인했고 상태를 받는 중 | 허용 | `LOST`, `MISMATCH` |
-| `LOST` | 끊김. 마지막 정상 상태를 시각과 함께 "현재 아님"으로 표시 | 막음 | `CONNECTING` |
-| `REJECTED` | `BUSY`·`PROTOCOL_MISMATCH`·`MODEL_MISMATCH`, 또는 받은 모델을 읽지 못함(읽지 못한 항목과 이유 표시). 자동 재시도 멈춤 | 막음 | 사용자가 시도하면 `CONNECTING` |
+| `LOST` | 끊김(Core에서 잘못된 메시지를 받아 앱이 끊은 경우 포함). 마지막 정상 상태를 시각과 함께 "현재 아님"으로 표시 | 막음 | `CONNECTING` |
+| `REJECTED` | `BUSY`·`PROTOCOL_MISMATCH`·`MODEL_MISMATCH`, 받은 모델을 읽지 못함(읽지 못한 항목과 이유 표시), 또는 연결을 확인하던 중의 통신 형식 오류(`MALFORMED_MESSAGE`). 자동 재시도 멈춤 | 막음 | 사용자가 시도하면 `CONNECTING` |
 | `MISMATCH` | 장면 ID 또는 TCP 표시 검사가 어긋남 | 막음 | 장면을 다시 받아 맞으면 `LIVE`, 사용자가 시도하면 `CONNECTING` |
 
 `LIVE`가 되는 조건: `welcome`을 받고, 기본 모델 SHA-256이 맞고, 장면과 첫 상태의 ID가 맞고, TCP 표시 검사를 통과함(R4).
-새 장면 메시지보다 그 장면의 상태가 먼저 올 수는 없다(protocol §순서). 그래도 ID가 다르면 `MISMATCH`다.
+새 장면 메시지보다 그 장면의 상태가 먼저 올 수는 없다(protocol §순서). 그래도 ID가 다르면 `MISMATCH`다. 비교는
+`snapshot`을 받을 때 마지막으로 받은 `scene`과 하므로, 새 `scene`을 받고 첫 상태를 기다리는 동안은 `MISMATCH`가 아니다.
 
 ## 오류
 

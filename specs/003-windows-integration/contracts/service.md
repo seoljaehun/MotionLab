@@ -61,5 +61,5 @@ PYTHONPATH=core python -m motionlab_core.service --config configs/service/defaul
 | `events.csv` | 서비스 실행만. `at_utc`, `event`, `reason`, `tick`, `sim_time_s`, `path_time_s` |
 | `summary.csv` | 열은 2단계와 같다. `resources_released`는 기록 파일이 닫히고 실행 스레드가 끝났는지를 뜻한다 |
 
-`event` 값: `START`, `PAUSE`(`USER` · `CONNECTION_LOST`), `RESUME`, `DISCONNECTED`(`APP_CLOSED` · `TCP_CLOSED` · `TIMEOUT` · `REPLACED`), `RECONNECTED`, `END`(실행 상태와 중단 사유, `reason`에 실제
+`event` 값: `START`, `PAUSE`(`USER` · `CONNECTION_LOST`), `RESUME`, `DISCONNECTED`(`APP_CLOSED` · `TCP_CLOSED` · `TIMEOUT` · `REPLACED` · `PROTOCOL_ERROR`), `RECONNECTED`, `END`(실행 상태와 중단 사유, `reason`에 실제
 배율 `realtime_ratio=<값>` 포함).

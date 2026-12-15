@@ -16,6 +16,6 @@ provenance:
   approval:
     approved_by: 프로젝트 사용자
     approved_on: 2026-12-14
-    scope: T047 정상 재생 합격 시험(기구학·물리)
+    scope: T047 정상 재생 합격 시험(기구학·물리) 및 003 Windows 화면 실행 비교(기구학·물리)
     revalidation_ref: runs/phase-8-kinematic/candidates/20261214T123348Z-d3172a
     min_distance_m: 0.03936488615233799

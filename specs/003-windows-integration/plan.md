@@ -79,7 +79,7 @@ core/
 │   ├── __init__.py
 │   ├── framing.py                   # 프레임 쓰기·읽기
 │   ├── messages.py                  # 버전, 메시지·명령 이름, 통신 오류 code, 필드 검증
-│   └── units.py                     # 화면 단위 계수와 변환
+│   └── units.py                     # 화면 단위 계수와 변환, 장애물 크기의 절반·전체 길이 변환
 └── motionlab_core/
     ├── contracts.py                 # ExecutionObservation 추가
     ├── replay.py, simulation.py     # realtime_factor, observation()

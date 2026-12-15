@@ -91,6 +91,10 @@ def _tolerance_text(configs_dir: Path) -> str:
         ("  m: 1.0e-6", "  m: 1.0e-6\n  mm: 1.0e-3", "distance.mm"),
         ("settle_s: 2.0", "settle_s: 0.0", "replay.settle_s"),
         ("min_clearance_m: 0.02", "min_clearance_m: -0.02", "replay.min_clearance_m"),
+        ("min_display_updates_hz: 20", "min_display_updates_hz: true", "windows.min_display_updates_hz"),
+        ("tcp_rotation_rad: 1.0e-6", "tcp_rotation_rad: .nan", "windows.tcp_rotation_rad"),
+        ("realtime_ratio_tolerance: 0.05", "realtime_ratio_tolerance: 0", "windows.realtime_ratio_tolerance"),
+        ("max_disconnect_display_s: 2.5", "", "windows.max_disconnect_display_s"),
     ],
 )
 def test_tolerances_bad_values(tmp_path, configs_dir, old, new, field):
@@ -113,3 +117,21 @@ def test_replay_tolerances_match_approved_values(configs_dir):
     assert tol.replay_max_joint_speed_rad_s == 0.5
     assert tol.replay_min_segment_s == 0.1
     assert tol.replay_min_clearance_m == 0.02
+
+
+def test_windows_tolerances_match_approved_values():
+    """Compare the configuration with 003 spec FR-013 and research R10."""
+    tol = load_tolerances()
+    assert tol.windows_min_display_updates_hz == 20
+    assert tol.windows_max_command_reflect_s == 0.5
+    assert tol.windows_max_disconnect_display_s == 2.5
+    assert tol.windows_tcp_position_m == 1e-6
+    assert tol.windows_tcp_rotation_rad == 1e-6
+    assert tol.windows_realtime_ratio_tolerance == 0.05
+
+
+def test_earlier_tolerances_file_without_windows_group(tmp_path, configs_dir):
+    text = _tolerance_text(configs_dir).split("\nwindows:\n", 1)[0]
+    previous = load_tolerances(_write(tmp_path, text))
+    assert previous.windows_min_display_updates_hz is None
+    assert previous.replay_settle_s == load_tolerances().replay_settle_s

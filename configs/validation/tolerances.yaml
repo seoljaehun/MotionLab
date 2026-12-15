@@ -44,3 +44,13 @@ replay:
   max_joint_speed_rad_s: 0.5      # 시간표 규칙 constant_joint_speed 기본 관절 속도
   min_segment_s: 0.1              # 시간표 규칙 구간 최소 시간
   min_clearance_m: 0.02           # 정상 후보의 기준 거리(고정 쌍 2개 제외, research R13, 2026-12-14 사용자 승인)
+
+# Windows 화면 갱신·명령 반영: specs/003-windows-integration/spec.md FR-013.
+# 나머지 Windows 기준: specs/003-windows-integration/research.md R10 (2026-12-15 확정).
+windows:
+  min_display_updates_hz: 20
+  max_command_reflect_s: 0.5
+  max_disconnect_display_s: 2.5
+  tcp_position_m: 1.0e-6
+  tcp_rotation_rad: 1.0e-6
+  realtime_ratio_tolerance: 0.05

@@ -38,15 +38,15 @@ description: "Task list for windows-integration"
 
 **⚠️ CRITICAL**: 통신 계약 코드(T003, T004)를 먼저 만들고 그 계약으로 실환경을 확인한다(헌법 V). T005가 실패하면 이후 작업을 하지 않고 보고한다(spec Assumptions). T006의 승인을 기다리는 동안에는 T008, T009, T011만 할 수 있다
 
-- [ ] T003 `tests/unit/test_protocol.py`: 프레임 왕복(빈 blob, blob 있음), 한 바이트씩 나뉜 수신, 여러 프레임이 붙은 수신, `json_length` 0·4 MiB 초과와 `blob_length` 128 MiB 초과 → 닫아야 하는 오류, 잘못된 UTF-8·JSON·NaN·빠진 필드·타입 오류 → `MALFORMED_MESSAGE`, `float64` 왕복 완전 일치, 메시지·명령·오류 이름이 contracts/protocol.md 표와 같은지 확인한다
-- [ ] T004 `core/motionlab_protocol/framing.py`, `messages.py`를 contracts/protocol.md대로 구현한다(버전 `1`, 메시지·명령 이름, data-model §오류의 통신 오류 code, 필드 검증, `float64`를 복원하는 JSON). T003 통과. 이 작업이 끝나기 전에는 서버와 앱의 통신 코드를 쓰지 않는다(spec FR-003)
-- [ ] T005 **실환경 확인(실패하면 멈춤)**: `tests/windows/environment_server.py`(Ubuntu, 1단계 합성 코드로 만든 장애물 없는 장면 MJB와 관절각을 T004의 프레임과 메시지로 `127.0.0.1`에서 보냄)와 `tests/windows/win_environment.py`(Windows, 보이는 `QOpenGLWindow` 창에서 R7 기본 설정으로 로봇·바닥·베이스 원통을 그림)를 만들어 실행한다. 확인 항목은 연결, 모델 읽기, 화면에 그려짐, 매 프레임 관절각을 바꾼 10초 동안의 평균 갱신 횟수, 창을 닫은 뒤 종료다. 평균 갱신이 초당 20회(spec FR-013) 미만이면 실패다. 결과와 환경(OS, Python, 패키지, GPU, OpenGL)을 `specs/003-windows-integration/validation/windows-environment.md`에 적는다. 창 방식이 안 되면 research R7 대안을 같은 방법으로 확인하고 R7에 결과를 적는다
-- [ ] T006 **사용자 승인 대기(멈춤 지점)**: research R10의 제안 값과 정상 경로 6개의 사용 범위 확대(이 기능의 화면 실행 비교)를 사용자에게 보이고 승인·수정 값을 받는다. 결과를 research R10에 `확정`과 날짜로 적는다. 승인 전에는 T007과 이 값을 쓰는 시험을 실행하지 않는다. 경로 범위 승인을 받으면 `benchmark/e01_v6/paths/`의 해당 파일 `approval.scope`를 어떻게 적을지도 승인 내용대로 한다
-- [ ] T007 `configs/validation/tolerances.yaml`에 `windows:` 절(`min_display_updates_hz`, `max_command_reflect_s`, `max_disconnect_display_s`, `tcp_position_m`, `tcp_rotation_rad`, `realtime_ratio_tolerance`)을 T006 승인 값, spec FR-013 값과 출처 주석으로 더한다. `core/motionlab_core/config.py`의 `Tolerances`와 `_TOLERANCE_GROUPS`, 관련 시험(`tests/unit/test_config.py`)도 맞춘다. 기존 값은 바꾸지 않는다
-- [ ] T008 화면 단위 계수와 변환을 `core/motionlab_protocol/units.py`로 옮기고 `core/motionlab_core/transforms.py`가 가져다 쓰게 한다. 공개 함수 이름과 결과는 그대로다. `tests/unit/test_transforms.py`가 수정 없이 통과해야 한다
-- [ ] T009 [P] `tests/unit/test_service_config.py`: contracts/service.md §서비스 설정의 필수 키·타입·범위, `timeout_s ≥ 2 · heartbeat_s`, 알 수 없는 키·중복 키 → `INVALID_CONFIG`, 상대 경로 기준, `benchmark` 생략 가능을 확인한다
-- [ ] T010 `core/motionlab_core/service/config.py`(`ServiceConfig`, `load_service_config`)와 `configs/service/default.yaml`(T006 승인 값과 출처 주석)을 만든다. T009 통과
-- [ ] T011 `tests/_service_fixture.py`(임의 포트로 서버를 띄우고 정리하는 fixture, 정해진 바이트를 보내는 가짜 앱과 가짜 Core)와 `tests/windows/run.py`(`unittest`로 `win_*.py` 실행, `wsl.exe`로 Ubuntu Core를 원하는 초기 장면으로 시작하고 SIGTERM으로 끝냄, 허용차를 Ubuntu에서 JSON으로 받아 전달, 측정값을 `runs/windows/<RunId>/summary.csv`로 기록)를 만든다
+- [X] T003 `tests/unit/test_protocol.py`: 프레임 왕복(빈 blob, blob 있음), 한 바이트씩 나뉜 수신, 여러 프레임이 붙은 수신, `json_length` 0·4 MiB 초과와 `blob_length` 128 MiB 초과 → 닫아야 하는 오류, 잘못된 UTF-8·JSON·NaN·빠진 필드·타입 오류·모르는 `type` → `MALFORMED_MESSAGE`, `float64` 왕복 완전 일치, 메시지·명령·오류 이름이 contracts/protocol.md 표와 같은지 확인한다
+- [X] T004 `core/motionlab_protocol/framing.py`, `messages.py`를 contracts/protocol.md대로 구현한다(버전 `1`, 메시지·명령 이름, data-model §오류의 통신 오류 code, 필드 검증, `float64`를 복원하는 JSON). T003 통과. 이 작업이 끝나기 전에는 서버와 앱의 통신 코드를 쓰지 않는다(spec FR-003)
+- [X] T005 **실환경 확인(실패하면 멈춤)**: `tests/windows/environment_server.py`(Ubuntu, 1단계 합성 코드로 만든 장애물 없는 장면 MJB와 관절각을 T004의 프레임과 메시지로 `127.0.0.1`에서 보냄)와 `tests/windows/win_environment.py`(Windows, 보이는 `QOpenGLWindow` 창에서 R7 기본 설정으로 로봇·바닥·베이스 원통을 그림)를 만들어 실행한다. 확인 항목은 연결, 모델 읽기, 화면에 그려짐, 매 프레임 관절각을 바꾼 10초 동안의 평균 갱신 횟수, 창을 닫은 뒤 종료다. 평균 갱신이 초당 20회(spec FR-013) 미만이면 실패다. 결과와 환경(OS, Python, 패키지, GPU, OpenGL)을 `specs/003-windows-integration/validation/windows-environment.md`에 적는다. 창 방식이 안 되면 research R7 대안을 같은 방법으로 확인하고 R7에 결과를 적는다
+- [X] T006 **사용자 승인 대기(멈춤 지점)**: research R10의 제안 값과 정상 경로 6개의 사용 범위 확대(이 기능의 화면 실행 비교)를 사용자에게 보이고 승인·수정 값을 받는다. 결과를 research R10에 `확정`과 날짜로 적는다. 승인 전에는 T007과 이 값을 쓰는 시험을 실행하지 않는다. 경로 범위 승인을 받으면 `benchmark/e01_v6/paths/`의 해당 파일 `approval.scope`를 어떻게 적을지도 승인 내용대로 한다
+- [X] T007 `configs/validation/tolerances.yaml`에 `windows:` 절(`min_display_updates_hz`, `max_command_reflect_s`, `max_disconnect_display_s`, `tcp_position_m`, `tcp_rotation_rad`, `realtime_ratio_tolerance`)을 T006 승인 값, spec FR-013 값과 출처 주석으로 더한다. `core/motionlab_core/config.py`의 `Tolerances`와 `_TOLERANCE_GROUPS`, 관련 시험(`tests/unit/test_config.py`)도 맞춘다. 기존 값은 바꾸지 않는다
+- [X] T008 화면 단위 계수와 변환을 `core/motionlab_protocol/units.py`로 옮기고 `core/motionlab_core/transforms.py`가 가져다 쓰게 한다. 공개 함수 이름과 결과는 그대로다. `tests/unit/test_transforms.py`가 수정 없이 통과해야 한다. 장애물 크기를 화면 값(상자 전체 길이, 원통 반지름·전체 높이, 구 반지름)과 서로 바꾸는 함수를 더하고 `tests/unit/test_protocol_units.py`에서 손으로 계산한 값과 왕복을 형상마다 확인한다
+- [X] T009 [P] `tests/unit/test_service_config.py`: contracts/service.md §서비스 설정의 필수 키·타입·범위, `timeout_s ≥ 2 · heartbeat_s`, 알 수 없는 키·중복 키 → `INVALID_CONFIG`, 상대 경로 기준, `benchmark` 생략 가능을 확인한다
+- [X] T010 `core/motionlab_core/service/config.py`(`ServiceConfig`, `load_service_config`)와 `configs/service/default.yaml`(T006 승인 값과 출처 주석)을 만든다. T009 통과
+- [X] T011 `tests/_service_fixture.py`(임의 포트로 서버를 띄우고 정리하는 fixture, 정해진 바이트를 보내는 가짜 앱과 가짜 Core)와 `tests/windows/run.py`(`unittest`로 `win_*.py` 실행, `wsl.exe`로 Ubuntu Core를 원하는 초기 장면으로 시작하고 SIGTERM으로 끝냄, 허용차를 Ubuntu에서 JSON으로 받아 전달, 측정값을 `runs/windows/<RunId>/summary.csv`로 기록)를 만든다
 
 **Checkpoint**: 실제 Windows에서 창과 연결이 되고 통신 계약이 코드로 확정됨
 
@@ -60,10 +60,10 @@ description: "Task list for windows-integration"
 
 ### Tests for User Story 1
 
-- [ ] T012 [P] [US1] `tests/unit/test_service_catalog.py`: 준비된 장면 2개와 Benchmark 36개가 나오고 Benchmark 값이 `cases.yaml`·`revalidation.csv` 원본과 같은지, 경로가 `scene_id`로 장면에 묶이는지, 읽을 수 없는 장면·겹치는 `path_id`는 `error`로 남고 나머지는 계속되는지, `benchmark` 설정이 없어도 동작하는지 확인한다(data-model §CatalogScene, §CatalogPath)
+- [ ] T012 [P] [US1] `tests/unit/test_service_catalog.py`: 준비된 장면 2개와 Benchmark 36개가 나오고 Benchmark 값이 `cases.yaml`·`revalidation.csv` 원본과 같은지, 경로가 `scene_id`로 장면에 묶이는지, 읽을 수 없는 장면·경로와 겹치는 `path_id`는 `error`(code 포함)로 남고 나머지는 계속되는지, `benchmark` 설정이 없어도 동작하는지 확인한다(data-model §CatalogScene, §CatalogPath)
 - [ ] T013 [P] [US1] `tests/integration/test_service_session.py`: 스냅샷의 TCP가 `tests/reference/ref_kinematics.py`와 허용차 안인지, `check`가 같은 관절각의 1단계 판정과 같은지, 모든 값이 한 관절 상태에서 나왔는지, `seq`가 늘어나는지 확인한다(data-model §StateSnapshot)
-- [ ] T014 [P] [US1] `tests/integration/test_service_server.py`: 연결 순서(`welcome` → 필요할 때만 `model` → `ready` → `scene` → `snapshot`), 프로토콜 버전·MuJoCo 버전·모델 해시가 다르면 해당 code와 양쪽 값으로 거절, `127.0.0.1`에만 열림, 다른 `client_id`의 두 번째 연결은 첫 앱이 살아 있으면 `BUSY`이고 첫 연결은 그대로, 앱이 끊겨도 서버가 다음 연결을 받음을 확인한다
-- [ ] T015 [P] [US1] `tests/unit/test_viewer_connection.py`: 시간과 수신을 주입해 data-model §ViewerConnection 표의 전이(재시도 간격, 거절 뒤 자동 재시도 멈춤, 모델 읽기 실패, 일치 확인 전에는 `LIVE`가 아님), 같은 연결의 오래된 `seq` 버림, 새 연결에서 `seq` 기준 초기화를 확인한다
+- [ ] T014 [P] [US1] `tests/integration/test_service_server.py`: 연결 순서(`welcome` → 필요할 때만 `model` → `ready` → `scene` → `snapshot`), 프로토콜 버전·MuJoCo 버전·모델 해시가 다르면 해당 code와 양쪽 값으로 거절, 잘못된 `hello`·`ready`는 `reject(MALFORMED_MESSAGE)` 뒤 닫힘, `127.0.0.1`에만 열림, 다른 `client_id`의 두 번째 연결은 첫 앱이 살아 있으면 `BUSY`이고 첫 연결은 그대로, 앱이 끊겨도 서버가 다음 연결을 받음을 확인한다
+- [ ] T015 [P] [US1] `tests/unit/test_viewer_connection.py`: 시간과 수신을 주입해 data-model §ViewerConnection 표의 전이(재시도 간격, 거절 뒤 자동 재시도 멈춤, 모델 읽기 실패, 일치 확인 전에는 `LIVE`가 아님, 새 `scene`을 받고 첫 상태를 기다리는 동안은 `MISMATCH`가 아님), 같은 연결의 오래된 `seq` 버림, 새 연결에서 `seq` 기준 초기화를 확인한다
 - [ ] T016 [P] [US1] `tests/unit/test_viewer_presenter.py`: 스냅샷이 단위·자릿수가 있는 화면 값으로 바뀌는지, `VALID`·`INVALID`·`INCOMPLETE` 문구가 서로 다른지, `LIVE`가 아니면 "현재 상태 아님"과 조작 막음이 나오는지 확인한다(contracts/viewer.md §표시 규칙)
 - [ ] T017 [P] [US1] `tests/windows/win_display.py`: 기본·`three-obstacles`·Benchmark 장면 하나를 각각 초기 장면(`initial_scene`)으로 켠 Core에서 표시한 모든 값이 같은 `seq`의 Core 원본 값과 표시 자릿수 안에서 같은지, 화면 모델의 TCP가 허용차 안인지, 화면 형상의 종류·위치·방향·크기가 장면 정의와 같은지, 카메라 조작과 초기화가 Core 상태를 바꾸지 않는지, 가짜 Core가 보낸 다른 모델·장면·통신 형식이 불일치로 표시되는지, Core보다 먼저 켠 앱이 나중에 연결되는지 확인한다(spec SC-001, SC-002, SC-008)
 
@@ -78,7 +78,7 @@ description: "Task list for windows-integration"
 - [ ] T024 [US1] `visualization/motionlab_viewer/connection.py`(T015 통과)와 `visualization/motionlab_viewer/presenter.py`의 표시 부분(T016 통과)
 - [ ] T025 [US1] `visualization/motionlab_viewer/transport.py`: `QTcpSocket`과 타이머를 T024 상태기계에 연결한다
 - [ ] T026 [US1] `visualization/motionlab_viewer/renderer.py`: 메모리의 MJB 읽기, 관절각 적용, 장면 정의의 장애물 그리기, TCP 표시 검사, 자원 해제
-- [ ] T027 [US1] `visualization/motionlab_viewer/view3d.py`: T005에서 확인한 창 방식, 카메라 조작과 초기화, 새 상태·카메라 변경 때만 그리기, 갱신 횟수 측정
+- [ ] T027 [US1] `visualization/motionlab_viewer/view3d.py`: T005에서 확인한 창 방식, 카메라 조작과 초기화, 새 상태·카메라 변경 때만 그리기, contracts/viewer.md §화면 갱신 횟수 측정
 - [ ] T028 [US1] `visualization/motionlab_viewer/panels.py`, `main_window.py`, `visualization/run_viewer.py`: contracts/viewer.md §화면 영역의 연결·식별·상태 값·성능·3차원 영역
 - [ ] T029 [US1] 실제 Windows에서 `tests/windows/run.py`로 T017을 실행해 통과를 확인하고 화면을 사용자에게 보인다
 
@@ -94,9 +94,9 @@ description: "Task list for windows-integration"
 
 ### Tests for User Story 2
 
-- [ ] T030 [P] [US2] `tests/integration/test_service_commands.py`: `select_scene`(초기 상태, 같은 `key`로 편집 되돌리기, 없는 `key`), `edit_obstacle`(위치·방향·크기 각각 — 관절각 완전 일치, 속도·시간 0, 장면 ID 바뀜, 판정과 거리가 같은 정의를 새로 불러온 장면의 값과 같음, 충돌 자세여도 적용), `set_joints`(시간 그대로, 한계 밖 거절), 잘못된 크기·없는 이름·바닥과 베이스 원통 편집 거절, 낡은 `scene_id` 거절을 확인한다. 모든 거절에서 code·`field`가 있고 앞뒤 상태가 같은지 확인한다(spec SC-005, SC-014)
-- [ ] T031 [P] [US2] `tests/integration/test_service_server.py`에 더한다: 명령마다 응답 하나와 받은 순서, 같은 `id` 재수신은 한 번만 적용하고 같은 응답, 보관 범위를 벗어난 `id`는 `STALE_COMMAND`, `response.seq` 이상의 상태가 명령 결과를 담음, 새 `scene`이 그 장면의 첫 `snapshot`보다 먼저 옴
-- [ ] T032 [P] [US2] `tests/unit/test_viewer_presenter.py`에 더한다: 화면 단위 입력이 SI·rad 명령으로 바뀜, 연속 조작에서 응답 전에는 최신 값 하나만 남고 마지막 값은 반드시 보냄, 거절이면 Core 값으로 되돌리고 이유 표시, Benchmark의 비교 상태·사유·용도 표시
+- [ ] T030 [P] [US2] `tests/integration/test_service_commands.py`: `select_scene`(초기 상태, 같은 `key`로 편집 되돌리기, 없는 `key`, `error`가 있는 장면은 그 code로 거절), `edit_obstacle`(위치·방향·크기 각각 — 관절각 완전 일치, 속도·시간 0, 장면 ID 바뀜, 판정과 거리가 같은 정의를 새로 불러온 장면의 값과 같음, 충돌 자세여도 적용), `set_joints`(시간 그대로, 한계 밖 거절), 잘못된 크기·없는 이름·바닥과 베이스 원통 편집 거절, `edit_obstacle`·`set_joints`의 낡은 `scene_id` 거절(`MODEL_SCENE_MISMATCH`)을 확인한다. 모든 거절에서 code·`field`가 있고 앞뒤 상태가 같은지 확인한다(spec SC-005, SC-014)
+- [ ] T031 [P] [US2] `tests/integration/test_service_server.py`에 더한다: 명령마다 응답 하나와 받은 순서, 같은 `id` 재수신은 한 번만 적용하고 같은 응답, 보관 범위를 벗어난 `id`는 `STALE_COMMAND`, `response.seq` 이상의 상태가 명령 결과를 담음, 장면이 바뀌는 명령은 `scene` → `response` → 첫 `snapshot` 순서이고 새 `scene` 뒤에 이전 장면의 `snapshot`이 오지 않음, 응답을 받자마자 새 장면 ID로 보낸 편집을 연속 50회 해도 모두 적용됨
+- [ ] T032 [P] [US2] `tests/unit/test_viewer_presenter.py`에 더한다: 화면 단위 입력이 SI·rad 명령으로 바뀜(장애물 크기의 전체 길이 → 절반 길이 포함), 명령의 `scene_id`는 마지막으로 받은 `scene`의 값, 연속 조작에서 응답 전에는 최신 값 하나만 남고 마지막 값은 반드시 보냄, 장애물 두 개를 번갈아 편집해도 각각의 마지막 값을 보냄, 손대지 않은 관절·장애물 값은 Core 원본과 완전히 같은 값으로 보냄, 거절이면 Core 값으로 되돌리고 이유 표시, Benchmark의 비교 상태·사유·용도 표시
 - [ ] T033 [P] [US2] `tests/windows/win_editing.py`: 장면 전환, 장애물 위치·방향·크기 편집, 관절 조작, 거절, 빠른 연속 편집 뒤 화면과 Core의 최종 장면 일치, 명령 종류마다 20회의 반영 시간이 모두 0.5초 이내인지(spec FR-013, SC-015) 확인한다
 
 ### Implementation for User Story 2
@@ -119,9 +119,9 @@ description: "Task list for windows-integration"
 ### Tests for User Story 3
 
 - [ ] T038 [P] [US3] `tests/integration/test_replay_pacing.py`: 두 모드에서 `realtime_factor` 값과 무관하게 결과 객체가 완전히 같음, 실행 시간이 목표의 허용 범위 안, 기다리는 중의 일시정지·중단이 바로 처리됨, 일시정지한 시간을 따라잡지 않음, 0·음수·비유한 값은 `INVALID_INPUT`, `observation()`의 값이 같은 tick의 기록 표본과 같음, 생략하면 기존 2단계 시험이 그대로 통과함(research R6)
-- [ ] T039 [P] [US3] `tests/integration/test_service_runs.py`: 두 모드의 정상 경로와 해석적 충돌 fixture로 — 기록 파일과 열이 2단계 계약과 같고 `events.csv`가 있음, `config.yaml`로 `replay_run`을 실행한 판정과 기록된 상태가 같음(비교 대상은 research R6, spec SC-003, SC-012), 물리 실행을 초기화 없이 두 번 이어서 하거나 관절을 조작한 뒤 시작해도 같음, 기구학적 재생은 시뮬레이션 시간이 그대로, 시작이 거절되거나 기록을 열지 못하면 명령 전의 관절 상태·시간과 완전히 같음, 편집한 장면의 `reset`은 장애물을 유지하고 관절만 초기 상태, 앱이 느리거나 `timeout_s`보다 짧게 받기를 멈춰도 물리 step 수와 결과가 같고 대기 중인 상태가 쌓이지 않음, 시작·일시정지·재개·정지·초기화 뒤 상태가 2단계 동작표와 같음, 실행 중 편집은 `INVALID_STATE`이고 실행 유지, 편집한 장면의 원래 경로는 `MODEL_SCENE_MISMATCH`, 시작 상태 무효와 기록 폴더 생성 실패면 시작하지 않음, 기록 쓰기 실패면 `outcome = RECORD_FAILED`, 실행이 끝난 뒤 온 제어 명령은 2단계 규칙대로 응답
+- [ ] T039 [P] [US3] `tests/integration/test_service_runs.py`: 두 모드의 정상 경로와 해석적 충돌 fixture로 — 기록 파일과 열이 2단계 계약과 같고 `events.csv`가 있음, `config.yaml`로 `replay_run`을 실행한 판정과 기록된 상태가 같음(비교 대상은 research R6, spec SC-003, SC-012), 물리 실행을 초기화 없이 두 번 이어서 하거나 관절을 조작한 뒤 시작해도 같음, 기구학적 재생은 시뮬레이션 시간이 그대로, 시작이 거절되거나 기록을 열지 못하면 명령 전의 관절 상태·시간과 완전히 같음, 편집한 장면의 `reset`은 장애물을 유지하고 관절만 초기 상태, 앱이 느리거나 `timeout_s`보다 짧게 받기를 멈춰도 물리 step 수와 결과가 같고 대기 중인 상태가 쌓이지 않음, 시작·일시정지·재개·정지·초기화 뒤 상태가 2단계 동작표와 같음, 실행이 없을 때의 일시정지·재개·정지는 `INVALID_STATE`, 이미 일시정지한 실행의 `pause`와 끝난 실행의 `stop`에도 `response.seq` 이상의 새 `snapshot`이 옴, `error`가 있는 경로의 시작은 그 code로 거절, 첫 tick 전 상태는 `tick` 0·참조 값 없음이고 나머지 값이 한 관절 상태에서 나옴, 실행 중 편집은 `INVALID_STATE`이고 실행 유지, 편집한 장면의 원래 경로는 `MODEL_SCENE_MISMATCH`, 시작 상태 무효와 기록 폴더 생성 실패면 시작하지 않음, 기록 쓰기 실패면 `outcome = RECORD_FAILED`, 실행이 끝난 뒤 온 제어 명령은 2단계 규칙대로 응답
 - [ ] T040 [P] [US3] `tests/unit/test_viewer_presenter.py`에 더한다: data-model §ExecutionResult의 `outcome`마다 다른 문구이고 성공 표시는 `VALID`·`PASS`뿐, 참조·실제·오차 구분, 경로가 없거나 편집한 장면이면 시작 막음과 안내, 실행 중 편집 입력 막음
-- [ ] T041 [P] [US3] `tests/windows/win_execution.py`: 승인된 정상 경로 6개와 기대 충돌 경로 하나를 두 모드로 실행해 화면의 판정이 GUI 없는 실행과 같은지, 실행 중 갱신이 평균 초당 20회 이상인지, 시작·일시정지·재개·정지·초기화 각각 20회의 반영 시간이 모두 0.5초 이내인지, 제어 명령마다 화면 상태가 Core와 같은지, 참조 TCP 표식 위치가 `ref_tcp`와 같은지 확인한다(spec SC-003, SC-004, SC-015)
+- [ ] T041 [P] [US3] `tests/windows/win_execution.py`: 승인된 정상 경로 6개와 기대 충돌 경로 하나를 두 모드로 실행해 화면의 판정이 GUI 없는 실행과 같은지, 실행 중 갱신(contracts/viewer.md §화면 갱신 횟수 측정)이 평균 초당 20회 이상인지, 시작·일시정지·재개·정지·초기화 각각 20회의 반영 시간이 모두 0.5초 이내인지, 제어 명령마다 화면 상태가 Core와 같은지, 참조 TCP 표식 위치가 `ref_tcp`와 같은지 확인한다(spec SC-003, SC-004, SC-015)
 
 ### Implementation for User Story 3
 
@@ -145,10 +145,10 @@ description: "Task list for windows-integration"
 ### Tests for User Story 4
 
 - [ ] T048 [P] [US4] `tests/integration/test_service_disconnect.py`: 멈춘 상태와 두 모드 실행 중에 TCP 종료·`bye`·무응답(`timeout_s`)으로 끊어 — 실행이 `PAUSED(CONNECTION_LOST)`로 유지되고 저절로 재개되지 않음, 멈춘 상태는 그대로, 다시 연결하면 같은 상태를 받음, 재개한 결과와 기록된 상태가 끊김 없는 실행과 완전히 같음, `events.csv`에 시각과 사유가 있음, 같은 `client_id`의 새 연결이 이전 연결을 대신함, 응답 없는 연결이 남은 채 다른 `client_id`로 연결하면 `BUSY` 없이 `timeout_s` 뒤 받아들여짐, 받기를 멈춘 연결은 전송 시간 초과로 끊김, 일시정지한 채 종료하면 `STOPPED(CLOSED)`로 기록됨을 확인한다(spec SC-006, FR-026)
-- [ ] T049 [P] [US4] `tests/integration/test_service_faults.py`: 알 수 없는 명령, 잘못된 필드, 잘못된 JSON, 나뉜 프레임, 연결 확인 전 명령마다 code가 다르고 상태가 같으며 다음 정상 명령이 처리됨. 길이 오류는 연결만 닫힘(spec SC-005)
+- [ ] T049 [P] [US4] `tests/integration/test_service_faults.py`: 알 수 없는 명령, 잘못된 필드, 잘못된 JSON, 나뉜 프레임, 연결 확인 전 명령마다 code가 다르고 상태가 같으며 다음 정상 명령이 처리됨. 길이 오류는 연결만 닫히고, 실행 중이었으면 일시정지되며 `events.csv` 사유가 `PROTOCOL_ERROR`임(spec SC-005)
 - [ ] T050 [P] [US4] `tests/integration/test_service_resources.py`: 정상 종료·단절·명령 처리 중 예외·실행 중 종료 뒤 서비스 스레드, 소켓, `Simulation`, 열린 기록 파일이 남지 않고 같은 포트로 다시 시작됨(spec SC-010)
-- [ ] T051 [P] [US4] `tests/unit/test_viewer_connection.py`에 더한다: 무응답 시간 초과 → `LOST`, 자동 재시도·즉시 시도·재시도 멈춤, 응답 없는 명령은 "결과 미확인"이고 다시 보내지 않음
-- [ ] T052 [P] [US4] `tests/windows/win_connection.py`: Core 종료·무응답 때 표시까지의 시간이 허용 시간 안인지, 끊긴 뒤 정상 표시가 없는지, 자동 재연결·즉시 시도·재시도 멈춤, Core 재시작 뒤 일치 확인 후 정상 표시, 두 번째 앱의 사용 중 표시, 깨진 모델을 받으면 정상 화면 대신 읽기 실패 표시, 창을 닫은 뒤 프로세스 종료와 Core의 다음 연결 수락을 확인한다(spec SC-006, SC-007, SC-010)
+- [ ] T051 [P] [US4] `tests/unit/test_viewer_connection.py`에 더한다: 무응답 시간 초과 → `LOST`, Core가 보낸 길이 오류·잘못된 JSON·빠진 필드·모르는 `type`은 화면 상태를 바꾸지 않고 `LIVE`·`MISMATCH`에서는 `LOST`와 자동 재연결, 연결 확인 중에는 `REJECTED`와 재시도 멈춤, 자동 재시도·즉시 시도·재시도 멈춤, 응답 없는 명령은 "결과 미확인"이고 다시 보내지 않음
+- [ ] T052 [P] [US4] `tests/windows/win_connection.py`: Core 종료·무응답 때 표시까지의 시간이 허용 시간 안인지, 끊긴 뒤 정상 표시가 없는지, 자동 재연결·즉시 시도·재시도 멈춤, Core 재시작 뒤 일치 확인 후 정상 표시, 두 번째 앱의 사용 중 표시, 깨진 모델을 받으면 정상 화면 대신 읽기 실패 표시, 가짜 Core가 잘못된 메시지를 보내면 통신 형식 오류 표시, 창을 닫은 뒤 프로세스 종료와 Core의 다음 연결 수락을 확인한다(spec SC-006, SC-007, SC-010)
 
 ### Implementation for User Story 4
 

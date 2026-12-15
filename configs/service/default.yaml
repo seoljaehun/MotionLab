@@ -1,0 +1,25 @@
+# 서비스 설정 계약: specs/003-windows-integration/contracts/service.md.
+port: 47581
+initial_scene: scene/default
+scene_dirs:
+  - ../scenes
+path_dirs:
+  - ../paths
+benchmark:
+  cases: ../../benchmark/e01_v6/cases.yaml
+  revalidation: ../../benchmark/e01_v6/revalidation.csv
+  paths: ../../benchmark/e01_v6/paths
+collision_policy: ../collision/default.yaml
+tolerances: ../validation/tolerances.yaml
+output_dir: ../../runs/service
+
+# 시간 정보가 없는 경로에 적용. 값 출처: specs/002-benchmark-path-execution/research.md R13.
+timetable:
+  rule: constant_joint_speed
+  max_joint_speed_rad_s: 0.5
+  min_segment_s: 0.1
+
+# 출처: specs/003-windows-integration/research.md R10 (2026-12-15 확정).
+heartbeat_s: 0.5
+timeout_s: 2.0
+publish_hz: 30
