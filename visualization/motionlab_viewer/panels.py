@@ -86,11 +86,8 @@ class IdentityPanel(_Values):
                                     execution="실행", result="마지막 조작"))
 
     def show_view(self, view: ScreenView) -> None:
-        for key in ("model_id", "scene_title", "scene_id", "edited"):
+        for key in ("model_id", "scene_title", "scene_id", "edited", "execution"):
             self.set(key, getattr(view, key))
-
-    def show_execution(self, view: ExecutionView) -> None:
-        self.set("execution", view.summary)
 
     def show_result(self, text: str) -> None:
         self.set("result", text)

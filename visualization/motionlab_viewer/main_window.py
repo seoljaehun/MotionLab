@@ -181,7 +181,6 @@ class MainWindow(QMainWindow):
         view = present_execution(connection.snapshot, connection.result, names)
         if (view, self._path_notice) != self._shown_execution:
             self._shown_execution = view, self._path_notice
-            self.identity_panel.show_execution(view)
             self.execution_panel.show_view(*self._shown_execution)
             self.result_panel.show_view(view)
             self.tracking_panel.show_view(view)

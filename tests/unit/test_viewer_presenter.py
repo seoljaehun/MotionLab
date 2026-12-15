@@ -440,12 +440,25 @@ def test_execution_state_and_available_controls():
     ended = shown(execution("STOPPED", stop_reason="USER_STOP"))
     assert len({view.status for view in (running, paused, ended, shown(execution("COMPLETED")))}) == 4
     assert "USER_STOP" in ended.status
-    assert running.status in running.summary and len({view.summary for view in (running, paused, ended, shown())}) == 4
     assert "0.100 s / 0.400 s" in running.progress
     assert paused.pause_cause != lost.pause_cause and running.pause_cause == "—"
     assert [(view.active, view.can_pause, view.can_resume, view.can_stop) for view in (running, paused, ended, shown())] == [
         (True, True, False, True), (True, False, True, True), (False,) * 4, (False,) * 4]
     assert running.edit_block == paused.edit_block and "끝내야" in running.edit_block and ended.edit_block == ""
+
+
+def test_mode_and_status_are_marked_when_not_current():
+    def summary(state, info):
+        return view(state, data={**snapshot(), "execution": info}).execution
+
+    infos = (None, execution(), execution("PAUSED"), execution(mode="KINEMATIC"),
+             execution("STOPPED", stop_reason="USER_STOP"))
+    live = [summary(S.LIVE, info) for info in infos]
+    assert live == ["실행 없음", "물리 기반 실행 — 실행 중", "물리 기반 실행 — 일시정지", "기구학적 재생 — 실행 중",
+                    "물리 기반 실행 — 중단됨 (USER_STOP)"]
+    for state in set(S) - {S.LIVE}:
+        assert [summary(state, info) for info in infos] == [f"{text} (현재 상태 아님)" for text in live]
+        assert view(state).execution == "—"  # no state was ever received
 
 
 PATHS = [

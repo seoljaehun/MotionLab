@@ -67,6 +67,7 @@ _OUTCOMES = {
     "RECORD_FAILED": "기록 실패: 결과를 저장하지 못함",
 }
 _SUCCESSES = ("VALID", "PASS")
+NO_EXECUTION = "실행 없음"
 EDIT_BLOCK = "실행을 끝내야 편집할 수 있음"
 _VERDICTS = {"VALID": "충돌 없음", "INVALID": "충돌", "INCOMPLETE": "검사 미완료"}
 
@@ -110,6 +111,7 @@ class ScreenView:
     scene_title: str
     scene_id: str
     edited: str
+    execution: str  # mode and status, always on the screen (spec FR-012)
     joints: tuple[tuple[str, str], ...]
     tcp_position: tuple[str, ...]
     tcp_rpy: tuple[str, ...]
@@ -134,15 +136,24 @@ def present(state: ConnectionState, reason: Reason | None, *, address: str, auto
         last_state=captured, current=live, controls_enabled=live, stale_text=stale,
         model_id=EMPTY if welcome is None else welcome["model_id"],
         timestep=EMPTY if welcome is None else f"{_number(welcome['timestep_s'] * 1000, 3)} ms",
-        scene_title=EMPTY, scene_id=EMPTY, edited="", joints=(), tcp_position=(EMPTY,) * 3, tcp_rpy=(EMPTY,) * 3,
-        sim_time=EMPTY, verdict=EMPTY, pairs=(), min_distance=EMPTY,
+        scene_title=EMPTY, scene_id=EMPTY, edited="", execution=EMPTY, joints=(), tcp_position=(EMPTY,) * 3,
+        tcp_rpy=(EMPTY,) * 3, sim_time=EMPTY, verdict=EMPTY, pairs=(), min_distance=EMPTY,
     )
     if scene is not None:
         view.update(scene_title=_scene_title(welcome, scene["scene_key"]), scene_id=scene["scene_id"],
                     edited="편집됨" if scene["edited"] else "")
     if snapshot is not None:
         view.update(_state_values(snapshot, welcome["joint_names"]))
+        view["execution"] = _execution_summary(snapshot["execution"]) + ("" if live else " (현재 상태 아님)")
     return ScreenView(**view)
+
+
+def _execution_summary(execution: dict | None) -> str:
+    return NO_EXECUTION if execution is None else f"{MODES[execution['mode']]} — {_status(execution)}"
+
+
+def _status(execution: dict) -> str:
+    return _STATUSES[execution["status"]] + (f" ({execution['stop_reason']})" if execution["stop_reason"] else "")
 
 
 def _retry(state: ConnectionState, auto_retry: bool) -> str:
@@ -197,9 +208,8 @@ class ExecutionView:
     can_resume: bool = False
     can_stop: bool = False
     edit_block: str = ""
-    summary: str = "실행 없음"  # mode and status, always on the screen (spec FR-012)
     path: str = EMPTY
-    status: str = "실행 없음"
+    status: str = NO_EXECUTION
     progress: str = EMPTY
     pause_cause: str = EMPTY
     physics_step: str = EMPTY
@@ -222,12 +232,10 @@ def present_execution(snapshot: dict | None, result: dict | None, joint_names: l
         return ExecutionView()
     status, active = execution["status"], is_active(snapshot)
     steps = f"{execution['tick']} / {execution['total_ticks']}"
-    mode = MODES[execution["mode"]]
-    status_text = _STATUSES[status] + (f" ({execution['stop_reason']})" if execution["stop_reason"] else "")
     view = dict(
         active=active, can_pause=status == "RUNNING", can_resume=status == "PAUSED", can_stop=active,
-        edit_block=EDIT_BLOCK if active else "", summary=f"{mode} — {status_text}",
-        path=f"{execution['path_id']} — {mode}", status=status_text,
+        edit_block=EDIT_BLOCK if active else "", path=f"{execution['path_id']} — {MODES[execution['mode']]}",
+        status=_status(execution),
         progress=f"{format_time(execution['path_time_s'])} / {format_time(execution['duration_s'])} ({steps})",
         pause_cause=_PAUSE_CAUSES.get(execution["pause_cause"], EMPTY),
     )

@@ -152,11 +152,17 @@ class ConnectionTest(unittest.TestCase):
                     wait_live(window)
                     self.start_path(window, mode)
                     with self.losing(window, getattr(link, cause)):
-                        pass
+                        # Core has paused the run, so the last state must not look like the current one.
+                        shown = window.identity_panel.text("execution")
+                        self.assertIn("실행 중", shown)
+                        self.assertIn("현재 상태 아님", shown)
+                        window.grab().save(str(self.windows.run_dir / f"lost-{cause}-{mode}.png"))
                     link.thaw()
                     wait_live(window)
                     self.assertEqual(self.execution(window, "status"), "PAUSED")
                     self.assertEqual(window.execution_panel.text("pause_cause"), "통신이 끊겨 멈춤")
+                    shown = window.identity_panel.text("execution")
+                    self.assertTrue(shown.endswith("— 일시정지"), shown)
                     tick = self.execution(window, "tick")
                     spin(0.5)
                     self.assertEqual(self.execution(window, "tick"), tick)
