@@ -123,3 +123,8 @@
 - 결정: 기준선에 깨끗한 커밋이 남도록 T062를 먼저 했다(`git_dirty=false`, wall 236.8 s, CPU user 128.2 s / system 25.8 s, RSS peak 674 MiB).
 - 결정: Windows 시험 뒤 저장소 루트에 생긴 `MUJOCO_LOG.TXT`는 깨진 모델 거절 시험의 경고라 지우고 quickstart §3에 적었다.
 - 다음: 커밋 승인 → converge → docflow Update(plan §docflow 반영 안내) → PR.
+
+## 2026-12-15 23:00 · Claude Code · converge 끝(멈춤)
+- 상태: Phase 8을 `e57300f`로 커밋했다. converge 결과 지적 4건(MEDIUM 2, LOW 2)을 Phase 9(T064–T067)로 추가했다. 코드는 고치지 않았고 `tasks.md`와 이 기록은 미커밋이다.
+- 결정: T066·T067은 저장소 밖 임시 스크립트로 재현했다. T064·T065는 코드와 시험을 읽어 확인했고, 화면에서 재현하지는 않았다.
+- 다음: 커밋 승인 → 실행 C: phase 9 → converge 재확인 → docflow Update → PR.
