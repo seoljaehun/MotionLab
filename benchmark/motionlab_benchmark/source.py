@@ -75,6 +75,10 @@ class SourceDataset:
     functional: str  # "all"
     repo_root: Path
 
+    def __post_init__(self) -> None:
+        if self.performance_split != "DEV":
+            raise SourceError(f"selection.performance_split must be 'DEV', got {self.performance_split!r}")
+
     @property
     def manifest_file(self) -> Path:
         return self.repo_root / self.manifest_path

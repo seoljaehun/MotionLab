@@ -31,9 +31,11 @@ selection: {performance_split: DEV, functional: all}
 
 | 경우 | 처리 |
 | --- | --- |
+| `selection.performance_split` 값이 `DEV` 이외 | 원본 파일을 열기 전에 종료 코드 2로 끝낸다. 출력 파일을 쓰거나 바꾸지 않는다 |
 | manifest 파일 없음, manifest SHA-256 불일치 | 어떤 사례도 변환하지 않고 종료 코드 2로 끝낸다. 출력 파일을 쓰거나 바꾸지 않는다 |
 | 개별 원본 파일 없음 | 그 사례만 `EXCLUDED`(`SOURCE_MISSING`), 나머지 계속 |
 | 개별 원본 파일 SHA-256이 manifest 값과 다름 | 그 사례만 `EXCLUDED`(`SOURCE_HASH_MISMATCH`), 나머지 계속 |
+| 사례 유형에 필요한 장면·관절 상태·기대 결과 누락 | 그 사례만 `EXCLUDED`(`MISSING_REQUIRED_FIELD`). 누락 필드와 원본 식별자를 기록하고 나머지 계속 |
 
 제외한 사례도 `cases.yaml`과 `revalidation.csv`에 행을 남긴다(spec SC-002).
 

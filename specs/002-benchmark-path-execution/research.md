@@ -72,7 +72,7 @@
 
   | 순서 | 상태 | 조건 | 사유 코드 |
   | --- | --- | --- | --- |
-  | 1 | `EXCLUDED` | 판독·변환 단계에서 빠져 재검증하지 않음 | `SOURCE_MISSING`·`SOURCE_HASH_MISMATCH`(R1), `BASE_PROXY_MISMATCH`·`MODEL_GEOMETRY_MISMATCH`·`UNSUPPORTED_SHAPE`(R2) |
+  | 1 | `EXCLUDED` | 판독·변환 또는 재검증 입력 확인에서 빠져 판정하지 않음 | `SOURCE_MISSING`·`SOURCE_HASH_MISMATCH`(R1), `BASE_PROXY_MISMATCH`·`MODEL_GEOMETRY_MISMATCH`·`UNSUPPORTED_SHAPE`(R2), `MISSING_REQUIRED_FIELD`([Benchmark 계약](contracts/benchmark-trace.md)) |
   | 2 | `INCOMPLETE` | 위 표에서 비교에 쓰는 Core 판정 중 하나라도 `INCOMPLETE`(구간 표본 한도 초과, 비유한 거리) | `CORE_CHECK_INCOMPLETE`(Core 쪽 미완료 사유를 `difference`에 적음) |
   | 3 | `MISMATCH` | 비교 규칙 중 하나라도 맞지 않음 | 비교 항목별 사유(`ENDPOINT_INVALID_UNDER_CORE_MARGIN`, `POLICY_THRESHOLD_DIFFERS` 등) |
   | 4 | `MATCH` | 비교 규칙이 모두 맞음 | 없음 |

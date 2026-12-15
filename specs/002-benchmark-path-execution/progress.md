@@ -111,3 +111,15 @@
 - Ubuntu headless에서 `000c610` 기준으로 전체 시험과 기준선 실행 모두 961개 통과, 실패·skip 0개를 확인했다. Phase 9 변경은 미커밋이다. [기준선 CSV](../../baseline/benchmark-path-execution/20261215T062815Z-75a464/summary.csv)
 - Benchmark를 임시 폴더 두 곳에서 재현했다. 각 실행의 36개 결과는 커밋된 기록과 같았고(MATCH 28, MISMATCH 8), 원본 25개 파일의 SHA-256은 전후에 같았다. Menagerie 27개 파일은 manifest와 일치했고 원본 보존 시험 5개가 통과했다.
 - Phase 9 변경의 커밋 승인과 `converge`가 다음 단계다. [docflow 반영 항목](plan.md#docflow-반영-안내-구현-전에는-고치지-않음)
+
+## 2026-12-15 15:36 · Codex · converge
+
+- `825aa78`의 구현을 기능 요구사항 31개, 성공 기준 13개, 인수 시나리오 29개, 기존 작업 52개와 헌법 I–VII에 대조했다. Ubuntu headless 전체 시험은 961개 통과, 실패·skip 0개였다.
+- 합성 원본에서 `SCREEN` 선택 시 분할 외 사례를 읽는 동작과 `q_start` 누락 시 재검증이 `AttributeError`로 중단되는 동작을 재현했다. 후속 작업 2개를 추가했다.
+- 다음 실행은 Phase 10의 T053–T054를 구현하고 `converge`를 다시 하는 순서다.
+
+## 2026-12-15 15:43 · Codex · 실행 C Phase 10
+
+- Ubuntu headless 전체 시험 968개가 통과했고 실패·skip은 0개였다. 마지막 누락 검사 보완 후 Benchmark 관련 시험 74개를 다시 실행해 모두 통과했다. 변경은 `825aa78` 위에 미커밋 상태다.
+- 실제 원본으로 다시 변환·재검증한 36개 사례의 출력은 실행 ID를 제외하고 기존 기록과 일치했고 원본 25개 파일의 SHA-256도 같았다.
+- 다음은 변경 범위와 시험 결과 확인, 커밋 승인, `converge` 재실행 순서다.

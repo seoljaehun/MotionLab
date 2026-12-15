@@ -34,6 +34,8 @@ from motionlab_core.model import compute_model_id
 from motionlab_core.recording import ResourceMeter, environment_info, new_run_id, utc_now, write_summary
 from motionlab_core.scene import compose_scene
 
+from .convert import ConversionExcluded, _missing_required_field, _validate_converted_case
+
 __all__ = [
     "COMPARISONS",
     "CSV_COLUMNS",
@@ -318,12 +320,23 @@ def revalidate_case(
         collision_policy_sha256=_policy_sha(policy),
         scene_schema=SCENE_SCHEMA,
     )
-    if case.get("excluded"):
-        row.update(comparison="EXCLUDED", reason_code=case["excluded"]["reason_code"], reason=case["excluded"]["reason"])
-        row["difference"] = "not revalidated (excluded at read/conversion)"
+    excluded = case.get("excluded")
+    exclusion_stage = "read/conversion"
+    if not excluded:
+        try:
+            _validate_converted_case(case)
+            scene_file = Path(base_dir) / case["scene_file"]
+            if not scene_file.is_file():
+                raise _missing_required_field(f"scene_file ({case['scene_file']})")
+        except ConversionExcluded as exc:
+            excluded = {"reason_code": exc.reason_code, "reason": exc.reason}
+            exclusion_stage = "revalidation input check"
+    if excluded:
+        row.update(comparison="EXCLUDED", reason_code=excluded["reason_code"], reason=excluded["reason"])
+        row["difference"] = f"not revalidated (excluded at {exclusion_stage})"
         return row
 
-    composed = compose_scene(load_scene(Path(base_dir) / case["scene_file"]))
+    composed = compose_scene(load_scene(scene_file))
     checker = CollisionChecker(composed, policy=policy)
     row.update(core_model_id=str(composed.scene.model_id), core_scene_id=str(composed.scene.scene_id))
 

@@ -170,40 +170,90 @@ def _q(value: Any) -> list[float] | None:
     return None if value is None else [float(x) for x in value]
 
 
+def _missing_required_field(field: str) -> ConversionExcluded:
+    return ConversionExcluded("MISSING_REQUIRED_FIELD", f"missing required field: {field}")
+
+
+def _require_fields(record: Mapping[str, Any] | None, *fields: str, prefix: str = "") -> None:
+    for field in fields:
+        if record is None or record.get(field) is None:
+            raise _missing_required_field(prefix + field)
+
+
+def _validate_converted_case(case: Mapping[str, Any]) -> None:
+    """변환과 재검증 모두에서 비교에 필요한 입력이 있는지 확인한다."""
+    _require_fields(case, "scene_file", "original_expectation")
+    family = case["original_type"]
+    expectation = case["original_expectation"]
+    extra = case.get("q_extra") or []
+    for index, item in enumerate(extra):
+        _require_fields(item, "label", "q", prefix=f"q_extra[{index}].")
+    if case["kind"] == "performance":
+        _require_fields(case, "q_start", "q_goal")
+        _require_fields(expectation, "endpoints", prefix="original_expectation.")
+    elif family.startswith("EDGE-HIT"):
+        _require_fields(case, "q_start", "q_goal")
+        pairs = (expectation.get("collision") or {}).get("pairs")
+        if not pairs:
+            raise _missing_required_field("collision.pairs")
+        for index, pair in enumerate(pairs):
+            _require_fields(pair, "category", prefix=f"collision.pairs[{index}].")
+    elif family in ("INVALID-START", "INVALID-GOAL"):
+        _require_fields(case, "q_start" if family == "INVALID-START" else "q_goal")
+        _require_fields(expectation, "status", prefix="original_expectation.")
+    elif family == "NEAR-CONTACT":
+        states = expectation.get("states")
+        if not states:
+            raise _missing_required_field("original_expectation.states")
+        positions = {item["label"]: item["q"] for item in extra}
+        for label in states:
+            _require_fields(positions, label, prefix="q_extra.")
+            _require_fields(states, label, prefix="original_expectation.states.")
+
+
 def _extra_states(public: Mapping[str, Any]) -> tuple[list[dict[str, Any]], dict[str, str]]:
     """``q_rad``·``bracket``·``bracket_rad`` → 상태 목록(라벨, 관절값)과 원본 판정이 있는 상태의 판정."""
     states: list[dict[str, Any]] = []
     expected: dict[str, str] = {}
+    if public.get("family") == "NEAR-CONTACT" and "status" in public:
+        _require_fields(public, "q_rad", "status")
+        expected["q_rad"] = public["status"]
     if public.get("q_rad") is not None:
         states.append({"label": "q_rad", "q": _q(public["q_rad"])})
-        if "status" in public and public.get("family") == "NEAR-CONTACT":
-            expected["q_rad"] = public["status"]
+    statuses = public.get("statuses")
+    if statuses is not None and public.get("bracket") is None and public.get("bracket_rad") is None:
+        raise _missing_required_field("bracket or bracket_rad")
     for key in ("bracket", "bracket_rad"):
         items = public.get(key)
         if items is None:
             continue
-        statuses = public.get("statuses")
         for i, item in enumerate(items):
             label = f"{key}[{i}]"
             if isinstance(item, Mapping):  # {q_rad, status, distance_m, ...}
+                _require_fields(item, "q_rad", prefix=f"{label}.")
                 states.append({"label": label, "q": _q(item["q_rad"])})
                 if "status" in item:
                     expected[label] = item["status"]
             else:
+                if item is None:
+                    raise _missing_required_field(label)
                 states.append({"label": label, "q": _q(item)})
                 if statuses is not None:
+                    if i >= len(statuses) or statuses[i] is None:
+                        raise _missing_required_field(f"statuses[{i}]")
                     expected[label] = statuses[i]
+        if statuses is not None and len(statuses) > len(items):
+            raise _missing_required_field(f"{key}[{len(items)}]")
     return states, expected
 
 
-def _expectation(case: SourceCase) -> dict[str, Any]:
+def _expectation(case: SourceCase, states: dict[str, str]) -> dict[str, Any]:
     if case.kind == "performance":
         # 성능 사례: 시작·목표가 유효한 계획 문제라는 Benchmark 전제(research R3). 직접 구간 기대 결과는 없다
         return {"endpoints": "valid"}
     public = case.public or {}
     expectation = {k: public[k] for k in _EXPECTATION_KEYS if k in public}
     if case.original_type == "NEAR-CONTACT":
-        _, states = _extra_states(public)
         expectation["states"] = states
     return expectation
 
@@ -243,27 +293,40 @@ def _convert_case(case: SourceCase) -> tuple[dict[str, Any], tuple[str, dict[str
         return record, None
     public = case.public or {}
     scene = public.get("scene")
-    geometry = None if scene is None else scene.get("geometry")
     name = normalize_name(case.case_id)
     try:
+        scene_optional = case.kind == "functional" and (
+            case.original_type in ("EDGE-HIT-SELF", "EDGE-HIT-FLOOR")
+            or case.case_id.startswith(("NEAR-CONTACT-SELF", "NEAR-CONTACT-BASE", "NEAR-CONTACT-FLOOR"))
+        )
+        if not scene_optional:
+            _require_fields(public, "scene")
+        geometry = None if scene is None else scene.get("geometry")
         record["conversion_basis"]["base_proxy"] = _check_base_proxy(geometry)
         record["conversion_basis"]["robot_geometry"] = _check_robot_geometry(geometry)
-        obstacles = [convert_obstacle(o) for o in (scene or {}).get("obstacles", [])]
+        obstacles = []
+        if scene is not None:
+            _require_fields(scene, "obstacles", prefix="scene.")
+            for index, obstacle in enumerate(scene["obstacles"]):
+                _require_fields(obstacle, "name", "type", "pos", "quat", "size", prefix=f"scene.obstacles[{index}].")
+                obstacles.append(convert_obstacle(obstacle))
+        q_extra, expected_states = _extra_states(public) if case.kind == "functional" else ([], {})
+        converted = dict(
+            record,
+            scene_file=f"scenes/{name}.yaml",
+            q_start=_q(public.get("q_start")),
+            q_goal=_q(public.get("q_goal")),
+            q_extra=q_extra,
+            original_expectation=_expectation(case, expected_states),
+        )
+        _validate_converted_case(converted)
     except ConversionExcluded as exc:
         record["excluded"] = {"reason_code": exc.reason_code, "reason": exc.reason}
         return record, None
-    q_extra, _ = _extra_states(public) if case.kind == "functional" else ([], {})
-    record.update(
-        scene_file=f"scenes/{name}.yaml",
-        q_start=_q(public.get("q_start")),
-        q_goal=_q(public.get("q_goal")),
-        q_extra=q_extra,
-        original_expectation=_expectation(case),
-    )
     scene_def: dict[str, Any] = {"name": name, "base_proxy": BASE_PROXY.name}
     if obstacles:
         scene_def["obstacles"] = obstacles
-    return record, (f"{name}.yaml", scene_def)
+    return converted, (f"{name}.yaml", scene_def)
 
 
 def build(read: SourceRead) -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:

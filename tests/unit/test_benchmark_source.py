@@ -45,6 +45,31 @@ def test_selects_dev_performance_and_all_functional_in_manifest_order(src):
     assert all(c.excluded is None for c in result.cases)
 
 
+def test_rejects_non_dev_selection_before_reading_manifest(src, tmp_path, monkeypatch, capsys):
+    from pathlib import Path
+
+    from motionlab_benchmark.convert import main
+
+    text = src.source_yaml.read_text(encoding="utf-8")
+    src.source_yaml.write_text(text.replace("performance_split: DEV", "performance_split: SCREEN"), encoding="utf-8")
+    original_open = Path.open
+    opened = []
+
+    def track_open(path, *args, **kwargs):
+        opened.append(path)
+        return original_open(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "open", track_open)
+    with pytest.raises(SourceError, match=r"selection\.performance_split.*DEV"):
+        _read(src)
+
+    out = tmp_path / "out"
+    assert main(["--source", str(src.source_yaml), "--repo-root", str(src.root), "--output-dir", str(out)]) == 2
+    assert "selection.performance_split" in capsys.readouterr().err
+    assert opened == [src.source_yaml, src.source_yaml]
+    assert not out.exists()
+
+
 def test_original_type_is_evaluation_type_or_family(src):
     cases = _by_id(_read(src))
     assert cases[DEV_CLEAR].original_type == "FREE-SHORT"  # manifest의 evaluation_type

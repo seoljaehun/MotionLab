@@ -254,3 +254,8 @@ Task: "비교 규칙 시험 in tests/integration/test_benchmark_revalidate.py" #
 - [Story] label maps task to specific user story for traceability
 - 커밋은 멈춤 지점에서 제안하고 승인받아 한다(헌법 §개발 워크플로)
 - 사전 탐색 결과(research R4)는 시험 기대값으로 쓰지 않는다
+
+## Phase 10: Convergence
+
+- [X] T053 **CRITICAL** `benchmark/motionlab_benchmark/source.py`에서 성능 분할을 `DEV`로 제한한다. 다른 분할을 요청하면 사례 파일을 열기 전에 `SourceError`로 거절하고 변환 CLI가 출력 파일 없이 종료 코드 2를 반환하는지 합성 `SCREEN` 설정으로 검증한다. `DEV` 및 기능 사례 선택은 유지한다 (FR-007, 헌법 II, `docs/requirements.md CON-004`, contradicts).
+- [X] T054 `benchmark/motionlab_benchmark/convert.py`와 재검증 경로에서 사례 종류별 필수 장면·관절 상태·기대 결과 누락을 확인한다. 누락 사례는 원본 식별자와 필드별 사유를 포함해 `cases.yaml`과 `revalidation.csv`에 `EXCLUDED`로 남기고, 나머지 사례의 변환·재검증을 계속한다. 장면 생략이 허용된 기능 사례와 관절 한계 위반을 확인하는 기능 사례를 유지한다. `q_start`가 빠진 성능 사례와 정상 사례가 섞인 합성 데이터셋으로 회귀를 검증한다 (US1 인수 시나리오 5, FR-004, SC-002, partial).

@@ -280,6 +280,74 @@ def test_cli_end_to_end_on_synthetic_source(tmp_path):
     assert DEV_NEAR in report and NEAR in report
 
 
+@pytest.mark.parametrize(("kind", "missing_field"), [
+    ("performance", "q_start"),
+    ("performance", "scene"),
+    ("edge_hit", "collision.pairs[0].category"),
+    ("near_contact", "q_rad"),
+    ("near_contact", "statuses[1]"),
+])
+def test_missing_required_source_fields_exclude_only_that_case(tmp_path, kind, missing_field):
+    from motionlab_benchmark.convert import convert
+    from motionlab_benchmark.revalidate import revalidate
+    from tests._benchmark_fixture import DEV_CLEAR, DEV_NEAR, EDGE, NEAR, SyntheticSource, sha256
+
+    src = SyntheticSource(tmp_path)
+    if kind == "performance":
+        case_id = DEV_CLEAR
+        original = src.perf_file(case_id)
+        src.edit_json(original, lambda case: case.pop(missing_field))
+    elif kind == "edge_hit":
+        case_id = EDGE
+        original = src.functional_file
+        src.edit_functional(case_id, lambda case: case["collision"]["pairs"][0].pop("category"))
+    else:
+        case_id = NEAR
+        original = src.functional_file
+
+        def remove_near_field(case):
+            if missing_field == "q_rad":
+                case["status"] = "valid"
+                case.pop("q_rad")
+            else:
+                case["statuses"].pop()
+
+        src.edit_functional(case_id, remove_near_field)
+
+    out = tmp_path / "bench"
+    converted = convert(src.source_yaml, out, repo_root=src.root)
+    cases = {case["case_id"]: case for case in converted.cases_doc["cases"]}
+    expected_hash = sha256(original)
+    assert cases[case_id]["source"]["sha256"] == expected_hash
+    assert cases[case_id]["scene_file"] is None
+    assert cases[case_id]["excluded"]["reason_code"] == "MISSING_REQUIRED_FIELD"
+    assert missing_field in cases[case_id]["excluded"]["reason"]
+
+    run = revalidate(out / "cases.yaml", tmp_path / "runs", repo_root=src.root)
+    rows = {row["case_id"]: row for row in run.rows}
+    assert set(rows) == {DEV_CLEAR, DEV_NEAR, EDGE, NEAR}
+    assert rows[case_id]["comparison"] == "EXCLUDED"
+    assert rows[case_id]["source_sha256"] == expected_hash
+    assert rows[case_id]["reason_code"] == "MISSING_REQUIRED_FIELD"
+    assert missing_field in rows[case_id]["reason"]
+    assert all(row["comparison"] != "EXCLUDED" for other, row in rows.items() if other != case_id)
+
+
+def test_missing_required_field_in_previously_converted_case_is_excluded():
+    case = _case("DEV-X", "performance", "OBS-BOX", "clear", q_start=None)
+    row = _run(case)
+    assert row["comparison"] == "EXCLUDED"
+    assert row["reason_code"] == "MISSING_REQUIRED_FIELD"
+    assert "q_start" in row["reason"]
+
+    near_case = _near({"q_rad": "valid"}, "clear", [("q_rad", HOME)])
+    del near_case["q_extra"][0]["label"]
+    row = _run(near_case)
+    assert row["comparison"] == "EXCLUDED"
+    assert row["reason_code"] == "MISSING_REQUIRED_FIELD"
+    assert "q_extra[0].label" in row["reason"]
+
+
 def test_rerun_gives_same_rows_except_run_id(tmp_path):
     import csv
 
