@@ -61,11 +61,11 @@ def join_path(parent: str | None, child: str | int) -> str:
     return f"{parent}.{child}" if parent else str(child)
 
 
-def load_yaml(path: str | Path, *, error_code: ErrorCode) -> Any:
+def load_yaml(path: str | Path, *, error_code: ErrorCode, content: bytes | None = None) -> Any:
     """YAML 파일을 읽는다. 읽기·파싱 실패와 중복 키는 ``CoreError(error_code)``다."""
     p = Path(path)
     try:
-        text = p.read_text(encoding="utf-8")
+        text = p.read_text(encoding="utf-8") if content is None else content.decode("utf-8")
     except (OSError, UnicodeDecodeError) as exc:
         raise CoreError(error_code, f"cannot read YAML file {p}: {exc}") from exc
     try:

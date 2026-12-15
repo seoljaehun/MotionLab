@@ -29,6 +29,18 @@ REGISTERED_TYPES = (
     "ForwardDynamicsResult",
     "Contact",
     "PairDistance",
+    # specs/002-benchmark-path-execution T007/T008: 재생 타입
+    "PathApproval",
+    "JointPath",
+    "TimetableRule",
+    "Timetable",
+    "PhysicsSettings",
+    "KinematicSample",
+    "KinematicFirstInvalid",
+    "PhysicsSample",
+    "ForbiddenContact",
+    "TrackingSummary",
+    "PhysicsExecutionResult",
 )
 _NUMERIC = (np.ndarray, float)
 

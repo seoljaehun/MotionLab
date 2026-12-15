@@ -1,0 +1,1051 @@
+# motionlab_benchmark.convert가 만든 파일. 직접 고치지 않는다.
+# 형식: specs/002-benchmark-path-execution/data-model.md §ConvertedCase, contracts/benchmark-trace.md
+format: motionlab-benchmark-cases/1
+conversion_rule: e01-convert/1
+source:
+  dataset_id: E1-fixture-v6.0
+  manifest_path: ../robot-control-playground/experiment/E01/compound-self-obstacle-independent-replacement/U0-U8-20261122-01/dataset-manifest.v6.lock.json
+  manifest_sha256: 94b5543317f76210e8542416c3ed39659ed6adf3239f5db6d9e9d9ca01be9b6b
+  manifest_schema: E1-fixture-manifest-revised-core/1
+  projection_rule: e01-public/1
+  selection:
+    performance_split: DEV
+    functional: all
+source_integrity:
+  unchanged: true
+  files:
+  - path: ../robot-control-playground/experiment/E01/base-abc-recovery/02-formal/functional-registered.json
+    sha256_before: 12d37badb2c02c27f517e4cae0f06d926f6b77dc72592424796a435a215d7772
+    sha256_after: 12d37badb2c02c27f517e4cae0f06d926f6b77dc72592424796a435a215d7772
+  - path: ../robot-control-playground/experiment/E01/compound-formal-v4/performance/DEV/DEV-COMPOUND-complex.json
+    sha256_before: f7206327aeccba2ccececf24eb1ce03a20089b00a8aa7b7487a9efee569beada
+    sha256_after: f7206327aeccba2ccececf24eb1ce03a20089b00a8aa7b7487a9efee569beada
+  - path: ../robot-control-playground/experiment/E01/compound-formal-v4/performance/DEV/DEV-COMPOUND-simple.json
+    sha256_before: 5bc6235735d2f6f7f6317ec3c94f93d72de763c806a9983d997f7672300a72c1
+    sha256_after: 5bc6235735d2f6f7f6317ec3c94f93d72de763c806a9983d997f7672300a72c1
+  - path: ../robot-control-playground/experiment/E01/compound-self-obstacle-independent-replacement/U0-U8-20261122-01/dataset-manifest.v6.lock.json
+    sha256_before: 94b5543317f76210e8542416c3ed39659ed6adf3239f5db6d9e9d9ca01be9b6b
+    sha256_after: 94b5543317f76210e8542416c3ed39659ed6adf3239f5db6d9e9d9ca01be9b6b
+  - path: ../robot-control-playground/experiment/E01/compound-self-obstacle-independent-replacement/U0-U8-20261122-01/performance/DEV/DEV-COMPOUND-SELF-OBS-complex.json
+    sha256_before: 74e103c6b03dd589f217651a330bd1a7271725e2b1acaa5c4716b6ea92d7f3e5
+    sha256_after: 74e103c6b03dd589f217651a330bd1a7271725e2b1acaa5c4716b6ea92d7f3e5
+  - path: ../robot-control-playground/experiment/E01/compound-self-obstacle-independent-replacement/U0-U8-20261122-01/performance/DEV/DEV-COMPOUND-SELF-OBS-simple.json
+    sha256_before: 658a6ad6831885a151eaac93d6cad8ff62ccb01a3ce82a7c032e4df7cc20780c
+    sha256_after: 658a6ad6831885a151eaac93d6cad8ff62ccb01a3ce82a7c032e4df7cc20780c
+  - path: ../robot-control-playground/experiment/E01/data/functional-effective.json
+    sha256_before: c589c993910dc0b32b647f295711493ec662e004b5d1baea7e5280817b4a6c78
+    sha256_after: c589c993910dc0b32b647f295711493ec662e004b5d1baea7e5280817b4a6c78
+  - path: ../robot-control-playground/experiment/E01/data/performance/DEV/DEV-FREE-LONG-complex.json
+    sha256_before: 911af0c0110ac59ab0544b13e74f3eb112ac65b2ff41e0e2fcfaf81eba136556
+    sha256_after: 911af0c0110ac59ab0544b13e74f3eb112ac65b2ff41e0e2fcfaf81eba136556
+  - path: ../robot-control-playground/experiment/E01/data/performance/DEV/DEV-FREE-LONG-simple.json
+    sha256_before: 24f15ba4b6a430d0b19c44416bc8bb4198652b2011a16c75159f9e78d2ccb577
+    sha256_after: 24f15ba4b6a430d0b19c44416bc8bb4198652b2011a16c75159f9e78d2ccb577
+  - path: ../robot-control-playground/experiment/E01/data/performance/DEV/DEV-FREE-SHORT-complex.json
+    sha256_before: f53a4fbd2c06a8869da5dad5de51810258c69bdb774e6ed71d16eb8b03b5f7aa
+    sha256_after: f53a4fbd2c06a8869da5dad5de51810258c69bdb774e6ed71d16eb8b03b5f7aa
+  - path: ../robot-control-playground/experiment/E01/data/performance/DEV/DEV-FREE-SHORT-simple.json
+    sha256_before: 476abc069d6af950842b33bfbae2113091f1d2ac02468f70be4d72a1b9685f10
+    sha256_after: 476abc069d6af950842b33bfbae2113091f1d2ac02468f70be4d72a1b9685f10
+  - path: ../robot-control-playground/experiment/E01/data/performance/DEV/DEV-NARROW-complex.json
+    sha256_before: fae826ea26610c0ef262ba038521c2bf33c3a391e5f462763d0b3d654e41be78
+    sha256_after: fae826ea26610c0ef262ba038521c2bf33c3a391e5f462763d0b3d654e41be78
+  - path: ../robot-control-playground/experiment/E01/data/performance/DEV/DEV-NARROW-simple.json
+    sha256_before: 4ebd7a2e517d5707a83ed637db7cbef02e30e7aa8b404ea1e98b08b767c5020e
+    sha256_after: 4ebd7a2e517d5707a83ed637db7cbef02e30e7aa8b404ea1e98b08b767c5020e
+  - path: ../robot-control-playground/experiment/E01/data/performance/DEV/DEV-OBS-BOX-complex.json
+    sha256_before: d8079764171b912e8e69f4a613d28ab862e1467b311296450fbd22744c431bfc
+    sha256_after: d8079764171b912e8e69f4a613d28ab862e1467b311296450fbd22744c431bfc
+  - path: ../robot-control-playground/experiment/E01/data/performance/DEV/DEV-OBS-BOX-simple.json
+    sha256_before: 6a118b6628a3f182b93465021b333e7de96b940efb3ed9de7649f783c63e0eb7
+    sha256_after: 6a118b6628a3f182b93465021b333e7de96b940efb3ed9de7649f783c63e0eb7
+  - path: ../robot-control-playground/experiment/E01/data/performance/DEV/DEV-OBS-CYL-complex.json
+    sha256_before: 862846ba4b82bcce1b36fd076a727e05adb8e77005b0644314ce30c455227a88
+    sha256_after: 862846ba4b82bcce1b36fd076a727e05adb8e77005b0644314ce30c455227a88
+  - path: ../robot-control-playground/experiment/E01/data/performance/DEV/DEV-OBS-CYL-simple.json
+    sha256_before: 7740351a6ee1001188f594fe7ed18e72ebe900ce40752b62dd539cd1f3751721
+    sha256_after: 7740351a6ee1001188f594fe7ed18e72ebe900ce40752b62dd539cd1f3751721
+  - path: ../robot-control-playground/experiment/E01/data/performance/DEV/DEV-OBS-MULTI-complex.json
+    sha256_before: 6709d47b3ca938d027cc8ff4c67036887b83280d97aa8ce859219041b9af7fa1
+    sha256_after: 6709d47b3ca938d027cc8ff4c67036887b83280d97aa8ce859219041b9af7fa1
+  - path: ../robot-control-playground/experiment/E01/data/performance/DEV/DEV-OBS-MULTI-simple.json
+    sha256_before: bf9551b86cd7d941581638456aee3f0d1be383f2297c8af0ffcf0177d77c0e78
+    sha256_after: bf9551b86cd7d941581638456aee3f0d1be383f2297c8af0ffcf0177d77c0e78
+  - path: ../robot-control-playground/experiment/E01/recovery/functional-added.json
+    sha256_before: c4c9b0839cbc0734f436a425217cd54daa0b4a86db56afb4ac46f75fbee98047
+    sha256_after: c4c9b0839cbc0734f436a425217cd54daa0b4a86db56afb4ac46f75fbee98047
+  - path: ../robot-control-playground/experiment/E01/recovery/performance/DEV/DEV-FLOOR-complex.json
+    sha256_before: 031f6deb9d8aa2bf3ab3947443bbd968682322249fff015d82e91aab4222e039
+    sha256_after: 031f6deb9d8aa2bf3ab3947443bbd968682322249fff015d82e91aab4222e039
+  - path: ../robot-control-playground/experiment/E01/recovery/performance/DEV/DEV-FLOOR-simple.json
+    sha256_before: 66dac4fecd396cf5a7abd7f836de8c44eb005d40ab23940a7f8adc0b2dcc8f09
+    sha256_after: 66dac4fecd396cf5a7abd7f836de8c44eb005d40ab23940a7f8adc0b2dcc8f09
+  - path: ../robot-control-playground/experiment/E01/recovery/performance/DEV/DEV-SELF-complex.json
+    sha256_before: 00a8724b433c2c6d17088b5ecd0233b1b0fdac488a4491dc201ada284a224337
+    sha256_after: 00a8724b433c2c6d17088b5ecd0233b1b0fdac488a4491dc201ada284a224337
+  - path: ../robot-control-playground/experiment/E01/recovery/performance/DEV/DEV-SELF-simple.json
+    sha256_before: a42d46bbd53bf8cc1eab297093fb27a610600b049d9c45a85b41b1425bfa8def
+    sha256_after: a42d46bbd53bf8cc1eab297093fb27a610600b049d9c45a85b41b1425bfa8def
+  - path: ../robot-control-playground/experiment/E01/third-recovery/03-formal/functional-added.json
+    sha256_before: 97f6f5cc2dc2d68b181b5f6e81b1371d4046e2750c228c45056acc8953b8ceaa
+    sha256_after: 97f6f5cc2dc2d68b181b5f6e81b1371d4046e2750c228c45056acc8953b8ceaa
+cases:
+- case_id: DEV-FREE-LONG-complex
+  kind: performance
+  original_type: FREE-LONG
+  source:
+    path: ../robot-control-playground/experiment/E01/data/performance/DEV/DEV-FREE-LONG-complex.json
+    sha256: 911af0c0110ac59ab0544b13e74f3eb112ac65b2ff41e0e2fcfaf81eba136556
+    scene_hash: 8e5de6bb710267873e86514308029205cace76d2c98df65cf51503583f3bbb97
+    start_hash: 0d49b1f104b022fa0d1d0bafa301d9a31b8bb56ebb485aebe85e1e20b06def14
+    goal_hash: b541f52e4758d644a7caffbd4949934d013b7365766e6006a14ab3dadc11e51c
+    model_id: b2f9d749c103e9bece75d711f794b1d0b953c59f1b79d8e8d72460cb2315af4a
+    collision_policy_id: f3cef316afb9b868c0faed43b367038454d567fdea14c87bb23bf5840d2d4eb0
+  scene_file: scenes/dev-free-long-complex.yaml
+  q_start: [-2.448097907050987, -1.7869892553456062, 2.107097056844177, -0.6139154655052614, -1.9640326678146474, 0.23365073198908637]
+  q_goal: [-2.1975573725501936, -0.9079350703225939, 1.8387020242717234, -2.1041567448195995, -1.3860730378878034, -0.4795075133664119]
+  q_extra: []
+  original_expectation:
+    endpoints: valid
+  conversion_basis:
+    rule: e01-convert/1
+    base_proxy: MATCH
+    robot_geometry: MATCH
+  excluded: null
+- case_id: DEV-FREE-LONG-simple
+  kind: performance
+  original_type: FREE-LONG
+  source:
+    path: ../robot-control-playground/experiment/E01/data/performance/DEV/DEV-FREE-LONG-simple.json
+    sha256: 24f15ba4b6a430d0b19c44416bc8bb4198652b2011a16c75159f9e78d2ccb577
+    scene_hash: 8e5de6bb710267873e86514308029205cace76d2c98df65cf51503583f3bbb97
+    start_hash: 260be0b610908fe95a383245e44cf35b8038f984de5e2f89064f4aaf7b7c6379
+    goal_hash: 2d1f1ed7df74fdb971eff97819c537baa083a818bae31ad590517c0d49069985
+    model_id: b2f9d749c103e9bece75d711f794b1d0b953c59f1b79d8e8d72460cb2315af4a
+    collision_policy_id: f3cef316afb9b868c0faed43b367038454d567fdea14c87bb23bf5840d2d4eb0
+  scene_file: scenes/dev-free-long-simple.yaml
+  q_start: [-1.2663316260972552, -1.9810484794373469, 1.9807646646426516, -0.7984519643636738, -0.8699591448490975, -0.6032061381119577]
+  q_goal: [-1.303278764707041, -1.5142484544280774, 1.5468808534959086, -1.6534395180219517, -1.4035814227920869, -0.013849553136007062]
+  q_extra: []
+  original_expectation:
+    endpoints: valid
+  conversion_basis:
+    rule: e01-convert/1
+    base_proxy: MATCH
+    robot_geometry: MATCH
+  excluded: null
+- case_id: DEV-FREE-SHORT-complex
+  kind: performance
+  original_type: FREE-SHORT
+  source:
+    path: ../robot-control-playground/experiment/E01/data/performance/DEV/DEV-FREE-SHORT-complex.json
+    sha256: f53a4fbd2c06a8869da5dad5de51810258c69bdb774e6ed71d16eb8b03b5f7aa
+    scene_hash: 8e5de6bb710267873e86514308029205cace76d2c98df65cf51503583f3bbb97
+    start_hash: 74283a78734d6028ac9e0a23f2d22e248c92a0e6477c24bc720491832e546cd9
+    goal_hash: 2b17cde3fe513a9fe4f1d7f64494938d14cba148dc748e4364d047b64b2e7f56
+    model_id: b2f9d749c103e9bece75d711f794b1d0b953c59f1b79d8e8d72460cb2315af4a
+    collision_policy_id: f3cef316afb9b868c0faed43b367038454d567fdea14c87bb23bf5840d2d4eb0
+  scene_file: scenes/dev-free-short-complex.yaml
+  q_start: [-1.9951325284765526, -1.2000927900721037, 1.1357040375714087, -1.0537983694664712, -0.47218332765673887, 0.19631275935170667]
+  q_goal: [-2.0871003772563688, -1.907866752833392, 1.5325944636645024, -1.6871388708207686, -0.8430822647835688, -0.24426474110850369]
+  q_extra: []
+  original_expectation:
+    endpoints: valid
+  conversion_basis:
+    rule: e01-convert/1
+    base_proxy: MATCH
+    robot_geometry: MATCH
+  excluded: null
+- case_id: DEV-FREE-SHORT-simple
+  kind: performance
+  original_type: FREE-SHORT
+  source:
+    path: ../robot-control-playground/experiment/E01/data/performance/DEV/DEV-FREE-SHORT-simple.json
+    sha256: 476abc069d6af950842b33bfbae2113091f1d2ac02468f70be4d72a1b9685f10
+    scene_hash: 8e5de6bb710267873e86514308029205cace76d2c98df65cf51503583f3bbb97
+    start_hash: 7b3bebee01b7e6d96477c720e9b5cd639eb01aa5e0b48b52c5462790477eafde
+    goal_hash: 6f9973c5fe46ca361e264089abfd15f7c7ddb0947b5e1fc62462d7a6c0f92681
+    model_id: b2f9d749c103e9bece75d711f794b1d0b953c59f1b79d8e8d72460cb2315af4a
+    collision_policy_id: f3cef316afb9b868c0faed43b367038454d567fdea14c87bb23bf5840d2d4eb0
+  scene_file: scenes/dev-free-short-simple.yaml
+  q_start: [-1.6423232731893793, -2.2599641746477808, 1.7563792518505592, -1.6137048179703726, -1.0966234644992776, -0.12981041278243358]
+  q_goal: [-1.5145637231545765, -1.4813649114433125, 1.5423561940069928, -1.4985636259316, -1.7482460852156267, -0.24830426885847562]
+  q_extra: []
+  original_expectation:
+    endpoints: valid
+  conversion_basis:
+    rule: e01-convert/1
+    base_proxy: MATCH
+    robot_geometry: MATCH
+  excluded: null
+- case_id: DEV-NARROW-complex
+  kind: performance
+  original_type: NARROW
+  source:
+    path: ../robot-control-playground/experiment/E01/data/performance/DEV/DEV-NARROW-complex.json
+    sha256: fae826ea26610c0ef262ba038521c2bf33c3a391e5f462763d0b3d654e41be78
+    scene_hash: 6c5e9f206f0c0cd89144f3f0c346b7eda4ab472cf1ab34e34808d97576acaeb6
+    start_hash: 433a144ab3d5a1a48997ed24d78cdeb852d60ef674dfaf45adb908c7032463ee
+    goal_hash: a073fcd555822ca049c2ebdf63b668226d4cb37bb0b452c70de32830dce8d4f1
+    model_id: b2f9d749c103e9bece75d711f794b1d0b953c59f1b79d8e8d72460cb2315af4a
+    collision_policy_id: f3cef316afb9b868c0faed43b367038454d567fdea14c87bb23bf5840d2d4eb0
+  scene_file: scenes/dev-narrow-complex.yaml
+  q_start: [0.10248938302985433, -2.5242736965853334, 1.996032258022796, -1.1185252762375624, -1.6687335091519442, 0.9767729968022969]
+  q_goal: [-0.15559418882629283, -1.591091658993506, 0.11250507989348257, -1.8766666783428143, -2.2658332094224987, 1.0218728030701327]
+  q_extra: []
+  original_expectation:
+    endpoints: valid
+  conversion_basis:
+    rule: e01-convert/1
+    base_proxy: MATCH
+    robot_geometry: MATCH
+  excluded: null
+- case_id: DEV-NARROW-simple
+  kind: performance
+  original_type: NARROW
+  source:
+    path: ../robot-control-playground/experiment/E01/data/performance/DEV/DEV-NARROW-simple.json
+    sha256: 4ebd7a2e517d5707a83ed637db7cbef02e30e7aa8b404ea1e98b08b767c5020e
+    scene_hash: dcce9ca23926b35efc50b508ce1a10b02591e0a3db57566977792aedb1a51918
+    start_hash: 1abe66f4485c4e08d8790bf74b19b20a83cf17f7589f76f9531b5102cab9ebda
+    goal_hash: f3cf3171eee8c36fc254cbc6b2041cb102b28bf6826da0510bcecb771d540e81
+    model_id: b2f9d749c103e9bece75d711f794b1d0b953c59f1b79d8e8d72460cb2315af4a
+    collision_policy_id: f3cef316afb9b868c0faed43b367038454d567fdea14c87bb23bf5840d2d4eb0
+  scene_file: scenes/dev-narrow-simple.yaml
+  q_start: [-2.3277099735274036, -2.1895415017892494, 2.244541420059944, -1.5676937147359835, -0.8415253545641375, 0.3848966748075304]
+  q_goal: [-1.1237588561412766, -2.541800922361982, 0.23849095989363422, -0.30315466321888196, -1.42299889166321, -0.4625411661397255]
+  q_extra: []
+  original_expectation:
+    endpoints: valid
+  conversion_basis:
+    rule: e01-convert/1
+    base_proxy: MATCH
+    robot_geometry: MATCH
+  excluded: null
+- case_id: DEV-OBS-BOX-complex
+  kind: performance
+  original_type: OBS-BOX
+  source:
+    path: ../robot-control-playground/experiment/E01/data/performance/DEV/DEV-OBS-BOX-complex.json
+    sha256: d8079764171b912e8e69f4a613d28ab862e1467b311296450fbd22744c431bfc
+    scene_hash: a26ec058b1e4eea725d2d5a83ce5a935e8dc1561b6d6f951f1c99097e9c753f0
+    start_hash: 8d9599219a882c20786fc55682f877811dd34ab1813bed8bb61809af8745a4d6
+    goal_hash: ca2ae7b4200dcb7e0196cc3aa23559780dc241bcdadbef8fa0136cdbb62c4a0a
+    model_id: b2f9d749c103e9bece75d711f794b1d0b953c59f1b79d8e8d72460cb2315af4a
+    collision_policy_id: f3cef316afb9b868c0faed43b367038454d567fdea14c87bb23bf5840d2d4eb0
+  scene_file: scenes/dev-obs-box-complex.yaml
+  q_start: [-1.2931157363841537, -2.6571969156122326, 1.4787435055952307, -0.874959847791527, -2.258282401976735, -1.0005600216270147]
+  q_goal: [-1.0791795266118338, -2.2174558607158548, 2.656074075197851, -1.6877163885051667, -2.0543734225001398, -0.05031257046695056]
+  q_extra: []
+  original_expectation:
+    endpoints: valid
+  conversion_basis:
+    rule: e01-convert/1
+    base_proxy: MATCH
+    robot_geometry: MATCH
+  excluded: null
+- case_id: DEV-OBS-BOX-simple
+  kind: performance
+  original_type: OBS-BOX
+  source:
+    path: ../robot-control-playground/experiment/E01/data/performance/DEV/DEV-OBS-BOX-simple.json
+    sha256: 6a118b6628a3f182b93465021b333e7de96b940efb3ed9de7649f783c63e0eb7
+    scene_hash: 3b72d24d58f04fe7542a7b24057d7d0a8a75cce0c87cb627f55a40ec1efa58e7
+    start_hash: 3e9ca3c5ed097ead5987bc756bb416cd1696b5ba43bad038f510b073c2de559b
+    goal_hash: f8fe447b4e4237795c28f3d83cd9a75a0a174b2e2a43f4ef197dfe780fbc4f21
+    model_id: b2f9d749c103e9bece75d711f794b1d0b953c59f1b79d8e8d72460cb2315af4a
+    collision_policy_id: f3cef316afb9b868c0faed43b367038454d567fdea14c87bb23bf5840d2d4eb0
+  scene_file: scenes/dev-obs-box-simple.yaml
+  q_start: [-2.916786645265981, -2.9016011882013855, 0.6855390666712631, -1.3774288346722896, -2.2039922324574297, 1.3777822098127972]
+  q_goal: [-2.7918829966692646, -1.3343639467236394, 0.8554918370543204, -2.286500034139755, -2.0090144663449747, 0.05423719260916134]
+  q_extra: []
+  original_expectation:
+    endpoints: valid
+  conversion_basis:
+    rule: e01-convert/1
+    base_proxy: MATCH
+    robot_geometry: MATCH
+  excluded: null
+- case_id: DEV-OBS-CYL-complex
+  kind: performance
+  original_type: OBS-CYL
+  source:
+    path: ../robot-control-playground/experiment/E01/data/performance/DEV/DEV-OBS-CYL-complex.json
+    sha256: 862846ba4b82bcce1b36fd076a727e05adb8e77005b0644314ce30c455227a88
+    scene_hash: 48d3a7dff05d78b01cdec9ea3b7935673897cf1a168d0ec5f85be251997a2fca
+    start_hash: 872a7957ae9d0cf65e029eebf4fba0ec7b67e1c54b214ba0c58df7968aed780d
+    goal_hash: 1f87839e0b7a088d15e295592b14088e91751b3cd62cdcd32f1ec15e1551a129
+    model_id: b2f9d749c103e9bece75d711f794b1d0b953c59f1b79d8e8d72460cb2315af4a
+    collision_policy_id: f3cef316afb9b868c0faed43b367038454d567fdea14c87bb23bf5840d2d4eb0
+  scene_file: scenes/dev-obs-cyl-complex.yaml
+  q_start: [-1.2167737413847575, -0.8159267208357742, 1.6569822330269195, -2.5867773933049296, -2.2098165841979704, -0.14388902133442438]
+  q_goal: [-1.4341308385819436, -1.5693548235845693, 2.5204977168317373, -1.1730258284486201, -0.5902408131039938, 1.4403370418293842]
+  q_extra: []
+  original_expectation:
+    endpoints: valid
+  conversion_basis:
+    rule: e01-convert/1
+    base_proxy: MATCH
+    robot_geometry: MATCH
+  excluded: null
+- case_id: DEV-OBS-CYL-simple
+  kind: performance
+  original_type: OBS-CYL
+  source:
+    path: ../robot-control-playground/experiment/E01/data/performance/DEV/DEV-OBS-CYL-simple.json
+    sha256: 7740351a6ee1001188f594fe7ed18e72ebe900ce40752b62dd539cd1f3751721
+    scene_hash: 37a0dd6f28a887a51c5fa811d365813b8e6a2d315833a31f3296db84c695cd8a
+    start_hash: 8614de63c0ab1ab9083c625183c3284e7b6c621fbab8bce4b687464d1c9c41a8
+    goal_hash: a4c30308ae231eefea94daad3e61f25c268b2bcd79b731e65a15840c28da754d
+    model_id: b2f9d749c103e9bece75d711f794b1d0b953c59f1b79d8e8d72460cb2315af4a
+    collision_policy_id: f3cef316afb9b868c0faed43b367038454d567fdea14c87bb23bf5840d2d4eb0
+  scene_file: scenes/dev-obs-cyl-simple.yaml
+  q_start: [-1.709351285068783, -2.8967714186700944, 1.1185568457472481, -1.6298868787665493, -0.6760017546091353, 1.4291024030781478]
+  q_goal: [-0.772798871638671, -1.3459948157936725, 1.1272109473007093, -1.7015459626479423, -1.525662324945072, -0.602727501800488]
+  q_extra: []
+  original_expectation:
+    endpoints: valid
+  conversion_basis:
+    rule: e01-convert/1
+    base_proxy: MATCH
+    robot_geometry: MATCH
+  excluded: null
+- case_id: DEV-OBS-MULTI-complex
+  kind: performance
+  original_type: OBS-MULTI
+  source:
+    path: ../robot-control-playground/experiment/E01/data/performance/DEV/DEV-OBS-MULTI-complex.json
+    sha256: 6709d47b3ca938d027cc8ff4c67036887b83280d97aa8ce859219041b9af7fa1
+    scene_hash: dbaf36d348806122d896fa1122199c839c32a477bb4e8bd5b8f0165ed440bc1b
+    start_hash: 230a9bab35f9fabbc5ff8740fd0054ed09f09892bf56c166ab6670f043eb717b
+    goal_hash: 1793b8f3cfee6226cec5fe3d4d35dddc54c1950457616c74a85ca762d2979024
+    model_id: b2f9d749c103e9bece75d711f794b1d0b953c59f1b79d8e8d72460cb2315af4a
+    collision_policy_id: f3cef316afb9b868c0faed43b367038454d567fdea14c87bb23bf5840d2d4eb0
+  scene_file: scenes/dev-obs-multi-complex.yaml
+  q_start: [-1.852300810966029, -2.5303614173175695, 1.4424215575320651, -3.034162248621511, -1.8842423371611146, -0.6533964190953119]
+  q_goal: [-0.19481286964449462, -2.7338941504382417, 0.9819814226553586, -1.1527367861280395, -1.5983021043269416, -0.010820792804245522]
+  q_extra: []
+  original_expectation:
+    endpoints: valid
+  conversion_basis:
+    rule: e01-convert/1
+    base_proxy: MATCH
+    robot_geometry: MATCH
+  excluded: null
+- case_id: DEV-OBS-MULTI-simple
+  kind: performance
+  original_type: OBS-MULTI
+  source:
+    path: ../robot-control-playground/experiment/E01/data/performance/DEV/DEV-OBS-MULTI-simple.json
+    sha256: bf9551b86cd7d941581638456aee3f0d1be383f2297c8af0ffcf0177d77c0e78
+    scene_hash: a7b580a638b6cd0b3ad6e9ad614065ce480652800838055d3e83c0743452d1b6
+    start_hash: e124abd5f38124385b205d0d3269f18f413a94e773367115e256aa8ce3af5f0e
+    goal_hash: 2b2fd4c4fe65c7ca8ed5f07251a60430fbaef770e73735795acba4d0ce0a0af7
+    model_id: b2f9d749c103e9bece75d711f794b1d0b953c59f1b79d8e8d72460cb2315af4a
+    collision_policy_id: f3cef316afb9b868c0faed43b367038454d567fdea14c87bb23bf5840d2d4eb0
+  scene_file: scenes/dev-obs-multi-simple.yaml
+  q_start: [-0.46909893089092214, -2.187185250509888, 0.9028925802050236, -3.112533694855346, -1.4701661462641689, 0.3736299736126785]
+  q_goal: [-1.3259835097996946, -1.6932354967540957, 2.7932157194435456, -1.2689382089880126, -0.48995865361607005, -1.3779669847759117]
+  q_extra: []
+  original_expectation:
+    endpoints: valid
+  conversion_basis:
+    rule: e01-convert/1
+    base_proxy: MATCH
+    robot_geometry: MATCH
+  excluded: null
+- case_id: DEV-FLOOR-complex
+  kind: performance
+  original_type: FLOOR
+  source:
+    path: ../robot-control-playground/experiment/E01/recovery/performance/DEV/DEV-FLOOR-complex.json
+    sha256: 031f6deb9d8aa2bf3ab3947443bbd968682322249fff015d82e91aab4222e039
+    scene_hash: 8e5de6bb710267873e86514308029205cace76d2c98df65cf51503583f3bbb97
+    start_hash: 87b7141883a91990711cab993f177dbea41ecb2b53cd9685116173c9b7884212
+    goal_hash: 77f55958b56733e38d4e48dca08ae14dd06f9dbf9fb4425d209b0d48ab382bf2
+    model_id: b2f9d749c103e9bece75d711f794b1d0b953c59f1b79d8e8d72460cb2315af4a
+    collision_policy_id: f3cef316afb9b868c0faed43b367038454d567fdea14c87bb23bf5840d2d4eb0
+  scene_file: scenes/dev-floor-complex.yaml
+  q_start: [1.5320826940310874, -2.913125773778196, -0.5187098761990593, -2.9149026274118324, -1.0814083212098033, -2.9865483329736042]
+  q_goal: [1.544643937667442, -3.3020976464789458, 0.25603571807960435, -2.4358112899552244, -1.643579394285159, -1.5460437243087826]
+  q_extra: []
+  original_expectation:
+    endpoints: valid
+  conversion_basis:
+    rule: e01-convert/1
+    base_proxy: MATCH
+    robot_geometry: MATCH
+  excluded: null
+- case_id: DEV-FLOOR-simple
+  kind: performance
+  original_type: FLOOR
+  source:
+    path: ../robot-control-playground/experiment/E01/recovery/performance/DEV/DEV-FLOOR-simple.json
+    sha256: 66dac4fecd396cf5a7abd7f836de8c44eb005d40ab23940a7f8adc0b2dcc8f09
+    scene_hash: 8e5de6bb710267873e86514308029205cace76d2c98df65cf51503583f3bbb97
+    start_hash: e9e632713e596045be4c86231ee9d77b57ebdb5badb28fa84c01a0f28bb56014
+    goal_hash: ee04b2e2335aeb48f8aaa978b0745af4a8c712551b142fec28521367ff2581c5
+    model_id: b2f9d749c103e9bece75d711f794b1d0b953c59f1b79d8e8d72460cb2315af4a
+    collision_policy_id: f3cef316afb9b868c0faed43b367038454d567fdea14c87bb23bf5840d2d4eb0
+  scene_file: scenes/dev-floor-simple.yaml
+  q_start: [-0.19641186914120534, 0.09204023949695943, 0.043778463873466816, -1.4160850738084603, -3.1827371952941284, 1.351723653676419]
+  q_goal: [1.1950124654340344, 0.017872178745469855, 0.24548622802048906, -2.362735623662995, -2.3048535104985173, 1.4924040897616409]
+  q_extra: []
+  original_expectation:
+    endpoints: valid
+  conversion_basis:
+    rule: e01-convert/1
+    base_proxy: MATCH
+    robot_geometry: MATCH
+  excluded: null
+- case_id: DEV-SELF-complex
+  kind: performance
+  original_type: SELF
+  source:
+    path: ../robot-control-playground/experiment/E01/recovery/performance/DEV/DEV-SELF-complex.json
+    sha256: 00a8724b433c2c6d17088b5ecd0233b1b0fdac488a4491dc201ada284a224337
+    scene_hash: 8e5de6bb710267873e86514308029205cace76d2c98df65cf51503583f3bbb97
+    start_hash: a7ae93949f696ae45cab02c0f24c6b05f0c1003e84c6e0520413e6608feba410
+    goal_hash: b481018d41d1edfde4340810626393707fa9b54462ed0c0c5554d7b69910fab1
+    model_id: b2f9d749c103e9bece75d711f794b1d0b953c59f1b79d8e8d72460cb2315af4a
+    collision_policy_id: f3cef316afb9b868c0faed43b367038454d567fdea14c87bb23bf5840d2d4eb0
+  scene_file: scenes/dev-self-complex.yaml
+  q_start: [-0.9727106782976476, -2.7899087711777963, 0.5767628967311463, -4.479707867931812, -2.6311272220544866, -1.5165112996544985]
+  q_goal: [-2.3396969890306156, -2.999238951184569, 0.8761753790774723, -3.85880554173912, -3.2140380793969476, -1.5894626848567373]
+  q_extra: []
+  original_expectation:
+    endpoints: valid
+  conversion_basis:
+    rule: e01-convert/1
+    base_proxy: MATCH
+    robot_geometry: MATCH
+  excluded: null
+- case_id: DEV-SELF-simple
+  kind: performance
+  original_type: SELF
+  source:
+    path: ../robot-control-playground/experiment/E01/recovery/performance/DEV/DEV-SELF-simple.json
+    sha256: a42d46bbd53bf8cc1eab297093fb27a610600b049d9c45a85b41b1425bfa8def
+    scene_hash: 8e5de6bb710267873e86514308029205cace76d2c98df65cf51503583f3bbb97
+    start_hash: a85b5f644a791ddb10a289d47bd04d5dc6aa8c673a741bfc353079cb503c66e7
+    goal_hash: 45b5cf1cf4f417c1271d9adffee2f6c9cae1b2fff867b26ab7564a2cc481f6e7
+    model_id: b2f9d749c103e9bece75d711f794b1d0b953c59f1b79d8e8d72460cb2315af4a
+    collision_policy_id: f3cef316afb9b868c0faed43b367038454d567fdea14c87bb23bf5840d2d4eb0
+  scene_file: scenes/dev-self-simple.yaml
+  q_start: [-3.209345256144312, -1.695706595948269, 0.021374479172071248, -3.9042994123717927, 2.3936788148102472, 0.9860171193520164]
+  q_goal: [-1.7701302567631219, -2.205517022929185, 1.113528149855139, -4.100360038231902, 2.1166825978951698, 0.35099826868054435]
+  q_extra: []
+  original_expectation:
+    endpoints: valid
+  conversion_basis:
+    rule: e01-convert/1
+    base_proxy: MATCH
+    robot_geometry: MATCH
+  excluded: null
+- case_id: DEV-COMPOUND-simple
+  kind: performance
+  original_type: COMPOUND-FLOOR-OBS
+  source:
+    path: ../robot-control-playground/experiment/E01/compound-formal-v4/performance/DEV/DEV-COMPOUND-simple.json
+    sha256: 5bc6235735d2f6f7f6317ec3c94f93d72de763c806a9983d997f7672300a72c1
+    scene_hash: 536b47003e26be4c61d5a402f055904d326f06a07c1a59b1251c047db2345e9b
+    start_hash: f3a1e4aa6b888769bbb40ab22156ccc4b60ff1af239995ee7da4937de7179142
+    goal_hash: a175f2052369454109ea952090537a754fc37133eda4c881169d7dc7eec46c80
+    model_id: b2f9d749c103e9bece75d711f794b1d0b953c59f1b79d8e8d72460cb2315af4a
+    collision_policy_id: f3cef316afb9b868c0faed43b367038454d567fdea14c87bb23bf5840d2d4eb0
+  scene_file: scenes/dev-compound-simple.yaml
+  q_start: [2.5463128008174674, -2.384674157364329, -2.081583092884749, 2.033899909989005, -2.0254755140123226, -0.5868454337758464]
+  q_goal: [2.567106048750928, -3.116387583624851, -0.16326968025604116, 1.762646397258344, -0.11333169372018226, -2.198188158601784]
+  q_extra: []
+  original_expectation:
+    endpoints: valid
+  conversion_basis:
+    rule: e01-convert/1
+    base_proxy: MATCH
+    robot_geometry: MATCH
+  excluded: null
+- case_id: DEV-COMPOUND-complex
+  kind: performance
+  original_type: COMPOUND-FLOOR-OBS
+  source:
+    path: ../robot-control-playground/experiment/E01/compound-formal-v4/performance/DEV/DEV-COMPOUND-complex.json
+    sha256: f7206327aeccba2ccececf24eb1ce03a20089b00a8aa7b7487a9efee569beada
+    scene_hash: 8c6abed6070c334ffe8b434647a51dfb4d3e1fd6a3a65bf9fc437dc080be7734
+    start_hash: 20e9c08bf228a190949b89ec873dee8b6d2dd8c2e883720c605a725f27f24013
+    goal_hash: e46c22e57ea4979cbc9166ec08a8d793e6654b398e1fc108f1b0040864d79209
+    model_id: b2f9d749c103e9bece75d711f794b1d0b953c59f1b79d8e8d72460cb2315af4a
+    collision_policy_id: f3cef316afb9b868c0faed43b367038454d567fdea14c87bb23bf5840d2d4eb0
+  scene_file: scenes/dev-compound-complex.yaml
+  q_start: [-0.4559365804947942, -2.5677548070922898, -1.5683622504156007, 2.525684558721359, 0.4375171565946998, -0.19560117711912134]
+  q_goal: [-0.5246517722150149, -3.3072224458221298, 0.20240583072433693, 2.0739729578880857, 0.28671867843802845, -0.44385895429273253]
+  q_extra: []
+  original_expectation:
+    endpoints: valid
+  conversion_basis:
+    rule: e01-convert/1
+    base_proxy: MATCH
+    robot_geometry: MATCH
+  excluded: null
+- case_id: DEV-COMPOUND-SELF-OBS-simple
+  kind: performance
+  original_type: COMPOUND-SELF-OBS
+  source:
+    path: ../robot-control-playground/experiment/E01/compound-self-obstacle-independent-replacement/U0-U8-20261122-01/performance/DEV/DEV-COMPOUND-SELF-OBS-simple.json
+    sha256: 658a6ad6831885a151eaac93d6cad8ff62ccb01a3ce82a7c032e4df7cc20780c
+    scene_hash: a9d4dd770c1152d4197dff1f95f38254308fbb242d2340c693050c86101d6b4c
+    start_hash: 641dc5e3e12ca9b1d22a1bcacfbf7dc7742a38cc22ede9d9c14b0836484791a8
+    goal_hash: 5cc638f2f1fda380b41c647bfe8e1cb7ffa205a62ad03188e13cde88eeab195a
+    model_id: b2f9d749c103e9bece75d711f794b1d0b953c59f1b79d8e8d72460cb2315af4a
+    collision_policy_id: f3cef316afb9b868c0faed43b367038454d567fdea14c87bb23bf5840d2d4eb0
+  scene_file: scenes/dev-compound-self-obs-simple.yaml
+  q_start: [-5.911073535198846, 6.126540077850698, -2.645093886555784, -4.109689087526363, -2.6433230099106453, 1.3278818178686924]
+  q_goal: [-4.194327652589643, 5.551829317612909, -2.630339793813149, -3.313537327602993, -3.9332907753186177, 1.8521803138758872]
+  q_extra: []
+  original_expectation:
+    endpoints: valid
+  conversion_basis:
+    rule: e01-convert/1
+    base_proxy: MATCH
+    robot_geometry: MATCH
+  excluded: null
+- case_id: DEV-COMPOUND-SELF-OBS-complex
+  kind: performance
+  original_type: COMPOUND-SELF-OBS
+  source:
+    path: ../robot-control-playground/experiment/E01/compound-self-obstacle-independent-replacement/U0-U8-20261122-01/performance/DEV/DEV-COMPOUND-SELF-OBS-complex.json
+    sha256: 74e103c6b03dd589f217651a330bd1a7271725e2b1acaa5c4716b6ea92d7f3e5
+    scene_hash: 49f104e82b1bfef106be6eb328e7581c2e6c14f32dc44fd29dfcf8b1aeb0f7a0
+    start_hash: a9c9b4f8f7910c418ddd3193cf09907bedc060e86116064b2258b23149393dea
+    goal_hash: 823cb6b3e3756d2434f85420d1b28704c297cae83eaa18669d39eab05159624d
+    model_id: b2f9d749c103e9bece75d711f794b1d0b953c59f1b79d8e8d72460cb2315af4a
+    collision_policy_id: f3cef316afb9b868c0faed43b367038454d567fdea14c87bb23bf5840d2d4eb0
+  scene_file: scenes/dev-compound-self-obs-complex.yaml
+  q_start: [1.7226890959880696, -2.647462932487308, 2.854454541031206, -4.434968335063548, -1.267621089791532, -4.539435739188624]
+  q_goal: [0.7277040013619434, -1.9775146695976904, 2.8571692710515677, -4.603094774806891, -0.26572304239589295, -3.6660418364009986]
+  q_extra: []
+  original_expectation:
+    endpoints: valid
+  conversion_basis:
+    rule: e01-convert/1
+    base_proxy: MATCH
+    robot_geometry: MATCH
+  excluded: null
+- case_id: EDGE-HIT-OBS-simple
+  kind: functional
+  original_type: EDGE-HIT-OBS
+  source:
+    path: ../robot-control-playground/experiment/E01/data/functional-effective.json
+    sha256: c589c993910dc0b32b647f295711493ec662e004b5d1baea7e5280817b4a6c78
+    model_id: b2f9d749c103e9bece75d711f794b1d0b953c59f1b79d8e8d72460cb2315af4a
+    collision_policy_id: f3cef316afb9b868c0faed43b367038454d567fdea14c87bb23bf5840d2d4eb0
+    scene_hash: 3b72d24d58f04fe7542a7b24057d7d0a8a75cce0c87cb627f55a40ec1efa58e7
+  scene_file: scenes/edge-hit-obs-simple.yaml
+  q_start: [-2.916786645265981, -2.9016011882013855, 0.6855390666712631, -1.3774288346722896, -2.2039922324574297, 1.3777822098127972]
+  q_goal: [-2.7918829966692646, -1.3343639467236394, 0.8554918370543204, -2.286500034139755, -2.0090144663449747, 0.05423719260916134]
+  q_extra: []
+  original_expectation:
+    status: rejected_collision
+    collision:
+      fraction: 0.5930555555555556
+      pairs:
+      - category: OBS
+        distance_m: -0.001481997021392786
+        pair:
+        - wrist_3_link/0
+        - obstacle/pose_obstacle_1
+      q_rad: [-2.8427118425565396, -1.9721424352694443, 0.786330501328993, -1.9165585599120227, -2.0883595850546266, 0.5928464843323077]
+      segment: 0
+  conversion_basis:
+    rule: e01-convert/1
+    base_proxy: MATCH
+    robot_geometry: MATCH
+  excluded: null
+- case_id: EDGE-HIT-OBS-complex
+  kind: functional
+  original_type: EDGE-HIT-OBS
+  source:
+    path: ../robot-control-playground/experiment/E01/data/functional-effective.json
+    sha256: c589c993910dc0b32b647f295711493ec662e004b5d1baea7e5280817b4a6c78
+    model_id: b2f9d749c103e9bece75d711f794b1d0b953c59f1b79d8e8d72460cb2315af4a
+    collision_policy_id: f3cef316afb9b868c0faed43b367038454d567fdea14c87bb23bf5840d2d4eb0
+    scene_hash: a26ec058b1e4eea725d2d5a83ce5a935e8dc1561b6d6f951f1c99097e9c753f0
+  scene_file: scenes/edge-hit-obs-complex.yaml
+  q_start: [-1.2931157363841537, -2.6571969156122326, 1.4787435055952307, -0.874959847791527, -2.258282401976735, -1.0005600216270147]
+  q_goal: [-1.0791795266118338, -2.2174558607158548, 2.656074075197851, -1.6877163885051667, -2.0543734225001398, -0.05031257046695056]
+  q_extra: []
+  original_expectation:
+    status: rejected_collision
+    collision:
+      fraction: 0.2351851851851852
+      pairs:
+      - category: OBS
+        distance_m: -0.00045295677577383614
+        pair:
+        - wrist_3_link/0
+        - obstacle/pose_obstacle_1
+      q_rad: [-1.242801109271034, -2.5537763341828996, 1.7556342136314025, -1.0661081453297347, -2.21032603087761, -0.7770758988541848]
+      segment: 0
+  conversion_basis:
+    rule: e01-convert/1
+    base_proxy: MATCH
+    robot_geometry: MATCH
+  excluded: null
+- case_id: INVALID-START-bounds
+  kind: functional
+  original_type: INVALID-START
+  source:
+    path: ../robot-control-playground/experiment/E01/data/functional-effective.json
+    sha256: c589c993910dc0b32b647f295711493ec662e004b5d1baea7e5280817b4a6c78
+    model_id: b2f9d749c103e9bece75d711f794b1d0b953c59f1b79d8e8d72460cb2315af4a
+    collision_policy_id: f3cef316afb9b868c0faed43b367038454d567fdea14c87bb23bf5840d2d4eb0
+    scene_hash: 8e5de6bb710267873e86514308029205cace76d2c98df65cf51503583f3bbb97
+  scene_file: scenes/invalid-start-bounds.yaml
+  q_start: [-1.5708, -1.5708, 3.2, -1.5708, -1.5708, 0.0]
+  q_goal: [-1.5708, -1.5708, 1.5708, -1.5708, -1.5708, 0.0]
+  q_extra: []
+  original_expectation:
+    status: invalid_endpoint
+  conversion_basis:
+    rule: e01-convert/1
+    base_proxy: MATCH
+    robot_geometry: MATCH
+  excluded: null
+- case_id: INVALID-GOAL-bounds
+  kind: functional
+  original_type: INVALID-GOAL
+  source:
+    path: ../robot-control-playground/experiment/E01/data/functional-effective.json
+    sha256: c589c993910dc0b32b647f295711493ec662e004b5d1baea7e5280817b4a6c78
+    model_id: b2f9d749c103e9bece75d711f794b1d0b953c59f1b79d8e8d72460cb2315af4a
+    collision_policy_id: f3cef316afb9b868c0faed43b367038454d567fdea14c87bb23bf5840d2d4eb0
+    scene_hash: 8e5de6bb710267873e86514308029205cace76d2c98df65cf51503583f3bbb97
+  scene_file: scenes/invalid-goal-bounds.yaml
+  q_start: [-1.5708, -1.5708, 1.5708, -1.5708, -1.5708, 0.0]
+  q_goal: [-1.5708, -1.5708, 3.2, -1.5708, -1.5708, 0.0]
+  q_extra: []
+  original_expectation:
+    status: invalid_endpoint
+  conversion_basis:
+    rule: e01-convert/1
+    base_proxy: MATCH
+    robot_geometry: MATCH
+  excluded: null
+- case_id: NEAR-CONTACT-OBS
+  kind: functional
+  original_type: NEAR-CONTACT
+  source:
+    path: ../robot-control-playground/experiment/E01/data/functional-effective.json
+    sha256: c589c993910dc0b32b647f295711493ec662e004b5d1baea7e5280817b4a6c78
+    model_id: b2f9d749c103e9bece75d711f794b1d0b953c59f1b79d8e8d72460cb2315af4a
+    collision_policy_id: f3cef316afb9b868c0faed43b367038454d567fdea14c87bb23bf5840d2d4eb0
+    scene_hash: 3b72d24d58f04fe7542a7b24057d7d0a8a75cce0c87cb627f55a40ec1efa58e7
+  scene_file: scenes/near-contact-obs.yaml
+  q_start: null
+  q_goal: null
+  q_extra:
+  - label: q_rad
+    q: [-2.842868820659196, -1.9741121289600865, 0.7861169057796585, -1.9154160450721844, -2.088604631857729, 0.5945099072019742]
+  - label: bracket_rad[0]
+    q: [-2.8428688250743983, -1.9741121843601452, 0.7861168997720209, -1.9154160129375488, -2.0886046387499717, 0.5945099539877892]
+  - label: bracket_rad[1]
+    q: [-2.842868820659196, -1.9741121289600865, 0.7861169057796585, -1.9154160450721844, -2.088604631857729, 0.5945099072019742]
+  original_expectation:
+    status: invalid
+    min_distance_m: -1.737705649258007e-07
+    states:
+      q_rad: invalid
+  conversion_basis:
+    rule: e01-convert/1
+    base_proxy: MATCH
+    robot_geometry: MATCH
+  excluded: null
+- case_id: INVALID-START-collision
+  kind: functional
+  original_type: INVALID-START
+  source:
+    path: ../robot-control-playground/experiment/E01/data/functional-effective.json
+    sha256: c589c993910dc0b32b647f295711493ec662e004b5d1baea7e5280817b4a6c78
+    model_id: b2f9d749c103e9bece75d711f794b1d0b953c59f1b79d8e8d72460cb2315af4a
+    collision_policy_id: f3cef316afb9b868c0faed43b367038454d567fdea14c87bb23bf5840d2d4eb0
+    scene_hash: 3b72d24d58f04fe7542a7b24057d7d0a8a75cce0c87cb627f55a40ec1efa58e7
+  scene_file: scenes/invalid-start-collision.yaml
+  q_start: [-2.8427118425565396, -1.9721424352694443, 0.786330501328993, -1.9165585599120227, -2.0883595850546266, 0.5928464843323077]
+  q_goal: [-2.916786645265981, -2.9016011882013855, 0.6855390666712631, -1.3774288346722896, -2.2039922324574297, 1.3777822098127972]
+  q_extra: []
+  original_expectation:
+    status: invalid_endpoint
+  conversion_basis:
+    rule: e01-convert/1
+    base_proxy: MATCH
+    robot_geometry: MATCH
+  excluded: null
+- case_id: INVALID-GOAL-collision
+  kind: functional
+  original_type: INVALID-GOAL
+  source:
+    path: ../robot-control-playground/experiment/E01/data/functional-effective.json
+    sha256: c589c993910dc0b32b647f295711493ec662e004b5d1baea7e5280817b4a6c78
+    model_id: b2f9d749c103e9bece75d711f794b1d0b953c59f1b79d8e8d72460cb2315af4a
+    collision_policy_id: f3cef316afb9b868c0faed43b367038454d567fdea14c87bb23bf5840d2d4eb0
+    scene_hash: 3b72d24d58f04fe7542a7b24057d7d0a8a75cce0c87cb627f55a40ec1efa58e7
+  scene_file: scenes/invalid-goal-collision.yaml
+  q_start: [-2.916786645265981, -2.9016011882013855, 0.6855390666712631, -1.3774288346722896, -2.2039922324574297, 1.3777822098127972]
+  q_goal: [-2.8427118425565396, -1.9721424352694443, 0.786330501328993, -1.9165585599120227, -2.0883595850546266, 0.5928464843323077]
+  q_extra: []
+  original_expectation:
+    status: invalid_endpoint
+  conversion_basis:
+    rule: e01-convert/1
+    base_proxy: MATCH
+    robot_geometry: MATCH
+  excluded: null
+- case_id: EDGE-HIT-SELF-recovery-1
+  kind: functional
+  original_type: EDGE-HIT-SELF
+  source:
+    path: ../robot-control-playground/experiment/E01/recovery/functional-added.json
+    sha256: c4c9b0839cbc0734f436a425217cd54daa0b4a86db56afb4ac46f75fbee98047
+    model_id: null
+    collision_policy_id: null
+  scene_file: scenes/edge-hit-self-recovery-1.yaml
+  q_start: [-1.2752354821293364, -2.0692568987698783, 2.8698538265788596, -2.1558609387331904, -1.4768926671066918, 0.49792486464944996]
+  q_goal: [-0.7538787639671543, -2.6485016920132605, 2.8573817870797518, -1.570190634393313, -3.056545481478868, 0.7084824884662789]
+  q_extra: []
+  original_expectation:
+    collision:
+      fraction: 0.06473829201101929
+      pairs:
+      - category: SELF
+        distance_m: -3.7979762042977816e-07
+        pair:
+        - shoulder_link/0
+        - wrist_1_link/0
+      q_rad: [-1.2414837386670463, -2.1067562173407306, 2.8690464080437934, -2.117945643548653, -1.5791566922795461, 0.5115560055852502]
+      segment: 0
+  conversion_basis:
+    rule: e01-convert/1
+    base_proxy: NOT_AVAILABLE
+    robot_geometry: NOT_AVAILABLE
+  excluded: null
+- case_id: EDGE-HIT-SELF-recovery-2
+  kind: functional
+  original_type: EDGE-HIT-SELF
+  source:
+    path: ../robot-control-playground/experiment/E01/recovery/functional-added.json
+    sha256: c4c9b0839cbc0734f436a425217cd54daa0b4a86db56afb4ac46f75fbee98047
+    model_id: null
+    collision_policy_id: null
+  scene_file: scenes/edge-hit-self-recovery-2.yaml
+  q_start: [-1.0123947650512006, -1.884244048329236, 2.8757332053501914, -1.7308579999580878, -2.9081991316810827, 0.9317534472851854]
+  q_goal: [-1.01671948104529, -2.833596142146534, 2.8552921811912135, -1.9951935731684158, -1.6252390169044773, 0.27465390583054344]
+  q_extra: []
+  original_expectation:
+    collision:
+      fraction: 0.1016949152542373
+      pairs:
+      - category: SELF
+        distance_m: -2.047621668908872e-06
+        pair:
+        - shoulder_link/0
+        - wrist_1_link/0
+      q_rad: [-1.0128345666777183, -1.980788329056419, 2.8736544571306344, -1.7577395836743925, -2.777728611534309, 0.8649297651033575]
+      segment: 0
+  conversion_basis:
+    rule: e01-convert/1
+    base_proxy: NOT_AVAILABLE
+    robot_geometry: NOT_AVAILABLE
+  excluded: null
+- case_id: NEAR-CONTACT-SELF
+  kind: functional
+  original_type: NEAR-CONTACT
+  source:
+    path: ../robot-control-playground/experiment/E01/recovery/functional-added.json
+    sha256: c4c9b0839cbc0734f436a425217cd54daa0b4a86db56afb4ac46f75fbee98047
+    model_id: null
+    collision_policy_id: null
+  scene_file: scenes/near-contact-self.yaml
+  q_start: null
+  q_goal: null
+  q_extra:
+  - label: q_rad
+    q: [3.7813345724303127, -2.040635604997005, 2.6268004810627126, 0.49142290663736965, 2.6254834228917474, 4.4984587171368275]
+  - label: bracket[0]
+    q: [3.7813345724303127, -2.040635604997005, 2.6268004810627126, 0.49142290663736965, 2.6254834228917474, 4.4984587171368275]
+  - label: bracket[1]
+    q: [3.781334891741129, -2.040635657365817, 2.6268006570577023, 0.491423042963308, 2.6254832717933008, 4.498459077287579]
+  original_expectation:
+    statuses:
+    - valid
+    - invalid
+    threshold_m: 1.0e-05
+    distances_m: [3.6615631013314776e-08, -3.887853365636129e-08]
+    states:
+      bracket[0]: valid
+      bracket[1]: invalid
+  conversion_basis:
+    rule: e01-convert/1
+    base_proxy: NOT_AVAILABLE
+    robot_geometry: NOT_AVAILABLE
+  excluded: null
+- case_id: EDGE-HIT-FLOOR-recovery-1
+  kind: functional
+  original_type: EDGE-HIT-FLOOR
+  source:
+    path: ../robot-control-playground/experiment/E01/recovery/functional-added.json
+    sha256: c4c9b0839cbc0734f436a425217cd54daa0b4a86db56afb4ac46f75fbee98047
+    model_id: null
+    collision_policy_id: null
+  scene_file: scenes/edge-hit-floor-recovery-1.yaml
+  q_start: [0.5067324428436961, -0.7330185757442949, 1.431844792470419, -0.8401707903991475, -2.0703428099958527, 0.59649508429848]
+  q_goal: [1.0949382616323575, 0.22726939321244516, -0.305521072416865, -1.7848973806380397, -1.6703053470755296, 1.3425742111392478]
+  q_extra: []
+  original_expectation:
+    collision:
+      fraction: 0.3132832080200501
+      pairs:
+      - category: FLOOR
+        distance_m: -0.00010236924679500603
+        pair:
+        - world/floor
+        - wrist_3_link/0
+      q_rad: [0.6910074487298683, -0.4321764802064691, 0.8875572408140018, -1.136137767291031, -1.9450177902839723, 0.8302291465919536]
+      segment: 0
+  conversion_basis:
+    rule: e01-convert/1
+    base_proxy: NOT_AVAILABLE
+    robot_geometry: NOT_AVAILABLE
+  excluded: null
+- case_id: EDGE-HIT-FLOOR-recovery-2
+  kind: functional
+  original_type: EDGE-HIT-FLOOR
+  source:
+    path: ../robot-control-playground/experiment/E01/recovery/functional-added.json
+    sha256: c4c9b0839cbc0734f436a425217cd54daa0b4a86db56afb4ac46f75fbee98047
+    model_id: null
+    collision_policy_id: null
+  scene_file: scenes/edge-hit-floor-recovery-2.yaml
+  q_start: [2.0738550048288427, -0.08503925278719765, 0.43775177350445005, 1.9308304205216038, 2.1046525624826837, -0.3048939406962936]
+  q_goal: [2.970417414620837, -0.7264808830685276, 2.001713580421307, 0.9001612160137069, 0.7137580495253327, -0.9042207108129339]
+  q_extra: []
+  original_expectation:
+    collision:
+      fraction: 0.19220055710306408
+      pairs:
+      - category: FLOOR
+        distance_m: -3.829925940351808e-05
+        pair:
+        - world/floor
+        - wrist_2_link/0
+      q_rad: [2.2461747994685295, -0.20832469147636692, 0.7383461040817847, 1.7327352252262143, 1.837321862220686, -0.42008487979949194]
+      segment: 0
+  conversion_basis:
+    rule: e01-convert/1
+    base_proxy: NOT_AVAILABLE
+    robot_geometry: NOT_AVAILABLE
+  excluded: null
+- case_id: NEAR-CONTACT-FLOOR
+  kind: functional
+  original_type: NEAR-CONTACT
+  source:
+    path: ../robot-control-playground/experiment/E01/recovery/functional-added.json
+    sha256: c4c9b0839cbc0734f436a425217cd54daa0b4a86db56afb4ac46f75fbee98047
+    model_id: null
+    collision_policy_id: null
+  scene_file: scenes/near-contact-floor.yaml
+  q_start: null
+  q_goal: null
+  q_extra:
+  - label: q_rad
+    q: [-2.343706019976354, -0.5309405810424681, 1.249283606794413, -1.3834800611539064, 0.12371190732046633, 0.615077068997598]
+  - label: bracket[0]
+    q: [-2.343706019976354, -0.5309405810424681, 1.249283606794413, -1.3834800611539064, 0.12371190732046633, 0.615077068997598]
+  - label: bracket[1]
+    q: [-2.34370608530172, -0.5309404931544254, 1.249283579620118, -1.3834800453217828, 0.1237120505391864, 0.6150771209833941]
+  original_expectation:
+    statuses:
+    - valid
+    - invalid
+    threshold_m: 1.0e-05
+    distances_m: [1.809700663629732e-08, -3.836174968657735e-08]
+    states:
+      bracket[0]: valid
+      bracket[1]: invalid
+  conversion_basis:
+    rule: e01-convert/1
+    base_proxy: NOT_AVAILABLE
+    robot_geometry: NOT_AVAILABLE
+  excluded: null
+- case_id: NEAR-CONTACT-BASE
+  kind: functional
+  original_type: NEAR-CONTACT
+  source:
+    path: ../robot-control-playground/experiment/E01/third-recovery/03-formal/functional-added.json
+    sha256: 97f6f5cc2dc2d68b181b5f6e81b1371d4046e2750c228c45056acc8953b8ceaa
+    model_id: null
+    collision_policy_id: null
+  scene_file: scenes/near-contact-base.yaml
+  q_start: null
+  q_goal: null
+  q_extra:
+  - label: q_rad
+    q: [3.3705465060968685, -0.5389404069461088, 2.7987743837866113, 2.5488200262979266, 2.684783270556703, 0.11566085298800373]
+  - label: bracket[0]
+    q: [3.3705465060968685, -0.5389404069461088, 2.7987743837866113, 2.5488200262979266, 2.684783270556703, 0.11566085298800373]
+  - label: bracket[1]
+    q: [3.3705465060968685, -0.538940406787485, 2.798774384361163, 2.5488200262979266, 2.684783270556703, 0.11566085298800373]
+  original_expectation:
+    threshold_m: 1.0e-05
+    states:
+      bracket[0]: valid
+      bracket[1]: invalid
+  conversion_basis:
+    rule: e01-convert/1
+    base_proxy: NOT_AVAILABLE
+    robot_geometry: NOT_AVAILABLE
+  excluded: null
+- case_id: EDGE-HIT-BASE-1
+  kind: functional
+  original_type: EDGE-HIT-BASE
+  source:
+    path: ../robot-control-playground/experiment/E01/base-abc-recovery/02-formal/functional-registered.json
+    sha256: 12d37badb2c02c27f517e4cae0f06d926f6b77dc72592424796a435a215d7772
+    model_id: b2f9d749c103e9bece75d711f794b1d0b953c59f1b79d8e8d72460cb2315af4a
+    collision_policy_id: f3cef316afb9b868c0faed43b367038454d567fdea14c87bb23bf5840d2d4eb0
+    scene_hash: 8e5de6bb710267873e86514308029205cace76d2c98df65cf51503583f3bbb97
+  scene_file: scenes/edge-hit-base-1.yaml
+  q_start: [-3.95611204791786, -0.7116622663063206, 2.5630896602269693, -3.580264938574222, 3.3827743257837133, 3.2011177407249543]
+  q_goal: [-2.02690930081181, 3.307673624135698, 2.8413020107502116, -4.262592925487475, 4.981071866330654, -5.363900837738177]
+  q_extra: []
+  original_expectation:
+    status: rejected_collision
+    collision:
+      fraction: 0.43301069791136015
+      pairs:
+      - category: FLOOR
+        distance_m: -0.22966257312930694
+        moving_obstacle: false
+        pair:
+        - world/floor
+        - upper_arm_link/1
+      - category: FLOOR
+        distance_m: -0.2560789839498886
+        moving_obstacle: false
+        pair:
+        - world/floor
+        - forearm_link/0
+      - category: FLOOR
+        distance_m: -0.23367661071928225
+        moving_obstacle: false
+        pair:
+        - world/floor
+        - forearm_link/1
+      - category: FLOOR
+        distance_m: -0.029305953310120314
+        moving_obstacle: false
+        pair:
+        - world/floor
+        - wrist_1_link/0
+      - category: FLOOR
+        distance_m: -0.1279738046793239
+        moving_obstacle: false
+        pair:
+        - world/floor
+        - wrist_2_link/0
+      - category: FLOOR
+        distance_m: -0.1358173554288474
+        moving_obstacle: false
+        pair:
+        - world/floor
+        - wrist_2_link/1
+      - category: FLOOR
+        distance_m: -0.1407031315029143
+        moving_obstacle: false
+        pair:
+        - world/floor
+        - wrist_3_link/0
+      - category: BASE
+        distance_m: -0.027876758751819927
+        moving_obstacle: false
+        pair:
+        - base_proxy
+        - forearm_link/1
+      - category: BASE
+        distance_m: -0.004905142165549006
+        moving_obstacle: false
+        pair:
+        - base_proxy
+        - wrist_1_link/0
+      q_rad: [-3.1207466199809564, 1.0287531727541563, 2.683558584294598, -3.8757202563919826, 4.074854259285955, -0.5076269315591317]
+      segment: 0
+  conversion_basis:
+    rule: e01-convert/1
+    base_proxy: MATCH
+    robot_geometry: MATCH
+  excluded: null
+- case_id: EDGE-HIT-BASE-2
+  kind: functional
+  original_type: EDGE-HIT-BASE
+  source:
+    path: ../robot-control-playground/experiment/E01/base-abc-recovery/02-formal/functional-registered.json
+    sha256: 12d37badb2c02c27f517e4cae0f06d926f6b77dc72592424796a435a215d7772
+    model_id: b2f9d749c103e9bece75d711f794b1d0b953c59f1b79d8e8d72460cb2315af4a
+    collision_policy_id: f3cef316afb9b868c0faed43b367038454d567fdea14c87bb23bf5840d2d4eb0
+    scene_hash: 8e5de6bb710267873e86514308029205cace76d2c98df65cf51503583f3bbb97
+  scene_file: scenes/edge-hit-base-2.yaml
+  q_start: [-3.1452340430781787, -1.21182730734097, -2.4333842979487614, 2.836861144840074, 5.198865991076111, 2.838839766397977]
+  q_goal: [4.84639648334391, 5.560465941030434, -2.780152757856382, -1.1077044759193715, 4.936010695299658, 0.5656050800973755]
+  q_extra: []
+  original_expectation:
+    status: rejected_collision
+    collision:
+      fraction: 0.6487445414847162
+      pairs:
+      - category: FLOOR
+        distance_m: -0.05287883309962147
+        moving_obstacle: false
+        pair:
+        - world/floor
+        - forearm_link/1
+      - category: FLOOR
+        distance_m: -0.05587833726223776
+        moving_obstacle: false
+        pair:
+        - world/floor
+        - wrist_1_link/0
+      - category: FLOOR
+        distance_m: -0.12546587319289756
+        moving_obstacle: false
+        pair:
+        - world/floor
+        - wrist_2_link/0
+      - category: FLOOR
+        distance_m: -0.13911816228985757
+        moving_obstacle: false
+        pair:
+        - world/floor
+        - wrist_2_link/1
+      - category: FLOOR
+        distance_m: -0.07374015383794544
+        moving_obstacle: false
+        pair:
+        - world/floor
+        - wrist_3_link/0
+      - category: BASE
+        distance_m: -0.019129012924380958
+        moving_obstacle: false
+        pair:
+        - base_proxy
+        - forearm_link/1
+      - category: BASE
+        distance_m: -0.021448701325010016
+        moving_obstacle: false
+        pair:
+        - base_proxy
+        - wrist_1_link/0
+      q_rad: [2.0392926385007804, 3.1816609708737755, -2.658348443472892, 0.2778457298441127, 5.028340052740787, 1.3640911721467408]
+      segment: 0
+  conversion_basis:
+    rule: e01-convert/1
+    base_proxy: MATCH
+    robot_geometry: MATCH
+  excluded: null

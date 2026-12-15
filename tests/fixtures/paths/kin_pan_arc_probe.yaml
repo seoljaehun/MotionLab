@@ -1,0 +1,10 @@
+# US2(T025) 관통: kin_pan_free_3wp와 같은 waypoint, TCP 원호의 pan +1.8 rad 위치에 구 → 둘째 구간(segment 1) 안에서만 무효
+path_id: kin-pan-arc-probe
+scene: scenes/kin-arc-probe.yaml
+scene_id: kin-arc-probe@sha256:a8220fe20c0c
+purpose: test
+waypoints:
+  - [-1.5708, -1.5708, 1.5708, -1.5708, -1.5708, 0.0]
+  - [-0.3708, -1.5708, 1.5708, -1.5708, -1.5708, 0.0]
+  - [0.8292, -1.5708, 1.5708, -1.5708, -1.5708, 0.0]
+provenance: {kind: test_fixture, author: tests, created_on: 2026-12-14, basis: analytic}

@@ -1,0 +1,10 @@
+# T030: Home에서 shoulder_pan만 +0.2 rad. 마지막 물리 step은 기록 간격의 배수가 아니다.
+path_id: physics-short-pan
+scene: ../../../configs/scenes/default.yaml
+scene_id: default@sha256:39cde05b94d9
+purpose: normal
+waypoints:
+  - [-1.5708, -1.5708, 1.5708, -1.5708, -1.5708, 0.0]
+  - [-1.3708, -1.5708, 1.5708, -1.5708, -1.5708, 0.0]
+times: [0.0, 0.403]
+provenance: {kind: test_fixture, author: tests, created_on: 2026-12-14, basis: analytic}

@@ -1,0 +1,6 @@
+# 기본 장면의 단일 관절 이동 예시. 시간표는 example-pan.yaml에서 읽는다.
+path: ../paths/example-pan.yaml
+mode: kinematic
+collision_policy: ../collision/default.yaml
+tolerances: ../validation/tolerances.yaml
+output_dir: ../../runs/replay

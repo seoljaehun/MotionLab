@@ -1,0 +1,22 @@
+# T045 수작업 경로. 시작·목표는 E01 v6 변환값을 사용한다.
+path_id: dev-obs-cyl-simple-via-1
+scene: ../scenes/dev-obs-cyl-simple.yaml
+scene_id: dev-obs-cyl-simple@sha256:3484147db79d
+purpose: normal
+waypoints:
+  - [-1.709351285068783, -2.8967714186700944, 1.1185568457472481, -1.6298868787665493, -0.6760017546091353, 1.4291024030781478]  # 원본 q_start
+  - [-1.7, -1.35, 1.13, -1.7, -1.52, -0.6]  # 수작업 경유점
+  - [-0.772798871638671, -1.3459948157936725, 1.1272109473007093, -1.7015459626479423, -1.525662324945072, -0.602727501800488]  # 원본 q_goal
+provenance:
+  kind: hand_authored
+  source_case: DEV-OBS-CYL-simple
+  trace_ref: benchmark/e01_v6/revalidation.csv#DEV-OBS-CYL-simple
+  author: MotionLab
+  created_on: 2026-12-14
+  basis: user_approval
+  approval:
+    approved_by: 프로젝트 사용자
+    approved_on: 2026-12-14
+    scope: T047 정상 재생 합격 시험(기구학·물리)
+    revalidation_ref: runs/phase-8-kinematic/candidates/20261214T124433Z-fe4b8d
+    min_distance_m: 0.03936488615229518

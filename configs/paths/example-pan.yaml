@@ -1,0 +1,11 @@
+# 시작 자세는 원본 UR5e MJCF의 home keyframe을 사용한다.
+# shoulder_pan만 0.2 rad 이동하는 예시다. 장면은 장애물이 없는 기본 장면을 사용한다.
+path_id: example-pan
+scene: ../scenes/default.yaml
+scene_id: default@sha256:39cde05b94d9
+purpose: test
+waypoints:
+  - [-1.5708, -1.5708, 1.5708, -1.5708, -1.5708, 0.0]
+  - [-1.3708, -1.5708, 1.5708, -1.5708, -1.5708, 0.0]
+times: [0.0, 0.4]
+provenance: {kind: test_fixture, author: MotionLab, created_on: 2026-12-14, basis: analytic}

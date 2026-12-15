@@ -1,0 +1,9 @@
+# 정상: Home → shoulder_pan +0.3 rad, 시간 없음(시간표 규칙으로 시간화). Home은 ur5e.xml keyframe home
+path_id: fixture-pan-0p3
+scene: ../../../configs/scenes/default.yaml
+scene_id: default@sha256:39cde05b94d9
+purpose: test
+waypoints:
+  - [-1.5708, -1.5708, 1.5708, -1.5708, -1.5708, 0.0]
+  - [-1.2708, -1.5708, 1.5708, -1.5708, -1.5708, 0.0]
+provenance: {kind: test_fixture, author: tests, created_on: 2026-12-14, basis: analytic}

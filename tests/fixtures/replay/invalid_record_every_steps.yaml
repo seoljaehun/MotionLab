@@ -1,0 +1,6 @@
+path: ../paths/physics_short_pan.yaml
+mode: physics
+collision_policy: ../../../configs/collision/default.yaml
+tolerances: ../../../configs/validation/tolerances.yaml
+output_dir: ../../../runs/replay-tests
+record_every_steps: 0

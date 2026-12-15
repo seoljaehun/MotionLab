@@ -1,0 +1,15 @@
+# motionlab_benchmark.convert (e01-convert/1)가 만든 파일. 직접 고치지 않는다.
+# 원본 사례는 ../cases.yaml에서 scene_file: scenes/dev-obs-multi-complex.yaml인 항목
+name: dev-obs-multi-complex
+base_proxy: pose_base_proxy
+obstacles:
+- name: pose_obstacle_1
+  shape: box
+  position: [0.25580199426907047, -0.2603010662579711, 0.5984330042868623]
+  orientation: [1.0, 0.0, 0.0, 0.0]
+  size: [0.04, 0.04, 0.04]
+- name: pose_obstacle_2
+  shape: box
+  position: [-0.033926072688531525, -0.34520983110687486, 0.881333081829161]
+  orientation: [1.0, 0.0, 0.0, 0.0]
+  size: [0.04, 0.04, 0.04]

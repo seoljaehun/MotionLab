@@ -1,0 +1,9 @@
+# US2(T025) 시작 무효: Home TCP 위치에 구가 있는 장면, Home → shoulder_pan +0.3 rad → 첫 표본(index 0)이 무효
+path_id: kin-start-in-probe
+scene: scenes/kin-home-probe.yaml
+scene_id: kin-home-probe@sha256:b0bfb4a3596a
+purpose: test
+waypoints:
+  - [-1.5708, -1.5708, 1.5708, -1.5708, -1.5708, 0.0]
+  - [-1.2708, -1.5708, 1.5708, -1.5708, -1.5708, 0.0]
+provenance: {kind: test_fixture, author: tests, created_on: 2026-12-14, basis: analytic}

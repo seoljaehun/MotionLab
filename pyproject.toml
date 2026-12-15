@@ -1,4 +1,4 @@
 # pytest 설정만 둔다. 패키지 설치용이 아니다(specs/001-core-foundation/research.md R1).
 [tool.pytest.ini_options]
-pythonpath = ["core", "."]
+pythonpath = ["core", "benchmark", "."]
 testpaths = ["tests"]

@@ -26,17 +26,30 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from importlib import metadata
 from pathlib import Path
-from typing import IO, Any
+from typing import IO, TYPE_CHECKING, Any
 
 import mujoco
 import numpy as np
 import psutil
 
 from .config import REPO_ROOT, RunConfig, load_collision_policy
-from .contracts import JOINT_COUNT, MENAGERIE_COMMIT, ActuatorTargets
+from .contracts import (
+    JOINT_COUNT,
+    MENAGERIE_COMMIT,
+    ActuatorTargets,
+    JointPath,
+    KinematicReplayResult,
+    KinematicSample,
+    PairDistance,
+    PhysicsExecutionResult,
+    Timetable,
+)
 from .errors import CoreError, ErrorCode
 from .scene import compose_scene, load_scene
 from .simulation import Simulation
+
+if TYPE_CHECKING:
+    from .replay_run import ReplayConfig
 
 __all__ = [
     "SUMMARY_COLUMNS",
@@ -70,6 +83,29 @@ SUMMARY_COLUMNS: tuple[str, ...] = (
 TIMESERIES_COLUMNS: tuple[str, ...] = (
     "step", "sim_time_s", *(f"ref_q{i}" for i in _Q), *(f"q{i}" for i in _Q), *(f"qd{i}" for i in _Q),
 )  # fmt: skip
+
+# specs/002-benchmark-path-execution/contracts/replay-config-and-records.md
+_REPLAY_SUMMARY_COLUMNS = (
+    *SUMMARY_COLUMNS,
+    "mode", "path_id", "path_sha256", "path_kind", "path_basis", "path_source_case", "path_approved_by", "path_approved_on",
+    "benchmark_trace_ref", "timetable_source", "timetable_rule", "max_joint_speed_rad_s", "min_segment_s", "path_duration_s",
+    "stop_reason", "verdict", "first_invalid_index", "first_invalid_path_time_s", "invalid_count", "sample_count",
+    "acceptance", "acceptance_reasons", "final_error_max_rad", "final_reach_tolerance_rad", "settle_s",
+    "forbidden_contact_count", "max_joint_error_rad", "max_tcp_pos_err_m", "max_tcp_rot_err_rad",
+)  # fmt: skip
+_TCP = ("tcp_x", "tcp_y", "tcp_z", "tcp_qw", "tcp_qx", "tcp_qy", "tcp_qz")
+_TIMETABLE_COLUMNS = (
+    "index", "time_s", *(f"q{i}" for i in _Q), "source", "rule", "max_joint_speed_rad_s", "min_segment_s",
+)
+_SAMPLES_COLUMNS = (
+    "index", "segment", "s", "path_time_s", *(f"q{i}" for i in _Q), *_TCP, "verdict", "min_distance_m", "min_pair", "violations",
+)
+_REPLAY_TIMESERIES_COLUMNS = (
+    *TIMESERIES_COLUMNS, *(f"err_q{i}" for i in _Q), *(f"ref_{name}" for name in _TCP), *_TCP, "tcp_pos_err_m", "tcp_rot_err_rad",
+)
+_CONTACTS_COLUMNS = (
+    "step", "sim_time_s", "geom1", "geom2", "category", "distance_m", "pos_x", "pos_y", "pos_z", "force_x", "force_y", "force_z",
+)
 
 _PACKAGES = {
     "mujoco_version": "mujoco",
@@ -204,7 +240,7 @@ def _enum_name(value: Any, enum: Any, prefix: str) -> str:
 class RunRecorder:
     """``<output_dir>/<RunId>/``의 기록 파일. ``close()`` 뒤에 ``write_summary``로 요약을 마지막에 쓴다."""
 
-    def __init__(self, config: RunConfig) -> None:
+    def __init__(self, config: RunConfig | ReplayConfig) -> None:
         self.run_id = new_run_id()
         self.run_dir = config.output_dir / self.run_id
         try:
@@ -220,15 +256,29 @@ class RunRecorder:
     def open(self) -> None:
         """``run.log``·``config.yaml`` 사본·(선택) ``timeseries.csv``. 실패는 ``RECORD_WRITE_FAILED``."""
         try:
-            self._log = self._track(open(self.run_dir / "run.log", "w", encoding="utf-8", buffering=1))  # noqa: SIM115
-            assert self._config.source is not None
-            (self.run_dir / "config.yaml").write_bytes(self._config.source.read_bytes())
+            self._open_common()
             if self._config.timeseries:
                 self._ts_file = self._track(open(self.run_dir / "timeseries.csv", "w", newline="", encoding="utf-8"))  # noqa: SIM115
                 self._ts = csv.writer(self._ts_file)
                 self._ts.writerow(TIMESERIES_COLUMNS)
         except OSError as exc:
             raise CoreError(ErrorCode.RECORD_WRITE_FAILED, f"cannot open run records: {exc}") from exc
+
+    def _open_common(self, config_bytes: bytes | None = None) -> None:
+        self._log = self._track(open(self.run_dir / "run.log", "w", encoding="utf-8", buffering=1))  # noqa: SIM115
+        if config_bytes is None:
+            assert self._config.source is not None
+            config_bytes = self._config.source.read_bytes()
+        (self.run_dir / "config.yaml").write_bytes(config_bytes)
+
+    def _write_table(self, name: str, columns: Iterable[str], rows: Iterable[Iterable[Any]]) -> None:
+        try:
+            with (self.run_dir / name).open("w", newline="", encoding="utf-8") as handle:
+                writer = csv.writer(handle)
+                writer.writerow(columns)
+                writer.writerows(map(_cell, row) for row in rows)
+        except OSError as exc:
+            raise CoreError(ErrorCode.RECORD_WRITE_FAILED, f"cannot write {name}: {exc}") from exc
 
     def _track(self, handle: IO[str]) -> IO[str]:
         self._handles.append(handle)
@@ -262,6 +312,66 @@ class RunRecorder:
 
     def write_summary(self, row: Mapping[str, Any]) -> None:
         write_summary(self.run_dir / "summary.csv", row, SUMMARY_COLUMNS)
+
+
+class ReplayRecorder(RunRecorder):
+    """경로 재생의 입력과 모드별 결과를 1단계 기록 폴더에 저장한다."""
+
+    def open_replay(self, config_bytes: bytes, path_bytes: bytes, path: JointPath, timetable: Timetable) -> None:
+        try:
+            self._open_common(config_bytes)
+            (self.run_dir / "path.yaml").write_bytes(path_bytes)
+        except OSError as exc:
+            raise CoreError(ErrorCode.RECORD_WRITE_FAILED, f"cannot open replay records: {exc}") from exc
+        rule = timetable.rule
+        rule_values = (None, None, None) if rule is None else (rule.rule, rule.max_joint_speed_rad_s, rule.min_segment_s)
+        self._write_table(
+            "timetable.csv",
+            _TIMETABLE_COLUMNS,
+            ((index, time_s, *q, timetable.source.value, *rule_values)
+             for index, (time_s, q) in enumerate(zip(timetable.times, path.waypoints, strict=True))),
+        )
+
+    def write_kinematic(self, result: KinematicReplayResult) -> None:
+        self._write_table("samples.csv", _SAMPLES_COLUMNS, map(_kinematic_row, result.samples))
+
+    def write_physics(self, result: PhysicsExecutionResult, *, timeseries: bool) -> None:
+        self._write_table("contacts.csv", _CONTACTS_COLUMNS, (
+            (
+                item.step, item.sim_time_s, contact.geom1, contact.geom2, contact.category, contact.distance,
+                *contact.position, *contact.force_world,
+            )
+            for item in result.forbidden_contacts
+            for contact in (item.contact,)
+        ))
+        if timeseries:
+            self._write_table("timeseries.csv", _REPLAY_TIMESERIES_COLUMNS, (
+                (
+                    sample.step, sample.sim_time_s, *sample.ref_positions, *sample.positions, *sample.velocities,
+                    *sample.joint_error, *sample.ref_tcp.position, *sample.ref_tcp.quaternion,
+                    *sample.tcp.position, *sample.tcp.quaternion, sample.tcp_position_error_m, sample.tcp_rotation_error_rad,
+                )
+                for sample in result.samples
+            ))
+
+    def write_summary(self, row: Mapping[str, Any]) -> None:
+        write_summary(self.run_dir / "summary.csv", row, _REPLAY_SUMMARY_COLUMNS)
+
+
+def _pair_label(pair: PairDistance) -> str:
+    return f"{pair.geom1}|{pair.geom2}"
+
+
+def _kinematic_row(sample: KinematicSample) -> tuple[Any, ...]:
+    check = sample.check
+    pair = check.min_distance
+    return (
+        sample.index, sample.segment, sample.s, sample.path_time_s, *sample.joint_positions,
+        *sample.tcp_pose.position, *sample.tcp_pose.quaternion, check.verdict.value,
+        None if pair is None else pair.distance,
+        None if pair is None else _pair_label(pair),
+        ";".join(f"{_pair_label(v)}|{v.category.value}|{_cell(v.distance)}" for v in check.violations),
+    )
 
 
 # ---------------------------------------------------------------------------
