@@ -128,3 +128,8 @@
 - 상태: Phase 8을 `e57300f`로 커밋했다. converge 결과 지적 4건(MEDIUM 2, LOW 2)을 Phase 9(T064–T067)로 추가했다. 코드는 고치지 않았고 `tasks.md`와 이 기록은 미커밋이다.
 - 결정: T066·T067은 저장소 밖 임시 스크립트로 재현했다. T064·T065는 코드와 시험을 읽어 확인했고, 화면에서 재현하지는 않았다.
 - 다음: 커밋 승인 → 실행 C: phase 9 → converge 재확인 → docflow Update → PR.
+
+## 2026-12-15 23:18 · Claude Code · 실행 C Phase 9 완료
+- 상태: T064–T067 완료, `c69aa87` 기준 미커밋. Ubuntu 전체 1357개 통과(skip 없음), 실제 Windows 시험 22개 통과(종료 코드 0). 측정값과 화면은 `runs/windows/20261215T140746.499089Z/`(git 무시 대상).
+- 결정: 실행 모드와 상태는 이미 고정돼 있는 식별 영역에 한 줄로 더하고 `contracts/viewer.md`의 식별 항목을 맞췄다. 단절 시험의 경로는 `dev-obs-cyl-simple-via-1`로 바꿨다(짧은 경로의 기구학적 재생은 Core가 무응답을 판단하는 2초 전에 끝날 수 있음).
+- 다음: 커밋 승인 → converge 재확인 → docflow Update → PR. 사용자에게 식별 영역의 "실행" 줄을 한번 봐 달라고 안내했다.

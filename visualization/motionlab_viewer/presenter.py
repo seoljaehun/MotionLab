@@ -197,6 +197,7 @@ class ExecutionView:
     can_resume: bool = False
     can_stop: bool = False
     edit_block: str = ""
+    summary: str = "실행 없음"  # mode and status, always on the screen (spec FR-012)
     path: str = EMPTY
     status: str = "실행 없음"
     progress: str = EMPTY
@@ -221,10 +222,12 @@ def present_execution(snapshot: dict | None, result: dict | None, joint_names: l
         return ExecutionView()
     status, active = execution["status"], is_active(snapshot)
     steps = f"{execution['tick']} / {execution['total_ticks']}"
+    mode = MODES[execution["mode"]]
+    status_text = _STATUSES[status] + (f" ({execution['stop_reason']})" if execution["stop_reason"] else "")
     view = dict(
         active=active, can_pause=status == "RUNNING", can_resume=status == "PAUSED", can_stop=active,
-        edit_block=EDIT_BLOCK if active else "", path=f"{execution['path_id']} — {MODES[execution['mode']]}",
-        status=_STATUSES[status] + (f" ({execution['stop_reason']})" if execution["stop_reason"] else ""),
+        edit_block=EDIT_BLOCK if active else "", summary=f"{mode} — {status_text}",
+        path=f"{execution['path_id']} — {mode}", status=status_text,
         progress=f"{format_time(execution['path_time_s'])} / {format_time(execution['duration_s'])} ({steps})",
         pause_cause=_PAUSE_CAUSES.get(execution["pause_cause"], EMPTY),
     )

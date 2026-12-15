@@ -83,11 +83,14 @@ class ConnectionPanel(_Values):
 class IdentityPanel(_Values):
     def __init__(self) -> None:
         super().__init__("식별", dict(model_id="모델", scene_title="장면", scene_id="장면 ID", edited="편집",
-                                    result="마지막 조작"))
+                                    execution="실행", result="마지막 조작"))
 
     def show_view(self, view: ScreenView) -> None:
         for key in ("model_id", "scene_title", "scene_id", "edited"):
             self.set(key, getattr(view, key))
+
+    def show_execution(self, view: ExecutionView) -> None:
+        self.set("execution", view.summary)
 
     def show_result(self, text: str) -> None:
         self.set("result", text)

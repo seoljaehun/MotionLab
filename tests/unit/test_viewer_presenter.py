@@ -440,6 +440,7 @@ def test_execution_state_and_available_controls():
     ended = shown(execution("STOPPED", stop_reason="USER_STOP"))
     assert len({view.status for view in (running, paused, ended, shown(execution("COMPLETED")))}) == 4
     assert "USER_STOP" in ended.status
+    assert running.status in running.summary and len({view.summary for view in (running, paused, ended, shown())}) == 4
     assert "0.100 s / 0.400 s" in running.progress
     assert paused.pause_cause != lost.pause_cause and running.pause_cause == "—"
     assert [(view.active, view.can_pause, view.can_resume, view.can_stop) for view in (running, paused, ended, shown())] == [

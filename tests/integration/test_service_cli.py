@@ -81,6 +81,18 @@ def test_unreadable_initial_scene_exits_with_2(repo_root, write_config, tmp_path
         assert process.returncode == 2 and "INVALID_SCENE" in error
 
 
+def test_tolerances_without_the_windows_group_exit_with_2(repo_root, configs_dir, write_config, tmp_path):
+    """Headless runs accept such a file, but the app needs these values to connect."""
+    data = yaml.safe_load((configs_dir / "validation" / "tolerances.yaml").read_text(encoding="utf-8"))
+    del data["windows"]
+    path = tmp_path / "tolerances.yaml"
+    path.write_text(yaml.safe_dump(data), encoding="utf-8")
+    with service(repo_root, write_config(tolerances=str(path))) as process:
+        output, error = process.communicate(timeout=30)
+        assert (process.returncode, output) == (2, "")
+        assert "INVALID_CONFIG" in error and "windows" in error and "Traceback" not in error
+
+
 def test_port_in_use_exits_with_2(repo_root, write_config):
     with socket.create_server(("127.0.0.1", 0)) as taken:
         port = taken.getsockname()[1]

@@ -5,8 +5,9 @@ import unittest
 import numpy as np
 from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
+from PySide6.QtWidgets import QScrollArea
 
-from _app import viewer, wait_live, wait_until
+from _app import spin, viewer, wait_live, wait_until
 from _core import without_identity
 from tests._service_fixture import app_client
 from tests.reference.ref_kinematics import ref_tcp_pose
@@ -191,6 +192,30 @@ class ExecutionTest(unittest.TestCase):
             self.windows.measure(self.id(), f"max_reflect[{name}]", max(values), "s")
             self.windows.measure(self.id(), f"mean_reflect[{name}]", sum(values) / len(values), "s")
             self.assertLessEqual(max(values), limit, name)
+
+    def test_mode_and_status_stay_visible_when_scrolled(self):
+        with self.windows.start_core("scene/default") as port, viewer(port) as window:
+            wait_live(window)
+            window.resize(window.width(), 500)
+            shown = window.identity_panel
+            self.assertEqual(shown.text("execution"), "실행 없음")
+            self.open_path(window, NORMAL[0])
+            bar = window.findChild(QScrollArea).verticalScrollBar()
+            for mode, text in zip(MODES, ("기구학적 재생", "물리 기반 실행"), strict=True):
+                with self.subTest(mode=mode):
+                    self.choose_mode(window, mode)
+                    self.press(window, "start")
+                    self.press(window, "pause")
+                    bar.setValue(bar.maximum())
+                    spin(0.1)
+                    self.assertTrue(window.execution_panel.visibleRegion().isEmpty())
+                    label = shown._labels["execution"]
+                    self.assertEqual(label.visibleRegion().boundingRect(), label.rect())
+                    self.assertEqual(shown.text("execution"), f"{text} — 일시정지")
+                    window.grab().save(str(self.windows.run_dir / f"scrolled-{mode}.png"))
+                    bar.setValue(0)
+                    self.press(window, "stop")
+                    self.assertEqual(shown.text("execution"), f"{text} — 중단됨 (USER_STOP)")
 
     def test_start_is_blocked_for_an_edited_scene(self):
         with self.windows.start_core("case/DEV-OBS-BOX-simple") as port, viewer(port) as window:

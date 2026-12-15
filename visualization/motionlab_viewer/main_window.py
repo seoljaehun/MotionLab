@@ -100,7 +100,7 @@ class MainWindow(QMainWindow):
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
         scroll.setWidget(scrolled)
-        # Connection and identifiers never scroll away (spec FR-012).
+        # The connection, the identifiers and the execution status never scroll away (spec FR-012).
         column = QWidget()
         layout = QVBoxLayout(column)
         layout.addWidget(self.connection_panel)
@@ -181,6 +181,7 @@ class MainWindow(QMainWindow):
         view = present_execution(connection.snapshot, connection.result, names)
         if (view, self._start_block) != self._shown_execution:
             self._shown_execution = view, self._start_block
+            self.identity_panel.show_execution(view)
             self.execution_panel.show_view(*self._shown_execution)
             self.result_panel.show_view(view)
             self.tracking_panel.show_view(view)

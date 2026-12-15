@@ -82,6 +82,18 @@ def test_selecting_the_same_scene_undoes_edits(session):
     assert observed(session) == original
 
 
+@pytest.mark.parametrize("changes", [
+    dict(position=[0.6, 0.1, 0.2]), dict(orientation_rpy=[0.0, 0.0, 1.0]), dict(size=[0.1, 0.3, 0.2]),
+], ids=["position", "orientation", "size"])
+def test_editing_back_to_the_listed_scene_is_not_edited(session, changes):
+    original = scene_id(session)
+    edit(session, **changes)
+    assert session.scene_message()["edited"] is True
+    edit(session)
+    message = session.scene_message()
+    assert (message["scene_id"], message["edited"]) == (original, False)
+
+
 EDITS = {
     "position": (dict(position=[0.45, -0.1, 0.25]), dict(position=[0.45, -0.1, 0.25])),
     "orientation": (dict(orientation_rpy=[0.0, 0.0, math.pi / 2]),

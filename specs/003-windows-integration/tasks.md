@@ -255,7 +255,7 @@ Task: "연결 상태 시험 in tests/unit/test_viewer_connection.py"       # T01
 
 ## Phase 9: Convergence
 
-- [ ] T064 `visualization/motionlab_viewer/main_window.py`·`panels.py`: 실행 모드와 실행 상태를 스크롤해도 항상 보이는 자리(연결·식별 영역과 같은 고정 영역)에 표시한다. 지금은 스크롤 영역 안의 실행 영역에만 있다. `tests/windows/`에서 오른쪽 영역을 끝까지 스크롤해도 두 값이 보이는지 확인한다 per FR-012 (partial)
-- [ ] T065 `tests/windows/win_connection.py`: 실행 중 단절 시험을 기구학적 재생에서도 실행해 표시 시간, 일시정지 유지, 재개 뒤 판정·기록 일치를 확인한다. 지금은 물리 기반 실행만 시험한다 per SC-006 (partial)
-- [ ] T066 `core/motionlab_core/service/session.py`: 장애물을 원래 값으로 되돌려 장면 정의가 목록의 원래 정의와 같아지면 `edited`를 `false`로 한다. 지금은 장면 ID가 같아도 `true`다. `tests/integration/test_service_commands.py`에 시험을 더한다 per data-model §SessionState (contradicts)
-- [ ] T067 `core/motionlab_core/service/`: 허용차 파일에 `windows` 절이 없으면 서비스를 시작하지 않고 `INVALID_CONFIG`(종료 코드 2)로 끝낸다. 지금은 시작된 뒤 `welcome`을 만들지 못해 모든 연결이 끊긴다. GUI 없는 실행은 지금처럼 이 절 없이 동작해야 한다. `tests/integration/test_service_cli.py`에 시험을 더한다 per contracts/service.md §서비스 설정, Constitution VII (partial)
+- [X] T064 `visualization/motionlab_viewer/main_window.py`·`panels.py`: 실행 모드와 실행 상태를 스크롤해도 항상 보이는 자리(연결·식별 영역과 같은 고정 영역)에 표시한다. 지금은 스크롤 영역 안의 실행 영역에만 있다. `tests/windows/`에서 오른쪽 영역을 끝까지 스크롤해도 두 값이 보이는지 확인한다 per FR-012 (partial)
+- [X] T065 `tests/windows/win_connection.py`: 실행 중 단절 시험을 기구학적 재생에서도 실행해 표시 시간, 일시정지 유지, 재개 뒤 판정·기록 일치를 확인한다. 지금은 물리 기반 실행만 시험한다 per SC-006 (partial)
+- [X] T066 `core/motionlab_core/service/session.py`: 장애물을 원래 값으로 되돌려 장면 정의가 목록의 원래 정의와 같아지면 `edited`를 `false`로 한다. 지금은 장면 ID가 같아도 `true`다. `tests/integration/test_service_commands.py`에 시험을 더한다 per data-model §SessionState (contradicts)
+- [X] T067 `core/motionlab_core/service/`: 허용차 파일에 `windows` 절이 없으면 서비스를 시작하지 않고 `INVALID_CONFIG`(종료 코드 2)로 끝낸다. 지금은 시작된 뒤 `welcome`을 만들지 못해 모든 연결이 끊긴다. GUI 없는 실행은 지금처럼 이 절 없이 동작해야 한다. `tests/integration/test_service_cli.py`에 시험을 더한다 per contracts/service.md §서비스 설정, Constitution VII (partial)

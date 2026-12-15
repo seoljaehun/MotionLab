@@ -9,6 +9,7 @@ import tempfile
 import time
 import unittest
 from contextlib import contextmanager
+from itertools import product
 from pathlib import Path
 
 from PySide6.QtCore import QTimer
@@ -20,7 +21,7 @@ from motionlab_viewer.connection import ConnectionState
 from motionlab_viewer.settings import DEFAULT_SETTINGS_PATH
 
 REPO = Path(__file__).resolve().parents[2]
-PATH = "dev-free-long-simple-direct"
+PATH = "dev-obs-cyl-simple-via-1"  # in both modes longer than the time Core needs to notice silence
 REPEATS = 3
 
 
@@ -109,11 +110,11 @@ class ConnectionTest(unittest.TestCase):
         self.assertEqual(without_identity(snapshot), without_identity(shown))
         self.assertEqual(scene, window.connection.scene)
 
-    def start_path(self, window):
+    def start_path(self, window, mode="PHYSICS"):
         scene = next(item for item in window.connection.welcome["catalog"]["scenes"] if PATH in item["path_ids"])
         window.commands.select_scene(scene["key"])
         wait_until(lambda: window.connection.scene["scene_key"] == scene["key"])
-        window.commands.start(PATH, "PHYSICS")
+        window.commands.start(PATH, mode)
         wait_until(lambda: self.execution(window, "status") == "RUNNING" and self.execution(window, "tick") > 0)
 
     @staticmethod
@@ -146,10 +147,10 @@ class ConnectionTest(unittest.TestCase):
 
     def test_run_waits_for_the_user_after_a_loss(self):
         with self.windows.start_core("scene/default") as port, relay(port) as link:
-            for cause in ("cut", "freeze"):
-                with self.subTest(cause=cause), viewer(link.port) as window:
+            for mode, cause in product(("KINEMATIC", "PHYSICS"), ("cut", "freeze")):
+                with self.subTest(mode=mode, cause=cause), viewer(link.port) as window:
                     wait_live(window)
-                    self.start_path(window)
+                    self.start_path(window, mode)
                     with self.losing(window, getattr(link, cause)):
                         pass
                     link.thaw()
@@ -159,10 +160,13 @@ class ConnectionTest(unittest.TestCase):
                     tick = self.execution(window, "tick")
                     spin(0.5)
                     self.assertEqual(self.execution(window, "tick"), tick)
-                    window.grab().save(str(self.windows.run_dir / f"paused-after-{cause}.png"))
+                    window.grab().save(str(self.windows.run_dir / f"paused-after-{cause}-{mode}.png"))
                     window.commands.control("resume")
-                    wait_until(lambda: window.connection.result is not None, 60)
-                    self.assertEqual(window.connection.result["outcome"], "PASS")
+                    run_id = self.execution(window, "run_id")
+                    wait_until(lambda: window.connection.result is not None
+                               and window.connection.result["run_id"] == run_id, 60)
+                    self.assertEqual(window.connection.result["mode"], mode)
+                    self.assertEqual(window.connection.result["outcome"], "PASS" if mode == "PHYSICS" else "VALID")
                     record_dir = window.connection.result["record_dir"]
                 compared = self.windows.compare_with_headless(record_dir)  # blocks, so after closing the window
                 self.assertEqual(compared["recorded"], compared["headless"])

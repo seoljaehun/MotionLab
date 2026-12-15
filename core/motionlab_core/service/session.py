@@ -34,6 +34,8 @@ class Session:
     def __init__(self, config: ServiceConfig, catalog: Catalog) -> None:
         self.catalog = catalog
         self.tolerances = load_tolerances(config.tolerances)
+        if self.tolerances.windows_tcp_position_m is None:  # optional for headless runs, but the app needs it
+            raise CoreError(ErrorCode.INVALID_CONFIG, f"{config.tolerances} has no windows group", field="windows")
         entry = catalog.scene(config.initial_scene)
         self.lock = threading.RLock()
         self._seq = 0
@@ -204,7 +206,8 @@ class Session:
         simulation.kinematics.tcp_pose(positions)
         self._settle()
         simulation.switch_scene(edited)
-        self._edited = True
+        # Editing back to the listed values gives the listed scene again.
+        self._edited = str(simulation.scene.scene_id) != self.catalog.scene(self._scene_key).scene_id
         self._forget_run()
         self._set_joints(positions)
 
