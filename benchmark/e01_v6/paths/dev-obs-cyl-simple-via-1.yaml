@@ -11,7 +11,7 @@ provenance:
   kind: hand_authored
   source_case: DEV-OBS-CYL-simple
   trace_ref: benchmark/e01_v6/revalidation.csv#DEV-OBS-CYL-simple
-  author: Codex
+  author: MotionLab
   created_on: 2026-12-14
   basis: user_approval
   approval:
