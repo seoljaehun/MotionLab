@@ -60,27 +60,27 @@ description: "Task list for windows-integration"
 
 ### Tests for User Story 1
 
-- [ ] T012 [P] [US1] `tests/unit/test_service_catalog.py`: 준비된 장면 2개와 Benchmark 36개가 나오고 Benchmark 값이 `cases.yaml`·`revalidation.csv` 원본과 같은지, 경로가 `scene_id`로 장면에 묶이는지, 읽을 수 없는 장면·경로와 겹치는 `path_id`는 `error`(code 포함)로 남고 나머지는 계속되는지, `benchmark` 설정이 없어도 동작하는지 확인한다(data-model §CatalogScene, §CatalogPath)
-- [ ] T013 [P] [US1] `tests/integration/test_service_session.py`: 스냅샷의 TCP가 `tests/reference/ref_kinematics.py`와 허용차 안인지, `check`가 같은 관절각의 1단계 판정과 같은지, 모든 값이 한 관절 상태에서 나왔는지, `seq`가 늘어나는지 확인한다(data-model §StateSnapshot)
-- [ ] T014 [P] [US1] `tests/integration/test_service_server.py`: 연결 순서(`welcome` → 필요할 때만 `model` → `ready` → `scene` → `snapshot`), 프로토콜 버전·MuJoCo 버전·모델 해시가 다르면 해당 code와 양쪽 값으로 거절, 잘못된 `hello`·`ready`는 `reject(MALFORMED_MESSAGE)` 뒤 닫힘, `127.0.0.1`에만 열림, 다른 `client_id`의 두 번째 연결은 첫 앱이 살아 있으면 `BUSY`이고 첫 연결은 그대로, 앱이 끊겨도 서버가 다음 연결을 받음을 확인한다
-- [ ] T015 [P] [US1] `tests/unit/test_viewer_connection.py`: 시간과 수신을 주입해 data-model §ViewerConnection 표의 전이(재시도 간격, 거절 뒤 자동 재시도 멈춤, 모델 읽기 실패, 일치 확인 전에는 `LIVE`가 아님, 새 `scene`을 받고 첫 상태를 기다리는 동안은 `MISMATCH`가 아님), 같은 연결의 오래된 `seq` 버림, 새 연결에서 `seq` 기준 초기화를 확인한다
-- [ ] T016 [P] [US1] `tests/unit/test_viewer_presenter.py`: 스냅샷이 단위·자릿수가 있는 화면 값으로 바뀌는지, `VALID`·`INVALID`·`INCOMPLETE` 문구가 서로 다른지, `LIVE`가 아니면 "현재 상태 아님"과 조작 막음이 나오는지 확인한다(contracts/viewer.md §표시 규칙)
-- [ ] T017 [P] [US1] `tests/windows/win_display.py`: 기본·`three-obstacles`·Benchmark 장면 하나를 각각 초기 장면(`initial_scene`)으로 켠 Core에서 표시한 모든 값이 같은 `seq`의 Core 원본 값과 표시 자릿수 안에서 같은지, 화면 모델의 TCP가 허용차 안인지, 화면 형상의 종류·위치·방향·크기가 장면 정의와 같은지, 카메라 조작과 초기화가 Core 상태를 바꾸지 않는지, 가짜 Core가 보낸 다른 모델·장면·통신 형식이 불일치로 표시되는지, Core보다 먼저 켠 앱이 나중에 연결되는지 확인한다(spec SC-001, SC-002, SC-008)
+- [X] T012 [P] [US1] `tests/unit/test_service_catalog.py`: 준비된 장면 2개와 Benchmark 36개가 나오고 Benchmark 값이 `cases.yaml`·`revalidation.csv` 원본과 같은지, 경로가 `scene_id`로 장면에 묶이는지, 읽을 수 없는 장면·경로와 겹치는 `path_id`는 `error`(code 포함)로 남고 나머지는 계속되는지, `benchmark` 설정이 없어도 동작하는지 확인한다(data-model §CatalogScene, §CatalogPath)
+- [X] T013 [P] [US1] `tests/integration/test_service_session.py`: 스냅샷의 TCP가 `tests/reference/ref_kinematics.py`와 허용차 안인지, `check`가 같은 관절각의 1단계 판정과 같은지, 모든 값이 한 관절 상태에서 나왔는지, `seq`가 늘어나는지 확인한다(data-model §StateSnapshot)
+- [X] T014 [P] [US1] `tests/integration/test_service_server.py`: 연결 순서(`welcome` → 필요할 때만 `model` → `ready` → `scene` → `snapshot`), 프로토콜 버전·MuJoCo 버전·모델 해시가 다르면 해당 code와 양쪽 값으로 거절, 잘못된 `hello`·`ready`는 `reject(MALFORMED_MESSAGE)` 뒤 닫힘, `127.0.0.1`에만 열림, 다른 `client_id`의 두 번째 연결은 첫 앱이 살아 있으면 `BUSY`이고 첫 연결은 그대로, 앱이 끊겨도 서버가 다음 연결을 받음을 확인한다
+- [X] T015 [P] [US1] `tests/unit/test_viewer_connection.py`: 시간과 수신을 주입해 data-model §ViewerConnection 표의 전이(재시도 간격, 거절 뒤 자동 재시도 멈춤, 모델 읽기 실패, 일치 확인 전에는 `LIVE`가 아님, 새 `scene`을 받고 첫 상태를 기다리는 동안은 `MISMATCH`가 아님), 같은 연결의 오래된 `seq` 버림, 새 연결에서 `seq` 기준 초기화를 확인한다
+- [X] T016 [P] [US1] `tests/unit/test_viewer_presenter.py`: 스냅샷이 단위·자릿수가 있는 화면 값으로 바뀌는지, `VALID`·`INVALID`·`INCOMPLETE` 문구가 서로 다른지, `LIVE`가 아니면 "현재 상태 아님"과 조작 막음이 나오는지 확인한다(contracts/viewer.md §표시 규칙)
+- [X] T017 [P] [US1] `tests/windows/win_display.py`: 기본·`three-obstacles`·Benchmark 장면 하나를 각각 초기 장면(`initial_scene`)으로 켠 Core에서 표시한 모든 값이 같은 `seq`의 Core 원본 값과 표시 자릿수 안에서 같은지, 화면 모델의 TCP가 허용차 안인지, 화면 형상의 종류·위치·방향·크기가 장면 정의와 같은지, 카메라 조작과 초기화가 Core 상태를 바꾸지 않는지, 가짜 Core가 보낸 다른 모델·장면·통신 형식이 불일치로 표시되는지, Core보다 먼저 켠 앱이 나중에 연결되는지 확인한다(spec SC-001, SC-002, SC-008)
 
 ### Implementation for User Story 1
 
-- [ ] T018 [US1] `core/motionlab_core/service/catalog.py`를 만든다. T012 통과
-- [ ] T019 [P] [US1] `core/motionlab_core/service/base_model.py`: 1단계 합성 코드로 장애물 없는 장면을 만들어 MJB 바이트와 SHA-256을 낸다(research R4). 같은 입력이면 해시가 같은지 `tests/integration/test_service_session.py`에 더한다
-- [ ] T020 [US1] `core/motionlab_core/service/session.py`: `Simulation` 소유, 명령 잠금, `StateSnapshot`과 `scene` 메시지 내용(장애물 `orientation_rpy` 포함) 만들기. T013 통과
-- [ ] T021 [US1] `core/motionlab_core/service/server.py`: 연결 수락과 `client_id` 규칙, 연결 확인, 상태 전송(최신 값만), `ping`, 정상 종료. T014 통과
-- [ ] T022 [US1] `core/motionlab_core/service/__main__.py`: contracts/service.md §CLI의 시작 출력, 신호 처리, 종료 코드. `tests/integration/test_service_cli.py`로 정상 시작·SIGTERM 종료 0, 잘못된 설정·사용 중인 포트·읽을 수 없는 초기 장면 2를 확인한다
-- [ ] T023 [P] [US1] `visualization/motionlab_viewer/settings.py`와 `configs/visualization/default.toml`을 contracts/viewer.md §실행대로 만들고 `tests/unit/test_viewer_settings.py`로 알 수 없는 키와 잘못된 값을 확인한다
-- [ ] T024 [US1] `visualization/motionlab_viewer/connection.py`(T015 통과)와 `visualization/motionlab_viewer/presenter.py`의 표시 부분(T016 통과)
-- [ ] T025 [US1] `visualization/motionlab_viewer/transport.py`: `QTcpSocket`과 타이머를 T024 상태기계에 연결한다
-- [ ] T026 [US1] `visualization/motionlab_viewer/renderer.py`: 메모리의 MJB 읽기, 관절각 적용, 장면 정의의 장애물 그리기, TCP 표시 검사, 자원 해제
-- [ ] T027 [US1] `visualization/motionlab_viewer/view3d.py`: T005에서 확인한 창 방식, 카메라 조작과 초기화, 새 상태·카메라 변경 때만 그리기, contracts/viewer.md §화면 갱신 횟수 측정
-- [ ] T028 [US1] `visualization/motionlab_viewer/panels.py`, `main_window.py`, `visualization/run_viewer.py`: contracts/viewer.md §화면 영역의 연결·식별·상태 값·성능·3차원 영역
-- [ ] T029 [US1] 실제 Windows에서 `tests/windows/run.py`로 T017을 실행해 통과를 확인하고 화면을 사용자에게 보인다
+- [X] T018 [US1] `core/motionlab_core/service/catalog.py`를 만든다. T012 통과
+- [X] T019 [P] [US1] `core/motionlab_core/service/base_model.py`: 1단계 합성 코드로 장애물 없는 장면을 만들어 MJB 바이트와 SHA-256을 낸다(research R4). 같은 입력이면 해시가 같은지 `tests/integration/test_service_session.py`에 더한다
+- [X] T020 [US1] `core/motionlab_core/service/session.py`: `Simulation` 소유, 명령 잠금, `StateSnapshot`과 `scene` 메시지 내용(장애물 `orientation_rpy` 포함) 만들기. T013 통과
+- [X] T021 [US1] `core/motionlab_core/service/server.py`: 연결 수락과 `client_id` 규칙, 연결 확인, 상태 전송(최신 값만), `ping`, 정상 종료. T014 통과
+- [X] T022 [US1] `core/motionlab_core/service/__main__.py`: contracts/service.md §CLI의 시작 출력, 신호 처리, 종료 코드. `tests/integration/test_service_cli.py`로 정상 시작·SIGTERM 종료 0, 잘못된 설정·사용 중인 포트·읽을 수 없는 초기 장면 2를 확인한다
+- [X] T023 [P] [US1] `visualization/motionlab_viewer/settings.py`와 `configs/visualization/default.toml`을 contracts/viewer.md §실행대로 만들고 `tests/unit/test_viewer_settings.py`로 알 수 없는 키와 잘못된 값을 확인한다
+- [X] T024 [US1] `visualization/motionlab_viewer/connection.py`(T015 통과)와 `visualization/motionlab_viewer/presenter.py`의 표시 부분(T016 통과)
+- [X] T025 [US1] `visualization/motionlab_viewer/transport.py`: `QTcpSocket`과 타이머를 T024 상태기계에 연결한다
+- [X] T026 [US1] `visualization/motionlab_viewer/renderer.py`: 메모리의 MJB 읽기, 관절각 적용, 장면 정의의 장애물 그리기, TCP 표시 검사, 자원 해제
+- [X] T027 [US1] `visualization/motionlab_viewer/view3d.py`: T005에서 확인한 창 방식, 카메라 조작과 초기화, 새 상태·카메라 변경 때만 그리기, contracts/viewer.md §화면 갱신 횟수 측정
+- [X] T028 [US1] `visualization/motionlab_viewer/panels.py`, `main_window.py`, `visualization/run_viewer.py`: contracts/viewer.md §화면 영역의 연결·식별·상태 값·성능·3차원 영역
+- [X] T029 [US1] 실제 Windows에서 `tests/windows/run.py`로 T017을 실행해 통과를 확인하고 화면을 사용자에게 보인다
 
 **Checkpoint**: Windows에서 Core의 로봇과 장면이 보임(MVP)
 

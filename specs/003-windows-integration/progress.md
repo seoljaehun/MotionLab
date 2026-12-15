@@ -76,3 +76,9 @@
 - 결정: 서비스 기본 포트는 47581이다. 기존 headless 허용차 파일은 Windows 절 없이 계속 읽을 수 있다.
 - 검증: 정상 경로 6개는 승인 범위 문자열만 바뀌었고 기존 로더로 읽을 수 있다. 실제 화면 실행 비교는 후속 스토리에서 수행한다.
 - 다음: Phase 3의 T012부터 시작한다. 변경은 미커밋 상태다.
+
+## 2026-12-15 18:29 · Claude Code · 실행 C Phase 3 완료
+- 상태: T012–T029 완료. `38f75c8` 다음 커밋에 Phase 3 변경을 담았다. Ubuntu 전체 1143개 통과(skip 없음). 실제 Windows 시험 5개 통과, 화면 TCP와 Core TCP 차이 0 m. 측정값과 화면 캡처는 `runs/windows/20261215T092545.494241Z/`(git 무시 대상).
+- 결정: 계약에 값이 없던 앱 설정은 `connect_timeout_s` 2.0 s(Core의 `timeout_s`와 같은 값), `max_fps` 60으로 정했다. 같은 이름의 장면이 여럿이면 모두 오류로 표시하고 키에 `#번호`를 붙인다.
+- 실패: 이 PC의 WSL2 벽시계는 약 30초마다 2.5초 뒤로 조정되고, conda Python의 `threading` 시간 제한 대기는 벽시계를 따라 그만큼 늦게 깨어난다. 정상 연결이 끊겨 서버 대기를 `poll`·`eventfd`로 바꿨다. T042의 1배속 대기도 `Event.wait(timeout)`을 쓰면 같은 문제가 생긴다. 1단계 `Simulation.run(realtime_factor)`도 같은 방식이라 영향을 받을 수 있으며 고치지 않았다.
+- 다음: 사용자 화면 확인 뒤 Phase 4(T030부터). 명령은 아직 모두 `UNKNOWN_COMMAND`로 거절된다.

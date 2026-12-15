@@ -24,6 +24,7 @@ DEFAULT_SERVICE_CONFIG = "configs/service/default.yaml"
 
 class WindowsContext:
     def __init__(self, distro: str, python: str, wsl_repo: str, summary_path: Path):
+        self.run_dir = summary_path.parent
         self.command = ["wsl.exe", "--distribution", distro, "--cd", wsl_repo, "--exec", python]
         self.summary_path = summary_path
 
@@ -151,6 +152,7 @@ def main() -> int:
     if args.dump_tolerances is not None or args.core_child is not None:
         return _wsl_main(args)
 
+    sys.path[:0] = [str(WINDOWS_REPO), str(WINDOWS_REPO / "core"), str(WINDOWS_REPO / "visualization")]
     run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S.%fZ")
     run_dir = WINDOWS_REPO / "runs" / "windows" / run_id
     run_dir.mkdir(parents=True)

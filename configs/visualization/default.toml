@@ -1,0 +1,19 @@
+# Windows 앱 설정 계약: specs/003-windows-integration/contracts/viewer.md §실행.
+host = "127.0.0.1"
+port = 47581 # configs/service/default.yaml의 port와 같아야 한다
+
+connect_timeout_s = 2.0 # welcome 전에는 Core의 timeout_s를 모르므로 앱이 따로 갖는다
+retry_interval_s = 1.0  # 출처: specs/003-windows-integration/research.md R10 (2026-12-15 확정)
+
+max_fps = 60 # 화면 갱신 상한. 물리 step과 무관하다
+
+# 출처: specs/003-windows-integration/research.md R7
+shadows = false
+reflections = false
+msaa = 2
+
+[camera]
+azimuth = 140.0
+elevation = -24.0
+distance = 2.9
+lookat = [0.0, 0.0, 0.55]
