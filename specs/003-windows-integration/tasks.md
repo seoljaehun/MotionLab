@@ -177,10 +177,10 @@ description: "Task list for windows-integration"
 
 ## Phase 8: Polish & Cross-Cutting Concerns
 
-- [ ] T060 [P] Ubuntu 전체 시험(`$PY -m pytest -rs`)을 실행해 1·2단계를 포함해 모두 통과하고 원본 자산이 바뀌지 않았는지 확인한다(spec SC-011). skip된 시험을 보고한다
-- [ ] T061 quickstart §1–§4, §7을 실제로 실행하고 명령·기대 결과가 다르면 고친다
-- [ ] T062 [P] `$PY -m pytest --motionlab-record-dir=baseline/windows-integration`으로 시험 실행의 성능 기준선을 기록한다(합격 기준 없음)
-- [ ] T063 plan §docflow 반영 안내의 항목을 확정된 값과 위치로 정리해 사용자에게 docflow Update를 안내한다. docflow 문서는 직접 고치지 않는다
+- [X] T060 [P] Ubuntu 전체 시험(`$PY -m pytest -rs`)을 실행해 1·2단계를 포함해 모두 통과하고 원본 자산이 바뀌지 않았는지 확인한다(spec SC-011). skip된 시험을 보고한다
+- [X] T061 quickstart §1–§4, §7을 실제로 실행하고 명령·기대 결과가 다르면 고친다
+- [X] T062 [P] `$PY -m pytest --motionlab-record-dir=baseline/windows-integration`으로 시험 실행의 성능 기준선을 기록한다(합격 기준 없음)
+- [X] T063 plan §docflow 반영 안내의 항목을 확정된 값과 위치로 정리해 사용자에게 docflow Update를 안내한다. docflow 문서는 직접 고치지 않는다
 
 ---
 

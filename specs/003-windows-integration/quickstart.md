@@ -40,6 +40,7 @@ $repo = '\\wsl.localhost\Ubuntu-24.04\home\seolj\Workspace\projects\MotionLab'
 ```
 
 기대: 모두 통과하고, 화면 갱신 횟수·명령 반영 시간·TCP 표시 차이가 `runs/windows/<RunId>/summary.csv`에 남는다(spec SC-002, SC-014, SC-015).
+깨진 모델을 거절하는 시험 때문에 명령을 실행한 폴더에 `MUJOCO_LOG.TXT`(`Model missing header ID`)가 생길 수 있다. 정상이며 지워도 된다.
 
 ## 4. Windows 앱 실행
 

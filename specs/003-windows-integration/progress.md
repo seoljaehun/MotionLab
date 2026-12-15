@@ -117,3 +117,9 @@
 - 상태: T056–T059 완료, `d37f63d` 기준 T058·T059 변경은 미커밋. 사용자가 5·6·8·9번을 물리 기반 실행으로 다시 확인해 모두 성공으로 알렸고 실행 기록과 맞는다. 앞의 대기 질문은 해소됐다.
 - 결정: 프로젝트 성공 기준 5개를 모두 충족으로 판정했다. `runs/`는 git 무시 대상이라 최종 Windows 측정값을 `validation/windows-summary.csv`로 복사했다.
 - 다음: Phase 8(T060–T063).
+
+## 2026-12-15 22:46 · Claude Code · 실행 C Phase 8 완료
+- 상태: T060–T063 완료, `d370bb5` 기준 미커밋. Ubuntu 전체 1353개 통과(skip 없음, 원본 자산 변경 없음), 실제 Windows 시험 21개 통과(종료 코드 0). quickstart §1–§4, §7의 명령과 기대 결과가 실제와 같았다. Windows 측정값은 `runs/windows/20261215T133907.302794Z/`(git 무시 대상).
+- 결정: 기준선에 깨끗한 커밋이 남도록 T062를 먼저 했다(`git_dirty=false`, wall 236.8 s, CPU user 128.2 s / system 25.8 s, RSS peak 674 MiB).
+- 결정: Windows 시험 뒤 저장소 루트에 생긴 `MUJOCO_LOG.TXT`는 깨진 모델 거절 시험의 경고라 지우고 quickstart §3에 적었다.
+- 다음: 커밋 승인 → converge → docflow Update(plan §docflow 반영 안내) → PR.
