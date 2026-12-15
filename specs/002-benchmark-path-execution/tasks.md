@@ -178,11 +178,11 @@ description: "Task list for benchmark-path-execution"
 
 **Purpose**: 전체 검증, 기준선, 인계
 
-- [ ] T048 [P] 1단계 자산 보존 시험(`tests/integration/test_asset_integrity.py`)이 이 기능 시험 뒤에도 통과하는지 전체 실행으로 확인하고, 필요하면 Benchmark 원본 보존 확인을 T018과 연결한다(spec SC-003)
-- [ ] T049 [P] `specs/002-benchmark-path-execution/quickstart.md` §1–§6을 실제로 실행하고, 명령·기대 결과가 다르면 quickstart를 고친다
-- [ ] T050 전체 시험(`$PY -m pytest`)을 실행해 1단계 포함 모두 통과를 확인한다(spec SC-001). 원본 저장소가 없을 때 skip되는 시험 목록을 보고한다
-- [ ] T051 `$PY -m pytest --motionlab-record-dir=baseline/benchmark-path-execution`으로 성능 기준선을 기록한다(합격 기준 없음)
-- [ ] T052 plan §docflow 반영 안내의 항목을 확정된 정의 위치와 함께 정리해 사용자에게 docflow Update를 안내한다(docflow 문서는 직접 고치지 않음, 헌법 I)
+- [X] T048 [P] 1단계 자산 보존 시험(`tests/integration/test_asset_integrity.py`)이 이 기능 시험 뒤에도 통과하는지 전체 실행으로 확인하고, 필요하면 Benchmark 원본 보존 확인을 T018과 연결한다(spec SC-003)
+- [X] T049 [P] `specs/002-benchmark-path-execution/quickstart.md` §1–§6을 실제로 실행하고, 명령·기대 결과가 다르면 quickstart를 고친다
+- [X] T050 전체 시험(`$PY -m pytest`)을 실행해 1단계 포함 모두 통과를 확인한다(spec SC-001). 원본 저장소가 없을 때 skip되는 시험 목록을 보고한다
+- [X] T051 `$PY -m pytest --motionlab-record-dir=baseline/benchmark-path-execution`으로 성능 기준선을 기록한다(합격 기준 없음)
+- [X] T052 plan §docflow 반영 안내의 항목을 확정된 정의 위치와 함께 정리해 사용자에게 docflow Update를 안내한다(docflow 문서는 직접 고치지 않음, 헌법 I)
 
 ---
 

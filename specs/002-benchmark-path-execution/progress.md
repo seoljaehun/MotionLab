@@ -105,3 +105,9 @@
 - 결정: 2026-12-14 사용자가 T047 진행을 승인했다. 제시된 FREE 4건과 BOX·CYL 경로에 한해 T047 기구학·물리 합격 시험 사용 승인을 기록했다.
 - 상태: 마지막 커밋은 `9811ab1`이다. T047 headless 시험 8개 통과, 실패 0개, skip 0개. 승인된 6개 경로 모두 기구학 `VALID`, 물리 `PASS`, 금지 접촉 0건이다. 최대 최종 관절 오차는 `0.016715809 rad`였다.
 - 다음: [경로별 검증과 시험 기록](phase-8-revalidation.md#t047-두-모드-통합-시험)을 확인하고 Phase 8 커밋을 승인받는다. 이후 Phase 9(T048부터).
+
+## 2026-12-15 15:30 · Codex · 실행 C Phase 9
+
+- Ubuntu headless에서 `000c610` 기준으로 전체 시험과 기준선 실행 모두 961개 통과, 실패·skip 0개를 확인했다. Phase 9 변경은 미커밋이다. [기준선 CSV](../../baseline/benchmark-path-execution/20261215T062815Z-75a464/summary.csv)
+- Benchmark를 임시 폴더 두 곳에서 재현했다. 각 실행의 36개 결과는 커밋된 기록과 같았고(MATCH 28, MISMATCH 8), 원본 25개 파일의 SHA-256은 전후에 같았다. Menagerie 27개 파일은 manifest와 일치했고 원본 보존 시험 5개가 통과했다.
+- Phase 9 변경의 커밋 승인과 `converge`가 다음 단계다. [docflow 반영 항목](plan.md#docflow-반영-안내-구현-전에는-고치지-않음)

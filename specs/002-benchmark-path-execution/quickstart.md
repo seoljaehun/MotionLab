@@ -18,7 +18,7 @@ PY=/home/seolj/miniforge3/envs/motionlab/bin/python
 ## 1. 시험 전체 (spec SC-001)
 
 ```bash
-$PY -m pytest
+$PY -m pytest -rs
 ```
 
 기대: 1단계 시험과 이 기능 시험이 모두 통과한다. 원본 저장소가 없는 환경에서는 원본 판독 시험만 skip으로 보고된다.
@@ -26,13 +26,15 @@ $PY -m pytest
 ## 2. Benchmark 변환과 재검증 (User Story 1)
 
 ```bash
-PYTHONPATH=core:benchmark $PY -m motionlab_benchmark.convert --source benchmark/e01_v6/source.yaml
-PYTHONPATH=core:benchmark $PY -m motionlab_benchmark.revalidate --cases benchmark/e01_v6/cases.yaml --output-dir runs
+mkdir -p runs
+BENCH_OUT=$(mktemp -d "$PWD/runs/benchmark-quickstart.XXXXXX")
+PYTHONPATH=core:benchmark $PY -m motionlab_benchmark.convert --source benchmark/e01_v6/source.yaml --output-dir "$BENCH_OUT"
+PYTHONPATH=core:benchmark $PY -m motionlab_benchmark.revalidate --cases "$BENCH_OUT/cases.yaml" --output-dir runs
 ```
 
 기대:
 
-- `benchmark/e01_v6/cases.yaml`에 36개 사례(DEV 20, 기능 16), `scenes/`에 변환 장면이 있다.
+- `$BENCH_OUT/cases.yaml`에 36개 사례(DEV 20, 기능 16), `$BENCH_OUT/scenes/`에 변환 장면이 있다.
 - `revalidation.csv` 36행 모두 `comparison`이 있고, `MATCH`가 아닌 행은 `reason_code`가 있다(spec SC-002).
 - `revalidation-report.md`에 원본 파일 SHA-256 전후 비교가 "변화 없음"으로 적힌다(spec SC-003).
 - 다시 실행해도 `cases.yaml`, `scenes/`, `revalidation.csv`의 내용(RunId 열 제외)이 같다.
@@ -44,7 +46,11 @@ PYTHONPATH=core $PY -m motionlab_core.replay_run --config configs/replay/kinemat
 ```
 
 기대: 종료 코드 0. 기록 폴더의 `summary.csv`에 `verdict`, `sample_count`가 있고 `sim_time_end_s`가 시작 시각과 같다. `samples.csv`에 표본별 관절 상태·TCP·판정이 있다.
-기대 충돌 경로(`benchmark/e01_v6/paths/edge-hit-*.yaml`)를 쓰면 `verdict = INVALID`이고 `first_invalid_*`가 채워진다.
+기대 충돌을 확인하려면 `configs/replay/`에 기구학 설정 사본을 만들고
+`path: ../../benchmark/e01_v6/paths/edge-hit-obs-simple-direct.yaml`로 지정한다. 같은 설정에
+`timetable: {rule: constant_joint_speed, max_joint_speed_rad_s: 0.5, min_segment_s: 0.1}`을 추가한다.
+수치는 [허용차 설정](../../configs/validation/tolerances.yaml)의 `replay` 절을 따른다.
+실행이 완료되면 종료 코드 0, `verdict = INVALID`이고 `first_invalid_*`가 채워진다.
 
 ## 4. 물리 기반 실행 (User Story 3)
 
@@ -53,12 +59,17 @@ PYTHONPATH=core $PY -m motionlab_core.replay_run --config configs/replay/physics
 ```
 
 기대: 종료 코드 0. `summary.csv`에 `acceptance`, `final_error_max_rad`, `forbidden_contact_count`, `wall_time_s`, `sim_time_end_s`가 있고,
-`timeseries.csv`에 참조·실제 관절 상태와 추종 오차가 있다. 승인된 정상 재생 경로면 `acceptance = PASS`다(spec SC-006).
+`timeseries.csv`에 참조·실제 관절 상태와 추종 오차가 있다. 기본 예제의 `acceptance`는 `NOT_EVALUATED`다.
+승인된 정상 재생 경로의 `PASS`는 §5에서 확인한다(spec SC-006).
 
 ## 5. 두 모드 비교와 정상 재생 범위 (spec SC-004)
 
-승인된 정상 재생 경로(`benchmark/e01_v6/paths/` 중 `purpose: normal`이고 `approval`이 있는 것)마다 §3·§4를 실행한다. 경로들의 장면은
-장애물 배치가 서로 다른 장면 3개 이상이어야 한다. 시험 `tests/integration/test_replay_benchmark_paths.py`가 이 조건을 자동으로 확인한다.
+통합 시험은 승인된 정상 재생 경로(`benchmark/e01_v6/paths/` 중 `purpose: normal`이고 `approval`이 있는 것)마다
+같은 입력과 시간표로 두 모드를 실행한다. 장애물 배치가 서로 다른 장면 3개 이상을 다루고, 경로마다 기구학 `VALID`와 물리 `PASS`를 확인한다.
+
+```bash
+$PY -m pytest tests/integration/test_replay_benchmark_paths.py
+```
 
 ## 6. 기준선 기록
 
