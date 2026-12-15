@@ -2,6 +2,7 @@
 
 import copy
 import hashlib
+import struct
 
 import pytest
 
@@ -334,3 +335,77 @@ def test_result_is_kept_until_another_scene_arrives(h):
     assert h.machine.result == result
     h.receive(scene("s2"), snapshot(2, "s2"))
     assert h.machine.result is None
+
+
+# T051: faults and reconnection (contracts/protocol.md §프레임, §단절)
+
+def _frame(body):
+    return struct.pack("!II", len(body), 0) + body
+
+
+BAD_INPUT = dict(
+    length=bytes(8), not_json=_frame(b"{"), unknown_type=_frame(b'{"type":"nothing"}'),
+    missing_field=_frame(b'{"type":"snapshot","seq":9}'),
+)
+
+
+@pytest.mark.parametrize("bad", BAD_INPUT.values(), ids=BAD_INPUT)
+def test_bad_message_while_live_is_lost_and_retried(h, bad):
+    h.live()
+    shown = copy.deepcopy((h.machine.scene, h.machine.snapshot))
+    # A good state behind the bad message must not be used either.
+    h.machine.received(bad + encode_frame(snapshot(5)))
+    assert h.machine.state is S.LOST and h.machine.reason.code == "MALFORMED_MESSAGE"
+    assert (h.machine.scene, h.machine.snapshot) == shown and not h.is_open
+    h.advance(RETRY_S)
+    assert h.machine.state is S.CONNECTING and h.opens == 2
+
+
+@pytest.mark.parametrize("bad", BAD_INPUT.values(), ids=BAD_INPUT)
+def test_bad_message_during_a_mismatch_is_lost_and_retried(h, bad):
+    h.live()
+    h.receive(snapshot(2, scene_id="other"))
+    assert h.machine.state is S.MISMATCH
+    h.machine.received(bad)
+    assert h.machine.state is S.LOST and h.machine.reason.code == "MALFORMED_MESSAGE" and h.machine.retrying
+
+
+@pytest.mark.parametrize("greeted", [False, True])
+@pytest.mark.parametrize("bad", BAD_INPUT.values(), ids=BAD_INPUT)
+def test_bad_message_during_the_handshake_stops_retrying(h, bad, greeted):
+    h.machine.tick()
+    h.machine.connected()
+    if greeted:
+        h.receive(WELCOME)
+    h.machine.received(bad)
+    assert h.machine.state is S.REJECTED and h.machine.reason.code == "MALFORMED_MESSAGE"
+    h.advance(100 * RETRY_S)
+    assert h.opens == 1
+    h.machine.connect_now()
+    assert h.machine.state is S.CONNECTING
+
+
+@pytest.mark.parametrize("lose", [
+    lambda h: h.advance(TIMEOUT_S), lambda h: h.machine.disconnected("gone"),
+    lambda h: h.receive(dict(type="bye", reason="CORE_SHUTDOWN")),
+], ids=["silence", "tcp", "bye"])
+def test_lost_connection_is_retried_until_the_user_stops_it(h, lose):
+    h.live()
+    lose(h)
+    assert h.machine.state is S.LOST and h.machine.retrying
+    h.machine.set_auto_retry(False)
+    h.advance(100 * RETRY_S)
+    assert h.machine.state is S.LOST and h.opens == 1
+    h.machine.connect_now()  # works at once, also without automatic attempts
+    assert h.machine.state is S.CONNECTING and h.opens == 2
+    h.machine.disconnected("refused")
+    h.advance(100 * RETRY_S)
+    assert h.opens == 2
+    h.machine.set_auto_retry(True)
+    h.advance(RETRY_S)
+    assert h.opens == 3
+    h.machine.connected()
+    h.receive(WELCOME)
+    assert h.machine.state is S.CONNECTING  # not live before the state matches
+    h.receive(scene(), snapshot())
+    assert h.machine.state is S.LIVE

@@ -10,8 +10,8 @@ from PySide6.QtGui import QMouseEvent, QWheelEvent
 from PySide6.QtWidgets import QApplication
 
 from _app import spin, viewer, wait_live, wait_until
+from _core import core_state, replay, without_identity
 from motionlab_viewer.connection import ConnectionState
-from tests._service_fixture import AppClient, app_client, fake_core
 from tests.reference.ref_kinematics import quat_wxyz_to_matrix, ref_tcp_pose
 
 SCENES = {"scene/default": 0, "scene/three-obstacles": 3, "case/DEV-OBS-MULTI-simple": None}
@@ -22,23 +22,6 @@ VERDICTS = {"VALID": "충돌 없음", "INVALID": "충돌", "INCOMPLETE": "검사
 
 def number(text: str) -> float:
     return float(re.match(r"-?\d+\.\d+", text)[0])
-
-
-def core_state(port: int):
-    """Read welcome, scene and state from Core without the viewer."""
-    with app_client(port, "probe", timeout=15) as app:
-        app.hello()
-        welcome = app.expect("welcome")
-        message, blob = app.receive()
-        assert message["type"] == "model"
-        app.send("ready", model_id=welcome["model_id"], model_sha256=welcome["model_sha256"])
-        result = welcome, blob, app.expect("scene"), app.expect("snapshot")
-        app.send("bye", reason="APP_CLOSED")
-        return result
-
-
-def without_identity(snapshot: dict) -> dict:
-    return {key: value for key, value in snapshot.items() if key not in ("seq", "captured_at")}
 
 
 class DisplayTest(unittest.TestCase):
@@ -198,32 +181,6 @@ class DisplayTest(unittest.TestCase):
 class MismatchTest(unittest.TestCase):
     """A scripted Core replays real messages with one difference."""
 
-    def replay(self, recorded, *, welcome=None, scene=None, snapshot=None):
-        real_welcome, blob, real_scene, real_snapshot = recorded
-
-        def exchange(conn):
-            core = AppClient(conn)
-            core.expect("hello")
-            core.send(**{"kind": "welcome", **self.fields(real_welcome), **(welcome or {})})
-            try:
-                if not welcome:
-                    from motionlab_protocol.framing import encode_frame
-
-                    conn.sendall(encode_frame(dict(type="model", sha256=real_welcome["model_sha256"]), blob))
-                    core.expect("ready")
-                    core.send(**{"kind": "scene", **self.fields(real_scene), **(scene or {})})
-                    core.send(**{"kind": "snapshot", **self.fields(real_snapshot), **(snapshot or {})})
-                while True:
-                    core.receive()
-            except (EOFError, ConnectionError):
-                pass
-
-        return fake_core(exchange, timeout=15)
-
-    @staticmethod
-    def fields(message):
-        return {key: value for key, value in message.items() if key != "type"}
-
     def test_differences_are_shown_as_mismatch(self):
         with self.windows.start_core("scene/three-obstacles") as port:
             recorded = core_state(port)
@@ -238,7 +195,7 @@ class MismatchTest(unittest.TestCase):
         }
         states = set()
         for name, (changes, expected, text) in cases.items():
-            with self.subTest(difference=name), self.replay(recorded, **changes) as port, viewer(port) as window:
+            with self.subTest(difference=name), replay(recorded, **changes) as port, viewer(port) as window:
                 window.transport.updated.connect(lambda: states.add(window.connection.state))
                 wait_until(lambda: window.connection.state is expected, 15)
                 spin(0.3)
@@ -251,7 +208,7 @@ class MismatchTest(unittest.TestCase):
     def test_unchanged_replay_is_live(self):
         with self.windows.start_core("scene/three-obstacles") as port:
             recorded = core_state(port)
-        with self.replay(recorded) as port, viewer(port) as window:
+        with replay(recorded) as port, viewer(port) as window:
             wait_live(window)
 
 

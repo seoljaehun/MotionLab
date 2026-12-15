@@ -103,14 +103,14 @@ def app_client(port: int, client_id: str = "app-1", timeout: float = 5.0) -> Ite
 
 
 @contextmanager
-def running_server(config, catalog, base_model) -> Iterator:
-    """Serve one session on an arbitrary free port, then stop it and check the thread ended."""
+def running_server(config, catalog, base_model, port: int = 0) -> Iterator:
+    """Serve one session on ``port``, by default any free one, then stop it and check the thread ended."""
     # Windows tests import this module without Core's dependencies.
     from motionlab_core.service.server import CoreServer
     from motionlab_core.service.session import Session
 
     with Session(config, catalog) as session, ThreadPoolExecutor(max_workers=1) as executor:
-        server = CoreServer(config, session, base_model, port=0)
+        server = CoreServer(config, session, base_model, port=port)
         result = executor.submit(server.serve)
         try:
             yield server

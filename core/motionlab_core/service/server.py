@@ -116,22 +116,28 @@ class CoreServer:
             holder.send_result()
 
     def claim(self, connection: _Connection) -> bool:
-        """Give the only app slot to ``connection``. False means another live app keeps it (research R8)."""
+        """Give the only app slot to ``connection``. False means another live app keeps it (research R8).
+
+        Old connections are closed without ``lock``, because that takes the session lock, which always comes first.
+        """
         try:
             while True:
                 with self.lock:
                     holder = self._holder
                     if connection.closed or self._stopping:
                         raise _Closed
-                    if holder is None or holder.client_id == connection.client_id:
+                    replacing = holder is None or holder.client_id == connection.client_id
+                    if replacing:
                         self._holder = connection
-                        if holder is not None:
-                            holder.close("REPLACED")
-                        return True
-                    if self._candidate not in (None, connection):
+                    elif self._candidate not in (None, connection):
                         return False
-                    self._candidate = connection
-                    received = holder.received
+                    else:
+                        self._candidate = connection
+                        received = holder.received
+                if replacing:
+                    if holder is not None:
+                        holder.close("REPLACED")
+                    return True
                 holder.send(dict(type="ping"))
                 if self._is_alive(holder, received):
                     return False
@@ -178,7 +184,9 @@ class _Connection:
         self.client_id: str | None = None
         self.received = 0
         self.closed = False
+        self._close_reason = ""
         self._active = False
+        self._attached = False  # ACTIVE for the session, which must hear of the end; guarded by the session lock
         self._sock = sock
         self._timeout_s = server.config.timeout_s
         self._heartbeat_s = server.config.heartbeat_s
@@ -254,12 +262,21 @@ class _Connection:
             pass  # the peer already closed it
 
     def _mark_closed(self, reason: str) -> None:
+        """Pause a running execution, then free the app slot, so that no late pause can hit the next app's run.
+
+        Both are done on return, even if another thread closed the connection first.
+        """
         with self.server.lock:
-            if self.closed:
-                return
-            self.closed = True
-            _LOG.info("connection %s closed: %s", self.client_id, reason)
-            self.server.on_closed(self)
+            if not self.closed:
+                self.closed = True
+                self._close_reason = reason
+                _LOG.info("connection %s closed: %s", self.client_id, reason)
+        with self.session.lock:
+            attached, self._attached = self._attached, False
+            # On shutdown the session itself ends the run.
+            if attached and self._close_reason != "CORE_SHUTDOWN":
+                self.session.disconnected(self._close_reason)
+        self.server.on_closed(self)
 
     def _send_loop(self) -> None:
         try:
@@ -359,6 +376,10 @@ class _Connection:
         if actual != expected:
             self._reject(ProtocolCode.MODEL_MISMATCH, "the app loaded a different model", expected, actual)
         with self.session.lock:
+            if self.closed:
+                raise _Closed
+            self._attached = True
+            self.session.reconnected()
             self.send(self.session.scene_message())
             if self.session.last_result is not None:
                 self.send(self.session.last_result)
@@ -434,7 +455,7 @@ class _Connection:
                 continue
             if frame is not None:
                 if frame[0]["type"] == "bye":
-                    self.close(frame[0]["reason"])
+                    self.close("APP_CLOSED")
                     raise _Closed
                 return frame[0]
             remaining = self._timeout_s if deadline is None else max(0.0, deadline - time.monotonic())

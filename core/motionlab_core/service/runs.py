@@ -141,6 +141,25 @@ class Run:
     def stop(self) -> None:
         self.execution.stop()
 
+    def disconnected(self, reason: str) -> None:
+        """Hold the run until a user resumes or stops it (spec FR-026). A run that has just ended stays untouched."""
+        was_running = self.execution.status is ExecutionStatus.RUNNING
+        try:
+            self.execution.pause()
+        except CoreError:
+            return  # ended meanwhile
+        # Only a paused run cannot end now, and so close its event file.
+        if self.execution.status is not ExecutionStatus.PAUSED:
+            return
+        self.log_event("DISCONNECTED", reason)
+        if was_running:
+            self.pause_cause = "CONNECTION_LOST"
+            self.log_event("PAUSE", self.pause_cause)
+
+    def reconnected(self) -> None:
+        if self.execution.status is ExecutionStatus.PAUSED:
+            self.log_event("RECONNECTED")
+
     # Messages
 
     def info(self, status: ExecutionStatus, seen: ExecutionObservation | None) -> dict[str, Any]:

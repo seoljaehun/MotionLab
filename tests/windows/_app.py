@@ -34,6 +34,7 @@ def viewer(port: int, **settings):
     app = QApplication.instance() or QApplication(["motionlab-viewer-test"])
     app.setQuitOnLastWindowClosed(False)
     window = MainWindow(replace(load_settings(), port=port, **settings))
+    window.confirm_close = lambda notice: True  # nobody answers the question
     window.sent, window.commands_sent = [], []
     send = window.transport.send
 

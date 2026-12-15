@@ -388,6 +388,17 @@ def _merge(original: dict, *changes: _Changes) -> dict:
     return merged
 
 
+_UNCONFIRMED = "결과 미확인: 응답을 받기 전에 연결이 끊김. 다시 보내지 않으며, 연결된 뒤의 상태가 결과임"
+
+
+def closing_notice(state: ConnectionState, snapshot: dict | None) -> str:
+    """What closing the app would do to Core now, or nothing."""
+    execution = None if snapshot is None else snapshot["execution"]
+    if state is not ConnectionState.LIVE or execution is None or execution["status"] != "RUNNING":
+        return ""
+    return "경로를 실행하고 있습니다. 앱을 닫으면 Core가 실행을 일시정지하고, 다시 연결해 재개하거나 정지할 때까지 기다립니다."
+
+
 class Commands:
     """Turns user input into commands, one at a time.
 
@@ -400,16 +411,21 @@ class Commands:
         self._clock = clock
         self._attempt: int | None = None
         self.last_reflect_s: float | None = None
+        self.result = ""
+        self._sent: _Sent | None = None
         self._forget()
 
     def _forget(self) -> None:
-        self._sent: _Sent | None = None
+        if self._sent is not None and self._sent.applied_seq is None:
+            self.result = _UNCONFIRMED
+        elif self.result != _UNCONFIRMED:  # that stays until the next command
+            self.result = ""
+        self._sent = None
         self._edits: dict[str, _Changes] = {}
         self._selected: str | None = None
         self._controls: list[tuple[str, dict]] = []  # execution commands, sent in order after the edits
         self._undrawn: list[tuple[int, float]] = []  # (seq, sent at) of applied commands
         self._rejected_at: float | None = None
-        self.result = ""
         self.obstacle_error = ""
 
     # User input, in display units
@@ -506,21 +522,25 @@ class Commands:
     def pump(self) -> None:
         """Use new responses and states, then send what waits. Call after every connection change."""
         connection = self._connection
+        if connection.attempt == self._attempt:
+            self._use_responses()  # also those that came just before the connection ended
         if not self._live():
             self._forget()
             self._attempt = connection.attempt
             if not self._live():
                 return
-        responses = connection.responses[:]
-        connection.responses.clear()
-        for response in responses:
-            if self._sent is not None and response["id"] == self._sent.id:
-                self._answered(response)
         sent = self._sent
         if sent is not None and sent.applied_seq is not None and connection.snapshot["seq"] >= sent.applied_seq:
             self._sent = None
         while self._sent is None and (self._selected is not None or self._edits or self._controls):
             self._send_next()
+
+    def _use_responses(self) -> None:
+        responses = self._connection.responses[:]
+        self._connection.responses.clear()
+        for response in responses:
+            if self._sent is not None and response["id"] == self._sent.id:
+                self._answered(response)
 
     def _answered(self, response: dict) -> None:
         sent = self._sent

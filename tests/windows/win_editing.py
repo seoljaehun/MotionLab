@@ -8,8 +8,8 @@ from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
 
 from _app import spin, viewer, wait_live, wait_until
+from _core import core_state, without_identity
 from tests.reference.ref_kinematics import quat_wxyz_to_matrix
-from win_display import core_state, without_identity
 
 SCENE, CASE = "scene/three-obstacles", "case/DEV-OBS-MULTI-simple"
 REPEATS = 20  # research R10

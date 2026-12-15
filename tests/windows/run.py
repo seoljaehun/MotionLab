@@ -177,6 +177,7 @@ def main() -> int:
     parser.add_argument("--distribution", default=DEFAULT_DISTRO)
     parser.add_argument("--wsl-python", default=DEFAULT_PYTHON)
     parser.add_argument("--wsl-repo", default="/home/seolj/Workspace/projects/MotionLab")
+    parser.add_argument("--pattern", default="win_*.py", help="test files to run")
     internal = parser.add_mutually_exclusive_group()
     internal.add_argument("--dump-tolerances")
     internal.add_argument("--compare-run")
@@ -193,7 +194,7 @@ def main() -> int:
     with summary_path.open("w", encoding="utf-8", newline="") as stream:
         csv.writer(stream).writerow(("test", "measurement", "value", "unit"))
     context = WindowsContext(args.distribution, args.wsl_python, args.wsl_repo, summary_path)
-    suite = unittest.defaultTestLoader.discover(str(Path(__file__).parent), pattern="win_*.py")
+    suite = unittest.defaultTestLoader.discover(str(Path(__file__).parent), pattern=args.pattern)
     if suite.countTestCases() == 0:
         print("No Windows unittest cases have been defined.", file=sys.stderr)
         return 2

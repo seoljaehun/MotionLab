@@ -6,7 +6,7 @@ from collections.abc import Callable
 
 from PySide6.QtCore import QSize, Qt
 from PySide6.QtGui import QCloseEvent
-from PySide6.QtWidgets import QMainWindow, QPushButton, QScrollArea, QSplitter, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QMainWindow, QMessageBox, QPushButton, QScrollArea, QSplitter, QVBoxLayout, QWidget
 
 from .connection import ViewerConnection
 from .panels import (
@@ -25,6 +25,7 @@ from .presenter import (
     Commands,
     ExecutionView,
     ScreenView,
+    closing_notice,
     is_active,
     path_options,
     present,
@@ -185,7 +186,19 @@ class MainWindow(QMainWindow):
             self.tracking_panel.show_view(view)
             self.performance_panel.show_steps(view)
 
+    def confirm_close(self, notice: str) -> bool:
+        """Ask before closing pauses a run. Messages and pings continue while the question is open."""
+        box = QMessageBox(QMessageBox.Icon.Question, self.windowTitle(), notice, parent=self)
+        close = box.addButton("닫기", QMessageBox.ButtonRole.AcceptRole)
+        box.setDefaultButton(box.addButton("취소", QMessageBox.ButtonRole.RejectRole))
+        box.exec()
+        return box.clickedButton() is close
+
     def closeEvent(self, event: QCloseEvent) -> None:
+        notice = "" if self._closed else closing_notice(self.connection.state, self.connection.snapshot)
+        if notice and not self.confirm_close(notice):
+            event.ignore()
+            return
         if not self._closed:
             self._closed = True
             self.transport.shutdown()

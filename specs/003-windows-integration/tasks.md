@@ -144,17 +144,17 @@ description: "Task list for windows-integration"
 
 ### Tests for User Story 4
 
-- [ ] T048 [P] [US4] `tests/integration/test_service_disconnect.py`: 멈춘 상태와 두 모드 실행 중에 TCP 종료·`bye`·무응답(`timeout_s`)으로 끊어 — 실행이 `PAUSED(CONNECTION_LOST)`로 유지되고 저절로 재개되지 않음, 멈춘 상태는 그대로, 다시 연결하면 같은 상태를 받음, 재개한 결과와 기록된 상태가 끊김 없는 실행과 완전히 같음, `events.csv`에 시각과 사유가 있음, 같은 `client_id`의 새 연결이 이전 연결을 대신함, 응답 없는 연결이 남은 채 다른 `client_id`로 연결하면 `BUSY` 없이 `timeout_s` 뒤 받아들여짐, 받기를 멈춘 연결은 전송 시간 초과로 끊김, 일시정지한 채 종료하면 `STOPPED(CLOSED)`로 기록됨을 확인한다(spec SC-006, FR-026)
-- [ ] T049 [P] [US4] `tests/integration/test_service_faults.py`: 알 수 없는 명령, 잘못된 필드, 잘못된 JSON, 나뉜 프레임, 연결 확인 전 명령마다 code가 다르고 상태가 같으며 다음 정상 명령이 처리됨. 길이 오류는 연결만 닫히고, 실행 중이었으면 일시정지되며 `events.csv` 사유가 `PROTOCOL_ERROR`임(spec SC-005)
-- [ ] T050 [P] [US4] `tests/integration/test_service_resources.py`: 정상 종료·단절·명령 처리 중 예외·실행 중 종료 뒤 서비스 스레드, 소켓, `Simulation`, 열린 기록 파일이 남지 않고 같은 포트로 다시 시작됨(spec SC-010)
-- [ ] T051 [P] [US4] `tests/unit/test_viewer_connection.py`에 더한다: 무응답 시간 초과 → `LOST`, Core가 보낸 길이 오류·잘못된 JSON·빠진 필드·모르는 `type`은 화면 상태를 바꾸지 않고 `LIVE`·`MISMATCH`에서는 `LOST`와 자동 재연결, 연결 확인 중에는 `REJECTED`와 재시도 멈춤, 자동 재시도·즉시 시도·재시도 멈춤, 응답 없는 명령은 "결과 미확인"이고 다시 보내지 않음
-- [ ] T052 [P] [US4] `tests/windows/win_connection.py`: Core 종료·무응답 때 표시까지의 시간이 허용 시간 안인지, 끊긴 뒤 정상 표시가 없는지, 자동 재연결·즉시 시도·재시도 멈춤, Core 재시작 뒤 일치 확인 후 정상 표시, 두 번째 앱의 사용 중 표시, 깨진 모델을 받으면 정상 화면 대신 읽기 실패 표시, 가짜 Core가 잘못된 메시지를 보내면 통신 형식 오류 표시, 창을 닫은 뒤 프로세스 종료와 Core의 다음 연결 수락을 확인한다(spec SC-006, SC-007, SC-010)
+- [X] T048 [P] [US4] `tests/integration/test_service_disconnect.py`: 멈춘 상태와 두 모드 실행 중에 TCP 종료·`bye`·무응답(`timeout_s`)으로 끊어 — 실행이 `PAUSED(CONNECTION_LOST)`로 유지되고 저절로 재개되지 않음, 멈춘 상태는 그대로, 다시 연결하면 같은 상태를 받음, 재개한 결과와 기록된 상태가 끊김 없는 실행과 완전히 같음, `events.csv`에 시각과 사유가 있음, 같은 `client_id`의 새 연결이 이전 연결을 대신함, 응답 없는 연결이 남은 채 다른 `client_id`로 연결하면 `BUSY` 없이 `timeout_s` 뒤 받아들여짐, 받기를 멈춘 연결은 전송 시간 초과로 끊김, 일시정지한 채 종료하면 `STOPPED(CLOSED)`로 기록됨을 확인한다(spec SC-006, FR-026)
+- [X] T049 [P] [US4] `tests/integration/test_service_faults.py`: 알 수 없는 명령, 잘못된 필드, 잘못된 JSON, 나뉜 프레임, 연결 확인 전 명령마다 code가 다르고 상태가 같으며 다음 정상 명령이 처리됨. 길이 오류는 연결만 닫히고, 실행 중이었으면 일시정지되며 `events.csv` 사유가 `PROTOCOL_ERROR`임(spec SC-005)
+- [X] T050 [P] [US4] `tests/integration/test_service_resources.py`: 정상 종료·단절·명령 처리 중 예외·실행 중 종료 뒤 서비스 스레드, 소켓, `Simulation`, 열린 기록 파일이 남지 않고 같은 포트로 다시 시작됨(spec SC-010)
+- [X] T051 [P] [US4] `tests/unit/test_viewer_connection.py`에 더한다: 무응답 시간 초과 → `LOST`, Core가 보낸 길이 오류·잘못된 JSON·빠진 필드·모르는 `type`은 화면 상태를 바꾸지 않고 `LIVE`·`MISMATCH`에서는 `LOST`와 자동 재연결, 연결 확인 중에는 `REJECTED`와 재시도 멈춤, 자동 재시도·즉시 시도·재시도 멈춤, 응답 없는 명령은 "결과 미확인"이고 다시 보내지 않음
+- [X] T052 [P] [US4] `tests/windows/win_connection.py`: Core 종료·무응답 때 표시까지의 시간이 허용 시간 안인지, 끊긴 뒤 정상 표시가 없는지, 자동 재연결·즉시 시도·재시도 멈춤, Core 재시작 뒤 일치 확인 후 정상 표시, 두 번째 앱의 사용 중 표시, 깨진 모델을 받으면 정상 화면 대신 읽기 실패 표시, 가짜 Core가 잘못된 메시지를 보내면 통신 형식 오류 표시, 창을 닫은 뒤 프로세스 종료와 Core의 다음 연결 수락을 확인한다(spec SC-006, SC-007, SC-010)
 
 ### Implementation for User Story 4
 
-- [ ] T053 [US4] `core/motionlab_core/service/server.py`·`session.py`·`runs.py`: 수신·전송 시간 초과, 기존 연결의 생존 확인(data-model `CHECKING_ACTIVE`), 단절 때 일시정지와 기록, 잘못된 메시지 응답, 종료 순서. T048–T050 통과
-- [ ] T054 [US4] `visualization/motionlab_viewer/connection.py`(T051 통과), `transport.py`, `panels.py`, `main_window.py`: 끊김 표시, 재연결 조작, 실행 중 닫기 안내, 자원 정리
-- [ ] T055 [US4] 실제 Windows에서 T052를 포함한 `tests/windows/run.py` 전체를 실행해 통과를 확인한다
+- [X] T053 [US4] `core/motionlab_core/service/server.py`·`session.py`·`runs.py`: 수신·전송 시간 초과, 기존 연결의 생존 확인(data-model `CHECKING_ACTIVE`), 단절 때 일시정지와 기록, 잘못된 메시지 응답, 종료 순서. T048–T050 통과
+- [X] T054 [US4] `visualization/motionlab_viewer/connection.py`(T051 통과), `transport.py`, `panels.py`, `main_window.py`: 끊김 표시, 재연결 조작, 실행 중 닫기 안내, 자원 정리
+- [X] T055 [US4] 실제 Windows에서 T052를 포함한 `tests/windows/run.py` 전체를 실행해 통과를 확인한다
 
 **Checkpoint**: 단절과 종료가 안전하게 처리됨
 

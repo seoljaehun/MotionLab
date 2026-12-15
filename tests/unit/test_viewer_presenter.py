@@ -9,6 +9,7 @@ from motionlab_viewer.connection import Reason
 from motionlab_viewer.presenter import (
     Commands,
     UpdateMeter,
+    closing_notice,
     path_options,
     present,
     present_execution,
@@ -516,3 +517,63 @@ def test_rejected_start_is_reported(core, commands):
     assert "RECORD_WRITE_FAILED" in commands.result and commands.obstacle_error == ""
     commands.control("pause")
     assert core.sent[-1] == ("pause", {})
+
+
+# T051: lost commands and closing (contracts/protocol.md §단절, contracts/viewer.md §조작 규칙)
+
+def lose(core, commands):
+    core.state = S.LOST
+    commands.pump()
+
+
+def reconnect(core, commands):
+    core.state, core.attempt, core.responses = S.LIVE, core.attempt + 1, []
+    commands.pump()
+
+
+@pytest.mark.parametrize("send", [
+    lambda commands: commands.set_joint(0, 1.0), lambda commands: commands.start("p", "PHYSICS"),
+    lambda commands: commands.select_scene("scene/a"),
+], ids=["edit", "start", "scene"])
+def test_unanswered_command_is_reported_until_the_next_one(core, commands, send):
+    send(commands)
+    lose(core, commands)
+    assert "결과 미확인" in commands.result
+    reconnect(core, commands)
+    commands.pump()
+    assert "결과 미확인" in commands.result and len(core.sent) == 1  # reported, never sent again
+    commands.set_joint(1, 5.0)
+    core.apply(9)
+    commands.pump()
+    assert commands.result == "적용됨"
+
+
+def test_unanswered_command_is_reported_after_reconnecting_between_two_updates(core, commands):
+    commands.set_joint(0, 1.0)
+    reconnect(core, commands)
+    assert "결과 미확인" in commands.result and len(core.sent) == 1
+
+
+@pytest.mark.parametrize("answered_late", [False, True])
+def test_answered_command_is_not_reported_as_unconfirmed(core, commands, answered_late):
+    commands.set_joint(0, 1.0)
+    core.apply(2)
+    if not answered_late:
+        commands.pump()
+    lose(core, commands)  # the answer may arrive together with the end of the connection
+    assert "결과 미확인" not in commands.result
+
+
+def test_nothing_is_unconfirmed_without_a_command(core, commands):
+    lose(core, commands)
+    assert commands.result == ""
+
+
+@pytest.mark.parametrize(("state", "status", "asks"), [
+    (S.LIVE, "RUNNING", True), (S.LIVE, "PAUSED", False), (S.LIVE, "COMPLETED", False), (S.LIVE, None, False),
+    (S.LOST, "RUNNING", False),
+])
+def test_closing_is_announced_only_while_it_pauses_a_run(state, status, asks):
+    snapshot = dict(execution=None if status is None else execution(status))
+    assert ("일시정지" in closing_notice(state, snapshot)) is asks
+    assert closing_notice(state, None) == ""

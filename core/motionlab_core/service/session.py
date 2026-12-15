@@ -110,6 +110,18 @@ class Session:
                     raise RequestError(ProtocolCode.UNKNOWN_COMMAND, f"unknown command {name!r}", "name")
             return True
 
+    def disconnected(self, reason: str) -> None:
+        """The app is gone: pause an active run. Nothing else changes."""
+        with self.lock:
+            if self._run is not None and self._run.active:
+                self._run.disconnected(reason)
+
+    def reconnected(self) -> None:
+        """An app is ready for commands. A paused run stays paused."""
+        with self.lock:
+            if self._run is not None:
+                self._run.reconnected()
+
     def _require_scene(self, scene_id: str) -> None:
         current = str(self.simulation.scene.scene_id)
         if scene_id != current:

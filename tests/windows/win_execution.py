@@ -7,9 +7,9 @@ from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
 
 from _app import viewer, wait_live, wait_until
+from _core import without_identity
 from tests._service_fixture import app_client
 from tests.reference.ref_kinematics import ref_tcp_pose
-from win_display import without_identity
 
 # Scope approved in benchmark/e01_v6/paths/*.yaml approval.scope (tasks T006)
 NORMAL = ("dev-free-long-complex-direct", "dev-free-long-simple-direct", "dev-free-short-complex-direct",
