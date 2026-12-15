@@ -47,7 +47,7 @@ class MainWindow(QMainWindow):
         self._shown_execution: tuple[ExecutionView, str] | None = None
         self._welcome: dict | None = None
         self._scene: dict | None = None  # the paths on the screen belong to it
-        self._start_block = ""
+        self._path_notice = ""
         self._closed = False
 
         self.renderer = Renderer(shadows=settings.shadows, reflections=settings.reflections)
@@ -175,12 +175,12 @@ class MainWindow(QMainWindow):
         connection = self.connection
         if connection.scene is not None and connection.scene is not self._scene:
             self._scene = connection.scene
-            options, self._start_block = path_options(self._welcome, self._scene)
+            options, self._path_notice = path_options(self._welcome, self._scene)
             self.execution_panel.set_paths(options)
         names = [] if self._welcome is None else self._welcome["joint_names"]
         view = present_execution(connection.snapshot, connection.result, names)
-        if (view, self._start_block) != self._shown_execution:
-            self._shown_execution = view, self._start_block
+        if (view, self._path_notice) != self._shown_execution:
+            self._shown_execution = view, self._path_notice
             self.identity_panel.show_execution(view)
             self.execution_panel.show_view(*self._shown_execution)
             self.result_panel.show_view(view)

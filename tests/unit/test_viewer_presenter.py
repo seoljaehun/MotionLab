@@ -468,6 +468,19 @@ def test_paths_of_the_current_scene_are_offered():
     assert options[0].approved != options[1].approved and "INVALID_PATH" in options[2].error
 
 
+def test_unreadable_paths_are_reported_in_every_scene():
+    """Their scene is unknown, so the missing path may be the one that the user looks for."""
+    unreadable = dict(path_id="file/x.yaml", scene_id=None, purpose=None, kind=None, approved=False, source_case=None,
+                      waypoint_count=None, error=dict(code="INVALID_PATH", message="times: wrong length"))
+    welcome = dict(catalog=dict(scenes=[], paths=[*PATHS, unreadable]))
+    options, notice = path_options(welcome, SCENE)
+    assert [option.path_id for option in options] == ["p1", "p2", "bad"]
+    none, block = path_options(welcome, {**SCENE, "scene_id": "c@sha256:3"})
+    assert none == () and "경로가 없음" in block and "경로가 없음" not in notice
+    for text in (notice, block):
+        assert all(part in text for part in ("file/x.yaml", "INVALID_PATH", "times: wrong length"))
+
+
 def test_start_is_blocked_without_a_path():
     welcome = dict(catalog=dict(scenes=[], paths=PATHS))
     options, block = path_options(welcome, {**SCENE, "scene_id": "c@sha256:3"})

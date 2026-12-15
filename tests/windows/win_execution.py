@@ -8,7 +8,7 @@ from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QScrollArea
 
 from _app import spin, viewer, wait_live, wait_until
-from _core import without_identity
+from _core import core_state, replay, without_identity
 from tests._service_fixture import app_client
 from tests.reference.ref_kinematics import ref_tcp_pose
 
@@ -216,6 +216,27 @@ class ExecutionTest(unittest.TestCase):
                     bar.setValue(0)
                     self.press(window, "stop")
                     self.assertEqual(shown.text("execution"), f"{text} — 중단됨 (USER_STOP)")
+
+    def test_unreadable_path_is_shown_without_blocking_the_others(self):
+        message = "cannot read YAML file /home/user/motionlab/configs/paths/a-rather-long-file-name.yaml: not found"
+        with self.windows.start_core("case/DEV-OBS-BOX-simple") as port:
+            recorded = core_state(port)
+        unreadable = dict(path_id="file/a-rather-long-file-name.yaml", scene_id=None, purpose=None, kind=None,
+                          approved=False, source_case=None, waypoint_count=None,
+                          error=dict(code="INVALID_PATH", message=message))
+        catalog = recorded[0]["catalog"]
+        welcome = dict(catalog={**catalog, "paths": [*catalog["paths"], unreadable]})
+        with replay(recorded, welcome=welcome, model=recorded[1]) as port, viewer(port) as window:
+            wait_live(window)
+            panel = window.execution_panel
+            self.assertTrue(panel.buttons["start"].isEnabled())
+            for part in (unreadable["path_id"], "INVALID_PATH", message):
+                self.assertIn(part, panel.text("block"))
+            label = panel._labels["block"]
+            window.findChild(QScrollArea).ensureWidgetVisible(label)
+            spin(0.1)
+            self.assertGreaterEqual(label.height(), label.heightForWidth(label.width()))
+            window.grab().save(str(self.windows.run_dir / "unreadable-path.png"))
 
     def test_start_is_blocked_for_an_edited_scene(self):
         with self.windows.start_core("case/DEV-OBS-BOX-simple") as port, viewer(port) as window:

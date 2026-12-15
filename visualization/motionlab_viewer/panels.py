@@ -344,10 +344,10 @@ class ExecutionPanel(_Values):
         self.paths.replace([(option.path_id, option.path_id) for option in options], self.paths.currentData())
         self._show_choice()
 
-    def show_view(self, view: ExecutionView, start_block: str) -> None:
+    def show_view(self, view: ExecutionView, path_notice: str) -> None:
         for key in ("path", "status", "progress", "pause_cause"):
             self.set(key, getattr(view, key))
-        self.set("block", view.edit_block or start_block)
+        self.set("block", view.edit_block or path_notice)
         self._startable = not view.active
         for key, enabled in dict(pause=view.can_pause, resume=view.can_resume, stop=view.can_stop).items():
             self.buttons[key].setEnabled(enabled)

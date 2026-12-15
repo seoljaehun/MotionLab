@@ -264,4 +264,4 @@ Task: "연결 상태 시험 in tests/unit/test_viewer_connection.py"       # T01
 
 ## Phase 10: Convergence
 
-- [ ] T068 `visualization/motionlab_viewer/presenter.py`: 읽지 못해 장면을 알 수 없는 경로(목록의 `error`가 있고 `scene_id`가 없음)가 있으면 실행 영역의 안내에 경로 이름, code, 이유를 보인다. 지금은 Core가 보낸 오류가 화면에서 빠져, 경로 파일이 잘못된 경우에도 "현재 장면에 맞는 경로가 없음"만 나온다. `tests/unit/test_viewer_presenter.py`에 시험을 더한다 per FR-019, contracts/service.md §서비스 설정 (partial)
+- [X] T068 `visualization/motionlab_viewer/presenter.py`: 읽지 못해 장면을 알 수 없는 경로(목록의 `error`가 있고 `scene_id`가 없음)가 있으면 실행 영역의 안내에 경로 이름, code, 이유를 보인다. 지금은 Core가 보낸 오류가 화면에서 빠져, 경로 파일이 잘못된 경우에도 "현재 장면에 맞는 경로가 없음"만 나온다. `tests/unit/test_viewer_presenter.py`에 시험을 더한다 per FR-019, contracts/service.md §서비스 설정 (partial)

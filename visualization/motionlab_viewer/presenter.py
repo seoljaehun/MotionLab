@@ -286,7 +286,10 @@ class PathOption:
 
 
 def path_options(welcome: dict, scene: dict) -> tuple[tuple[PathOption, ...], str]:
-    """Paths made for exactly the current scene, and why [시작] is blocked when there are none."""
+    """Paths made for exactly the current scene, and a notice: why there are none, and paths that Core cannot read.
+
+    The scene of an unreadable path is unknown, so it is reported in every scene.
+    """
     options = tuple(
         PathOption(entry["path_id"], entry["error"] is None,
                    f"{_PURPOSES.get(entry['purpose'], '기타')} ({entry['purpose']})",
@@ -294,12 +297,13 @@ def path_options(welcome: dict, scene: dict) -> tuple[tuple[PathOption, ...], st
                    "" if entry["error"] is None else
                    f"사용할 수 없음 [{entry['error']['code']}] {entry['error']['message']}")
         for entry in welcome["catalog"]["paths"] if entry["scene_id"] == scene["scene_id"])
-    if options:
-        return options, ""
-    block = "현재 장면에 맞는 경로가 없음"
-    if scene["edited"]:
-        block += ". 장면을 편집했으므로 원래 장면을 다시 적용하면 경로를 쓸 수 있음"
-    return options, block
+    notices = []
+    if not options:
+        notices.append("현재 장면에 맞는 경로가 없음" + (
+            ". 장면을 편집했으므로 원래 장면을 다시 적용하면 경로를 쓸 수 있음" if scene["edited"] else ""))
+    notices += [f"읽을 수 없는 경로 {entry['path_id']}: [{entry['error']['code']}] {entry['error']['message']}"
+                for entry in welcome["catalog"]["paths"] if entry["error"] is not None and entry["scene_id"] is None]
+    return options, "\n".join(notices)
 
 
 class UpdateMeter:
