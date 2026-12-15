@@ -27,8 +27,8 @@ description: "Task list for windows-integration"
 
 **Purpose**: 새 패키지 자리와 의존 방향 시험
 
-- [ ] T001 `core/motionlab_protocol/__init__.py`, `core/motionlab_core/service/__init__.py`, `visualization/motionlab_viewer/__init__.py`를 만들고(모듈 docstring에 의존 방향), `pyproject.toml`의 pytest `pythonpath`에 `visualization`을 더한다
-- [ ] T002 `tests/unit/test_dependency_direction.py`에 더한다: `motionlab_protocol`은 표준 라이브러리만 import, `motionlab_core`는 `motionlab_viewer`·`PySide6`를 import하지 않음, `motionlab_viewer`는 `motionlab_core`를 import하지 않음, `connection.py`·`presenter.py`·`settings.py`는 `PySide6`·`mujoco`를 import하지 않음(plan §Structure Decision). 기존 시험은 그대로 둔다
+- [X] T001 `core/motionlab_protocol/__init__.py`, `core/motionlab_core/service/__init__.py`, `visualization/motionlab_viewer/__init__.py`를 만들고(모듈 docstring에 의존 방향), `pyproject.toml`의 pytest `pythonpath`에 `visualization`을 더한다
+- [X] T002 `tests/unit/test_dependency_direction.py`에 더한다: `motionlab_protocol`은 표준 라이브러리만 import, `motionlab_core`는 `motionlab_viewer`·`PySide6`를 import하지 않음, `motionlab_viewer`는 `motionlab_core`를 import하지 않음, `connection.py`·`presenter.py`·`settings.py`는 `PySide6`·`mujoco`를 import하지 않음(plan §Structure Decision). 기존 시험은 그대로 둔다
 
 ---
 

@@ -32,3 +32,9 @@
 - 결정: M1은 추천안(앱이 재시도)이 spec FR-028과 어긋나 Core가 기존 연결의 생존을 확인한 뒤 거절하거나 받는 방식으로 했다. H1의 초기화는 물리 기반 실행에만 하고, 시작이 거절되면 snapshot으로 복원한다(복원과 기구학적 재생의 일치를 실측).
 - 대기: (1) checklists/windows-integration.md 36개 검토. (2) research R10 정량 값과 정상 경로 6개 사용 범위 승인(T006). (3) 커밋 승인.
 - 다음: 실행 C. 첫 작업은 T001.
+
+## 2026-12-15 17:27 · Codex · 실행 C Phase 1
+- 상태: `bb5ed23` 기준 미커밋. Ubuntu 24.04.5 WSL2, motionlab Python 3.14.8, pytest 9.0.2, MuJoCo 3.17.0에서 세 패키지 import와 의존성 시험 7개, 전체 시험 975개 통과. 전체 시험은 `python -m pytest -q -rs`로 실행했다. pytest 124.38 s, CPU 사용자 114.20 s·커널 18.14 s, 최대 RSS 641584 KiB.
+- 검증 기준: 저장소의 기존 시험 설정, 아키텍처 문서에 기록된 Menagerie `8161bba264d7fa7c99ca301e91e7fb44737676ad`, Benchmark `E1-fixture-v6.0`. 임시 소스의 허용·금지 import 9개도 예상대로 판정했다.
+- 결정: Viewer의 `connection.py`, `presenter.py`, `settings.py`는 소스가 추가되면 검사한다.
+- 다음: T003 통신 계약 시험. R10 값과 경로 사용 범위 승인은 T006에서 받는다.
