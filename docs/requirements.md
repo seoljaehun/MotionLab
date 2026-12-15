@@ -1,8 +1,8 @@
 # MotionLab Core — 공통 요구사항
 
 > **문서 상태** — 확정  
-> **갱신일** — 2026-12-15\
-> **근거** — `MOTIONLAB-PROJECT-BRIEF.md` §1–4, §6, `DEVELOPMENT-ENVIRONMENT.md` §2–5, 2026-12-13 사용자 승인, 2026-12-14 2단계 정량 수용 기준 승인
+> **갱신일** — 2026-12-16\
+> **근거** — `MOTIONLAB-PROJECT-BRIEF.md` §1–4, §6, `DEVELOPMENT-ENVIRONMENT.md` §2–5, 2026-12-13 사용자 승인, 2026-12-14 2단계·2026-12-15 3단계 정량 수용 기준 승인
 
 이 요구사항은 [프로젝트 성공 기준](project-overview.md#프로젝트-성공-기준)을 구체화한다.
 
@@ -28,6 +28,8 @@
 
 **2단계 정량 수용 기준** — 물리 기반 실행의 최종 도달 허용차와 접촉 합격 조건, 시험 반복 수를 확정했다. [기능 명세의 물리 실행 합격 조건](../specs/002-benchmark-path-execution/spec.md#functional-requirements)과 [정량 기준 R13](../specs/002-benchmark-path-execution/research.md#r13-정량-값-확정--2026-12-14-사용자-승인)을 따른다.
 
+**3단계 정량 수용 기준** — 기본 화면 설정에서 경로 실행 중 새 상태를 평균 초당 20회 이상 화면에 갱신하고, 명령을 보낸 때부터 Core의 응답 결과가 화면에 반영될 때까지 0.5초 이내여야 한다. 단절 표시 시간, 화면 TCP의 위치·방향 오차, 1배속 실행의 시간 오차는 [검증 설정](../configs/validation/tolerances.yaml)의 `windows` 절을 따른다. 시험 반복 수와 화면 실행·headless 실행의 비교 기준은 [정량 기준 R10](../specs/003-windows-integration/research.md#r10-정량-값-확정--2026-12-15-사용자-승인)에 정의한다. [Windows 기능 명세](../specs/003-windows-integration/spec.md#functional-requirements).
+
 ## 제약
 
 | ID | 제약 | 상태 | 근거 |
@@ -39,4 +41,4 @@
 
 ## 미결정
 
-- **정량 수용 기준** — 아직 정해지지 않은 기능별 수치 허용차, 합격 조건, 시험 반복 수와 성능 기준은 담당 Spec Kit 기능에서 정의하고 시험 실행 전에 확정한다. 확정된 2단계 기준은 [품질 요구사항](#품질-요구사항)을 참조한다.
+- **정량 수용 기준** — 현재 프로젝트 범위에서 미결정인 항목은 없다. [1단계 정량 기준](../specs/001-core-foundation/research.md#r14-정량-기준-확정)과 [2·3단계 정량 수용 기준](#품질-요구사항)을 참조한다.

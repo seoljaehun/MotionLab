@@ -1,7 +1,7 @@
 # MotionLab Core — 아키텍처
 
 > **문서 상태** — 확정  
-> **갱신일** — 2026-12-15\
+> **갱신일** — 2026-12-16\
 > **근거** — `MOTIONLAB-PROJECT-BRIEF.md` §3–5, `MOTIONLAB-FEATURE-NOTES.md` §3–4, §14–16, 로컬 자산 확인, 2026-12-13 공유 계약 담당·결정 시점 승인, [1단계 공유 계약 반영 안내](../specs/001-core-foundation/plan.md#docflow-반영-안내-구현-전에는-고치지-않음), [2단계 공유 계약 반영 안내](../specs/002-benchmark-path-execution/plan.md#docflow-반영-안내-구현-전에는-고치지-않음)
 
 ## 구성요소
@@ -38,13 +38,13 @@ Windows의 장면·관절·실행 명령을 Core가 검증하고 처리한다. C
 
 ## 위험과 미결정
 
-공유 계약의 담당 Spec Kit 기능, 구성요소별 책임과 결정 시점은 확정이다. 표에서 계약 세부 상태와 확정된 계약의 정의 위치를 확인할 수 있다. 미결정 계약의 세부 내용은 표시된 시점에 정한다. 구현 중 조정할 값은 해당 설정이나 기능 설계 한 곳에서 관리한다.
+공유 계약은 모두 확정이다. 담당 Spec Kit 기능과 구성요소, 결정 시점, 정의 위치는 아래 표에 적는다. 조정 가능한 값은 해당 설정이나 기능 설계 한 곳에서 관리한다.
 
 | 공유 계약 | Spec Kit 기능 | 담당 구성요소 | 결정 시점 | 계약 세부 상태·정의 위치 |
 | --- | --- | --- | --- | --- |
 | 상태·장면 데이터 형식 — 모델·장면 ID, 관절 상태, 검증 결과 | [core-foundation](roadmap.md#단계) | 공통 데이터 인터페이스 `C09` | **1단계**, Core가 상태·장면 데이터를 사용하는 범위를 설계할 때 | 확정 · [데이터 모델](../specs/001-core-foundation/data-model.md), [코드 계약](../core/motionlab_core/contracts.py) |
 | 충돌·유효 판정 — 허용 접촉, 거리 기준, 구간 표본, 검사 미완료 판정 | [core-foundation](roadmap.md#단계) | 충돌·검증 `C08`, `C10` | **1단계**, 충돌 검사 구현 전. 2단계의 Benchmark 재검증에 적용 | 확정 · [충돌 정책](../specs/001-core-foundation/contracts/collision-policy.md), [기본 설정](../configs/collision/default.yaml) |
 | 재생 입력과 결과 — waypoint·시간 정보, 참조 관절각과 실제 관절각, 모드별 판정 | [benchmark-path-execution](roadmap.md#단계) | 기구학적 재생·물리 기반 실행 담당과 공통 데이터 인터페이스 `C09` | **2단계**, 두 실행 모드 구현·시험 전 | 확정 · [데이터 모델](../specs/002-benchmark-path-execution/data-model.md), [코드 계약](../core/motionlab_core/contracts.py), [경로 파일 형식](../specs/002-benchmark-path-execution/contracts/path-format.md) |
-| Ubuntu–Windows 통신 — 명령·응답, 상태 갱신, 타임아웃, 단절 시 동작 | [windows-integration](roadmap.md#단계) | 시각화 인터페이스 `C11` 주관, Windows Visualization `V01` 공동 확인 | **3단계 초반**, 양쪽 통신 코드 구현 전 | 미결정 |
+| Ubuntu–Windows 통신 — 로컬 TCP, 명령·응답, 상태 갱신, 타임아웃, 단절 시 동작 | [windows-integration](roadmap.md#단계) | 시각화 인터페이스 `C11` 주관, Windows Visualization `V01` 공동 확인 | **3단계 초반**, 양쪽 통신 코드 구현 전 | 확정 · [통신 계약](../specs/003-windows-integration/contracts/protocol.md), [공유 코드](../core/motionlab_protocol/) |
 
-Windows 모델 로딩 방식과 실제 렌더링 조건은 `V01`이 [로드맵](roadmap.md) 3단계 초반에 실제 환경에서 확인한다.
+Core는 로봇·바닥·베이스 원통을 컴파일한 기본 모델(MJB)을 전송한다. Windows 앱은 같은 MuJoCo 버전으로 MJB를 메모리에서 읽고 Core의 장면 정의에 따라 장애물을 별도로 그린다. Windows의 3D 화면은 PySide6 `QOpenGLWindow`에서 MuJoCo/OpenGL로 렌더링하며 새 상태나 카메라 변경에 맞춰 갱신한다. [모델 로딩 설계](../specs/003-windows-integration/research.md#r4-windows-모델-로딩과-장면-표시), [렌더링 설계](../specs/003-windows-integration/research.md#r7-windows-앱-구조와-렌더링), [Windows 실환경 확인](../specs/003-windows-integration/validation/windows-environment.md).
