@@ -166,8 +166,8 @@ description: "Task list for windows-integration"
 
 **Independent Test**: 확인 항목마다 입력·기대·실제·확인자·날짜·환경이 있고, 성공 기준마다 증거가 연결돼 있는지 검토한다
 
-- [ ] T056 [P] [US5] `tests/windows/win_refresh.py`: `max_fps`만 다른 두 실행의 물리 step 수와 결과가 같고, 화면 갱신 횟수와 물리 step이 각각 기록됨(spec SC-009). 실행 중 창을 최소화했다가 되돌려도 step 수와 결과가 같고 연결이 유지되며 다시 보일 때 최신 상태를 그림(spec FR-013)
-- [ ] T057 [US5] `specs/003-windows-integration/validation/windows-checklist.md`를 quickstart §5의 11개 항목과 기록 칸(입력, 기대 결과, 실제 결과, 확인자, 날짜, Windows 환경)으로 만든다. 실제 결과는 모두 미실행으로 둔다
+- [X] T056 [P] [US5] `tests/windows/win_refresh.py`: `max_fps`만 다른 두 실행의 물리 step 수와 결과가 같고, 화면 갱신 횟수와 물리 step이 각각 기록됨(spec SC-009). 실행 중 창을 최소화했다가 되돌려도 step 수와 결과가 같고 연결이 유지되며 다시 보일 때 최신 상태를 그림(spec FR-013)
+- [X] T057 [US5] `specs/003-windows-integration/validation/windows-checklist.md`를 quickstart §5의 11개 항목과 기록 칸(입력, 기대 결과, 실제 결과, 확인자, 날짜, Windows 환경)으로 만든다. 실제 결과는 모두 미실행으로 둔다
 - [ ] T058 [US5] **사용자 확인(멈춤 지점)**: 사용자가 quickstart §5를 실제 Windows에서 수행하고 결과를 알려 주면 그대로 `windows-checklist.md`에 적는다. 실패 항목은 원인을 고친 뒤 다시 확인받는다. 사용자가 확인하지 않은 항목을 성공으로 적지 않는다(spec SC-001, SC-013)
 - [ ] T059 [US5] `specs/003-windows-integration/validation/completion-report.md`: `docs/project-overview.md §프로젝트 성공 기준`의 기준마다 1–3단계 시험, 기록, 사용자 확인을 링크로 연결하고 충족 여부를 적는다. 증거가 없거나 미실행이면 미충족으로 둔다
 
