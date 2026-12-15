@@ -94,17 +94,17 @@ description: "Task list for windows-integration"
 
 ### Tests for User Story 2
 
-- [ ] T030 [P] [US2] `tests/integration/test_service_commands.py`: `select_scene`(초기 상태, 같은 `key`로 편집 되돌리기, 없는 `key`, `error`가 있는 장면은 그 code로 거절), `edit_obstacle`(위치·방향·크기 각각 — 관절각 완전 일치, 속도·시간 0, 장면 ID 바뀜, 판정과 거리가 같은 정의를 새로 불러온 장면의 값과 같음, 충돌 자세여도 적용), `set_joints`(시간 그대로, 한계 밖 거절), 잘못된 크기·없는 이름·바닥과 베이스 원통 편집 거절, `edit_obstacle`·`set_joints`의 낡은 `scene_id` 거절(`MODEL_SCENE_MISMATCH`)을 확인한다. 모든 거절에서 code·`field`가 있고 앞뒤 상태가 같은지 확인한다(spec SC-005, SC-014)
-- [ ] T031 [P] [US2] `tests/integration/test_service_server.py`에 더한다: 명령마다 응답 하나와 받은 순서, 같은 `id` 재수신은 한 번만 적용하고 같은 응답, 보관 범위를 벗어난 `id`는 `STALE_COMMAND`, `response.seq` 이상의 상태가 명령 결과를 담음, 장면이 바뀌는 명령은 `scene` → `response` → 첫 `snapshot` 순서이고 새 `scene` 뒤에 이전 장면의 `snapshot`이 오지 않음, 응답을 받자마자 새 장면 ID로 보낸 편집을 연속 50회 해도 모두 적용됨
-- [ ] T032 [P] [US2] `tests/unit/test_viewer_presenter.py`에 더한다: 화면 단위 입력이 SI·rad 명령으로 바뀜(장애물 크기의 전체 길이 → 절반 길이 포함), 명령의 `scene_id`는 마지막으로 받은 `scene`의 값, 연속 조작에서 응답 전에는 최신 값 하나만 남고 마지막 값은 반드시 보냄, 장애물 두 개를 번갈아 편집해도 각각의 마지막 값을 보냄, 손대지 않은 관절·장애물 값은 Core 원본과 완전히 같은 값으로 보냄, 거절이면 Core 값으로 되돌리고 이유 표시, Benchmark의 비교 상태·사유·용도 표시
-- [ ] T033 [P] [US2] `tests/windows/win_editing.py`: 장면 전환, 장애물 위치·방향·크기 편집, 관절 조작, 거절, 빠른 연속 편집 뒤 화면과 Core의 최종 장면 일치, 명령 종류마다 20회의 반영 시간이 모두 0.5초 이내인지(spec FR-013, SC-015) 확인한다
+- [X] T030 [P] [US2] `tests/integration/test_service_commands.py`: `select_scene`(초기 상태, 같은 `key`로 편집 되돌리기, 없는 `key`, `error`가 있는 장면은 그 code로 거절), `edit_obstacle`(위치·방향·크기 각각 — 관절각 완전 일치, 속도·시간 0, 장면 ID 바뀜, 판정과 거리가 같은 정의를 새로 불러온 장면의 값과 같음, 충돌 자세여도 적용), `set_joints`(시간 그대로, 한계 밖 거절), 잘못된 크기·없는 이름·바닥과 베이스 원통 편집 거절, `edit_obstacle`·`set_joints`의 낡은 `scene_id` 거절(`MODEL_SCENE_MISMATCH`)을 확인한다. 모든 거절에서 code·`field`가 있고 앞뒤 상태가 같은지 확인한다(spec SC-005, SC-014)
+- [X] T031 [P] [US2] `tests/integration/test_service_server.py`에 더한다: 명령마다 응답 하나와 받은 순서, 같은 `id` 재수신은 한 번만 적용하고 같은 응답, 보관 범위를 벗어난 `id`는 `STALE_COMMAND`, `response.seq` 이상의 상태가 명령 결과를 담음, 장면이 바뀌는 명령은 `scene` → `response` → 첫 `snapshot` 순서이고 새 `scene` 뒤에 이전 장면의 `snapshot`이 오지 않음, 응답을 받자마자 새 장면 ID로 보낸 편집을 연속 50회 해도 모두 적용됨
+- [X] T032 [P] [US2] `tests/unit/test_viewer_presenter.py`에 더한다: 화면 단위 입력이 SI·rad 명령으로 바뀜(장애물 크기의 전체 길이 → 절반 길이 포함), 명령의 `scene_id`는 마지막으로 받은 `scene`의 값, 연속 조작에서 응답 전에는 최신 값 하나만 남고 마지막 값은 반드시 보냄, 장애물 두 개를 번갈아 편집해도 각각의 마지막 값을 보냄, 손대지 않은 관절·장애물 값은 Core 원본과 완전히 같은 값으로 보냄, 거절이면 Core 값으로 되돌리고 이유 표시, Benchmark의 비교 상태·사유·용도 표시
+- [X] T033 [P] [US2] `tests/windows/win_editing.py`: 장면 전환, 장애물 위치·방향·크기 편집, 관절 조작, 거절, 빠른 연속 편집 뒤 화면과 Core의 최종 장면 일치, 명령 종류마다 20회의 반영 시간이 모두 0.5초 이내인지(spec FR-013, SC-015) 확인한다
 
 ### Implementation for User Story 2
 
-- [ ] T034 [US2] `core/motionlab_core/service/session.py`: `select_scene`, `edit_obstacle`(research R9 — 전환 뒤 편집 전 관절각을 속도 0으로 다시 적용, 중간 상태를 내보내지 않음), `set_joints`. T030 통과
-- [ ] T035 [US2] `core/motionlab_core/service/server.py`: 명령 순서 처리, 응답 보관과 중복 처리. T031 통과
-- [ ] T036 [US2] `visualization/motionlab_viewer/presenter.py`의 입력 부분(T032 통과)과 `panels.py`의 장면·장애물·관절 영역, [시작 자세 보기]·[목표 자세 보기]
-- [ ] T037 [US2] 실제 Windows에서 T017·T033을 실행해 통과를 확인한다
+- [X] T034 [US2] `core/motionlab_core/service/session.py`: `select_scene`, `edit_obstacle`(research R9 — 전환 뒤 편집 전 관절각을 속도 0으로 다시 적용, 중간 상태를 내보내지 않음), `set_joints`. T030 통과
+- [X] T035 [US2] `core/motionlab_core/service/server.py`: 명령 순서 처리, 응답 보관과 중복 처리. T031 통과
+- [X] T036 [US2] `visualization/motionlab_viewer/presenter.py`의 입력 부분(T032 통과)과 `panels.py`의 장면·장애물·관절 영역, [시작 자세 보기]·[목표 자세 보기]
+- [X] T037 [US2] 실제 Windows에서 T017·T033을 실행해 통과를 확인한다
 
 **Checkpoint**: 장면·장애물·관절을 화면에서 조작할 수 있음
 

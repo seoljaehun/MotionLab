@@ -75,6 +75,7 @@ class ViewerConnection:
         self.scene: dict | None = None
         self.snapshot: dict | None = None
         self.auto_retry = True
+        self.attempt = 0  # changes with every connection attempt
         self._next_attempt = clock()
         self._loaded_sha256: str | None = None
         self._reset_connection()
@@ -87,6 +88,8 @@ class ViewerConnection:
         self._received_scene: dict | None = None
         self._scene_is_new = False  # no snapshot has been compared with it yet
         self._last_seq = 0
+        self._last_command = 0
+        self.responses: list[dict] = []  # received and not used yet
         self._core_error: str | None = None
         self._last_received = self._last_sent = self._clock()
 
@@ -98,6 +101,12 @@ class ViewerConnection:
     def command_scene_id(self) -> str | None:
         """Scene ID for the next command: the last scene received, even before its first snapshot."""
         return None if self._received_scene is None else self._received_scene["scene_id"]
+
+    def send_command(self, name: str, args: dict) -> int:
+        """Send one command while live and return its ID. A lost command is never sent again."""
+        self._last_command += 1
+        self._send(dict(type="command", id=self._last_command, name=name, args=args))
+        return self._last_command
 
     # User actions
 
@@ -163,6 +172,7 @@ class ViewerConnection:
 
     def _connect(self) -> None:
         self._reset_connection()
+        self.attempt += 1
         self._open = True
         self.state = ConnectionState.CONNECTING
         self.reason = None
@@ -191,8 +201,10 @@ class ViewerConnection:
 
     def _handle(self, message: dict, blob: bytes) -> None:
         match message["type"]:
-            case "ping" | "response" | "result":
-                pass  # command responses and results are used from tasks T036 and T046
+            case "ping" | "result":
+                pass  # results are used from task T046
+            case "response" if self._ready:
+                self.responses.append(message)
             case "reject":
                 self._refuse(Reason(message["code"], message["message"], message["expected"], message["actual"]))
             case "bye":

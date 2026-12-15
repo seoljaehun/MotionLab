@@ -5,12 +5,14 @@ Qt에 의존하지 않는다. 단위 변환은 ``motionlab_protocol.units``의 �
 
 from __future__ import annotations
 
+import time
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
 
-from motionlab_protocol.units import M_TO_MM, RAD_TO_DEG
+from motionlab_protocol.units import DEG_TO_RAD, M_TO_MM, RAD_TO_DEG, from_display_size, to_display_size
 
-from .connection import ConnectionState, Reason
+from .connection import ConnectionState, Reason, ViewerConnection
 
 EMPTY = "—"
 _STATES = {
@@ -33,6 +35,19 @@ _REASONS = {
     "SCENE_MISMATCH": "장면 불일치",
     "MODEL_LOAD_FAILED": "모델을 읽을 수 없음",
 }
+_REJECTIONS = {
+    "OUT_OF_RANGE": "입력 오류: 허용 범위를 벗어남",
+    "INVALID_SCENE": "입력 오류: 잘못된 장면 값",
+    "INVALID_INPUT": "입력 오류: 잘못된 값",
+    "MODEL_SCENE_MISMATCH": "장면 불일치: 현재 장면이 아님",
+    "INVALID_STATE": "지금은 할 수 없음",
+    "NOT_FOUND": "대상을 찾을 수 없음",
+    "STALE_COMMAND": "오래된 명령",
+    "UNKNOWN_COMMAND": "지원하지 않는 명령",
+}
+_COMPARISONS = {"MATCH": "일치", "MISMATCH": "불일치", "EXCLUDED": "제외", "INCOMPLETE": "검사 미완료"}
+_USES = {"normal_state": "정상 상태", "expected_collision": "기대 충돌", "near": "근접", "error": "오류 사례",
+         "normal_replay_candidate": "정상 재생 후보"}
 _VERDICTS = {"VALID": "충돌 없음", "INVALID": "충돌", "INCOMPLETE": "검사 미완료"}
 
 
@@ -48,6 +63,11 @@ def format_length(metres: float) -> str:
 
 def format_angle(radians: float) -> str:
     return f"{_number(radians * RAD_TO_DEG, 2)} °"
+
+
+def format_input(value: float) -> str:
+    """Text of an input field, whose unit is in its caption."""
+    return _number(value, 2)
 
 
 def format_time(seconds: float) -> str:
@@ -175,3 +195,227 @@ class UpdateMeter:
             self._run_id = execution["run_id"]
             self.updates, self.elapsed_s = 0, 0.0
         self._last = snapshot["seq"], running, now
+
+
+@dataclass(frozen=True)
+class SceneOption:
+    """One entry of the scene list."""
+
+    key: str
+    label: str
+    usable: bool
+    error: str = ""
+    comparison: str = ""
+    reason: str = ""
+    uses: str = ""
+    start: list[float] | None = None  # rad, as sent by Core
+    goal: list[float] | None = None
+
+
+def scene_options(welcome: dict) -> tuple[SceneOption, ...]:
+    return tuple(map(_scene_option, welcome["catalog"]["scenes"]))
+
+
+def _scene_option(entry: dict) -> SceneOption:
+    source = "Benchmark" if entry["source"] == "benchmark" else "장면"
+    error, benchmark = entry["error"], entry["benchmark"]
+    option = dict(key=entry["key"], label=f"[{source}] {entry['title']}", usable=error is None,
+                  error="" if error is None else f"사용할 수 없음 [{error['code']}] {error['message']}")
+    if benchmark is not None:
+        comparison = benchmark["comparison"]
+        code = benchmark["reason_code"]
+        option.update(
+            comparison=f"{_COMPARISONS.get(comparison, '알 수 없음')} ({comparison})",
+            reason=" ".join(filter(None, (f"[{code}]" if code else None, benchmark["reason"]))),
+            uses=", ".join(f"{_USES.get(use, '기타')} ({use})" for use in benchmark["uses"]),
+            start=benchmark["q_start"], goal=benchmark["q_goal"])
+    return SceneOption(**option)
+
+
+_JOINTS = "joints"
+_OBSTACLE_FIELDS = ("position", "orientation_rpy", "size")
+_Changes = dict[tuple[str, int], float]  # (field, index) -> value in Core units
+
+
+@dataclass
+class _Sent:
+    id: int
+    sent_at: float
+    target: str | None  # None for select_scene; otherwise joints or "obstacle/<name>"
+    changes: _Changes
+    applied_seq: int | None = None
+
+
+def _merge(original: dict, *changes: _Changes) -> dict:
+    """Replace only what the user changed, so untouched values stay exactly Core's."""
+    merged = {field: list(values) for field, values in original.items()}
+    for change in changes:
+        for (field, index), value in change.items():
+            merged[field][index] = value
+    return merged
+
+
+class Commands:
+    """Turns user input into commands, one at a time.
+
+    The next command waits until the state with the previous result has arrived, so it always builds on what Core
+    holds. Waiting input keeps only its latest values, separately for the joints and for each obstacle.
+    """
+
+    def __init__(self, connection: ViewerConnection, clock: Callable[[], float] = time.perf_counter) -> None:
+        self._connection = connection
+        self._clock = clock
+        self._attempt: int | None = None
+        self.last_reflect_s: float | None = None
+        self._forget()
+
+    def _forget(self) -> None:
+        self._sent: _Sent | None = None
+        self._edits: dict[str, _Changes] = {}
+        self._selected: str | None = None
+        self._undrawn: list[tuple[int, float]] = []  # (seq, sent at) of applied commands
+        self._rejected_at: float | None = None
+        self.result = ""
+        self.obstacle_error = ""
+
+    # User input, in display units
+
+    def select_scene(self, key: str) -> None:
+        if self._live():
+            self._edits.clear()
+            self._selected = key
+            self.pump()
+
+    def set_joint(self, index: int, degrees: float) -> None:
+        self._edit(_JOINTS, {("positions", index): degrees * DEG_TO_RAD})
+
+    def show_pose(self, positions: list[float]) -> None:
+        """Apply six joint angles that Core sent, in rad."""
+        self._edit(_JOINTS, {("positions", index): value for index, value in enumerate(positions)})
+
+    def edit_obstacle(self, name: str, field: str, index: int, value: float) -> None:
+        obstacle = self._obstacle(name)
+        if obstacle is None:
+            return
+        if field == "position":
+            value /= M_TO_MM
+        elif field == "orientation_rpy":
+            value *= DEG_TO_RAD
+        else:
+            size = list(to_display_size(obstacle["shape"], obstacle["size"]))
+            size[index] = value
+            value = from_display_size(obstacle["shape"], size)[index]
+        self._edit(f"obstacle/{name}", {(field, index): value})
+
+    def refuse_input(self, text: str, *, obstacle: bool = False) -> None:
+        """Report input that is not a number and so cannot be sent."""
+        self.result = f"거절: 입력 오류: 숫자가 아님 ({text!r})"
+        if obstacle:
+            self.obstacle_error = self.result
+
+    def _edit(self, target: str, changes: _Changes) -> None:
+        # Until a selected scene arrives, the screen still shows the old one.
+        selecting = self._selected is not None or (self._sent is not None and self._sent.target is None)
+        if self._live() and not selecting:
+            self._edits.setdefault(target, {}).update(changes)
+            self.pump()
+
+    def _live(self) -> bool:
+        return self._connection.state is ConnectionState.LIVE and self._connection.attempt == self._attempt
+
+    # Values for the input fields: Core's, with input that has no result yet on top
+
+    def joint_values(self) -> tuple[float, ...]:
+        positions = self._shown(_JOINTS, dict(positions=self._connection.snapshot["positions"]))["positions"]
+        return tuple(value * RAD_TO_DEG for value in positions)
+
+    def obstacle_values(self, name: str) -> dict[str, tuple[float, ...]]:
+        obstacle = self._obstacle(name)
+        values = self._shown(f"obstacle/{name}", {field: obstacle[field] for field in _OBSTACLE_FIELDS})
+        return dict(position=tuple(value * M_TO_MM for value in values["position"]),
+                    orientation_rpy=tuple(value * RAD_TO_DEG for value in values["orientation_rpy"]),
+                    size=to_display_size(obstacle["shape"], values["size"]))
+
+    def _shown(self, target: str, original: dict) -> dict:
+        sent = self._sent.changes if self._sent is not None and self._sent.target == target else {}
+        return _merge(original, sent, self._edits.get(target, {}))
+
+    def _obstacle(self, name: str) -> dict | None:
+        scene = self._connection.scene
+        obstacles = () if scene is None else scene["definition"]["obstacles"]
+        return next((obstacle for obstacle in obstacles if obstacle["name"] == name), None)
+
+    # Connection changes
+
+    def pump(self) -> None:
+        """Use new responses and states, then send what waits. Call after every connection change."""
+        connection = self._connection
+        if not self._live():
+            self._forget()
+            self._attempt = connection.attempt
+            if not self._live():
+                return
+        responses = connection.responses[:]
+        connection.responses.clear()
+        for response in responses:
+            if self._sent is not None and response["id"] == self._sent.id:
+                self._answered(response)
+        sent = self._sent
+        if sent is not None and sent.applied_seq is not None and connection.snapshot["seq"] >= sent.applied_seq:
+            self._sent = None
+        while self._sent is None and (self._selected is not None or self._edits):
+            self._send_next()
+
+    def _answered(self, response: dict) -> None:
+        sent = self._sent
+        is_obstacle = sent.target not in (None, _JOINTS)
+        if response["status"] == "applied":
+            sent.applied_seq = response["seq"]
+            self._undrawn.append((response["seq"], sent.sent_at))
+            self.result = "적용됨"
+            if is_obstacle or sent.target is None:
+                self.obstacle_error = ""
+            return
+        code, field = response["code"], response["field"]
+        self.result = (f"거절: {_REJECTIONS.get(code, '오류')} [{code}] "
+                       f"{f'{field}: ' if field else ''}{response['message']}")
+        if is_obstacle:
+            self.obstacle_error = self.result
+        self._rejected_at = sent.sent_at
+        self._sent = None
+
+    def _send_next(self) -> None:
+        connection = self._connection
+        if self._selected is not None:
+            target, changes, name, args = None, {}, "select_scene", dict(key=self._selected)
+            self._selected = None
+        else:
+            target = next(iter(self._edits))
+            changes = self._edits.pop(target)
+            args = dict(scene_id=connection.command_scene_id)
+            if target == _JOINTS:
+                name = "set_joints"
+                args.update(_merge(dict(positions=connection.snapshot["positions"]), changes))
+            else:
+                name = "edit_obstacle"
+                obstacle = self._obstacle(target.removeprefix("obstacle/"))
+                args.update(_merge({field: obstacle[field] for field in _OBSTACLE_FIELDS}, changes),
+                            name=obstacle["name"])
+        sent_at = self._clock()
+        self._sent = _Sent(connection.send_command(name, args), sent_at, target, changes)
+
+    # Time until the result is on the screen (contracts/protocol.md §상태 전송)
+
+    @property
+    def rejection_waiting(self) -> bool:
+        return self._rejected_at is not None
+
+    def rejection_shown(self) -> None:
+        self.last_reflect_s = self._clock() - self._rejected_at
+        self._rejected_at = None
+
+    def painted(self, seq: int) -> None:
+        drawn = [sent_at for applied_seq, sent_at in self._undrawn if applied_seq <= seq]
+        if drawn:
+            self._undrawn = [item for item in self._undrawn if item[0] > seq]
+            self.last_reflect_s = self._clock() - drawn[-1]

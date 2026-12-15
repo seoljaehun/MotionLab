@@ -300,3 +300,20 @@ def test_shutdown_says_goodbye_and_stops(h):
     assert h.sent[-1] == dict(type="bye", reason="APP_CLOSED") and not h.is_open
     h.advance(100)
     assert h.opens == 1
+
+
+def test_command_ids_restart_with_each_connection(h):
+    h.live()
+    m = h.machine
+    first_attempt = m.attempt
+    assert [m.send_command("select_scene", dict(key="a")) for _ in range(2)] == [1, 2]
+    assert h.sent[-1] == dict(type="command", id=2, name="select_scene", args=dict(key="a"))
+    h.receive(dict(type="response", id=1, status="applied", seq=2))
+    assert [message["id"] for message in m.responses] == [1]
+    m.disconnected("gone")
+    m.connect_now()
+    assert m.attempt != first_attempt and not m.responses
+    m.connected()
+    h.receive(WELCOME, scene(), snapshot())
+    assert types(h) == ["hello", "ready"]  # unanswered commands are never sent again
+    assert m.send_command("select_scene", dict(key="a")) == 1

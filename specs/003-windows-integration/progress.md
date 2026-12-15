@@ -82,3 +82,9 @@
 - 결정: 계약에 값이 없던 앱 설정은 `connect_timeout_s` 2.0 s(Core의 `timeout_s`와 같은 값), `max_fps` 60으로 정했다. 같은 이름의 장면이 여럿이면 모두 오류로 표시하고 키에 `#번호`를 붙인다.
 - 실패: 이 PC의 WSL2 벽시계는 약 30초마다 2.5초 뒤로 조정되고, conda Python의 `threading` 시간 제한 대기는 벽시계를 따라 그만큼 늦게 깨어난다. 정상 연결이 끊겨 서버 대기를 `poll`·`eventfd`로 바꿨다. T042의 1배속 대기도 `Event.wait(timeout)`을 쓰면 같은 문제가 생긴다. 1단계 `Simulation.run(realtime_factor)`도 같은 방식이라 영향을 받을 수 있으며 고치지 않았다.
 - 다음: 사용자 화면 확인 뒤 Phase 4(T030부터). 명령은 아직 모두 `UNKNOWN_COMMAND`로 거절된다.
+
+## 2026-12-15 19:07 · Claude Code · 실행 C Phase 4 완료
+- 상태: T030–T037 완료. `eae1002` 다음 커밋에 Phase 4 변경을 담았다. Ubuntu 전체 1189개 통과(skip 없음). 실제 Windows 시험 9개를 6회 연속 통과(종료 코드 0). 마지막 측정값은 `runs/windows/20261215T100531.729790Z/`(git 무시 대상).
+- 결정: 앱은 응답뿐 아니라 그 결과가 담긴 상태까지 받은 뒤 다음 명령을 보낸다(손대지 않은 값을 항상 Core의 최신 값으로 채우기 위해). 장면을 적용하면 이전 장면의 보내지 않은 편집은 버린다. 방향을 바꾸지 않은 편집은 Quaternion을 그대로 둔다. `start`·`pause`·`resume`·`stop`·`reset`은 Phase 5까지 `UNKNOWN_COMMAND`다.
+- 실패: Windows 시험이 모두 통과해도 프로세스가 접근 위반으로 끝나던 문제(Phase 3부터 있었음)는 닫은 창이 삭제되지 않은 탓이라 `tests/windows/_app.py`를 고쳤다. 실제 앱의 종료 코드는 0이었다. `atexit`의 `app.shutdown()`은 효과가 없었다. 수정 전에 `win_display.py`가 한 번 실패했으나 출력을 남기지 못해 원인을 모르며, 그 뒤 재현되지 않았다.
+- 다음: Phase 5(T038부터). 물리 실행이 관절 한계를 조금 넘기면 `Session.snapshot()`의 기구학 계산이 `OUT_OF_RANGE`로 실패할 수 있으니 T039·T044에서 확인한다.

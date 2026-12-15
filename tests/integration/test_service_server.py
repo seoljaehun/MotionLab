@@ -248,3 +248,159 @@ def test_idle_connection_survives_wall_clock_steps(server, sha256, monkeypatch):
             assert app.receive(skip_ping=False)[0]["type"] == "ping"
             app.send("ping")
         monkeypatch.undo()
+
+
+# T031: commands (contracts/protocol.md §순서, §중복과 순서)
+
+TABLE = dict(name="table", position=[0.5, 0.0, 0.2], orientation_rpy=[0.0, 0.0, 0.0], size=[0.2, 0.3, 0.2])
+Q = [0.3, -1.2, 1.1, -0.8, 0.5, 0.2]
+
+
+@pytest.fixture
+def obstacle_server(parts):
+    config, catalog, model = parts
+    with running_server(replace(config, initial_scene="scene/three-obstacles"), catalog, model) as server:
+        yield server
+
+
+def _command(app, number, command, **args):
+    app.send("command", id=number, name=command, args=args)
+
+
+def _until_seq(app, seq):
+    """Return the first snapshot that contains the command result."""
+    while (message := app.expect("snapshot"))["seq"] < seq:
+        pass
+    return message
+
+
+def test_joint_command_is_answered_before_its_state(obstacle_server, sha256):
+    with app_client(obstacle_server.port) as app:
+        _, scene, _ = app.connect(sha256)
+        _command(app, 1, "set_joints", scene_id=scene["scene_id"], positions=Q)
+        response = app.expect("response")
+        assert (response["id"], response["status"]) == (1, "applied")
+        assert _until_seq(app, response["seq"])["positions"] == Q
+
+
+def test_rejection_reports_code_field_and_reason(obstacle_server, sha256):
+    with app_client(obstacle_server.port) as app:
+        _, scene, _ = app.connect(sha256)
+        _command(app, 1, "set_joints", scene_id=scene["scene_id"], positions=[9.0] * 6)
+        _command(app, 2, "select_scene", key="scene/none")
+        first, second = app.expect("response"), app.expect("response")
+        assert (first["id"], first["status"], first["code"], first["field"]) == (
+            1, "rejected", "OUT_OF_RANGE", "positions")
+        assert (second["id"], second["status"], second["code"], second["field"]) == (
+            2, "rejected", "NOT_FOUND", "key")
+        assert first["message"] and second["message"]
+
+
+def test_scene_change_sends_scene_then_response_then_snapshot(obstacle_server, sha256):
+    with app_client(obstacle_server.port) as app:
+        _, scene, _ = app.connect(sha256)
+        _command(app, 1, "edit_obstacle", scene_id=scene["scene_id"], **{**TABLE, "position": [0.6, 0.0, 0.2]})
+        edited, response = app.expect("scene"), app.expect("response")
+        snapshot = app.expect("snapshot")
+        assert edited["edited"] and edited["scene_id"] != scene["scene_id"]
+        assert response["status"] == "applied" and snapshot["seq"] >= response["seq"]
+        assert snapshot["scene_id"] == edited["scene_id"]
+
+
+def test_responses_keep_the_received_order(obstacle_server, sha256):
+    with app_client(obstacle_server.port) as app:
+        _, scene, _ = app.connect(sha256)
+        for number in range(1, 31):
+            command = "set_joints" if number % 3 else "no_such_command"
+            _command(app, number, command, scene_id=scene["scene_id"], positions=[number / 100] * 6)
+        answered, last = [], None
+        while len(answered) < 30:
+            message, _ = app.receive()
+            if message["type"] == "response":
+                answered.append(message["id"])
+                last = message if message["status"] == "applied" else last
+        assert answered == list(range(1, 31))
+        assert _until_seq(app, last["seq"])["positions"] == [0.29] * 6
+
+
+def test_repeated_id_is_applied_once(obstacle_server, sha256):
+    with app_client(obstacle_server.port) as app:
+        _, scene, _ = app.connect(sha256)
+        _command(app, 1, "set_joints", scene_id=scene["scene_id"], positions=Q)
+        first = app.expect("response")
+        state = _until_seq(app, first["seq"])
+        _command(app, 1, "set_joints", scene_id=scene["scene_id"], positions=[0.0] * 6)
+        assert app.expect("response") == first
+        _command(app, 2, "no_such_command")
+        assert app.expect("response")["code"] == "UNKNOWN_COMMAND"  # no state was sent in between
+        assert obstacle_server.session.snapshot()["positions"] == state["positions"] == Q
+
+
+def test_id_outside_the_kept_responses_is_stale(obstacle_server, sha256):
+    with app_client(obstacle_server.port) as app:
+        app.connect(sha256)
+        for number in range(1, 66):
+            _command(app, number, "no_such_command")
+            assert app.expect("response")["id"] == number
+        for number, code in ((1, "STALE_COMMAND"), (2, "UNKNOWN_COMMAND"), (65, "UNKNOWN_COMMAND")):
+            _command(app, number, "no_such_command")
+            response = app.expect("response")
+            assert (response["id"], response["code"]) == (number, code)
+
+
+def test_edit_sent_right_after_a_response_uses_a_current_scene(obstacle_server, sha256):
+    """Also checks that no state of an earlier scene follows a new scene."""
+    with app_client(obstacle_server.port, timeout=15) as app:
+        _, scene, _ = app.connect(sha256)
+        for number in range(1, 51):
+            position = [0.5 + number / 1000, 0.0, 0.2]
+            _command(app, number, "edit_obstacle", scene_id=scene["scene_id"], **{**TABLE, "position": position})
+            while (message := app.receive()[0])["type"] != "response":
+                if message["type"] == "scene":
+                    scene = message
+                else:
+                    assert message["scene_id"] == scene["scene_id"]
+            assert message["status"] == "applied", message
+        assert _until_seq(app, message["seq"])["scene_id"] == scene["scene_id"]
+        assert scene["definition"]["obstacles"][0]["position"] == [0.55, 0.0, 0.2]
+
+
+def test_new_connection_starts_its_own_ids_and_keeps_the_scene(obstacle_server, sha256):
+    with app_client(obstacle_server.port) as app:
+        _, scene, _ = app.connect(sha256)
+        _command(app, 1, "edit_obstacle", scene_id=scene["scene_id"], **{**TABLE, "position": [0.6, 0.0, 0.2]})
+        edited = app.expect("scene")
+        app.expect("response")
+        app.send("bye", reason="APP_CLOSED")
+    with app_client(obstacle_server.port) as app:
+        _, scene, _ = app.connect(sha256)
+        assert scene == edited
+        _command(app, 1, "select_scene", key=scene["scene_key"])
+        assert app.expect("scene")["edited"] is False
+        assert app.expect("response")["status"] == "applied"
+
+
+def test_snapshot_never_overtakes_its_scene(obstacle_server, sha256):
+    """States requested while scenes change must not reach the app before the scene they belong to."""
+    with app_client(obstacle_server.port, timeout=15) as app:
+        _, scene, _ = app.connect(sha256)
+        done = threading.Event()
+
+        def publish():
+            while not done.is_set():
+                obstacle_server.publish()
+
+        publisher = threading.Thread(target=publish)
+        publisher.start()
+        try:
+            for number in range(1, 21):
+                _command(app, number, "select_scene", key="scene/default" if number % 2 else "scene/three-obstacles")
+                while (message := app.receive()[0])["type"] != "response":
+                    if message["type"] == "scene":
+                        scene = message
+                    else:
+                        assert message["scene_id"] == scene["scene_id"]
+                assert message["status"] == "applied"
+        finally:
+            done.set()
+            publisher.join()

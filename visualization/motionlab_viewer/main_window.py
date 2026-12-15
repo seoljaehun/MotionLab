@@ -2,13 +2,23 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
+
 from PySide6.QtCore import QSize, Qt
 from PySide6.QtGui import QCloseEvent
 from PySide6.QtWidgets import QMainWindow, QPushButton, QScrollArea, QSplitter, QVBoxLayout, QWidget
 
 from .connection import ViewerConnection
-from .panels import ConnectionPanel, IdentityPanel, PerformancePanel, StatePanel
-from .presenter import ScreenView, present
+from .panels import (
+    ConnectionPanel,
+    IdentityPanel,
+    JointPanel,
+    ObstaclePanel,
+    PerformancePanel,
+    ScenePanel,
+    StatePanel,
+)
+from .presenter import Commands, ScreenView, present, scene_options
 from .renderer import Renderer
 from .settings import ViewerSettings
 from .transport import QtTransport
@@ -21,14 +31,19 @@ class MainWindow(QMainWindow):
         self.setWindowTitle("MotionLab")
         self._address = f"{settings.host}:{settings.port}"
         self._shown: tuple[ScreenView, bool] | None = None
+        self._welcome: dict | None = None
         self._closed = False
 
         self.renderer = Renderer(shadows=settings.shadows, reflections=settings.reflections)
         self.view = View3D(self.renderer, settings)
         self.transport = QtTransport(settings, self.renderer, self)
+        self.commands = Commands(self.connection)
 
         self.connection_panel = ConnectionPanel()
         self.identity_panel = IdentityPanel()
+        self.scene_panel = ScenePanel()
+        self.obstacle_panel = ObstaclePanel()
+        self.joint_panel = JointPanel()
         self.state_panel = StatePanel()
         self.performance_panel = PerformancePanel()
         self.camera_button = QPushButton("시점 초기화")
@@ -37,8 +52,15 @@ class MainWindow(QMainWindow):
         self.camera_button.clicked.connect(self.view.reset_camera)
         self.connection_panel.connect_requested.connect(self.transport.connect_now)
         self.connection_panel.retry_changed.connect(self.transport.set_auto_retry)
-        self.view.state_drawn.connect(
-            lambda: self.performance_panel.show_updates(self.view.meter.average_hz))
+        self.scene_panel.apply_requested.connect(self._command(self.commands.select_scene))
+        self.scene_panel.pose_requested.connect(self._command(self.commands.show_pose))
+        self.obstacle_panel.edited.connect(self._command(self.commands.edit_obstacle))
+        self.obstacle_panel.choices.currentIndexChanged.connect(self.refresh)
+        self.obstacle_panel.refused.connect(self._command(
+            lambda text: self.commands.refuse_input(text, obstacle=True)))
+        self.joint_panel.edited.connect(self._command(self.commands.set_joint))
+        self.joint_panel.refused.connect(self._command(self.commands.refuse_input))
+        self.view.state_drawn.connect(self._on_state_drawn)
         self.transport.updated.connect(self.refresh)
         self.transport.start()
 
@@ -49,7 +71,7 @@ class MainWindow(QMainWindow):
     def _lay_out(self) -> None:
         scrolled = QWidget()
         layout = QVBoxLayout(scrolled)
-        for widget in (self.state_panel, self.performance_panel, self.camera_button):
+        for widget in (self.scene_panel, self.obstacle_panel, self.joint_panel, self.state_panel, self.performance_panel, self.camera_button):
             layout.addWidget(widget)
         layout.addStretch(1)
         scroll = QScrollArea()
@@ -76,8 +98,21 @@ class MainWindow(QMainWindow):
         available = self.screen().availableGeometry().size() * 0.9
         self.resize(available.boundedTo(QSize(1280, 800)))
 
+    def _command(self, action: Callable[..., None]) -> Callable[..., None]:
+        def run(*args: object) -> None:
+            action(*args)
+            self.refresh()
+
+        return run
+
+    def _on_state_drawn(self) -> None:
+        self.commands.painted(self.view.drawn_seq)
+        self.performance_panel.show_updates(self.view.meter.average_hz)
+        self.performance_panel.show_reflect(self.commands.last_reflect_s)
+
     def refresh(self) -> None:
         connection = self.connection
+        self.commands.pump()
         view = present(connection.state, connection.reason, address=self._address, auto_retry=connection.auto_retry,
                        welcome=connection.welcome, scene=connection.scene, snapshot=connection.snapshot)
         shown = view, connection.auto_retry
@@ -86,7 +121,27 @@ class MainWindow(QMainWindow):
             self.connection_panel.show_view(*shown)
             for panel in (self.identity_panel, self.state_panel, self.performance_panel):
                 panel.show_view(view)
+        self._show_controls(view.controls_enabled)
         self.view.show_state(connection.scene, connection.snapshot, view.stale_text)
+
+    def _show_controls(self, enabled: bool) -> None:
+        connection, commands = self.connection, self.commands
+        if connection.welcome is not self._welcome:
+            self._welcome = connection.welcome
+            self.scene_panel.set_options(scene_options(self._welcome))
+            self.joint_panel.set_joints(self._welcome["joint_names"], self._welcome["joint_ranges"])
+        for panel in (self.scene_panel, self.obstacle_panel, self.joint_panel):
+            panel.setEnabled(enabled)
+        if connection.snapshot is not None:
+            self.scene_panel.show_applied(connection.scene["scene_key"])
+            self.obstacle_panel.show_obstacles(connection.scene["definition"]["obstacles"], commands.obstacle_values,
+                                               commands.obstacle_error, discard_input=not enabled)
+            self.joint_panel.show_joints(commands.joint_values(), discard_input=not enabled)
+        self.identity_panel.show_result(commands.result)
+        if commands.rejection_waiting:
+            self.identity_panel.paint_result()
+            commands.rejection_shown()
+            self.performance_panel.show_reflect(commands.last_reflect_s)
 
     def closeEvent(self, event: QCloseEvent) -> None:
         if not self._closed:

@@ -4,7 +4,7 @@ import time
 from contextlib import contextmanager
 from dataclasses import replace
 
-from PySide6.QtCore import QEventLoop
+from PySide6.QtCore import QEvent, QEventLoop
 from PySide6.QtWidgets import QApplication
 
 from motionlab_viewer.connection import ConnectionState
@@ -30,20 +30,29 @@ def wait_until(condition, timeout: float = 10.0, *, required: bool = True) -> bo
 
 @contextmanager
 def viewer(port: int, **settings):
-    """Show a window connected to ``port`` and record every message type it sends."""
+    """Show a window connected to ``port`` and record every message type and command it sends."""
     app = QApplication.instance() or QApplication(["motionlab-viewer-test"])
     app.setQuitOnLastWindowClosed(False)
     window = MainWindow(replace(load_settings(), port=port, **settings))
-    window.sent = []
+    window.sent, window.commands_sent = [], []
     send = window.transport.send
-    window.transport.send = lambda message: (window.sent.append(message["type"]), send(message))
+
+    def record(message):
+        window.sent.append(message["type"])
+        if message["type"] == "command":
+            window.commands_sent.append(message)
+        send(message)
+
+    window.transport.send = record
     window.show()
     try:
         yield window
     finally:
         window.close()
-        window.deleteLater()
         spin(0.05)
+        window.deleteLater()
+        # processEvents() leaves deferred deletes; a window that survives until the interpreter ends crashes it.
+        QApplication.sendPostedEvents(window, QEvent.Type.DeferredDelete)
 
 
 def wait_live(window, timeout: float = 15.0) -> None:

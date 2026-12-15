@@ -21,13 +21,16 @@ import mujoco
 from motionlab_protocol.framing import FrameReader, encode_frame
 from motionlab_protocol.messages import PROTOCOL_VERSION, ProtocolCode, ProtocolError
 
+from ..errors import CoreError
 from .base_model import BaseModel
+from .catalog import RequestError
 from .config import ServiceConfig
 from .session import Session
 
 HOST = "127.0.0.1"
 _LOG = logging.getLogger(__name__)
 _RECEIVE_SIZE = 64 * 1024
+_KEPT_RESPONSES = 64  # contracts/protocol.md §중복과 순서
 
 
 class _Closed(Exception):
@@ -200,6 +203,8 @@ class _Connection:
         sock.settimeout(self._timeout_s)
         sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
         self._reader = FrameReader()
+        self._last_command = 0
+        self._responses: dict[int, dict] = {}  # the latest ones, oldest first
         self._outgoing = threading.Lock()  # guards the fields below
         self._wake = _Wake()  # they changed
         self._messages: deque[tuple[dict, bytes]] = deque()
@@ -283,9 +288,16 @@ class _Connection:
                     return self._messages.popleft()
                 if self._finishing:
                     return None
-                due, self._snapshot_due = self._snapshot_due, False
+                due = self._snapshot_due
             if due:
-                return self.session.snapshot(), b""
+                # A command queues its scene and response under the same lock, so this state belongs to the last
+                # scene queued before it.
+                with self.session.lock:
+                    with self._outgoing:
+                        if self._messages or self._finishing:
+                            continue
+                        self._snapshot_due = False
+                    return self.session.snapshot(), b""
             if not self._wake.wait(self._heartbeat_s):
                 return dict(type="ping"), b""
 
@@ -346,10 +358,11 @@ class _Connection:
         actual = {key: ready[key] for key in expected}
         if actual != expected:
             self._reject(ProtocolCode.MODEL_MISMATCH, "the app loaded a different model", expected, actual)
-        self.send(self.session.scene_message())
-        with self._outgoing:
-            self._active = True
-        self.request_snapshot()
+        with self.session.lock:
+            self.send(self.session.scene_message())
+            with self._outgoing:
+                self._active = True
+            self.request_snapshot()
         _LOG.info("connection %s active", self.client_id)
 
     def _reject(self, code: ProtocolCode, message: str, expected: Any = None, actual: Any = None) -> None:
@@ -368,13 +381,41 @@ class _Connection:
 
     def _handle_active(self, message: dict) -> None:
         if message["type"] == "command":
-            # Commands are added with their session operations (tasks T034, T035).
-            self._refuse(message, ProtocolCode.UNKNOWN_COMMAND, f"unknown command {message['name']!r}", "name")
+            self._handle_command(message)
         elif message["type"] != "ping":
             self._report_malformed(f"unexpected {message['type']}")
 
-    def _refuse(self, command: dict, code: ProtocolCode, message: str, field: str | None = None) -> None:
-        self.send(dict(type="response", id=command["id"], status="rejected", code=code, field=field, message=message))
+    def _handle_command(self, command: dict) -> None:
+        number = command["id"]
+        if number <= self._last_command:
+            if number in self._responses:
+                self.send(self._responses[number])
+            else:
+                self._refuse(command, ProtocolCode.STALE_COMMAND, f"command {number} is too old", "id")
+            return
+        with self.session.lock:
+            if self.closed:
+                return  # a lost or replaced app must not change the state any more
+            try:
+                scene_changed = self.session.apply(command["name"], command["args"])
+            except (CoreError, RequestError) as exc:
+                response = self._refuse(command, exc.code, exc.message, exc.field)
+            else:
+                if scene_changed:
+                    self.send(self.session.scene_message())
+                response = dict(type="response", id=number, status="applied", seq=self.session.next_seq)
+                self.send(response)
+                self.request_snapshot()
+        self._last_command = number
+        self._responses[number] = response
+        if len(self._responses) > _KEPT_RESPONSES:
+            del self._responses[next(iter(self._responses))]
+
+    def _refuse(self, command: dict, code: str, message: str, field: str | None = None) -> dict:
+        response = dict(type="response", id=command["id"], status="rejected", code=str(code), field=field,
+                        message=message)
+        self.send(response)
+        return response
 
     def _report_malformed(self, message: str) -> None:
         self.send(dict(type="error", code=ProtocolCode.MALFORMED_MESSAGE, message=message))
