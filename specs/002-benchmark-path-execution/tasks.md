@@ -259,3 +259,7 @@ Task: "비교 규칙 시험 in tests/integration/test_benchmark_revalidate.py" #
 
 - [X] T053 **CRITICAL** `benchmark/motionlab_benchmark/source.py`에서 성능 분할을 `DEV`로 제한한다. 다른 분할을 요청하면 사례 파일을 열기 전에 `SourceError`로 거절하고 변환 CLI가 출력 파일 없이 종료 코드 2를 반환하는지 합성 `SCREEN` 설정으로 검증한다. `DEV` 및 기능 사례 선택은 유지한다 (FR-007, 헌법 II, `docs/requirements.md CON-004`, contradicts).
 - [X] T054 `benchmark/motionlab_benchmark/convert.py`와 재검증 경로에서 사례 종류별 필수 장면·관절 상태·기대 결과 누락을 확인한다. 누락 사례는 원본 식별자와 필드별 사유를 포함해 `cases.yaml`과 `revalidation.csv`에 `EXCLUDED`로 남기고, 나머지 사례의 변환·재검증을 계속한다. 장면 생략이 허용된 기능 사례와 관절 한계 위반을 확인하는 기능 사례를 유지한다. `q_start`가 빠진 성능 사례와 정상 사례가 섞인 합성 데이터셋으로 회귀를 검증한다 (US1 인수 시나리오 5, FR-004, SC-002, partial).
+
+## Phase 11: Convergence
+
+- [X] T055 변환한 장면을 Core 장면 형식으로 검증한 뒤 저장한다. 장면 형식 위반이나 숫자로 변환할 수 없는 관절값이 있는 사례는 원본 식별자와 필드별 사유를 포함해 `EXCLUDED`로 기록하고 나머지 변환·재검증을 계속한다. 이미 생성된 장면의 사례별 `INVALID_SCENE`도 재검증에서 같은 방식으로 처리한다. 관절 한계 위반을 확인하는 기능 사례와 전체 실행 오류 처리 규칙을 유지한다. 크기 값이 두 개인 상자, 숫자가 아닌 `q_start` 원소, 정상 사례를 함께 넣은 합성 입력과 기존 잘못된 장면 파일로 검증한다 (US1 인수 시나리오 5, FR-004, SC-002, partial).

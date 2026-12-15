@@ -328,15 +328,20 @@ def revalidate_case(
             scene_file = Path(base_dir) / case["scene_file"]
             if not scene_file.is_file():
                 raise _missing_required_field(f"scene_file ({case['scene_file']})")
+            composed = compose_scene(load_scene(scene_file))
         except ConversionExcluded as exc:
             excluded = {"reason_code": exc.reason_code, "reason": exc.reason}
+            exclusion_stage = "revalidation input check"
+        except CoreError as exc:
+            if exc.code is not ErrorCode.INVALID_SCENE or isinstance(exc.__cause__, OSError):
+                raise
+            excluded = {"reason_code": exc.code.value, "reason": str(exc)}
             exclusion_stage = "revalidation input check"
     if excluded:
         row.update(comparison="EXCLUDED", reason_code=excluded["reason_code"], reason=excluded["reason"])
         row["difference"] = f"not revalidated (excluded at {exclusion_stage})"
         return row
 
-    composed = compose_scene(load_scene(scene_file))
     checker = CollisionChecker(composed, policy=policy)
     row.update(core_model_id=str(composed.scene.model_id), core_scene_id=str(composed.scene.scene_id))
 

@@ -28,7 +28,8 @@ import yaml
 from motionlab_core.config import REPO_ROOT
 from motionlab_core.contracts import BASE_PROXY, GeomCategory, SceneDefinition
 from motionlab_core.collision import geom_labels
-from motionlab_core.scene import compose_scene
+from motionlab_core.errors import CoreError
+from motionlab_core.scene import compose_scene, parse_scene_definition
 
 from .source import SourceCase, SourceError, SourceRead, load_source, read_cases
 
@@ -84,7 +85,25 @@ def normalize_name(text: str) -> str:
     return name
 
 
-def convert_obstacle(raw: Mapping[str, Any]) -> dict[str, Any]:
+def _float_list(value: Any, field: str, *, reason_code: str) -> list[float]:
+    if isinstance(value, (str, bytes, Mapping)):
+        raise ConversionExcluded(reason_code, f"{field}: expected an array of numbers")
+    try:
+        items = enumerate(value)
+    except TypeError as exc:
+        raise ConversionExcluded(reason_code, f"{field}: expected an array of numbers") from exc
+    result = []
+    for index, item in items:
+        if isinstance(item, bool):
+            raise ConversionExcluded(reason_code, f"{field}[{index}]: expected a number, got {item!r}")
+        try:
+            result.append(float(item))
+        except (TypeError, ValueError, OverflowError) as exc:
+            raise ConversionExcluded(reason_code, f"{field}[{index}]: expected a number, got {item!r}") from exc
+    return result
+
+
+def convert_obstacle(raw: Mapping[str, Any], *, field: str = "obstacle") -> dict[str, Any]:
     """원본 장애물 하나를 1:1로 옮긴다. 지원하지 않는 형상은 :class:`ConversionExcluded`."""
     shape = raw["type"]
     if shape not in SUPPORTED_SHAPES:
@@ -94,9 +113,9 @@ def convert_obstacle(raw: Mapping[str, Any]) -> dict[str, Any]:
     return {
         "name": raw["name"],
         "shape": shape,
-        "position": [float(x) for x in raw["pos"]],
-        "orientation": [float(x) for x in raw["quat"]],
-        "size": [float(x) for x in raw["size"]],
+        "position": _float_list(raw["pos"], f"{field}.position", reason_code="INVALID_SCENE"),
+        "orientation": _float_list(raw["quat"], f"{field}.orientation", reason_code="INVALID_SCENE"),
+        "size": _float_list(raw["size"], f"{field}.size", reason_code="INVALID_SCENE"),
     }
 
 
@@ -104,19 +123,20 @@ def _check_base_proxy(geometry: Mapping[str, Any] | None) -> str:
     if geometry is None:
         return _NOT_AVAILABLE
     raw = geometry.get("base_proxy")
-    if raw is None:
-        raise ConversionExcluded("BASE_PROXY_MISMATCH", "original geometry has no base_proxy")
+    if not isinstance(raw, Mapping):
+        raise ConversionExcluded("BASE_PROXY_MISMATCH", "scene.geometry.base_proxy: expected a mapping")
     expected = {
         "type": _MJ_CYLINDER,
         "size_m": [BASE_PROXY.radius, BASE_PROXY.half_height],
         "local_xyz_m": list(BASE_PROXY.local_center),
         "local_quat_wxyz": list(BASE_PROXY.local_quaternion),
     }
+    raw_size = raw.get("size_m")
     actual = {
         "type": raw.get("type"),
-        "size_m": list(raw.get("size_m", []))[:2],
-        "local_xyz_m": list(raw.get("local_xyz_m", [])),
-        "local_quat_wxyz": list(raw.get("local_quat_wxyz", [])),
+        "size_m": raw_size[:2] if isinstance(raw_size, list) else raw_size,
+        "local_xyz_m": raw.get("local_xyz_m"),
+        "local_quat_wxyz": raw.get("local_quat_wxyz"),
     }
     diff = [k for k in expected if expected[k] != actual[k]]
     if diff:
@@ -157,8 +177,11 @@ def _check_robot_geometry(geometry: Mapping[str, Any] | None) -> str:
             f"robot collision geoms differ: original {sorted(original)} vs Core {sorted(core)}",
         )
     for label in sorted(core):
+        original_geom = original[label]
+        if not isinstance(original_geom, Mapping):
+            raise ConversionExcluded("MODEL_GEOMETRY_MISMATCH", f"scene.geometry.{label}: expected a mapping")
         for key, expected in core[label].items():
-            actual = original[label].get(key)
+            actual = original_geom.get(key)
             if actual != expected:
                 raise ConversionExcluded(
                     "MODEL_GEOMETRY_MISMATCH", f"{label}.{key}: original {actual} vs Core {expected}"
@@ -166,8 +189,8 @@ def _check_robot_geometry(geometry: Mapping[str, Any] | None) -> str:
     return _MATCH
 
 
-def _q(value: Any) -> list[float] | None:
-    return None if value is None else [float(x) for x in value]
+def _q(value: Any, field: str) -> list[float] | None:
+    return None if value is None else _float_list(value, field, reason_code="INVALID_JOINT_VALUE")
 
 
 def _missing_required_field(field: str) -> ConversionExcluded:
@@ -219,7 +242,7 @@ def _extra_states(public: Mapping[str, Any]) -> tuple[list[dict[str, Any]], dict
         _require_fields(public, "q_rad", "status")
         expected["q_rad"] = public["status"]
     if public.get("q_rad") is not None:
-        states.append({"label": "q_rad", "q": _q(public["q_rad"])})
+        states.append({"label": "q_rad", "q": _q(public["q_rad"], "q_rad")})
     statuses = public.get("statuses")
     if statuses is not None and public.get("bracket") is None and public.get("bracket_rad") is None:
         raise _missing_required_field("bracket or bracket_rad")
@@ -231,13 +254,13 @@ def _extra_states(public: Mapping[str, Any]) -> tuple[list[dict[str, Any]], dict
             label = f"{key}[{i}]"
             if isinstance(item, Mapping):  # {q_rad, status, distance_m, ...}
                 _require_fields(item, "q_rad", prefix=f"{label}.")
-                states.append({"label": label, "q": _q(item["q_rad"])})
+                states.append({"label": label, "q": _q(item["q_rad"], f"{label}.q_rad")})
                 if "status" in item:
                     expected[label] = item["status"]
             else:
                 if item is None:
                     raise _missing_required_field(label)
-                states.append({"label": label, "q": _q(item)})
+                states.append({"label": label, "q": _q(item, label)})
                 if statuses is not None:
                     if i >= len(statuses) or statuses[i] is None:
                         raise _missing_required_field(f"statuses[{i}]")
@@ -266,7 +289,9 @@ def _expectation(case: SourceCase, states: dict[str, str]) -> dict[str, Any]:
 def _source_record(case: SourceCase) -> dict[str, Any]:
     record: dict[str, Any] = {"path": case.source_path, "sha256": case.source_sha256, **dict(case.ids)}
     public = case.public or {}
-    scene = public.get("scene") or {}
+    scene = public.get("scene")
+    if not isinstance(scene, Mapping):
+        scene = {}
     record["model_id"] = public.get("model_id", scene.get("model_id"))
     record["collision_policy_id"] = public.get("collision_policy_id", scene.get("collision_policy_id"))
     if case.kind == "functional" and scene.get("scene_hash"):
@@ -293,29 +318,48 @@ def _convert_case(case: SourceCase) -> tuple[dict[str, Any], tuple[str, dict[str
         return record, None
     public = case.public or {}
     scene = public.get("scene")
-    name = normalize_name(case.case_id)
     try:
+        try:
+            name = normalize_name(case.case_id)
+        except ValueError as exc:
+            raise ConversionExcluded("INVALID_SCENE", f"name: {exc}") from exc
         scene_optional = case.kind == "functional" and (
             case.original_type in ("EDGE-HIT-SELF", "EDGE-HIT-FLOOR")
             or case.case_id.startswith(("NEAR-CONTACT-SELF", "NEAR-CONTACT-BASE", "NEAR-CONTACT-FLOOR"))
         )
         if not scene_optional:
             _require_fields(public, "scene")
+        if scene is not None and not isinstance(scene, Mapping):
+            raise ConversionExcluded("INVALID_SCENE", "scene: expected a mapping")
         geometry = None if scene is None else scene.get("geometry")
+        if geometry is not None and not isinstance(geometry, Mapping):
+            raise ConversionExcluded("INVALID_SCENE", "scene.geometry: expected a mapping")
         record["conversion_basis"]["base_proxy"] = _check_base_proxy(geometry)
         record["conversion_basis"]["robot_geometry"] = _check_robot_geometry(geometry)
         obstacles = []
         if scene is not None:
             _require_fields(scene, "obstacles", prefix="scene.")
+            if not isinstance(scene["obstacles"], list):
+                raise ConversionExcluded("INVALID_SCENE", "scene.obstacles: expected a list")
             for index, obstacle in enumerate(scene["obstacles"]):
-                _require_fields(obstacle, "name", "type", "pos", "quat", "size", prefix=f"scene.obstacles[{index}].")
-                obstacles.append(convert_obstacle(obstacle))
+                field = f"obstacles[{index}]"
+                if obstacle is not None and not isinstance(obstacle, Mapping):
+                    raise ConversionExcluded("INVALID_SCENE", f"scene.{field}: expected a mapping")
+                _require_fields(obstacle, "name", "type", "pos", "quat", "size", prefix=f"scene.{field}.")
+                obstacles.append(convert_obstacle(obstacle, field=field))
+        scene_def: dict[str, Any] = {"name": name, "base_proxy": BASE_PROXY.name}
+        if obstacles:
+            scene_def["obstacles"] = obstacles
+        try:
+            parse_scene_definition(scene_def)
+        except CoreError as exc:
+            raise ConversionExcluded(exc.code.value, str(exc)) from exc
         q_extra, expected_states = _extra_states(public) if case.kind == "functional" else ([], {})
         converted = dict(
             record,
             scene_file=f"scenes/{name}.yaml",
-            q_start=_q(public.get("q_start")),
-            q_goal=_q(public.get("q_goal")),
+            q_start=_q(public.get("q_start"), "q_start"),
+            q_goal=_q(public.get("q_goal"), "q_goal"),
             q_extra=q_extra,
             original_expectation=_expectation(case, expected_states),
         )
@@ -323,9 +367,6 @@ def _convert_case(case: SourceCase) -> tuple[dict[str, Any], tuple[str, dict[str
     except ConversionExcluded as exc:
         record["excluded"] = {"reason_code": exc.reason_code, "reason": exc.reason}
         return record, None
-    scene_def: dict[str, Any] = {"name": name, "base_proxy": BASE_PROXY.name}
-    if obstacles:
-        scene_def["obstacles"] = obstacles
     return converted, (f"{name}.yaml", scene_def)
 
 

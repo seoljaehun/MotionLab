@@ -348,6 +348,82 @@ def test_missing_required_field_in_previously_converted_case_is_excluded():
     assert "q_extra[0].label" in row["reason"]
 
 
+def test_invalid_case_values_are_excluded_before_scene_files_are_written(tmp_path):
+    import csv
+
+    import yaml
+
+    from motionlab_benchmark.convert import convert
+    from motionlab_benchmark.revalidate import revalidate
+    from tests._benchmark_fixture import DEV_CLEAR, DEV_NEAR, EDGE, NEAR, SyntheticSource, sha256
+
+    src = SyntheticSource(tmp_path)
+    src.edit_perf_scene(DEV_NEAR, lambda scene: scene["obstacles"][0].update(size=[0.05, 0.05]))
+    src.edit_json(src.perf_file(DEV_CLEAR), lambda case: case["q_start"].__setitem__(0, "non-numeric"))
+    out = tmp_path / "bench"
+    convert(src.source_yaml, out, repo_root=src.root)
+
+    cases = {case["case_id"]: case for case in yaml.safe_load((out / "cases.yaml").read_text(encoding="utf-8"))["cases"]}
+    run = revalidate(out / "cases.yaml", tmp_path / "runs", repo_root=src.root)
+    with run.csv_path.open(newline="", encoding="utf-8") as stream:
+        rows = {row["case_id"]: row for row in csv.DictReader(stream)}
+    assert set(rows) == {DEV_CLEAR, DEV_NEAR, EDGE, NEAR}
+    for case_id, code, field in (
+        (DEV_CLEAR, "INVALID_JOINT_VALUE", "q_start[0]"),
+        (DEV_NEAR, "INVALID_SCENE", "obstacles[0].size"),
+    ):
+        assert cases[case_id]["scene_file"] is None
+        assert cases[case_id]["excluded"]["reason_code"] == code
+        assert field in cases[case_id]["excluded"]["reason"]
+        assert not (out / "scenes" / f"{case_id.lower()}.yaml").exists()
+        assert rows[case_id]["comparison"] == "EXCLUDED"
+        assert rows[case_id]["reason_code"] == code
+        assert field in rows[case_id]["reason"]
+        assert rows[case_id]["source_sha256"] == sha256(src.perf_file(case_id))
+    assert rows[EDGE]["comparison"] == "MATCH"
+    assert rows[NEAR]["comparison"] == "MISMATCH"
+
+
+def test_previously_converted_invalid_scene_does_not_abort_revalidation(tmp_path):
+    import yaml
+
+    from motionlab_benchmark.convert import convert
+    from motionlab_benchmark.revalidate import revalidate
+    from tests._benchmark_fixture import DEV_CLEAR, DEV_NEAR, EDGE, SyntheticSource, sha256
+
+    src = SyntheticSource(tmp_path)
+    out = tmp_path / "bench"
+    converted = convert(src.source_yaml, out, repo_root=src.root)
+    case = next(case for case in converted.cases_doc["cases"] if case["case_id"] == DEV_NEAR)
+    scene_file = out / case["scene_file"]
+    scene = yaml.safe_load(scene_file.read_text(encoding="utf-8"))
+    scene["obstacles"][0]["size"] = [0.05, 0.05]
+    scene_file.write_text(yaml.safe_dump(scene), encoding="utf-8")
+
+    run = revalidate(out / "cases.yaml", tmp_path / "runs", repo_root=src.root)
+    rows = {row["case_id"]: row for row in run.rows}
+    assert rows[DEV_NEAR]["comparison"] == "EXCLUDED"
+    assert rows[DEV_NEAR]["reason_code"] == "INVALID_SCENE"
+    assert "obstacles[0].size" in rows[DEV_NEAR]["reason"]
+    assert rows[DEV_NEAR]["source_sha256"] == sha256(src.perf_file(DEV_NEAR))
+    assert rows[DEV_CLEAR]["comparison"] == rows[EDGE]["comparison"] == "MATCH"
+
+
+def test_scene_read_failure_still_aborts_revalidation(monkeypatch):
+    from motionlab_core import CoreError, ErrorCode
+
+    policy = load_collision_policy()
+
+    def fail_read(*args, **kwargs):
+        raise PermissionError("scene is unreadable")
+
+    monkeypatch.setattr(Path, "read_text", fail_read)
+    with pytest.raises(CoreError, match="scene is unreadable") as exc:
+        _run(_case("DEV-X", "performance", "OBS-BOX", "clear"), policy)
+    assert exc.value.code is ErrorCode.INVALID_SCENE
+    assert isinstance(exc.value.__cause__, PermissionError)
+
+
 def test_rerun_gives_same_rows_except_run_id(tmp_path):
     import csv
 

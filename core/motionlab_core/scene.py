@@ -133,8 +133,12 @@ def compute_scene_id(definition: SceneDefinition, model_id: ModelId) -> SceneId:
 
 def load_scene(path: str | Path) -> SceneDefinition:
     """YAML 장면 정의를 읽고 검증한다. 위반은 모두 ``CoreError(INVALID_SCENE)``."""
-    data = load_yaml(path, error_code=_CODE)
-    check_keys(data, allowed=_SCENE_KEYS, required=("name", "base_proxy"), error_code=_CODE)
+    return parse_scene_definition(load_yaml(path, error_code=_CODE))
+
+
+def parse_scene_definition(data: Any) -> SceneDefinition:
+    """메모리의 장면 설정에 YAML 파일과 같은 형식 검증을 적용한다."""
+    data = check_keys(data, allowed=_SCENE_KEYS, required=("name", "base_proxy"), error_code=_CODE)
     name = expect_type(data["name"], str, path="name", error_code=_CODE)
     base_proxy = expect_type(data["base_proxy"], str, path="base_proxy", error_code=_CODE)
     raw_obstacles = data.get("obstacles")

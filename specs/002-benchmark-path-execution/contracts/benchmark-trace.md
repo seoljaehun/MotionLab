@@ -36,8 +36,10 @@ selection: {performance_split: DEV, functional: all}
 | 개별 원본 파일 없음 | 그 사례만 `EXCLUDED`(`SOURCE_MISSING`), 나머지 계속 |
 | 개별 원본 파일 SHA-256이 manifest 값과 다름 | 그 사례만 `EXCLUDED`(`SOURCE_HASH_MISMATCH`), 나머지 계속 |
 | 사례 유형에 필요한 장면·관절 상태·기대 결과 누락 | 그 사례만 `EXCLUDED`(`MISSING_REQUIRED_FIELD`). 누락 필드와 원본 식별자를 기록하고 나머지 계속 |
+| Core 장면 형식 위반 또는 숫자로 변환할 수 없는 관절값 | 그 사례만 `EXCLUDED`(`INVALID_SCENE` 또는 `INVALID_JOINT_VALUE`). 문제 필드와 원본 식별자를 기록하고 나머지 계속 |
 
 제외한 사례도 `cases.yaml`과 `revalidation.csv`에 행을 남긴다(spec SC-002).
+기존 장면 파일의 형식 오류를 재검증에서 발견하면 `revalidation.csv`에 `EXCLUDED`를 기록한다.
 
 ## 변환 도구
 
