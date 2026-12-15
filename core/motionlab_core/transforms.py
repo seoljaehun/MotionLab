@@ -18,6 +18,7 @@ import math
 from typing import Any
 
 import numpy as np
+from motionlab_protocol.units import DEG_TO_RAD, MM_TO_M, M_TO_MM, RAD_TO_DEG
 
 from .contracts import Pose
 from .errors import CoreError, ErrorCode
@@ -43,7 +44,6 @@ __all__ = [
     "to_scipy_quat",
 ]
 
-_M_TO_MM = 1000.0
 # 회전 행렬 직교성 허용차. Quaternion 노름 허용차(data-model.md 공통 규칙)와 같은 수준으로 둔다.
 _ROTATION_TOL = QUAT_NORM_TOL
 
@@ -67,22 +67,22 @@ def _scalar_or_array(value: Any, factor: float) -> Any:
 
 def to_display_position(m: Any) -> Any:
     """m → mm."""
-    return _scalar_or_array(m, _M_TO_MM)
+    return _scalar_or_array(m, M_TO_MM)
 
 
 def from_display_position(mm: Any) -> Any:
     """mm → m."""
-    return _scalar_or_array(mm, 1.0 / _M_TO_MM)
+    return _scalar_or_array(mm, MM_TO_M)
 
 
 def to_display_angle(rad: Any) -> Any:
     """rad → degree."""
-    return _scalar_or_array(rad, 180.0 / math.pi)
+    return _scalar_or_array(rad, RAD_TO_DEG)
 
 
 def from_display_angle(deg: Any) -> Any:
     """degree → rad."""
-    return _scalar_or_array(deg, math.pi / 180.0)
+    return _scalar_or_array(deg, DEG_TO_RAD)
 
 
 # ---------------------------------------------------------------------------

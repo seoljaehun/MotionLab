@@ -7,6 +7,8 @@ core(`core/motionlab_core/`)는 Benchmark 패키지(`motionlab_benchmark`)를 im
 from __future__ import annotations
 
 import ast
+import sys
+from collections.abc import Iterable, Iterator
 from pathlib import Path
 
 import motionlab_benchmark
@@ -14,6 +16,8 @@ import motionlab_benchmark
 REPO_ROOT = Path(__file__).resolve().parents[2]
 CORE_DIR = REPO_ROOT / "core" / "motionlab_core"
 FORBIDDEN = "motionlab_benchmark"
+PROTOCOL_DIR = REPO_ROOT / "core" / "motionlab_protocol"
+VIEWER_DIR = REPO_ROOT / "visualization" / "motionlab_viewer"
 
 
 def _imported_modules(tree: ast.AST) -> list[tuple[int, str]]:
@@ -50,3 +54,52 @@ def test_benchmark_package_importable_from_pytest_path() -> None:
     # T001: pytest pythonpath에 benchmark가 들어가 있어야 한다.
     assert motionlab_benchmark.__file__ is not None
     assert Path(motionlab_benchmark.__file__).resolve().parent.parent == REPO_ROOT / "benchmark"
+
+
+def _source_imports(paths: Iterable[Path]) -> Iterator[tuple[str, str]]:
+    for path in sorted(paths):
+        tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+        for lineno, module in _imported_modules(tree):
+            root = module.partition(".")[0]
+            location = f"{path.relative_to(REPO_ROOT)}:{lineno} imports {module}"
+            yield root, location
+
+
+def test_protocol_imports_only_standard_library_and_itself() -> None:
+    assert (PROTOCOL_DIR / "__init__.py").is_file()
+    allowed = sys.stdlib_module_names | {"motionlab_protocol"}
+    violations = [
+        location
+        for root, location in _source_imports(PROTOCOL_DIR.rglob("*.py"))
+        if root not in allowed
+    ]
+    assert not violations, "motionlab_protocol의 외부 의존성:\n" + "\n".join(violations)
+
+
+def test_core_does_not_import_viewer_or_qt() -> None:
+    violations = [
+        location
+        for root, location in _source_imports(CORE_DIR.rglob("*.py"))
+        if root in {"motionlab_viewer", "visualization", "PySide6"}
+    ]
+    assert not violations, "motionlab_core의 Viewer 또는 Qt 의존성:\n" + "\n".join(violations)
+
+
+def test_viewer_does_not_import_core() -> None:
+    assert (VIEWER_DIR / "__init__.py").is_file()
+    violations = [
+        location
+        for root, location in _source_imports(VIEWER_DIR.rglob("*.py"))
+        if root == "motionlab_core"
+    ]
+    assert not violations, "motionlab_viewer의 Core 의존성:\n" + "\n".join(violations)
+
+
+def test_headless_viewer_modules_do_not_import_qt_or_mujoco() -> None:
+    paths = (VIEWER_DIR / name for name in ("connection.py", "presenter.py", "settings.py"))
+    violations = [
+        location
+        for root, location in _source_imports(path for path in paths if path.is_file())
+        if root in {"PySide6", "mujoco"}
+    ]
+    assert not violations, "Viewer의 headless 모듈에 Qt 또는 MuJoCo 의존성:\n" + "\n".join(violations)

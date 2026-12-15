@@ -41,6 +41,7 @@ __all__ = [
     "BaseProxyGeometry",
     "Contact",
     "DynamicsTerms",
+    "ExecutionObservation",
     "ExternalForce",
     "FirstInvalid",
     "ForwardDynamicsResult",
@@ -1013,6 +1014,33 @@ class PhysicsSample(_ArrayEq):
         _set(self, "tcp_rotation_error_rad", _to_float(self.tcp_rotation_error_rad, "tcp_rotation_error_rad"))
 
 
+@_frozen
+class ExecutionObservation(_ArrayEq):
+    """마지막으로 끝난 tick의 값 묶음 (specs/003-windows-integration/data-model.md §ExecutionObservation)."""
+
+    tick: int
+    total_ticks: int
+    path_time_s: float  # 기구학: 표본의 경로 시간. 물리: min(tick · timestep, duration_s)
+    sim_time_s: float
+    positions: np.ndarray  # (6,) rad, 적용한(기구학) 또는 실제(물리) 관절각
+    velocities: np.ndarray  # (6,) rad/s
+    check: StateCheckResult | None = None  # 기구학만
+    # 아래는 물리 기반 실행만
+    ref_positions: np.ndarray | None = None  # (6,) rad
+    joint_error: np.ndarray | None = None  # (6,) rad, positions − ref_positions
+    ref_tcp: Pose | None = None  # World
+    tcp_position_error_m: float | None = None
+    tcp_rotation_error_rad: float | None = None
+
+    def __post_init__(self) -> None:
+        for name in ("path_time_s", "sim_time_s"):
+            _set(self, name, _to_float(getattr(self, name), name))
+        for name in ("positions", "velocities"):
+            _set(self, name, _ro_array(getattr(self, name), (JOINT_COUNT,), name))
+        for name in ("ref_positions", "joint_error"):
+            _set(self, name, _opt_ro_array(getattr(self, name), (JOINT_COUNT,), name))
+
+
 @dataclass(frozen=True)
 class ForbiddenContact:
     sim_time_s: float
@@ -1146,6 +1174,14 @@ FIELD_FRAMES_UNITS: Mapping[tuple[str, str], tuple[str, str]] = MappingProxyType
         ("PhysicsSample", "joint_error"): ("joint", "rad"),
         ("PhysicsSample", "tcp_position_error_m"): ("world", "m"),
         ("PhysicsSample", "tcp_rotation_error_rad"): ("world", "rad"),
+        ("ExecutionObservation", "path_time_s"): ("none", "s"),
+        ("ExecutionObservation", "sim_time_s"): ("none", "s"),
+        ("ExecutionObservation", "positions"): ("joint", "rad"),
+        ("ExecutionObservation", "velocities"): ("joint", "rad/s"),
+        ("ExecutionObservation", "ref_positions"): ("joint", "rad"),
+        ("ExecutionObservation", "joint_error"): ("joint", "rad"),
+        ("ExecutionObservation", "tcp_position_error_m"): ("world", "m"),
+        ("ExecutionObservation", "tcp_rotation_error_rad"): ("world", "rad"),
         ("ForbiddenContact", "sim_time_s"): ("none", "s"),
         ("TrackingSummary", "max_abs_joint_error"): ("joint", "rad"),
         ("TrackingSummary", "rms_joint_error"): ("joint", "rad"),

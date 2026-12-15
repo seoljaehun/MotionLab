@@ -110,6 +110,12 @@ class Tolerances:
     replay_min_segment_s: float
     replay_min_clearance_m: float
     source: str = ""
+    windows_min_display_updates_hz: float | None = None
+    windows_max_command_reflect_s: float | None = None
+    windows_max_disconnect_display_s: float | None = None
+    windows_tcp_position_m: float | None = None
+    windows_tcp_rotation_rad: float | None = None
+    windows_realtime_ratio_tolerance: float | None = None
 
 
 _TOLERANCE_GROUPS: Mapping[str, tuple[str, ...]] = {
@@ -121,6 +127,10 @@ _TOLERANCE_GROUPS: Mapping[str, tuple[str, ...]] = {
     "distance": ("m",),
     "contact": ("consistency_nm",),
     "replay": ("final_reach_tolerance_rad", "settle_s", "max_joint_speed_rad_s", "min_segment_s", "min_clearance_m"),
+    "windows": (
+        "min_display_updates_hz", "max_command_reflect_s", "max_disconnect_display_s",
+        "tcp_position_m", "tcp_rotation_rad", "realtime_ratio_tolerance",
+    ),
 }
 _ACTUATOR_KEYS = ("joint", "step_rad", "duration_s", "max_error_ratio")
 
@@ -128,10 +138,13 @@ _ACTUATOR_KEYS = ("joint", "step_rad", "duration_s", "max_error_ratio")
 def load_tolerances(path: str | Path = DEFAULT_TOLERANCES_PATH) -> Tolerances:
     data = load_yaml(path, error_code=_CODE)
     top = (*_TOLERANCE_GROUPS, "determinism", "actuator_response")
-    check_keys(data, allowed=top, required=top, error_code=_CODE)
+    # Earlier headless configurations can omit the Windows group.
+    check_keys(data, allowed=top, required=tuple(key for key in top if key != "windows"), error_code=_CODE)
 
     values: dict[str, Any] = {}
     for group, keys in _TOLERANCE_GROUPS.items():
+        if group not in data:
+            continue
         sub = check_keys(data[group], allowed=keys, required=keys, path=group, error_code=_CODE)
         for key in keys:
             values[f"{group}_{key}"] = _number(sub, key, group)
@@ -261,7 +274,10 @@ def _target_value(value: Any, index: int) -> float:
 
 def _finite(mapping: Mapping[str, Any], key: str, parent: str | None) -> float:
     path = join_path(parent, key)
-    value = expect_type(mapping[key], float, path=path, error_code=_CODE)
+    try:
+        value = expect_type(mapping[key], float, path=path, error_code=_CODE)
+    except OverflowError as exc:
+        raise CoreError(_CODE, "must be finite", field=path) from exc
     if not math.isfinite(value):
         raise CoreError(_CODE, f"must be finite, got {value}", field=path)
     return value

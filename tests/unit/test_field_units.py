@@ -41,6 +41,7 @@ REGISTERED_TYPES = (
     "ForbiddenContact",
     "TrackingSummary",
     "PhysicsExecutionResult",
+    "ExecutionObservation",  # specs/003-windows-integration
 )
 _NUMERIC = (np.ndarray, float)
 
