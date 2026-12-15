@@ -66,6 +66,12 @@ class Kinematics:
             self._load(joint_positions)
             return _pose(self._data.site_xpos[self._tcp_site_id], self._data.site_xmat[self._tcp_site_id])
 
+    def observed_tcp_pose(self, joint_positions: Any) -> Pose:
+        """시뮬레이션이 만든 관절 상태의 TCP Pose. 물리는 관절 한계를 조금 넘을 수 있어 한계를 검사하지 않는다."""
+        with self._lock:
+            self._load(joint_positions, limits=False)
+            return _pose(self._data.site_xpos[self._tcp_site_id], self._data.site_xmat[self._tcp_site_id])
+
     def jacobian(self, target: str = TCP_TARGET, joint_positions: Any = None) -> Jacobian:
         """``"tcp"`` 또는 body 이름에 대한 World 기준 Jacobian."""
         body_id = None if target == TCP_TARGET else self._body_id(target)
@@ -93,12 +99,12 @@ class Kinematics:
         except KeyError:
             raise CoreError(ErrorCode.INVALID_INPUT, f"unknown body {name!r}") from None
 
-    def _load(self, joint_positions: Any, *, com: bool = False) -> None:
+    def _load(self, joint_positions: Any, *, com: bool = False, limits: bool = True) -> None:
         """진단 ``MjData``에 관절 상태를 넣고 위치 기구학을 계산한다. lock 안에서 부른다."""
         if joint_positions is None:
             self._data.qpos[:] = self._current_qpos()
         else:
-            q = check_joint_positions(joint_positions, self._joint_ranges)
+            q = check_joint_positions(joint_positions, self._joint_ranges) if limits else joint_positions
             self._data.qpos[:] = self._model.qpos0
             self._data.qpos[self._qpos_adr] = q
         mujoco.mj_kinematics(self._model, self._data)

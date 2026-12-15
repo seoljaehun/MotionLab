@@ -3,19 +3,22 @@
 from __future__ import annotations
 
 import threading
+from collections.abc import Callable
 from datetime import datetime, timezone
 from typing import Any
 
 from motionlab_protocol.messages import ProtocolCode
 
 from ..config import load_collision_policy, load_tolerances
-from ..contracts import JointState, Obstacle, PairDistance, StateCheckResult
-from ..errors import ErrorCode
+from ..contracts import ExecutionStatus, JointState, Obstacle, ReplayMode, StateCheckResult
+from ..errors import CoreError, ErrorCode
+from ..replay_run import _read_input
 from ..scene import parse_scene_definition
 from ..simulation import Simulation
 from ..transforms import quat_to_rpy, rpy_to_quat
 from .catalog import Catalog, RequestError
 from .config import ServiceConfig
+from .runs import Run, RunSettings, pair_message
 
 
 class Session:
@@ -23,6 +26,9 @@ class Session:
 
     ``lock`` keeps every message consistent with one scene. The server also holds it while it queues the messages of a
     command, so no state of the new scene can be sent before them.
+
+    The records of an ended run are written without the lock. Commands that need the run to be over wait for them while
+    holding it, so nothing on that side may take the lock before the records are complete.
     """
 
     def __init__(self, config: ServiceConfig, catalog: Catalog) -> None:
@@ -33,7 +39,13 @@ class Session:
         self._seq = 0
         self._scene_key = entry.key
         self._edited = False
-        self.simulation = Simulation(entry.definition, collision_policy=load_collision_policy(config.collision_policy))
+        policy = _read_input(config.collision_policy, ErrorCode.INVALID_CONFIG)
+        self._run: Run | None = None  # the active or the last one
+        self._settings = RunSettings(config, self.tolerances, policy)
+        self.last_result: dict[str, Any] | None = None
+        self.on_result: Callable[[], None] = lambda: None  # called with the lock held when ``last_result`` is new
+        self.simulation = Simulation(
+            entry.definition, collision_policy=load_collision_policy(config.collision_policy, content=policy))
 
     def __enter__(self) -> Session:
         return self
@@ -42,8 +54,21 @@ class Session:
         self.close()
 
     def close(self) -> None:
+        """Stop and record an active run, then release the simulation."""
         with self.lock:
             self.simulation.close()
+            run = self._run
+        if run is not None:
+            run.join()
+
+    @property
+    def running(self) -> bool:
+        run = self._run
+        return run is not None and run.execution.status is ExecutionStatus.RUNNING
+
+    def execution_status(self) -> str | None:
+        run = self._run
+        return None if run is None else run.execution.status.value
 
     @property
     def next_seq(self) -> int:
@@ -66,6 +91,21 @@ class Session:
                     self._require_scene(args["scene_id"])
                     self._set_joints(args["positions"])
                     return False
+                case "start":
+                    self._start(args["path_id"], ReplayMode(args["mode"]))
+                    return False
+                case "pause":
+                    self._require_run("pause").pause("USER")
+                    return False
+                case "resume":
+                    self._require_run("resume").resume()
+                    return False
+                case "stop":
+                    self._require_run("stop").stop()
+                    return False
+                case "reset":
+                    self.simulation.reset()
+                    return False
                 case _:
                     raise RequestError(ProtocolCode.UNKNOWN_COMMAND, f"unknown command {name!r}", "name")
             return True
@@ -77,13 +117,65 @@ class Session:
                                f"the command is for scene {scene_id!r}, but the current scene is {current!r}",
                                "scene_id")
 
+    # Execution
+
+    def _start(self, path_id: str, mode: ReplayMode) -> None:
+        self._require_no_active_run("start")
+        self._settle()
+        entry = self.catalog.path(path_id)
+        simulation = self.simulation
+        before = simulation.snapshot()
+        try:
+            if mode is ReplayMode.PHYSICS:
+                simulation.reset()  # a headless run also starts at time 0 (research R6)
+            run = Run(self._settings, simulation, entry, mode)
+        except BaseException:
+            simulation.restore(before)
+            raise
+        self._run = run
+        run.start(self._publish)
+
+    def _require_run(self, action: str) -> Run:
+        if self._run is None:
+            raise CoreError(ErrorCode.INVALID_STATE, f"{action} needs an execution, and there is none")
+        return self._run
+
+    def _require_no_active_run(self, action: str) -> None:
+        if self._run is not None and self._run.active:
+            raise CoreError(ErrorCode.INVALID_STATE,
+                            f"{action} is not allowed while the execution is {self.execution_status()}")
+
+    def _settle(self) -> None:
+        """Wait until the ended run is recorded, and report its result before anything replaces it."""
+        if self._run is not None:
+            self._run.wait_recorded()
+            self._publish(self._run)
+
+    def _publish(self, run: Run) -> None:
+        with self.lock:
+            if run.published:
+                return
+            run.published = True
+            if run.result is not None:
+                self.last_result = run.result
+                self.on_result()
+
+    def _forget_run(self) -> None:
+        self._run = self.last_result = None
+
+    # Scene and joints
+
     def _select_scene(self, key: str) -> None:
         entry = self.catalog.scene(key)
+        self._require_no_active_run("select_scene")
+        self._settle()
         self.simulation.switch_scene(entry.definition)
         self._scene_key, self._edited = entry.key, False
+        self._forget_run()
 
     def _edit_obstacle(self, args: dict[str, Any]) -> None:
         """Switch to the edited definition, then put the same joints back (research R9)."""
+        self._require_no_active_run("edit_obstacle")
         simulation = self.simulation
         definition = simulation.scene.definition
         if all(obstacle.name != args["name"] for obstacle in definition.obstacles):
@@ -98,8 +190,10 @@ class Session:
         positions = simulation.joint_state().positions
         # Checks the joint limits before anything changes: physics may leave a joint slightly past its limit.
         simulation.kinematics.tcp_pose(positions)
+        self._settle()
         simulation.switch_scene(edited)
         self._edited = True
+        self._forget_run()
         self._set_joints(positions)
 
     def _set_joints(self, positions: Any) -> None:
@@ -122,17 +216,27 @@ class Session:
     def snapshot(self) -> dict[str, Any]:
         """Build the next state message. Every value derives from one copied joint state."""
         with self.lock:
-            state = self.simulation.joint_state()
-            tcp = self.simulation.kinematics.tcp_pose(state.positions)
-            check = self.simulation.collision.check_state(state.positions)
+            run, scene = self._run, self.simulation.scene
+            # The status first: an ended execution then always comes with its last tick.
+            status = None if run is None else run.execution.status
+            seen = None if run is None else run.execution.observation()
+            if run is not None and run.active and seen is not None:
+                state = seen
+                sim_time, check = seen.sim_time_s, seen.check
+            else:
+                state = self.simulation.joint_state()
+                sim_time, check = state.sim_time, None
+            tcp = self.simulation.kinematics.observed_tcp_pose(state.positions)
+            if check is None:
+                check = self.simulation.collision.check_observed_state(state.positions)
             self._seq += 1
             return dict(
                 type="snapshot", seq=self._seq, captured_at=datetime.now(timezone.utc).isoformat(),
-                model_id=str(state.model_id), scene_id=str(state.scene_id), sim_time_s=state.sim_time,
+                model_id=str(scene.model_id), scene_id=str(scene.scene_id), sim_time_s=sim_time,
                 positions=state.positions.tolist(), velocities=state.velocities.tolist(),
                 tcp=dict(position=tcp.position.tolist(), quaternion=tcp.quaternion.tolist(),
                          rpy=list(quat_to_rpy(tcp.quaternion))),
-                check=_check(check), execution=None,
+                check=_check(check), execution=None if run is None else run.info(status, seen),
             )
 
 
@@ -153,13 +257,9 @@ def _obstacle(obstacle: Obstacle) -> dict[str, Any]:
                 size=obstacle.size.tolist())
 
 
-def _pair(pair: PairDistance) -> dict[str, Any]:
-    return dict(geom1=pair.geom1, geom2=pair.geom2, category=pair.category.value, distance=pair.distance)
-
-
 def _check(check: StateCheckResult) -> dict[str, Any]:
     return dict(
-        verdict=check.verdict.value, violations=[_pair(pair) for pair in check.violations],
-        min_distance=None if check.min_distance is None else _pair(check.min_distance),
+        verdict=check.verdict.value, violations=[pair_message(pair) for pair in check.violations],
+        min_distance=None if check.min_distance is None else pair_message(check.min_distance),
         incomplete_reason=None if check.incomplete_reason is None else check.incomplete_reason.value,
     )

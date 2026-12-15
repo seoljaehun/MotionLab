@@ -11,6 +11,7 @@ import mujoco
 import numpy as np
 
 from .connection import ModelLoadError
+from .presenter import is_active
 
 _OBSTACLE_TYPES = {
     "box": mujoco.mjtGeom.mjGEOM_BOX,
@@ -18,6 +19,8 @@ _OBSTACLE_TYPES = {
     "sphere": mujoco.mjtGeom.mjGEOM_SPHERE,
 }
 _OBSTACLE_RGBA = np.array([0.95, 0.55, 0.15, 1.0], dtype=np.float32)
+_REFERENCE_RGBA = np.array([0.1, 0.75, 0.3, 0.8], dtype=np.float32)
+_REFERENCE_RADIUS_M = 0.02
 _MAX_GEOMS = 2000
 _MODEL_FILE = "base.mjb"
 
@@ -35,6 +38,8 @@ class Renderer:
         self._qpos: list[int] = []
         self._obstacles: list[dict] = []
         self._first_obstacle = 0
+        self._reference_tcp: list[float] | None = None
+        self._marker: int | None = None  # shape number in the last drawn frame
         self._has_pose = False
 
     # Display protocol of ViewerConnection
@@ -73,6 +78,8 @@ class Renderer:
         self.data.qpos[self._qpos] = snapshot["positions"]
         mujoco.mj_forward(self.model, self.data)
         self._obstacles = scene["definition"]["obstacles"]
+        # After the end the joints may be moved, so the reference only belongs to an active execution.
+        self._reference_tcp = snapshot["execution"].get("ref_tcp_position") if is_active(snapshot) else None
         self._has_pose = True
 
     def draw(self, width: int, height: int, camera: mujoco.MjvCamera) -> bool:
@@ -88,6 +95,11 @@ class Renderer:
         self._first_obstacle = self.scene.ngeom
         for obstacle in self._obstacles:
             self._add_obstacle(obstacle)
+        self._marker = None
+        if self._reference_tcp is not None:
+            self._marker = self.scene.ngeom
+            self._add_shape(mujoco.mjtGeom.mjGEOM_SPHERE, np.full(3, _REFERENCE_RADIUS_M), self._reference_tcp,
+                            np.eye(3).flatten(), _REFERENCE_RGBA)
         mujoco.mjr_setBuffer(mujoco.mjtFramebuffer.mjFB_WINDOW, self._context)
         mujoco.mjr_render(mujoco.MjrRect(0, 0, width, height), self.scene, self._context)
         return True
@@ -100,7 +112,12 @@ class Renderer:
 
     def drawn_obstacles(self) -> list[mujoco.MjvGeom]:
         """Obstacle shapes of the last drawn frame, in scene order."""
-        return [self.scene.geoms[index] for index in range(self._first_obstacle, self.scene.ngeom)]
+        end = self.scene.ngeom if self._marker is None else self._marker
+        return [self.scene.geoms[index] for index in range(self._first_obstacle, end)]
+
+    def drawn_reference(self) -> mujoco.MjvGeom | None:
+        """Marker of the reference TCP in the last drawn frame."""
+        return None if self._marker is None else self.scene.geoms[self._marker]
 
     def move_camera(self, camera: mujoco.MjvCamera, action: mujoco.mjtMouse, dx: float, dy: float) -> None:
         if self.model is not None:
@@ -112,11 +129,15 @@ class Renderer:
             self._context = self._context_model = None
 
     def _add_obstacle(self, obstacle: dict) -> None:
-        if self.scene.ngeom >= self.scene.maxgeom:
-            raise RuntimeError("too many shapes to draw")
         size, rotation = np.zeros(3), np.empty(9)
         size[:len(obstacle["size"])] = obstacle["size"]
         mujoco.mju_quat2Mat(rotation, np.array(obstacle["orientation"], dtype=np.float64))
-        mujoco.mjv_initGeom(self.scene.geoms[self.scene.ngeom], _OBSTACLE_TYPES[obstacle["shape"]], size,
-                            np.array(obstacle["position"], dtype=np.float64), rotation, _OBSTACLE_RGBA)
+        self._add_shape(_OBSTACLE_TYPES[obstacle["shape"]], size, obstacle["position"], rotation, _OBSTACLE_RGBA)
+
+    def _add_shape(self, kind: mujoco.mjtGeom, size: np.ndarray, position: list[float], rotation: np.ndarray,
+                   rgba: np.ndarray) -> None:
+        if self.scene.ngeom >= self.scene.maxgeom:
+            raise RuntimeError("too many shapes to draw")
+        mujoco.mjv_initGeom(self.scene.geoms[self.scene.ngeom], kind, size, np.array(position, dtype=np.float64),
+                            rotation, rgba)
         self.scene.ngeom += 1

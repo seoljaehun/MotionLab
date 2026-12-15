@@ -2,12 +2,12 @@
 
 The caller's thread accepts connections. Each connection has one thread that receives and one that sends. The sender
 keeps control messages in order and builds the state only when the previous send has finished, so states never queue up.
+While an execution runs, the sender builds a new state ``publish_hz`` times per second.
 """
 
 from __future__ import annotations
 
 import logging
-import os
 import select
 import socket
 import threading
@@ -22,6 +22,7 @@ from motionlab_protocol.framing import FrameReader, encode_frame
 from motionlab_protocol.messages import PROTOCOL_VERSION, ProtocolCode, ProtocolError
 
 from ..errors import CoreError
+from ..wakeup import Wakeup
 from .base_model import BaseModel
 from .catalog import RequestError
 from .config import ServiceConfig
@@ -37,32 +38,6 @@ class _Closed(Exception):
     """The connection has ended; its reason is already recorded."""
 
 
-class _Wake:
-    """A wakeup that other threads can set, waited for on the monotonic clock.
-
-    ``threading`` waits with a timeout may follow the wall clock (Python built without ``sem_clockwait``). WSL2 steps
-    that clock back by seconds, which delayed pings past ``timeout_s`` and dropped healthy connections.
-    """
-
-    def __init__(self) -> None:
-        self._fd = os.eventfd(0, os.EFD_NONBLOCK | os.EFD_CLOEXEC)
-        self._poller = select.poll()
-        self._poller.register(self._fd, select.POLLIN)
-
-    def set(self) -> None:
-        os.eventfd_write(self._fd, 1)
-
-    def wait(self, timeout_s: float) -> bool:
-        """Return whether it was set, and clear it."""
-        if not self._poller.poll(max(0.0, timeout_s) * 1000):
-            return False
-        os.eventfd_read(self._fd)
-        return True
-
-    def close(self) -> None:
-        os.close(self._fd)
-
-
 class CoreServer:
     def __init__(self, config: ServiceConfig, session: Session, base_model: BaseModel, *,
                  port: int | None = None) -> None:
@@ -71,7 +46,7 @@ class CoreServer:
         self.base_model = base_model
         self.server_id = uuid.uuid4().hex
         self.lock = threading.RLock()  # guards the app slot below and every connection's received/closed
-        self._activity = _Wake()  # a byte arrived or a connection closed, for the waiting candidate
+        self._activity = Wakeup()  # a byte arrived or a connection closed, for the waiting candidate
         self._holder: _Connection | None = None
         self._candidate: _Connection | None = None
         self._connections: set[_Connection] = set()
@@ -84,6 +59,7 @@ class CoreServer:
             raise
         self.address = self._listener.getsockname()
         self.port = self.address[1]
+        session.on_result = self._publish_result
 
     def serve(self) -> None:
         """Accept connections until ``stop()``, then close them all and release the sockets."""
@@ -131,6 +107,13 @@ class CoreServer:
             holder = self._holder
         if holder is not None:
             holder.request_snapshot()
+
+    def _publish_result(self) -> None:
+        """Send the final state and then the result. Called with the session lock held."""
+        with self.lock:
+            holder = self._holder
+        if holder is not None:
+            holder.send_result()
 
     def claim(self, connection: _Connection) -> bool:
         """Give the only app slot to ``connection``. False means another live app keeps it (research R8)."""
@@ -199,6 +182,8 @@ class _Connection:
         self._sock = sock
         self._timeout_s = server.config.timeout_s
         self._heartbeat_s = server.config.heartbeat_s
+        self._publish_s = 1 / server.config.publish_hz
+        self._next_state = 0.0  # when the next state of a running execution is due; used by the sender only
         # recv() is guarded by poll(), so this limits one whole sendall().
         sock.settimeout(self._timeout_s)
         sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
@@ -206,7 +191,7 @@ class _Connection:
         self._last_command = 0
         self._responses: dict[int, dict] = {}  # the latest ones, oldest first
         self._outgoing = threading.Lock()  # guards the fields below
-        self._wake = _Wake()  # they changed
+        self._wake = Wakeup()  # they changed
         self._messages: deque[tuple[dict, bytes]] = deque()
         self._snapshot_due = False
         self._finishing = False
@@ -234,6 +219,14 @@ class _Connection:
             if self._active and not self._finishing:
                 self._snapshot_due = True
                 self._wake.set()
+
+    def send_result(self) -> None:
+        """An app that is not ready yet gets the result at the end of its handshake."""
+        with self._outgoing:
+            active = self._active
+        if active:
+            self.send(self.session.snapshot())
+            self.send(self.session.last_result)
 
     def finish(self, reason: str, message: dict) -> None:
         """Send a last message, then close."""
@@ -288,7 +281,11 @@ class _Connection:
                     return self._messages.popleft()
                 if self._finishing:
                     return None
+                wait_s = self._heartbeat_s
                 due = self._snapshot_due
+                if self._active and self.session.running:
+                    wait_s = min(wait_s, self._next_state - time.monotonic())
+                    due = due or wait_s <= 0
             if due:
                 # A command queues its scene and response under the same lock, so this state belongs to the last
                 # scene queued before it.
@@ -297,8 +294,11 @@ class _Connection:
                         if self._messages or self._finishing:
                             continue
                         self._snapshot_due = False
+                    now = time.monotonic()
+                    # Keep the rate on average, but do not catch up after a slow send.
+                    self._next_state = max(self._next_state + self._publish_s, now)
                     return self.session.snapshot(), b""
-            if not self._wake.wait(self._heartbeat_s):
+            if not self._wake.wait(wait_s) and wait_s == self._heartbeat_s:
                 return dict(type="ping"), b""
 
     # Incoming
@@ -360,6 +360,8 @@ class _Connection:
             self._reject(ProtocolCode.MODEL_MISMATCH, "the app loaded a different model", expected, actual)
         with self.session.lock:
             self.send(self.session.scene_message())
+            if self.session.last_result is not None:
+                self.send(self.session.last_result)
             with self._outgoing:
                 self._active = True
             self.request_snapshot()

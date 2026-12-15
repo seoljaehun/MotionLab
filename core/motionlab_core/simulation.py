@@ -140,15 +140,7 @@ class Simulation:
 
     def run(self, realtime_factor: float | None = None) -> None:
         """백그라운드 연속 실행. ``realtime_factor``가 None이면 최대 속도, 아니면 벽시계 대비 배속."""
-        if realtime_factor is not None:
-            if isinstance(realtime_factor, bool) or not isinstance(realtime_factor, (int, float)):
-                raise CoreError(ErrorCode.INVALID_INPUT, "realtime_factor must be a number", field="realtime_factor")
-            if not math.isfinite(realtime_factor) or realtime_factor <= 0:
-                raise CoreError(
-                    ErrorCode.INVALID_INPUT,
-                    f"realtime_factor must be finite and > 0, got {realtime_factor!r}",
-                    field="realtime_factor",
-                )
+        _require_realtime_factor(realtime_factor)
         with self._lock:
             self._require_paused("run")
             self._require_no_execution("run")
@@ -284,6 +276,7 @@ class Simulation:
         timetable_rule: TimetableRule | None = None,
         physics: PhysicsSettings | None = None,
         on_tick: Callable[[int], None] | None = None,
+        realtime_factor: float | None = None,
     ) -> PathExecution:
         """경로 실행을 만든다(``READY``). 경로 검증과 시간표 생성은 여기서 한다(실행 전에 오류).
 
@@ -291,6 +284,7 @@ class Simulation:
         MODEL_SCENE_MISMATCH, 관절 한계 밖은 OUT_OF_RANGE, 시간 정보와 규칙이 모두 없으면 INVALID_CONFIG다.
         PHYSICS는 시작점이 VALID일 때만 허용하고, physics 생략 시 프로젝트 재생 설정을 쓴다.
         ``on_tick(k)``는 k번째 tick 직후 호출된다(시험용 주입 지점).
+        ``realtime_factor``가 None이면 최대 속도, 아니면 실제 시간 대비 배속이다. 결과는 이 값과 무관하다.
         """
         if not isinstance(path, JointPath):
             raise CoreError(ErrorCode.INVALID_INPUT, f"expected JointPath, got {type(path).__name__}", field="path")
@@ -299,6 +293,7 @@ class Simulation:
             raise CoreError(ErrorCode.INVALID_CONFIG, f"expected PhysicsSettings, got {type(physics).__name__}", field="physics")
         if on_tick is not None and not callable(on_tick):
             raise CoreError(ErrorCode.INVALID_INPUT, "on_tick must be callable", field="on_tick")
+        _require_realtime_factor(realtime_factor)
         with self._lock:
             self._require_paused("new_execution")
             self._require_no_execution("new_execution")
@@ -319,6 +314,7 @@ class Simulation:
                 initial_time_s=float(self._data.time),
                 physics=physics,
                 on_tick=on_tick,
+                realtime_factor=realtime_factor,
             )
             self._execution = execution
             return execution
@@ -561,6 +557,16 @@ class Simulation:
                 delay = wall_start + elapsed_sim / realtime_factor - _wallclock.monotonic()
                 if delay > 0 and self._stop.wait(delay):
                     break
+
+
+def _require_realtime_factor(value: object) -> None:
+    if value is None:
+        return
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise CoreError(ErrorCode.INVALID_INPUT, "realtime_factor must be a number", field="realtime_factor")
+    if not math.isfinite(value) or value <= 0:
+        raise CoreError(ErrorCode.INVALID_INPUT, f"realtime_factor must be finite and > 0, got {value!r}",
+                        field="realtime_factor")
 
 
 def _require_definition(scene: object) -> None:

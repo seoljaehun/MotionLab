@@ -118,19 +118,19 @@ description: "Task list for windows-integration"
 
 ### Tests for User Story 3
 
-- [ ] T038 [P] [US3] `tests/integration/test_replay_pacing.py`: 두 모드에서 `realtime_factor` 값과 무관하게 결과 객체가 완전히 같음, 실행 시간이 목표의 허용 범위 안, 기다리는 중의 일시정지·중단이 바로 처리됨, 일시정지한 시간을 따라잡지 않음, 0·음수·비유한 값은 `INVALID_INPUT`, `observation()`의 값이 같은 tick의 기록 표본과 같음, 생략하면 기존 2단계 시험이 그대로 통과함(research R6)
-- [ ] T039 [P] [US3] `tests/integration/test_service_runs.py`: 두 모드의 정상 경로와 해석적 충돌 fixture로 — 기록 파일과 열이 2단계 계약과 같고 `events.csv`가 있음, `config.yaml`로 `replay_run`을 실행한 판정과 기록된 상태가 같음(비교 대상은 research R6, spec SC-003, SC-012), 물리 실행을 초기화 없이 두 번 이어서 하거나 관절을 조작한 뒤 시작해도 같음, 기구학적 재생은 시뮬레이션 시간이 그대로, 시작이 거절되거나 기록을 열지 못하면 명령 전의 관절 상태·시간과 완전히 같음, 편집한 장면의 `reset`은 장애물을 유지하고 관절만 초기 상태, 앱이 느리거나 `timeout_s`보다 짧게 받기를 멈춰도 물리 step 수와 결과가 같고 대기 중인 상태가 쌓이지 않음, 시작·일시정지·재개·정지·초기화 뒤 상태가 2단계 동작표와 같음, 실행이 없을 때의 일시정지·재개·정지는 `INVALID_STATE`, 이미 일시정지한 실행의 `pause`와 끝난 실행의 `stop`에도 `response.seq` 이상의 새 `snapshot`이 옴, `error`가 있는 경로의 시작은 그 code로 거절, 첫 tick 전 상태는 `tick` 0·참조 값 없음이고 나머지 값이 한 관절 상태에서 나옴, 실행 중 편집은 `INVALID_STATE`이고 실행 유지, 편집한 장면의 원래 경로는 `MODEL_SCENE_MISMATCH`, 시작 상태 무효와 기록 폴더 생성 실패면 시작하지 않음, 기록 쓰기 실패면 `outcome = RECORD_FAILED`, 실행이 끝난 뒤 온 제어 명령은 2단계 규칙대로 응답
-- [ ] T040 [P] [US3] `tests/unit/test_viewer_presenter.py`에 더한다: data-model §ExecutionResult의 `outcome`마다 다른 문구이고 성공 표시는 `VALID`·`PASS`뿐, 참조·실제·오차 구분, 경로가 없거나 편집한 장면이면 시작 막음과 안내, 실행 중 편집 입력 막음
-- [ ] T041 [P] [US3] `tests/windows/win_execution.py`: 승인된 정상 경로 6개와 기대 충돌 경로 하나를 두 모드로 실행해 화면의 판정이 GUI 없는 실행과 같은지, 실행 중 갱신(contracts/viewer.md §화면 갱신 횟수 측정)이 평균 초당 20회 이상인지, 시작·일시정지·재개·정지·초기화 각각 20회의 반영 시간이 모두 0.5초 이내인지, 제어 명령마다 화면 상태가 Core와 같은지, 참조 TCP 표식 위치가 `ref_tcp`와 같은지 확인한다(spec SC-003, SC-004, SC-015)
+- [X] T038 [P] [US3] `tests/integration/test_replay_pacing.py`: 두 모드에서 `realtime_factor` 값과 무관하게 결과 객체가 완전히 같음, 실행 시간이 목표의 허용 범위 안, 기다리는 중의 일시정지·중단이 바로 처리됨, 일시정지한 시간을 따라잡지 않음, 0·음수·비유한 값은 `INVALID_INPUT`, `observation()`의 값이 같은 tick의 기록 표본과 같음, 생략하면 기존 2단계 시험이 그대로 통과함(research R6)
+- [X] T039 [P] [US3] `tests/integration/test_service_runs.py`: 두 모드의 정상 경로와 해석적 충돌 fixture로 — 기록 파일과 열이 2단계 계약과 같고 `events.csv`가 있음, `config.yaml`로 `replay_run`을 실행한 판정과 기록된 상태가 같음(비교 대상은 research R6, spec SC-003, SC-012), 물리 실행을 초기화 없이 두 번 이어서 하거나 관절을 조작한 뒤 시작해도 같음, 기구학적 재생은 시뮬레이션 시간이 그대로, 시작이 거절되거나 기록을 열지 못하면 명령 전의 관절 상태·시간과 완전히 같음, 편집한 장면의 `reset`은 장애물을 유지하고 관절만 초기 상태, 앱이 느리거나 `timeout_s`보다 짧게 받기를 멈춰도 물리 step 수와 결과가 같고 대기 중인 상태가 쌓이지 않음, 시작·일시정지·재개·정지·초기화 뒤 상태가 2단계 동작표와 같음, 실행이 없을 때의 일시정지·재개·정지는 `INVALID_STATE`, 이미 일시정지한 실행의 `pause`와 끝난 실행의 `stop`에도 `response.seq` 이상의 새 `snapshot`이 옴, `error`가 있는 경로의 시작은 그 code로 거절, 첫 tick 전 상태는 `tick` 0·참조 값 없음이고 나머지 값이 한 관절 상태에서 나옴, 실행 중 편집은 `INVALID_STATE`이고 실행 유지, 편집한 장면의 원래 경로는 `MODEL_SCENE_MISMATCH`, 시작 상태 무효와 기록 폴더 생성 실패면 시작하지 않음, 기록 쓰기 실패면 `outcome = RECORD_FAILED`, 실행이 끝난 뒤 온 제어 명령은 2단계 규칙대로 응답
+- [X] T040 [P] [US3] `tests/unit/test_viewer_presenter.py`에 더한다: data-model §ExecutionResult의 `outcome`마다 다른 문구이고 성공 표시는 `VALID`·`PASS`뿐, 참조·실제·오차 구분, 경로가 없거나 편집한 장면이면 시작 막음과 안내, 실행 중 편집 입력 막음
+- [X] T041 [P] [US3] `tests/windows/win_execution.py`: 승인된 정상 경로 6개와 기대 충돌 경로 하나를 두 모드로 실행해 화면의 판정이 GUI 없는 실행과 같은지, 실행 중 갱신(contracts/viewer.md §화면 갱신 횟수 측정)이 평균 초당 20회 이상인지, 시작·일시정지·재개·정지·초기화 각각 20회의 반영 시간이 모두 0.5초 이내인지, 제어 명령마다 화면 상태가 Core와 같은지, 참조 TCP 표식 위치가 `ref_tcp`와 같은지 확인한다(spec SC-003, SC-004, SC-015)
 
 ### Implementation for User Story 3
 
-- [ ] T042 [US3] `core/motionlab_core/contracts.py`에 `ExecutionObservation`을 더하고, `core/motionlab_core/replay.py`·`simulation.py`에 `realtime_factor`와 `observation()`을 contracts/service.md §Core API 추가대로 구현한다. T038과 기존 2단계 시험 통과
-- [ ] T043 [US3] `core/motionlab_core/replay_run.py`에서 `ReplayRecording`을 나누고 `execute_replay`가 이것을 쓰게 한다. 기존 기록·CLI 시험이 수정 없이 통과해야 한다
-- [ ] T044 [US3] `core/motionlab_core/service/runs.py`(실행 설정 생성, 시작·종료 처리, `events.csv`, ExecutionResult)와 `session.py`의 `start`(물리 기반 실행은 보관 → 초기화 → 시작, 실패하면 복원. research R6)·`pause`·`resume`·`stop`·`reset`. T039 통과
-- [ ] T045 [US3] `core/motionlab_core/service/server.py`: 실행 중 `publish_hz` 전송, 종료 뒤 마지막 `snapshot`과 `result` 순서
-- [ ] T046 [US3] `visualization/motionlab_viewer/presenter.py`(T040 통과), `panels.py`의 실행·추종·결과 영역, `renderer.py`의 참조 TCP 표식
-- [ ] T047 [US3] 실제 Windows에서 T017·T033·T041을 실행해 통과를 확인한다(T006의 경로 범위 승인 필요)
+- [X] T042 [US3] `core/motionlab_core/contracts.py`에 `ExecutionObservation`을 더하고, `core/motionlab_core/replay.py`·`simulation.py`에 `realtime_factor`와 `observation()`을 contracts/service.md §Core API 추가대로 구현한다. T038과 기존 2단계 시험 통과
+- [X] T043 [US3] `core/motionlab_core/replay_run.py`에서 `ReplayRecording`을 나누고 `execute_replay`가 이것을 쓰게 한다. 기존 기록·CLI 시험이 수정 없이 통과해야 한다
+- [X] T044 [US3] `core/motionlab_core/service/runs.py`(실행 설정 생성, 시작·종료 처리, `events.csv`, ExecutionResult)와 `session.py`의 `start`(물리 기반 실행은 보관 → 초기화 → 시작, 실패하면 복원. research R6)·`pause`·`resume`·`stop`·`reset`. T039 통과
+- [X] T045 [US3] `core/motionlab_core/service/server.py`: 실행 중 `publish_hz` 전송, 종료 뒤 마지막 `snapshot`과 `result` 순서
+- [X] T046 [US3] `visualization/motionlab_viewer/presenter.py`(T040 통과), `panels.py`의 실행·추종·결과 영역, `renderer.py`의 참조 TCP 표식
+- [X] T047 [US3] 실제 Windows에서 T017·T033·T041을 실행해 통과를 확인한다(T006의 경로 범위 승인 필요)
 
 **Checkpoint**: 두 모드를 화면에서 실행하고 결과를 볼 수 있음
 

@@ -35,6 +35,12 @@ class WindowsContext:
         )
         return json.loads(result.stdout)
 
+    def compare_with_headless(self, run_dir: str) -> dict:
+        """Repeat a recorded run on Ubuntu without the app and compare its judgement and records."""
+        result = subprocess.run([*self.command, "tests/windows/run.py", "--compare-run", run_dir],
+                                check=True, capture_output=True, text=True, encoding="utf-8", timeout=120)
+        return json.loads(result.stdout)
+
     def measure(self, test_id: str, name: str, value: float, unit: str) -> None:
         with self.summary_path.open("a", encoding="utf-8", newline="") as stream:
             csv.writer(stream).writerow((test_id, name, value, unit))
@@ -125,6 +131,29 @@ def _from_wsl(path: Path, initial_scene: str) -> int:
             return core.wait()
 
 
+def _compare_run(run_dir: Path) -> dict:
+    from dataclasses import replace
+
+    from motionlab_core.replay_run import execute_replay, load_replay_config
+
+    def rows(path: Path) -> list[dict]:
+        with path.open(newline="", encoding="utf-8") as stream:
+            return list(csv.DictReader(stream))
+
+    with tempfile.TemporaryDirectory(prefix="motionlab-headless-") as directory:
+        config = replace(load_replay_config(run_dir / "config.yaml"), output_dir=Path(directory))
+        headless = execute_replay(config).run_dir
+        tables = ("samples.csv",) if config.mode.value == "KINEMATIC" else ("timeseries.csv", "contacts.csv")
+        judged = ("status", "stop_reason", "verdict", "acceptance", "acceptance_reasons")
+        shown, expected = rows(run_dir / "summary.csv")[0], rows(headless / "summary.csv")[0]
+        return dict(
+            headless={key: expected[key] for key in judged}, recorded={key: shown[key] for key in judged},
+            different_tables=[name for name in tables
+                              if (run_dir / name).read_bytes() != (headless / name).read_bytes()],
+            realtime_ratio=float(rows(run_dir / "events.csv")[-1]["reason"].split("realtime_ratio=")[1]),
+        )
+
+
 def _wsl_main(args) -> int:
     core_path = str(WINDOWS_REPO / "core")
     sys.path.insert(0, core_path)
@@ -135,6 +164,9 @@ def _wsl_main(args) -> int:
         from motionlab_core.config import load_tolerances
 
         print(json.dumps(asdict(load_tolerances(args.dump_tolerances))))
+        return 0
+    if args.compare_run is not None:
+        print(json.dumps(_compare_run(Path(args.compare_run))))
         return 0
     config, initial_scene = args.core_child
     return _from_wsl(Path(config), initial_scene)
@@ -147,9 +179,10 @@ def main() -> int:
     parser.add_argument("--wsl-repo", default="/home/seolj/Workspace/projects/MotionLab")
     internal = parser.add_mutually_exclusive_group()
     internal.add_argument("--dump-tolerances")
+    internal.add_argument("--compare-run")
     internal.add_argument("--core-child", nargs=2, metavar=("CONFIG", "INITIAL_SCENE"))
     args = parser.parse_args()
-    if args.dump_tolerances is not None or args.core_child is not None:
+    if any(value is not None for value in (args.dump_tolerances, args.compare_run, args.core_child)):
         return _wsl_main(args)
 
     sys.path[:0] = [str(WINDOWS_REPO), str(WINDOWS_REPO / "core"), str(WINDOWS_REPO / "visualization")]

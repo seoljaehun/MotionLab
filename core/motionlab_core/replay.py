@@ -15,6 +15,9 @@
 - 판정 합치기: 표본 → 구간 → 경로. ``INVALID``가 하나라도 있으면 ``INVALID``, 아니면 ``INCOMPLETE``가 있으면 ``INCOMPLETE``,
   아니면 ``VALID``. ``STOPPED``면 경로 판정은 ``INCOMPLETE``다.
 
+실시간 진행(specs/003-windows-integration/research.md R6): ``realtime_factor``가 있으면 tick을 마친 뒤 목표 시각까지 기다린다.
+tick의 순서와 계산은 같다. 늦으면 기다리지 않고 따라잡으며, 실행 중이 아닌 시간은 세지 않는다.
+
 물리 실행(research R7·R9)은 매 step에 관절 목표와 실제 상태를 같은 경로 시각에서 비교한다.
 """
 
@@ -33,6 +36,7 @@ from .contracts import (
     JOINT_COUNT,
     Acceptance,
     AcceptanceReason,
+    ExecutionObservation,
     ExecutionStatus,
     ForbiddenContact,
     IncompleteReason,
@@ -56,12 +60,14 @@ from .contracts import (
 from .errors import CoreError, ErrorCode
 from .paths import reference_at
 from .transforms import pose_error
+from .wakeup import Wakeup
 
 if TYPE_CHECKING:
     from .simulation import Simulation
 
 __all__ = ["PathExecution"]
 
+_MAX_WAIT_S = 60.0  # 한 번의 poll 제한. 더 길면 나눠 기다린다
 _ACTIVE = (ExecutionStatus.READY, ExecutionStatus.RUNNING, ExecutionStatus.PAUSED)
 
 
@@ -101,12 +107,18 @@ class PathExecution:
         initial_time_s: float,
         physics: PhysicsSettings | None = None,
         on_tick: Callable[[int], None] | None = None,
+        realtime_factor: float | None = None,
     ) -> None:
         self._sim = sim
         self._path = path
         self._mode = mode
         self._timetable = timetable
         self._on_tick = on_tick
+        self._realtime_factor = realtime_factor
+        self._running_s = 0.0  # 지금까지 진행에 쓴 실제 시간. 일시정지 시간은 빠진다
+        self._wakeup: Wakeup | None = None  # 실시간으로 진행하는 동안만. 기다리는 실행 스레드를 깨운다
+        self._observation: ExecutionObservation | None = None
+        self._initial_time_s = initial_time_s
         self._condition = threading.Condition()
         self._worker: threading.Thread | None = None
         self._driver: threading.Thread | None = None
@@ -194,6 +206,7 @@ class PathExecution:
                 self._condition.notify_all()
             else:
                 self._pause_requested = True
+                self._wake()
                 if self._driver is not threading.current_thread():
                     self._condition.wait_for(lambda: not self._pause_requested)
 
@@ -224,6 +237,10 @@ class PathExecution:
         """(진행한 tick, 전체 tick)."""
         with self._condition:
             return self._ticks, self._total_ticks
+
+    def observation(self) -> ExecutionObservation | None:
+        """마지막으로 끝난 tick의 값 묶음. 첫 tick 전에는 None이다."""
+        return self._observation
 
     def result(self) -> KinematicReplayResult | PhysicsExecutionResult:
         """``COMPLETED``·``STOPPED``에서만. 그 밖은 ``INVALID_STATE``."""
@@ -273,9 +290,12 @@ class PathExecution:
 
     def _drive(self, remaining: int | None) -> ExecutionStatus:
         """호출 스레드가 tick을 독점하고, 제어 요청은 tick 경계에서 처리한다."""
+        started = time.monotonic() - self._running_s
         while True:
             try:
                 stopped = None
+                if self._realtime_factor is not None and self._wakeup is None:
+                    self._open_wakeup()
                 if not self._started:
                     self._start()
                 if self._ticks < self._total_ticks:
@@ -284,8 +304,11 @@ class PathExecution:
                         self._tick_completed()
                     else:
                         stopped = self._physics_tick(self._physics)
+                    if stopped is None and self._wakeup is not None:
+                        self._wait_for_target(started, self._wakeup)
             except BaseException as exc:
                 with self._condition:
+                    self._running_s = time.monotonic() - started
                     message = exc.message if isinstance(exc, CoreError) else f"{type(exc).__name__}: {exc}"
                     code = exc.code if isinstance(exc, CoreError) else None
                     self._finish_stopped(StopReason.ERROR, message, code)
@@ -305,10 +328,51 @@ class PathExecution:
                     self._status = ExecutionStatus.PAUSED
                 else:
                     continue
+                self._running_s = time.monotonic() - started
                 self._release_driver()
                 return self._status
 
+    def _open_wakeup(self) -> None:
+        wakeup = Wakeup()
+        with self._condition:
+            self._wakeup = wakeup
+            if self._pause_requested or self._stop_requested is not None:
+                wakeup.set()
+
+    def _wake(self) -> None:
+        if self._wakeup is not None:
+            self._wakeup.set()
+
+    def _wait_for_target(self, started: float, wakeup: Wakeup) -> None:
+        """진행한 시뮬레이션 시간에 맞는 실제 시각까지 기다린다. 제어 요청이 오면 바로 끝난다."""
+        assert self._realtime_factor is not None
+        deadline = started + self._simulated_s() / self._realtime_factor
+        while (remaining := deadline - time.monotonic()) > 0:
+            if wakeup.wait(min(remaining, _MAX_WAIT_S)):
+                return
+
+    def _simulated_s(self) -> float:
+        """끝난 tick까지 진행한 시뮬레이션(물리) 또는 경로(기구학) 시간."""
+        if self._physics is not None:
+            return self._ticks * self._timestep
+        return self._observation.path_time_s if self._observation is not None else 0.0
+
+    def _realtime_ratio(self) -> float | None:
+        """실제 배율: 진행한 시간 / 그동안 실행 중이었던 실제 시간."""
+        return self._simulated_s() / self._running_s if self._running_s > 0 else None
+
+    def _wait_finished(self) -> None:
+        """일시정지를 지나 실행이 끝나고 작업 스레드가 없어질 때까지 기다린다."""
+        with self._condition:
+            self._condition.wait_for(lambda: not self._active)
+            worker = self._worker
+        if worker is not None:
+            worker.join()
+
     def _release_driver(self) -> None:
+        if self._wakeup is not None:
+            self._wakeup.close()
+            self._wakeup = None
         self._driver = None
         self._pause_requested = False
         self._stop_requested = None
@@ -326,6 +390,7 @@ class PathExecution:
                     self._condition.notify_all()
                 elif self._stop_requested is None:
                     self._stop_requested = reason
+                    self._wake()
                 if from_tick:
                     return
                 self._condition.wait_for(lambda: not self._active)
@@ -373,6 +438,10 @@ class PathExecution:
                 check=check,
             )
         )
+        self._observation = ExecutionObservation(
+            tick=index + 1, total_ticks=self._total_ticks, path_time_s=path_time, sim_time_s=self._initial_time_s,
+            positions=q, velocities=np.zeros(JOINT_COUNT), check=check,
+        )
 
     def _physics_tick(self, physics: PhysicsSettings) -> tuple[StopReason, str] | None:
         step = self._ticks + 1
@@ -408,6 +477,12 @@ class PathExecution:
             tcp_rotation_error_rad=rotation_error,
         )
         self._last_physics_sample = sample
+        self._observation = ExecutionObservation(
+            tick=step, total_ticks=self._total_ticks,
+            path_time_s=min(step * self._timestep, self._timetable.duration_s), sim_time_s=sample.sim_time_s,
+            positions=sample.positions, velocities=sample.velocities, ref_positions=ref, joint_error=joint_error,
+            ref_tcp=ref_tcp, tcp_position_error_m=position_error, tcp_rotation_error_rad=rotation_error,
+        )
         np.maximum(self._max_joint_error, np.abs(joint_error), out=self._max_joint_error)
         self._joint_error_squares += joint_error**2
         self._max_tcp_position_error = max(self._max_tcp_position_error, position_error)

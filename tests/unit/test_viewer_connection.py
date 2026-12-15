@@ -317,3 +317,20 @@ def test_command_ids_restart_with_each_connection(h):
     h.receive(WELCOME, scene(), snapshot())
     assert types(h) == ["hello", "ready"]  # unanswered commands are never sent again
     assert m.send_command("select_scene", dict(key="a")) == 1
+
+
+def test_result_is_kept_until_another_scene_arrives(h):
+    h.live()
+    result = dict(type="result", run_id="r1", path_id="p", scene_id="s1", mode="KINEMATIC", status="COMPLETED",
+                  stop_reason=None, stop_message=None, error_code=None, record_dir="/r", record_error=None,
+                  outcome="VALID", verdict="VALID", sample_count=1, invalid_count=0, first_invalid=None)
+    h.receive(snapshot(2), result)
+    assert h.machine.result == result and h.machine.state is S.LIVE
+    h.machine.disconnected("gone")
+    assert h.machine.result == result  # the last values stay visible
+    h.advance(RETRY_S)
+    h.machine.connected()
+    h.receive(WELCOME, scene(), result, snapshot())
+    assert h.machine.result == result
+    h.receive(scene("s2"), snapshot(2, "s2"))
+    assert h.machine.result is None

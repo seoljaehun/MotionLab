@@ -198,6 +198,11 @@ class CollisionChecker:
         with self._lock:
             return self._check_locked(q)
 
+    def check_observed_state(self, joint_positions: np.ndarray) -> StateCheckResult:
+        """시뮬레이션이 만든 관절 상태를 판정한다. 물리는 관절 한계를 조금 넘을 수 있어 한계를 검사하지 않는다."""
+        with self._lock:
+            return self._check_locked(joint_positions)
+
     def check_interval(self, start: Any, end: Any) -> IntervalCheckResult:
         """두 관절 상태 사이 구간을 관절 공간 선형 보간 표본으로 판정한다."""
         q0 = check_joint_positions(start, self._joint_ranges, name="start")

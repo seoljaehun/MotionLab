@@ -18,7 +18,9 @@ class PathExecution:
 # motionlab_core.replay_run — CLI와 서비스가 함께 쓰는 기록 절차(research R11)
 class ReplayRecording:
     @classmethod
-    def begin(cls, config: ReplayConfig, sim: Simulation, execution: PathExecution) -> ReplayRecording   # RECORD_WRITE_FAILED
+    def begin(cls, config: ReplayConfig, sim: Simulation, execution: PathExecution, *,
+              path_bytes: bytes, policy_bytes: bytes, meter: ResourceMeter | None = None) -> ReplayRecording   # RECORD_WRITE_FAILED
+        # path_bytes, policy_bytes는 실행에 실제로 쓴 파일 내용(사본과 SHA-256에 쓴다)
     def finish(self, *, resources_released: bool) -> ReplayRunResult                                     # summary.csv를 마지막에 씀
 ```
 

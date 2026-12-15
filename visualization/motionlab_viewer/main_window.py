@@ -11,14 +11,26 @@ from PySide6.QtWidgets import QMainWindow, QPushButton, QScrollArea, QSplitter, 
 from .connection import ViewerConnection
 from .panels import (
     ConnectionPanel,
+    ExecutionPanel,
     IdentityPanel,
     JointPanel,
     ObstaclePanel,
     PerformancePanel,
+    ResultPanel,
     ScenePanel,
     StatePanel,
+    TrackingPanel,
 )
-from .presenter import Commands, ScreenView, present, scene_options
+from .presenter import (
+    Commands,
+    ExecutionView,
+    ScreenView,
+    is_active,
+    path_options,
+    present,
+    present_execution,
+    scene_options,
+)
 from .renderer import Renderer
 from .settings import ViewerSettings
 from .transport import QtTransport
@@ -31,7 +43,10 @@ class MainWindow(QMainWindow):
         self.setWindowTitle("MotionLab")
         self._address = f"{settings.host}:{settings.port}"
         self._shown: tuple[ScreenView, bool] | None = None
+        self._shown_execution: tuple[ExecutionView, str] | None = None
         self._welcome: dict | None = None
+        self._scene: dict | None = None  # the paths on the screen belong to it
+        self._start_block = ""
         self._closed = False
 
         self.renderer = Renderer(shadows=settings.shadows, reflections=settings.reflections)
@@ -42,6 +57,9 @@ class MainWindow(QMainWindow):
         self.connection_panel = ConnectionPanel()
         self.identity_panel = IdentityPanel()
         self.scene_panel = ScenePanel()
+        self.execution_panel = ExecutionPanel()
+        self.result_panel = ResultPanel()
+        self.tracking_panel = TrackingPanel()
         self.obstacle_panel = ObstaclePanel()
         self.joint_panel = JointPanel()
         self.state_panel = StatePanel()
@@ -54,6 +72,8 @@ class MainWindow(QMainWindow):
         self.connection_panel.retry_changed.connect(self.transport.set_auto_retry)
         self.scene_panel.apply_requested.connect(self._command(self.commands.select_scene))
         self.scene_panel.pose_requested.connect(self._command(self.commands.show_pose))
+        self.execution_panel.start_requested.connect(self._command(self.commands.start))
+        self.execution_panel.control_requested.connect(self._command(self.commands.control))
         self.obstacle_panel.edited.connect(self._command(self.commands.edit_obstacle))
         self.obstacle_panel.choices.currentIndexChanged.connect(self.refresh)
         self.obstacle_panel.refused.connect(self._command(
@@ -71,7 +91,9 @@ class MainWindow(QMainWindow):
     def _lay_out(self) -> None:
         scrolled = QWidget()
         layout = QVBoxLayout(scrolled)
-        for widget in (self.scene_panel, self.obstacle_panel, self.joint_panel, self.state_panel, self.performance_panel, self.camera_button):
+        for widget in (self.scene_panel, self.execution_panel, self.result_panel, self.tracking_panel,
+                       self.obstacle_panel, self.joint_panel, self.state_panel, self.performance_panel,
+                       self.camera_button):
             layout.addWidget(widget)
         layout.addStretch(1)
         scroll = QScrollArea()
@@ -130,6 +152,11 @@ class MainWindow(QMainWindow):
             self._welcome = connection.welcome
             self.scene_panel.set_options(scene_options(self._welcome))
             self.joint_panel.set_joints(self._welcome["joint_names"], self._welcome["joint_ranges"])
+            self.tracking_panel.set_joints(self._welcome["joint_names"])
+            self._scene = self._shown_execution = None
+        self._show_execution()
+        self.execution_panel.setEnabled(enabled)
+        enabled = enabled and not is_active(connection.snapshot)
         for panel in (self.scene_panel, self.obstacle_panel, self.joint_panel):
             panel.setEnabled(enabled)
         if connection.snapshot is not None:
@@ -142,6 +169,21 @@ class MainWindow(QMainWindow):
             self.identity_panel.paint_result()
             commands.rejection_shown()
             self.performance_panel.show_reflect(commands.last_reflect_s)
+
+    def _show_execution(self) -> None:
+        connection = self.connection
+        if connection.scene is not None and connection.scene is not self._scene:
+            self._scene = connection.scene
+            options, self._start_block = path_options(self._welcome, self._scene)
+            self.execution_panel.set_paths(options)
+        names = [] if self._welcome is None else self._welcome["joint_names"]
+        view = present_execution(connection.snapshot, connection.result, names)
+        if (view, self._start_block) != self._shown_execution:
+            self._shown_execution = view, self._start_block
+            self.execution_panel.show_view(*self._shown_execution)
+            self.result_panel.show_view(view)
+            self.tracking_panel.show_view(view)
+            self.performance_panel.show_steps(view)
 
     def closeEvent(self, event: QCloseEvent) -> None:
         if not self._closed:

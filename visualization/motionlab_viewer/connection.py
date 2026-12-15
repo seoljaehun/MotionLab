@@ -74,6 +74,7 @@ class ViewerConnection:
         self.welcome: dict | None = None
         self.scene: dict | None = None
         self.snapshot: dict | None = None
+        self.result: dict | None = None  # of the last ended execution in the received scene
         self.auto_retry = True
         self.attempt = 0  # changes with every connection attempt
         self._next_attempt = clock()
@@ -201,8 +202,10 @@ class ViewerConnection:
 
     def _handle(self, message: dict, blob: bytes) -> None:
         match message["type"]:
-            case "ping" | "result":
-                pass  # results are used from task T046
+            case "ping":
+                pass
+            case "result" if self._received_scene is not None:
+                self.result = message
             case "response" if self._ready:
                 self.responses.append(message)
             case "reject":
@@ -217,6 +220,7 @@ class ViewerConnection:
                 self._on_model(message, blob)
             case "scene" if self._ready:
                 self._received_scene = message
+                self.result = None
                 self._scene_is_new = True
             case "snapshot" if self._received_scene is not None:
                 self._on_snapshot(message)

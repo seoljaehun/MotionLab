@@ -10,6 +10,7 @@ from PySide6.QtGui import QWheelEvent
 from PySide6.QtWidgets import (
     QComboBox,
     QFormLayout,
+    QGridLayout,
     QGroupBox,
     QHBoxLayout,
     QLabel,
@@ -21,7 +22,7 @@ from PySide6.QtWidgets import (
 
 from motionlab_protocol.units import RAD_TO_DEG
 
-from .presenter import EMPTY, SceneOption, ScreenView, format_input
+from .presenter import EMPTY, MODES, ExecutionView, PathOption, SceneOption, ScreenView, format_input
 
 _BREAK = "​"  # lets long identifiers wrap instead of being cut
 
@@ -306,6 +307,107 @@ class JointPanel(QGroupBox):
                 slider.blockSignals(blocked)
 
 
+class ExecutionPanel(_Values):
+    start_requested = Signal(str, str)  # path_id, mode
+    control_requested = Signal(str)  # pause, resume, stop or reset
+
+    def __init__(self) -> None:
+        super().__init__("실행", {})
+        self.paths, self.modes = _Choices(), _Choices()
+        self.modes.replace([(text, mode) for mode, text in MODES.items()], None)
+        self.form.addRow("경로", self.paths)
+        for key, caption in dict(purpose="용도", approved="승인", error="경로 오류").items():
+            self.add_row(key, caption)
+        self.form.addRow("모드", self.modes)
+        self.buttons = {name: QPushButton(text) for name, text in dict(
+            start="시작", pause="일시정지", resume="재개", stop="정지", reset="초기화").items()}
+        grid = QGridLayout()
+        for index, button in enumerate(self.buttons.values()):
+            grid.addWidget(button, index // 3, index % 3)
+        self.form.addRow(grid)
+        for key, caption in dict(block="안내", path="실행한 경로", status="실행 상태", progress="진행 위치",
+                                 pause_cause="일시정지 이유").items():
+            self.add_row(key, caption)
+        self._options: dict[str, PathOption] = {}
+        self._startable = False
+        self.paths.currentIndexChanged.connect(self._show_choice)
+        self.buttons["start"].clicked.connect(
+            lambda: self.start_requested.emit(self.paths.currentData(), self.modes.currentData()))
+        for name in ("pause", "resume", "stop", "reset"):
+            self.buttons[name].clicked.connect(lambda _=False, name=name: self.control_requested.emit(name))
+
+    def set_paths(self, options: tuple[PathOption, ...]) -> None:
+        self._options = {option.path_id: option for option in options}
+        self.paths.replace([(option.path_id, option.path_id) for option in options], self.paths.currentData())
+        self._show_choice()
+
+    def show_view(self, view: ExecutionView, start_block: str) -> None:
+        for key in ("path", "status", "progress", "pause_cause"):
+            self.set(key, getattr(view, key))
+        self.set("block", view.edit_block or start_block)
+        self._startable = not view.active
+        for key, enabled in dict(pause=view.can_pause, resume=view.can_resume, stop=view.can_stop).items():
+            self.buttons[key].setEnabled(enabled)
+        self._show_choice()
+
+    def _show_choice(self) -> None:
+        option = self._options.get(self.paths.currentData())
+        for key in ("purpose", "approved", "error"):
+            self.set(key, "" if option is None else getattr(option, key))
+        self.buttons["start"].setEnabled(self._startable and option is not None and option.usable)
+
+
+class ResultPanel(_Values):
+    def __init__(self) -> None:
+        super().__init__("결과", dict(outcome="결과", details="근거", record_dir="기록 폴더"))
+        self._shown: str | None = None
+
+    def show_view(self, view: ExecutionView) -> None:
+        for key in ("outcome", "details", "record_dir"):
+            self.set(key, getattr(view, key))
+        if view.outcome == self._shown:
+            return
+        self._shown = view.outcome
+        color = "" if view.outcome == EMPTY else "color: #1b7f3b" if view.succeeded else "color: #b3261e"
+        self._labels["outcome"].setStyleSheet(f"font-weight: bold; {color}")
+
+
+class TrackingPanel(QGroupBox):
+    """Reference, actual and error of every joint. Filled only by physics executions."""
+
+    def __init__(self) -> None:
+        super().__init__("추종 (물리 기반 실행)")
+        self._grid = QGridLayout(self)
+        for column, text in enumerate(("관절", "참조", "실제", "오차")):
+            self._grid.addWidget(QLabel(text), 0, column)
+        self.cells: list[list[QLabel]] = []
+        self.tcp_error = QLabel(EMPTY)
+        self.tcp_error.setAlignment(Qt.AlignmentFlag.AlignRight)
+
+    def set_joints(self, names: list[str]) -> None:
+        for label in (label for row in self.cells for label in row):
+            self._grid.removeWidget(label)
+            label.deleteLater()
+        self.cells = []
+        for index, name in enumerate(names, start=1):
+            row = [QLabel(name.removesuffix("_joint")), *(QLabel(EMPTY) for _ in range(3))]
+            for column, label in enumerate(row):
+                if column:
+                    label.setAlignment(Qt.AlignmentFlag.AlignRight)
+                self._grid.addWidget(label, index, column)
+            self.cells.append(row)
+        if self._grid.indexOf(self.tcp_error) < 0:
+            self._grid.addWidget(QLabel("TCP 위치 오차"), len(names) + 1, 0, 1, 2)
+            self._grid.addWidget(self.tcp_error, len(names) + 1, 2, 1, 2)
+
+    def show_view(self, view: ExecutionView) -> None:
+        for index, row in enumerate(self.cells):
+            values = view.tracking[index][1:] if view.tracking else (EMPTY,) * 3
+            for label, text in zip(row[1:], values, strict=True):
+                label.setText(text)
+        self.tcp_error.setText(view.tcp_error)
+
+
 class StatePanel(_Values):
     def __init__(self) -> None:
         super().__init__("상태 값", dict(
@@ -330,10 +432,14 @@ class StatePanel(_Values):
 
 class PerformancePanel(_Values):
     def __init__(self) -> None:
-        super().__init__("성능", dict(updates="실행 중 화면 갱신", reflect="마지막 명령 반영", timestep="물리 timestep"))
+        super().__init__("성능", dict(updates="실행 중 화면 갱신", reflect="마지막 명령 반영", timestep="물리 timestep",
+                                    physics_step="물리 step 수"))
 
     def show_view(self, view: ScreenView) -> None:
         self.set("timestep", view.timestep)
+
+    def show_steps(self, view: ExecutionView) -> None:
+        self.set("physics_step", view.physics_step)
 
     def show_updates(self, average_hz: float | None) -> None:
         self.set("updates", EMPTY if average_hz is None else f"평균 {average_hz:.1f} 회/초")

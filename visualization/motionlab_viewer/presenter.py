@@ -44,10 +44,30 @@ _REJECTIONS = {
     "NOT_FOUND": "대상을 찾을 수 없음",
     "STALE_COMMAND": "오래된 명령",
     "UNKNOWN_COMMAND": "지원하지 않는 명령",
+    "INVALID_START_STATE": "경로의 시작 자세가 유효하지 않음",
+    "INVALID_PATH": "입력 오류: 잘못된 경로",
+    "RECORD_WRITE_FAILED": "기록을 시작할 수 없음",
 }
 _COMPARISONS = {"MATCH": "일치", "MISMATCH": "불일치", "EXCLUDED": "제외", "INCOMPLETE": "검사 미완료"}
 _USES = {"normal_state": "정상 상태", "expected_collision": "기대 충돌", "near": "근접", "error": "오류 사례",
          "normal_replay_candidate": "정상 재생 후보"}
+_PURPOSES = {"normal": "정상", "expected_collision": "기대 충돌", "test": "시험"}
+MODES = {"KINEMATIC": "기구학적 재생", "PHYSICS": "물리 기반 실행"}
+_STATUSES = {"READY": "준비됨", "RUNNING": "실행 중", "PAUSED": "일시정지", "COMPLETED": "끝까지 실행함", "STOPPED": "중단됨"}
+_ACTIVE = ("READY", "RUNNING", "PAUSED")
+_PAUSE_CAUSES = {"USER": "사용자가 멈춤", "CONNECTION_LOST": "통신이 끊겨 멈춤"}
+_OUTCOMES = {
+    "VALID": "성공: 경로 전체에 충돌 없음",
+    "PASS": "성공: 합격 조건을 모두 만족함",
+    "INVALID": "실패: 경로에 충돌이 있음",
+    "FAIL": "실패: 합격 조건을 만족하지 못함",
+    "INCOMPLETE": "판정 안 됨: 검사 미완료",
+    "NOT_EVALUATED": "판정 안 됨: 합격 판정 대상이 아닌 경로",
+    "STOPPED": "중단됨: 끝까지 실행하지 않음",
+    "RECORD_FAILED": "기록 실패: 결과를 저장하지 못함",
+}
+_SUCCESSES = ("VALID", "PASS")
+EDIT_BLOCK = "실행을 끝내야 편집할 수 있음"
 _VERDICTS = {"VALID": "충돌 없음", "INVALID": "충돌", "INCOMPLETE": "검사 미완료"}
 
 
@@ -168,6 +188,117 @@ def _state_values(snapshot: dict, joint_names: list[str]) -> dict:
     )
 
 
+@dataclass(frozen=True)
+class ExecutionView:
+    """Texts of the execution, tracking and result areas, taken from one snapshot and its result."""
+
+    active: bool = False
+    can_pause: bool = False
+    can_resume: bool = False
+    can_stop: bool = False
+    edit_block: str = ""
+    path: str = EMPTY
+    status: str = "실행 없음"
+    progress: str = EMPTY
+    pause_cause: str = EMPTY
+    physics_step: str = EMPTY
+    tracking: tuple[tuple[str, str, str, str], ...] = ()  # joint, reference, actual, error
+    tcp_error: str = EMPTY
+    outcome: str = EMPTY
+    succeeded: bool = False
+    details: str = EMPTY
+    record_dir: str = EMPTY
+
+
+def is_active(snapshot: dict | None) -> bool:
+    execution = None if snapshot is None else snapshot["execution"]
+    return execution is not None and execution["status"] in _ACTIVE
+
+
+def present_execution(snapshot: dict | None, result: dict | None, joint_names: list[str]) -> ExecutionView:
+    execution = None if snapshot is None else snapshot["execution"]
+    if execution is None:
+        return ExecutionView()
+    status, active = execution["status"], is_active(snapshot)
+    steps = f"{execution['tick']} / {execution['total_ticks']}"
+    view = dict(
+        active=active, can_pause=status == "RUNNING", can_resume=status == "PAUSED", can_stop=active,
+        edit_block=EDIT_BLOCK if active else "", path=f"{execution['path_id']} — {MODES[execution['mode']]}",
+        status=_STATUSES[status] + (f" ({execution['stop_reason']})" if execution["stop_reason"] else ""),
+        progress=f"{format_time(execution['path_time_s'])} / {format_time(execution['duration_s'])} ({steps})",
+        pause_cause=_PAUSE_CAUSES.get(execution["pause_cause"], EMPTY),
+    )
+    if execution["mode"] == "PHYSICS":
+        view["physics_step"] = steps
+        if execution["ref_positions"] is not None:
+            # error = actual − reference, all from the last tick. The joints may have been moved since it ended.
+            view.update(tcp_error=format_length(execution["tcp_position_error_m"]), tracking=tuple(
+                (name.removesuffix("_joint"), format_angle(reference), format_angle(reference + error),
+                 format_angle(error))
+                for name, reference, error in zip(joint_names, execution["ref_positions"], execution["joint_error"],
+                                                  strict=True)))
+    if result is not None and result["run_id"] == execution["run_id"]:
+        outcome = result["outcome"]
+        view.update(outcome=f"{_OUTCOMES[outcome]} ({outcome})", succeeded=outcome in _SUCCESSES,
+                    details="\n".join(_result_details(result)), record_dir=result["record_dir"] or EMPTY)
+    return ExecutionView(**view)
+
+
+def _result_details(result: dict) -> list[str]:
+    lines = []
+    if error := result["record_error"]:
+        lines.append(f"기록 오류: [{error['code']}] {error['message']}")
+    if result["stop_reason"]:
+        code = f" [{result['error_code']}]" if result["error_code"] else ""
+        message = f": {result['stop_message']}" if result["stop_message"] else ""
+        lines.append(f"중단 사유: {result['stop_reason']}{code}{message}")
+    if result["mode"] == "KINEMATIC":
+        lines.append(f"경로 판정: {_VERDICTS[result['verdict']]} ({result['verdict']})")
+        lines.append(f"검사한 표본: {result['sample_count']}개, 충돌 표본: {result['invalid_count']}개")
+        if first := result["first_invalid"]:
+            pairs = ", ".join(map(_pair, first["violations"]))
+            lines.append(f"첫 충돌: 구간 {first['segment'] + 1}, 경로 시간 {format_time(first['path_time_s'])}, {pairs}")
+        return lines
+    reasons = f": {', '.join(result['acceptance_reasons'])}" if result["acceptance_reasons"] else ""
+    lines.append(f"합격 판정: {result['acceptance']}{reasons}")
+    if result["final_error_max_rad"] is not None:
+        lines.append(f"최종 관절 오차: {format_angle(result['final_error_max_rad'])} "
+                     f"(허용 {format_angle(result['final_reach_tolerance_rad'])})")
+    if result["max_joint_error_rad"] is not None:
+        lines.append(f"최대 추종 오차: {format_angle(result['max_joint_error_rad'])}")
+    if contact := result["forbidden_contact"]:
+        lines.append(f"금지 접촉: {_pair(contact)}, 시뮬레이션 시간 {format_time(contact['sim_time_s'])}")
+    return lines
+
+
+@dataclass(frozen=True)
+class PathOption:
+    """One path of the current scene."""
+
+    path_id: str
+    usable: bool
+    purpose: str
+    approved: str
+    error: str = ""
+
+
+def path_options(welcome: dict, scene: dict) -> tuple[tuple[PathOption, ...], str]:
+    """Paths made for exactly the current scene, and why [시작] is blocked when there are none."""
+    options = tuple(
+        PathOption(entry["path_id"], entry["error"] is None,
+                   f"{_PURPOSES.get(entry['purpose'], '기타')} ({entry['purpose']})",
+                   "승인됨" if entry["approved"] else "승인 기록 없음",
+                   "" if entry["error"] is None else
+                   f"사용할 수 없음 [{entry['error']['code']}] {entry['error']['message']}")
+        for entry in welcome["catalog"]["paths"] if entry["scene_id"] == scene["scene_id"])
+    if options:
+        return options, ""
+    block = "현재 장면에 맞는 경로가 없음"
+    if scene["edited"]:
+        block += ". 장면을 편집했으므로 원래 장면을 다시 적용하면 경로를 쓸 수 있음"
+    return options, block
+
+
 class UpdateMeter:
     """Average rate of newly drawn states while an execution runs (contracts/viewer.md §화면 갱신 횟수 측정)."""
 
@@ -233,6 +364,7 @@ def _scene_option(entry: dict) -> SceneOption:
 
 
 _JOINTS = "joints"
+_EXECUTION = "execution"
 _OBSTACLE_FIELDS = ("position", "orientation_rpy", "size")
 _Changes = dict[tuple[str, int], float]  # (field, index) -> value in Core units
 
@@ -241,7 +373,8 @@ _Changes = dict[tuple[str, int], float]  # (field, index) -> value in Core units
 class _Sent:
     id: int
     sent_at: float
-    target: str | None  # None for select_scene; otherwise joints or "obstacle/<name>"
+    name: str
+    target: str | None  # None for select_scene; otherwise joints, execution or "obstacle/<name>"
     changes: _Changes
     applied_seq: int | None = None
 
@@ -273,6 +406,7 @@ class Commands:
         self._sent: _Sent | None = None
         self._edits: dict[str, _Changes] = {}
         self._selected: str | None = None
+        self._controls: list[tuple[str, dict]] = []  # execution commands, sent in order after the edits
         self._undrawn: list[tuple[int, float]] = []  # (seq, sent at) of applied commands
         self._rejected_at: float | None = None
         self.result = ""
@@ -281,8 +415,9 @@ class Commands:
     # User input, in display units
 
     def select_scene(self, key: str) -> None:
-        if self._live():
+        if self._live() and self._editable():
             self._edits.clear()
+            self._controls.clear()
             self._selected = key
             self.pump()
 
@@ -307,6 +442,27 @@ class Commands:
             value = from_display_size(obstacle["shape"], size)[index]
         self._edit(f"obstacle/{name}", {(field, index): value})
 
+    def start(self, path_id: str, mode: str) -> None:
+        self._control("start", dict(path_id=path_id, mode=mode))
+
+    def control(self, name: str) -> None:
+        """``pause``, ``resume``, ``stop`` or ``reset``."""
+        self._control(name, {})
+
+    def _control(self, name: str, args: dict) -> None:
+        if not self._live():
+            return
+        last = self._controls[-1][0] if self._controls else self._sent and self._sent.name
+        if name != last:  # a second click before the answer asks for nothing new
+            self._controls.append((name, args))
+        self.pump()
+
+    def _editable(self) -> bool:
+        if is_active(self._connection.snapshot):
+            self.result = f"거절: {EDIT_BLOCK}"
+            return False
+        return True
+
     def refuse_input(self, text: str, *, obstacle: bool = False) -> None:
         """Report input that is not a number and so cannot be sent."""
         self.result = f"거절: 입력 오류: 숫자가 아님 ({text!r})"
@@ -316,7 +472,7 @@ class Commands:
     def _edit(self, target: str, changes: _Changes) -> None:
         # Until a selected scene arrives, the screen still shows the old one.
         selecting = self._selected is not None or (self._sent is not None and self._sent.target is None)
-        if self._live() and not selecting:
+        if self._live() and not selecting and self._editable():
             self._edits.setdefault(target, {}).update(changes)
             self.pump()
 
@@ -363,12 +519,12 @@ class Commands:
         sent = self._sent
         if sent is not None and sent.applied_seq is not None and connection.snapshot["seq"] >= sent.applied_seq:
             self._sent = None
-        while self._sent is None and (self._selected is not None or self._edits):
+        while self._sent is None and (self._selected is not None or self._edits or self._controls):
             self._send_next()
 
     def _answered(self, response: dict) -> None:
         sent = self._sent
-        is_obstacle = sent.target not in (None, _JOINTS)
+        is_obstacle = sent.target not in (None, _JOINTS, _EXECUTION)
         if response["status"] == "applied":
             sent.applied_seq = response["seq"]
             self._undrawn.append((response["seq"], sent.sent_at))
@@ -389,6 +545,9 @@ class Commands:
         if self._selected is not None:
             target, changes, name, args = None, {}, "select_scene", dict(key=self._selected)
             self._selected = None
+        elif not self._edits:
+            target, changes = _EXECUTION, {}
+            name, args = self._controls.pop(0)
         else:
             target = next(iter(self._edits))
             changes = self._edits.pop(target)
@@ -402,7 +561,7 @@ class Commands:
                 args.update(_merge({field: obstacle[field] for field in _OBSTACLE_FIELDS}, changes),
                             name=obstacle["name"])
         sent_at = self._clock()
-        self._sent = _Sent(connection.send_command(name, args), sent_at, target, changes)
+        self._sent = _Sent(connection.send_command(name, args), sent_at, name, target, changes)
 
     # Time until the result is on the screen (contracts/protocol.md §상태 전송)
 

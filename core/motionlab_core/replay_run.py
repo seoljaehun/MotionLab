@@ -44,7 +44,7 @@ from .scene import load_scene
 from .simulation import Simulation
 from .yaml_io import check_keys, expect_type, load_yaml
 
-__all__ = ["ReplayConfig", "ReplayRunResult", "execute_replay", "load_replay_config", "main"]
+__all__ = ["ReplayConfig", "ReplayRecording", "ReplayRunResult", "execute_replay", "load_replay_config", "main"]
 
 _CONFIG_ERROR = ErrorCode.INVALID_CONFIG
 _REQUIRED = ("path", "mode", "collision_policy", "tolerances", "output_dir")
@@ -136,117 +136,159 @@ def execute_replay(config: ReplayConfig, *, on_tick: Callable[[int], None] | Non
     scene = load_scene(path.scene_path)
     policy_bytes = _read_input(config.collision_policy, _CONFIG_ERROR)
     policy = load_collision_policy(config.collision_policy, content=policy_bytes)
-
-    provenance = path.provenance
-    approval = provenance.approval
-    row = {
-        **environment_info(),
-        "config_sha256": hashlib.sha256(config._source_bytes).hexdigest(),
-        "collision_policy_sha256": hashlib.sha256(policy_bytes).hexdigest(),
-        "menagerie_commit": MENAGERIE_COMMIT,
-        "mode": config.mode.value.lower(),
-        "path_id": path.path_id,
-        "path_sha256": hashlib.sha256(path_bytes).hexdigest(),
-        "path_kind": provenance.kind.value,
-        "path_basis": provenance.basis.value,
-        "path_source_case": provenance.source_case,
-        "path_approved_by": None if approval is None else approval.approved_by,
-        "path_approved_on": None if approval is None else approval.approved_on,
-        "benchmark_trace_ref": provenance.trace_ref,
-    }
     meter = ResourceMeter()
     with Simulation(scene, collision_policy=policy) as sim:
         execution = sim.new_execution(path, config.mode, timetable_rule=config.timetable, physics=config.physics, on_tick=on_tick)
-        return _record_replay(config, sim, execution, path_bytes, row, meter)
+        recording = ReplayRecording(config, sim, execution, path_bytes=path_bytes, policy_bytes=policy_bytes, meter=meter)
+        model_resources = (weakref.ref(sim._model), weakref.ref(sim._data), weakref.ref(sim._contact_data))
+        try:
+            recording._open()
+            try:
+                while execution.advance(_RSS_SAMPLE_EVERY) is ExecutionStatus.PAUSED:
+                    meter.sample()
+            except (Exception, KeyboardInterrupt) as exc:
+                recording._fail(exc)
+            stopped_by_numerics = execution.result().stop_reason is StopReason.NUMERICAL_ERROR
+            recording._write_results(None if stopped_by_numerics else sim.joint_state().positions)
+        except (Exception, KeyboardInterrupt) as exc:
+            recording._fail(exc)
+        finally:
+            try:
+                sim.close()
+            finally:
+                gc.collect()
+                released = sim._thread is None and all(ref() is None for ref in model_resources)
+                _log_quietly(recording.recorder, f"resources: simulation_released={released}")
+                result = recording._close(released)
+    if recording.interrupt is not None:
+        raise recording.interrupt
+    return result
 
 
-def _record_replay(
-    config: ReplayConfig, sim: Simulation, execution: PathExecution, path_bytes: bytes,
-    row: dict[str, Any], meter: ResourceMeter,
-) -> ReplayRunResult:
-    timetable = execution.timetable
-    rule = timetable.rule
-    _describe_model(sim, row)
-    model_resources = (weakref.ref(sim._model), weakref.ref(sim._data), weakref.ref(sim._contact_data))
-    row.update(
-        timetable_source=timetable.source.value, path_duration_s=timetable.duration_s,
-        steps_requested=execution.progress()[1] if config.mode is ReplayMode.PHYSICS else 0,
-        steps_completed=0, sim_time_end_s=sim.time(),
-    )
-    if rule is not None:
-        row.update(timetable_rule=rule.rule, max_joint_speed_rad_s=rule.max_joint_speed_rad_s, min_segment_s=rule.min_segment_s)
+class ReplayRecording:
+    """실행 하나의 기록 절차. CLI와 서비스가 함께 쓴다(specs/003-windows-integration/research.md R11).
 
-    recorder = ReplayRecorder(config)
-    row.update(run_id=recorder.run_id, started_at_utc=utc_now(), status="completed")
-    interrupt = None
-    verdict = acceptance = None
-    try:
-        recorder.open_replay(config._source_bytes, path_bytes, execution.path, timetable)
-        recorder.log(f"run {recorder.run_id} started; config {config.source}; mode {row['mode']}; seed {config.seed}")
+    ``path_bytes``와 ``policy_bytes``는 실행에 실제로 쓴 파일 내용이다. 파일이 그 뒤에 바뀌어도 기록은 실행과 맞는다.
+    """
+
+    def __init__(self, config: ReplayConfig, sim: Simulation, execution: PathExecution, *, path_bytes: bytes,
+                 policy_bytes: bytes, meter: ResourceMeter | None = None) -> None:
+        self.config = config
+        self.execution = execution
+        self.failure: BaseException | None = None  # 실행이나 기록을 끝내지 못한 마지막 이유
+        self.interrupt: KeyboardInterrupt | None = None
+        self._path_bytes = path_bytes
+        self._meter = ResourceMeter() if meter is None else meter
+        self._verdict: Verdict | None = None
+        self._acceptance: Acceptance | None = None
+
+        path, timetable = execution.path, execution.timetable
+        provenance = path.provenance
+        approval = provenance.approval
+        self._row: dict[str, Any] = {
+            **environment_info(),
+            "config_sha256": hashlib.sha256(config._source_bytes).hexdigest(),
+            "collision_policy_sha256": hashlib.sha256(policy_bytes).hexdigest(),
+            "menagerie_commit": MENAGERIE_COMMIT,
+            "mode": config.mode.value.lower(),
+            "path_id": path.path_id,
+            "path_sha256": hashlib.sha256(path_bytes).hexdigest(),
+            "path_kind": provenance.kind.value,
+            "path_basis": provenance.basis.value,
+            "path_source_case": provenance.source_case,
+            "path_approved_by": None if approval is None else approval.approved_by,
+            "path_approved_on": None if approval is None else approval.approved_on,
+            "benchmark_trace_ref": provenance.trace_ref,
+        }
+        _describe_model(sim, self._row)
+        self._row.update(
+            timetable_source=timetable.source.value, path_duration_s=timetable.duration_s,
+            steps_requested=execution.progress()[1] if config.mode is ReplayMode.PHYSICS else 0,
+            steps_completed=0, sim_time_end_s=sim.time(),
+        )
+        if (rule := timetable.rule) is not None:
+            self._row.update(timetable_rule=rule.rule, max_joint_speed_rad_s=rule.max_joint_speed_rad_s,
+                             min_segment_s=rule.min_segment_s)
+        self.recorder = ReplayRecorder(config)
+        self._row.update(run_id=self.recorder.run_id, started_at_utc=utc_now(), status="completed")
+
+    @classmethod
+    def begin(cls, config: ReplayConfig, sim: Simulation, execution: PathExecution, *, path_bytes: bytes,
+              policy_bytes: bytes, meter: ResourceMeter | None = None) -> ReplayRecording:
+        """기록 폴더와 입력 사본을 만든다. 실패는 ``RECORD_WRITE_FAILED``이고 열린 파일을 남기지 않는다."""
+        recording = cls(config, sim, execution, path_bytes=path_bytes, policy_bytes=policy_bytes, meter=meter)
+        try:
+            recording._open()
+        except BaseException:
+            recording.recorder.close()
+            raise
+        return recording
+
+    def finish(self, *, resources_released: bool) -> ReplayRunResult:
+        """끝난 실행의 결과를 쓰고 마지막에 ``summary.csv``를 쓴다. 결과를 쓰지 못했으면 ``failure``에 이유가 남는다."""
+        try:
+            self._write_results(None)
+        except (Exception, KeyboardInterrupt) as exc:
+            self._fail(exc)
+        return self._close(resources_released)
+
+    def _open(self) -> None:
+        config, recorder = self.config, self.recorder
+        recorder.open_replay(config._source_bytes, self._path_bytes, self.execution.path, self.execution.timetable)
+        recorder.log(f"run {recorder.run_id} started; config {config.source}; mode {self._row['mode']}; seed {config.seed}")
         if config.mode is ReplayMode.PHYSICS:
             recorder.log(f"physics settings: {config.physics}")
-        try:
-            while execution.advance(_RSS_SAMPLE_EVERY) is ExecutionStatus.PAUSED:
-                meter.sample()
-        except (Exception, KeyboardInterrupt) as exc:
-            interrupt = _record_failure(recorder, row, exc)
 
-        result = execution.result()
+    def _write_results(self, positions: np.ndarray | None) -> None:
+        """``positions``는 끝난 관절각이다. None이면 마지막으로 끝난 tick(없으면 시작 waypoint)의 값을 쓴다.
+
+        서비스에서는 기록하는 동안 시뮬레이션이 이미 초기화됐을 수 있고, 수치 오류 뒤의 상태는 믿을 수 없다.
+        """
+        row, recorder = self._row, self.recorder
+        result = self.execution.result()
         if result.status is ExecutionStatus.STOPPED and row["status"] == "completed":
             assert result.stop_reason is not None
             row.update(status="stopped", stop_reason=result.stop_reason.value,
                        error_code=result.error_code, error_message=result.stop_message)
         if isinstance(result, KinematicReplayResult):
-            verdict = result.verdict
+            self._verdict = result.verdict
             _describe_kinematic(row, result)
-            positions = sim.joint_state().positions
         else:
-            acceptance = result.acceptance
+            self._acceptance = result.acceptance
             _describe_physics(row, result)
-            if result.stop_reason is StopReason.NUMERICAL_ERROR:
-                # 수치 오류 전 마지막 유한 표본(없으면 시작 waypoint)을 기록한다.
-                positions = result.samples[-1].positions if result.samples else execution.path.waypoints[0]
-            else:
-                positions = sim.joint_state().positions
+        if positions is None:
+            last = self.execution.observation()
+            positions = self.execution.path.waypoints[0] if last is None else last.positions
         row.update({f"final_q{i}": value for i, value in enumerate(positions, start=1)})
         if isinstance(result, PhysicsExecutionResult):
-            recorder.write_physics(result, timeseries=config.timeseries)
-        elif config.samples:
+            recorder.write_physics(result, timeseries=self.config.timeseries)
+        elif self.config.samples:
             recorder.write_kinematic(result)
         recorder.log(f"run {row['status']}")
-    except (Exception, KeyboardInterrupt) as exc:
-        if interrupt is None:
-            interrupt = _record_failure(recorder, row, exc)
-        else:
-            _log_quietly(recorder, f"could not finish recording interrupted replay: {exc}")
-    finally:
-        try:
-            sim.close()
-        finally:
-            gc.collect()
-            sim_released = sim._thread is None and all(ref() is None for ref in model_resources)
-            _log_quietly(recorder, f"resources: simulation_released={sim_released}")
-            files_closed = recorder.close()
-            row.update(meter.finish(), ended_at_utc=utc_now(), resources_released=sim_released and files_closed)
-            recorder.write_summary(row)
 
-    if interrupt is not None:
-        raise interrupt
-    return ReplayRunResult(recorder.run_id, recorder.run_dir, row["status"], row.get("error_code"), verdict, acceptance)
+    def _fail(self, exc: BaseException) -> None:
+        if self.interrupt is not None:
+            _log_quietly(self.recorder, f"could not finish recording interrupted replay: {exc}")
+            return
+        interrupted = isinstance(exc, KeyboardInterrupt)
+        self._row.pop("stop_reason", None)
+        self._row.update(
+            status="interrupted" if interrupted else "failed",
+            error_code=exc.code.value if isinstance(exc, CoreError) else type(exc).__name__,
+            error_message=str(exc) or ("interrupted" if interrupted else ""),
+        )
+        _log_quietly(self.recorder, "".join(traceback.format_exception(exc)).rstrip())
+        self.failure = exc.with_traceback(None)  # traceback이 MuJoCo 모델을 붙잡지 않게 한다
+        if isinstance(exc, KeyboardInterrupt):
+            self.interrupt = exc
 
-
-def _record_failure(recorder: ReplayRecorder, row: dict[str, Any], exc: BaseException) -> KeyboardInterrupt | None:
-    interrupted = isinstance(exc, KeyboardInterrupt)
-    row.pop("stop_reason", None)
-    row.update(
-        status="interrupted" if interrupted else "failed",
-        error_code=exc.code.value if isinstance(exc, CoreError) else type(exc).__name__,
-        error_message=str(exc) or ("interrupted" if interrupted else ""),
-    )
-    _log_quietly(recorder, "".join(traceback.format_exception(exc)).rstrip())
-    if isinstance(exc, KeyboardInterrupt):
-        return exc.with_traceback(None)
-    return None
+    def _close(self, resources_released: bool) -> ReplayRunResult:
+        recorder, row = self.recorder, self._row
+        files_closed = recorder.close()
+        row.update(self._meter.finish(), ended_at_utc=utc_now(), resources_released=resources_released and files_closed)
+        recorder.write_summary(row)
+        return ReplayRunResult(recorder.run_id, recorder.run_dir, row["status"], row.get("error_code"), self._verdict,
+                               self._acceptance)
 
 
 def _read_input(path: Path, code: ErrorCode) -> bytes:

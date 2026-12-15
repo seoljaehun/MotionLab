@@ -6,7 +6,14 @@ import pytest
 
 from motionlab_viewer.connection import ConnectionState as S
 from motionlab_viewer.connection import Reason
-from motionlab_viewer.presenter import Commands, UpdateMeter, present, scene_options
+from motionlab_viewer.presenter import (
+    Commands,
+    UpdateMeter,
+    path_options,
+    present,
+    present_execution,
+    scene_options,
+)
 
 PAIR = dict(geom1="forearm_link", geom2="table", category="obstacle", distance=-0.0012345)
 WELCOME = dict(
@@ -134,7 +141,7 @@ class FakeConnection:
     def __init__(self):
         self.state, self.attempt, self.responses, self.sent = S.LIVE, 1, [], []
         self.scene = self._scene("s1", [BOX, POST])
-        self.snapshot = dict(seq=1, positions=list(POSITIONS))
+        self.snapshot = dict(seq=1, positions=list(POSITIONS), execution=None)
         self.command_scene_id = "s1"
 
     @staticmethod
@@ -152,7 +159,7 @@ class FakeConnection:
         self.responses.append(dict(id=len(self.sent), status="applied", seq=seq))
 
     def new_state(self, seq, positions=None, scene=None):
-        self.snapshot = dict(seq=seq, positions=positions or self.snapshot["positions"])
+        self.snapshot = dict(seq=seq, positions=positions or self.snapshot["positions"], execution=None)
         if scene:
             self.scene, self.command_scene_id = scene, scene["scene_id"]
 
@@ -344,3 +351,168 @@ def test_scene_options_describe_benchmark_cases():
     assert "기준이 다름" in mismatch.reason and "normal_state" in mismatch.uses
     assert mismatch.start == [0.0] * 6 and mismatch.goal is None and plain.start is None
     assert "INVALID_SCENE" in error.error and "bad size" in error.error
+
+
+# T040: execution (contracts/viewer.md §화면 영역 실행·추종·결과, data-model.md §ExecutionResult)
+
+NAMES = WELCOME["joint_names"]
+
+
+def execution(status="RUNNING", mode="PHYSICS", **changes):
+    info = dict(run_id="r1", path_id="p1", mode=mode, status=status, stop_reason=None, pause_cause=None, tick=50,
+                total_ticks=200, path_time_s=0.1, duration_s=0.4)
+    if mode == "PHYSICS":
+        info.update(ref_positions=[math.pi / 2, 0, 0, 0, 0, 0], joint_error=[math.radians(-1.5), 0, 0, 0, 0, 0],
+                    ref_tcp_position=[0.1, 0.2, 0.3], tcp_position_error_m=0.0015)
+    return {**info, **changes}
+
+
+def run_result(outcome, mode="KINEMATIC", status="COMPLETED", **changes):
+    result = dict(run_id="r1", path_id="p1", scene_id="a@sha256:1", mode=mode, status=status, stop_reason=None,
+                  stop_message=None, error_code=None, record_dir="/runs/r1", record_error=None, outcome=outcome)
+    if mode == "KINEMATIC":
+        result.update(verdict="VALID", sample_count=41, invalid_count=0, first_invalid=None)
+    else:
+        result.update(acceptance="PASS", acceptance_reasons=[], final_error_max_rad=math.radians(0.5),
+                      final_reach_tolerance_rad=math.radians(1.0), forbidden_contact=None,
+                      max_joint_error_rad=math.radians(2.0))
+    return {**result, **changes}
+
+
+def shown(info=None, result=None, positions=None):
+    state = None if info is None and positions is None else dict(positions=positions or POSITIONS, execution=info)
+    return present_execution(state, result, NAMES)
+
+
+OUTCOMES = {
+    "VALID": run_result("VALID"),
+    "INVALID": run_result("INVALID", verdict="INVALID", invalid_count=3, first_invalid=dict(
+        index=12, segment=1, s=0.5, path_time_s=1.25, violations=[PAIR])),
+    "INCOMPLETE": run_result("INCOMPLETE", verdict="INCOMPLETE"),
+    "PASS": run_result("PASS", "PHYSICS"),
+    "FAIL": run_result("FAIL", "PHYSICS", acceptance="FAIL", acceptance_reasons=["FINAL_REACH_EXCEEDED"]),
+    "NOT_EVALUATED": run_result("NOT_EVALUATED", "PHYSICS", acceptance="NOT_EVALUATED"),
+    "STOPPED": run_result("STOPPED", "PHYSICS", "STOPPED", stop_reason="FORBIDDEN_CONTACT", acceptance="FAIL",
+                          forbidden_contact=dict(geom1="wrist", geom2="box", sim_time_s=2.5)),
+    "RECORD_FAILED": run_result("RECORD_FAILED", record_error=dict(code="RECORD_WRITE_FAILED", message="disk full")),
+}
+
+
+def test_every_outcome_is_worded_differently_and_only_two_are_successes():
+    views = {name: shown(execution("COMPLETED"), result) for name, result in OUTCOMES.items()}
+    assert len({view.outcome for view in views.values()}) == len(OUTCOMES)
+    assert {name for name, view in views.items() if view.succeeded} == {"VALID", "PASS"}
+    for name, view in views.items():
+        assert name in view.outcome and view.record_dir == "/runs/r1"
+        assert ("성공" in view.outcome) == view.succeeded
+
+
+def test_result_shows_its_evidence():
+    details = {name: shown(execution("COMPLETED"), result).details for name, result in OUTCOMES.items()}
+    assert all(part in details["INVALID"] for part in ("41", "3", "1.250 s", "forearm_link ↔ table"))
+    assert "FINAL_REACH_EXCEEDED" in details["FAIL"]
+    assert "0.50 °" in details["PASS"] and "1.00 °" in details["PASS"] and "2.00 °" in details["PASS"]
+    assert all(part in details["STOPPED"] for part in ("FORBIDDEN_CONTACT", "wrist ↔ box", "2.500 s", "FAIL"))
+    assert "RECORD_WRITE_FAILED" in details["RECORD_FAILED"] and "disk full" in details["RECORD_FAILED"]
+
+
+def test_result_of_another_run_is_not_shown():
+    assert shown(execution("RUNNING", run_id="r2"), OUTCOMES["PASS"]).outcome == "—"
+    assert shown(None, OUTCOMES["PASS"]).outcome == "—"
+    assert shown(execution("COMPLETED"), None).outcome == "—"
+
+
+def test_tracking_separates_reference_actual_and_error():
+    view = shown(execution(), positions=[math.radians(88.5), 0, 0, 0, 0, 0])
+    assert view.tracking[0] == ("a", "90.00 °", "88.50 °", "-1.50 °")
+    assert len(view.tracking) == 6 and view.tcp_error == "1.50 mm"
+    assert view.physics_step == "50 / 200"
+    waiting = shown(execution(ref_positions=None, joint_error=None, ref_tcp_position=None, tcp_position_error_m=None))
+    for nothing in (waiting, shown(execution(mode="KINEMATIC")), shown()):
+        assert nothing.tracking == () and nothing.tcp_error == "—"
+    assert shown(execution(mode="KINEMATIC")).physics_step == "—"
+
+
+def test_execution_state_and_available_controls():
+    running, paused = shown(execution()), shown(execution("PAUSED", pause_cause="USER"))
+    lost = shown(execution("PAUSED", pause_cause="CONNECTION_LOST"))
+    ended = shown(execution("STOPPED", stop_reason="USER_STOP"))
+    assert len({view.status for view in (running, paused, ended, shown(execution("COMPLETED")))}) == 4
+    assert "USER_STOP" in ended.status
+    assert "0.100 s / 0.400 s" in running.progress
+    assert paused.pause_cause != lost.pause_cause and running.pause_cause == "—"
+    assert [(view.active, view.can_pause, view.can_resume, view.can_stop) for view in (running, paused, ended, shown())] == [
+        (True, True, False, True), (True, False, True, True), (False,) * 4, (False,) * 4]
+    assert running.edit_block == paused.edit_block and "끝내야" in running.edit_block and ended.edit_block == ""
+
+
+PATHS = [
+    dict(path_id="p1", scene_id="a@sha256:1", purpose="normal", kind="benchmark_direct", approved=True,
+         source_case="C1", waypoint_count=2, error=None),
+    dict(path_id="p2", scene_id="a@sha256:1", purpose="expected_collision", kind="benchmark_direct", approved=False,
+         source_case="C2", waypoint_count=2, error=None),
+    dict(path_id="bad", scene_id="a@sha256:1", purpose="test", kind="test_fixture", approved=False, source_case=None,
+         waypoint_count=2, error=dict(code="INVALID_PATH", message="twice")),
+    dict(path_id="other", scene_id="b@sha256:2", purpose="normal", kind="benchmark_direct", approved=True,
+         source_case="C3", waypoint_count=2, error=None),
+]
+
+
+def test_paths_of_the_current_scene_are_offered():
+    options, block = path_options(dict(catalog=dict(scenes=[], paths=PATHS)), SCENE)
+    assert [(option.path_id, option.usable) for option in options] == [("p1", True), ("p2", True), ("bad", False)]
+    assert block == ""
+    assert "정상" in options[0].purpose and "기대 충돌" in options[1].purpose
+    assert options[0].approved != options[1].approved and "INVALID_PATH" in options[2].error
+
+
+def test_start_is_blocked_without_a_path():
+    welcome = dict(catalog=dict(scenes=[], paths=PATHS))
+    options, block = path_options(welcome, {**SCENE, "scene_id": "c@sha256:3"})
+    assert options == () and "경로가 없음" in block and "다시 적용" not in block
+    options, edited = path_options(welcome, {**SCENE, "scene_id": "c@sha256:3", "edited": True})
+    assert options == () and "원래 장면을 다시 적용" in edited
+
+
+def test_controls_are_sent_in_order_after_waiting_edits(core, commands):
+    commands.set_joint(0, 1.0)
+    commands.set_joint(0, 2.0)
+    commands.start("p1", "PHYSICS")
+    assert len(core.sent) == 1
+    for seq in (2, 3):
+        core.apply(seq)
+        core.new_state(seq)
+        commands.pump()
+    assert [name for name, _ in core.sent] == ["set_joints", "set_joints", "start"]
+    assert core.sent[-1][1] == dict(path_id="p1", mode="PHYSICS")
+    commands.control("pause")
+    commands.control("pause")  # clicked twice before the first answer
+    commands.control("stop")
+    for seq in (4, 5, 6):
+        core.apply(seq)
+        core.new_state(seq)
+        commands.pump()
+    assert [name for name, _ in core.sent[3:]] == ["pause", "stop"]
+    assert core.sent[-1][1] == {}
+
+
+def test_editing_is_blocked_while_a_run_is_active(core, commands):
+    for status in ("READY", "RUNNING", "PAUSED"):
+        core.snapshot["execution"] = execution(status)
+        commands.set_joint(0, 1.0)
+        commands.show_pose(POSITIONS)
+        commands.edit_obstacle("table", "position", 0, 1.0)
+        commands.select_scene("scene/b")
+        assert core.sent == [] and "끝내야" in commands.result
+    core.snapshot["execution"] = execution("STOPPED")
+    commands.set_joint(0, 1.0)
+    assert len(core.sent) == 1
+
+
+def test_rejected_start_is_reported(core, commands):
+    commands.start("p1", "PHYSICS")
+    core.reject("RECORD_WRITE_FAILED", None)
+    commands.pump()
+    assert "RECORD_WRITE_FAILED" in commands.result and commands.obstacle_error == ""
+    commands.control("pause")
+    assert core.sent[-1] == ("pause", {})
