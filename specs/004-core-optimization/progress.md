@@ -31,3 +31,7 @@
 - 결정(사용자): CPU 관문은 11조건 각각 실행당 CPU(user+system) p50 증가율 ≤5%, 메모리 관문은 후보 Warm 워커의 40번째 요청 뒤 RSS가 준비 직후 대비 +5% 이하(spec FR-022, SC-007).
 - 대기: 실행 C 전 `checklists/core-optimization.md` 37개 검토.
 - 다음: 커밋 승인 → 체크리스트 검토 → 실행 C(T001).
+
+## 2026-12-18 · Claude Code · 체크리스트 검토 끝
+- 상태: `checklists/core-optimization.md` 37개를 검토해 모두 체크했다. 33개는 처음부터 충족, 4개(CHK015 대상 재확인 조건, CHK022 판정 우선순위, CHK034 측정 환경 동일성, CHK036 패치 파일 의존)는 contracts/perf-comparison.md, data-model §3.5, research R1을 보완한 뒤 충족. 미커밋(마지막 커밋 `0c5e047`).
+- 다음: 커밋 승인 → 실행 C(T001).
