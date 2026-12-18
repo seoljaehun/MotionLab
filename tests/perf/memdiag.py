@@ -20,6 +20,7 @@ import collections
 import ctypes
 import gc
 import json
+import statistics
 import subprocess
 import sys
 import time
@@ -29,6 +30,26 @@ from common import ROOT, VARIANTS, batch_dir, sha, variant_env, write_json
 
 PREP = 3
 DEFAULT_CONDITIONS = ("W-K-BOX", "W-K-EDGE", "W-K-FREE")
+WARM = ("W-K-FREE", "W-K-BOX", "W-K-CYL", "W-K-EDGE", "W-P-FREE", "W-P-BOX", "W-P-CYL")
+MB = 1024  # KiB
+GATE_FROM, GATE_TO, GATE_WORKERS = 50, 300, 3
+
+
+def judge_condition(base, candidate):
+    """Memory gate (spec FR-022, 2026-12-19 user decision) on per-worker ``{n: in_use_kb}`` maps.
+
+    Medians over the workers: (1) candidate in_use(300) - in_use(50) <= base same + 5 MB,
+    (2) candidate in_use(300) <= base in_use(300) x 1.05. ``None`` when records are incomplete.
+    """
+    runs = {"base": base, "candidate": candidate}
+    if any(len(r) != GATE_WORKERS or any(GATE_FROM not in w or GATE_TO not in w for w in r) for r in runs.values()):
+        return {"growth_pass": None, "level_pass": None}
+    growth = {v: statistics.median(w[GATE_TO] - w[GATE_FROM] for w in r) for v, r in runs.items()}
+    level = {v: statistics.median(w[GATE_TO] for w in r) for v, r in runs.items()}
+    return {"base_growth_kb": growth["base"], "cand_growth_kb": growth["candidate"],
+            "base_level_kb": level["base"], "cand_level_kb": level["candidate"],
+            "growth_pass": growth["candidate"] <= growth["base"] + 5 * MB,
+            "level_pass": level["candidate"] <= level["base"] * 1.05}
 
 
 class MallInfo2(ctypes.Structure):
@@ -108,7 +129,9 @@ def measure(args):
         sys.exit("batch already diagnosed; prepare a new batch")
     root.mkdir()
     conditions = args.conditions.split(",") if args.conditions else list(DEFAULT_CONDITIONS)
-    meta = {"argv": sys.argv, "conditions": conditions, "workers": args.workers, "requests": args.requests,
+    dirty = subprocess.run(["git", "-C", str(ROOT), "status", "--porcelain", "--", "tests/perf"],
+                           capture_output=True, text=True, check=True).stdout.strip()
+    meta = {"tools_dirty": bool(dirty), "argv": sys.argv, "conditions": conditions, "workers": args.workers, "requests": args.requests,
             "every": args.every, "trace_requests": args.trace_requests, "prep": PREP, "started_utc": time.time(),
             "tools_commit": subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", "HEAD"], text=True).strip(),
             "tools_sha256": {p.name: sha(p) for p in sorted(Path(__file__).parent.glob("*.py"))}}
@@ -183,6 +206,49 @@ def summarize(args):
     print(root / "summary.md")
 
 
+def judge(args):
+    batch = batch_dir(args.batch)
+    root = batch / "memdiag"
+    meta = json.loads((root / "meta.json").read_text())
+    sources = json.loads((batch / "sources.json").read_text())
+    result, lines = {}, [f"# 메모리 재판정 `{args.batch}`", "",
+                         f"- base `{sources['base']['commit'][:9]}`, candidate `{sources['candidate']['commit'][:9]}`, "
+                         f"비교군별 워커 {meta['workers']}개, 요청 {meta['requests']}회, {meta['every']}회마다 gc.collect + malloc_trim(0) 뒤 기록",
+                         f"- 도구 커밋 `{meta['tools_commit'][:9]}`" + (" (미커밋 변경 있음)" if meta.get("tools_dirty") else ""),
+                         "- 규칙(spec FR-022, 2026-12-19 사용자 결정): 워커 중앙값으로 (1) 후보 in_use(300)−in_use(50) ≤ base + 5 MB, "
+                         "(2) 후보 in_use(300) ≤ base × 1.05. in_use = mallinfo2 uordblks+hblkhd. RSS는 진단", "",
+                         "| 조건 | base in_use(300) MB · 증가 | 후보 in_use(300) MB · 증가 | (1) | (2) | 워커별 후보 in_use(300) | trim 뒤 RSS(300) 중앙값 base/후보 |",
+                         "|---|---|---|---|---|---|---|"]
+    mark = {True: "통과", False: "미달", None: "기록 부족"}
+    for condition in meta["conditions"]:
+        rows = {v: [[json.loads(x) for x in p.read_text().splitlines()]
+                    for p in sorted(root.glob(f"{condition}-{v}-w*.jsonl"))] for v in VARIANTS}
+        use = {v: [{r["n"]: r["malloc_in_use_kb"] for r in w} for w in rows[v]] for v in VARIANTS}
+        rss = {v: statistics.median(w[-1]["rss_kb"] for w in rows[v]) for v in VARIANTS}
+        c = judge_condition(use["base"], use["candidate"])
+        result[condition] = {**c, "in_use_kb": use, "rss_median_end_kb": rss}
+        if c["growth_pass"] is None:
+            lines.append(f"| {condition} | — | — | 기록 부족 | 기록 부족 | — | — |")
+            continue
+        lines.append(f"| {condition} | {c['base_level_kb'] / MB:.2f} · {c['base_growth_kb'] / MB:+.2f} "
+                     f"| {c['cand_level_kb'] / MB:.2f} · {c['cand_growth_kb'] / MB:+.2f} | {mark[c['growth_pass']]} "
+                     f"| {mark[c['level_pass']]} | {', '.join(f'{w[GATE_TO] / MB:.2f}' for w in use['candidate'])} "
+                     f"| {rss['base'] / MB:.1f}/{rss['candidate'] / MB:.1f} |")
+    checks = [c[k] for c in result.values() for k in ("growth_pass", "level_pass")]
+    gate = None if None in checks else all(checks)
+    lines[2:2] = [f"- 메모리 관문: {mark[gate] if gate is not None else '기록 부족'}"]
+    target = root
+    if args.publish:
+        target = (args.publish if args.publish.is_absolute() else ROOT / args.publish) / batch.name
+        target.mkdir(parents=True, exist_ok=False)
+    write_json(target / "judge.json", {"batch_id": batch.name, "meta": meta, "sources": {
+        k: v["commit"] for k, v in sources.items()}, "conditions": result, "memory_gate": gate})
+    (target / "judge.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(target / "judge.md")
+    print(json.dumps({"memory_gate": gate}))
+    return 0 if gate else 1
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--batch", required=True)
@@ -192,6 +258,8 @@ def main():
     parser.add_argument("--every", type=int, default=25)
     parser.add_argument("--trace-requests", type=int, default=50)
     parser.add_argument("--summarize", action="store_true")
+    parser.add_argument("--judge", action="store_true")
+    parser.add_argument("--publish", type=Path)
     parser.add_argument("--child", action="store_true")
     parser.add_argument("--variant")
     parser.add_argument("--condition")
@@ -200,6 +268,8 @@ def main():
     args = parser.parse_args()
     if args.child:
         child(args)
+    elif args.judge:
+        sys.exit(judge(args))
     elif args.summarize:
         summarize(args)
     else:
