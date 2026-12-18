@@ -102,10 +102,10 @@ description: "Task list for core-optimization"
 
 **Independent Test**: 세 변경이 들어간 공식 코드로 전체 Ubuntu 시험, 기능 비교, Benchmark 36사례, 실제 Windows 시험이 통과한다
 
-- [ ] T020 [US4] 전체 Ubuntu 시험 `$PY -m pytest -rs --motionlab-record-dir=baseline/core-optimization/pytest`를 실행한다. 실패 0, skip 목록이 T003과 같고 사유가 기존 환경 조건뿐인지(spec SC-001), 수집 수 = T003 수 + 새 시험 수인지 확인하고 `git diff --stat 3dc47cc -- tests/`가 새 파일 세 개와 `test_replay_physics.py` 추가분뿐인지 확인한다. `validation/regression.md`에 적는다. 실패가 나면 최초 실패와 같은 환경의 재확인 결과를 함께 남기고 환경 원인·flaky·신규 회귀를 구분한다
-- [ ] T021 [US4] 세 변경을 반영한 승인 커밋(Phase 5 Checkpoint)으로 `prepare.py --candidate <커밋>` 뒤 `compare.py --diagnostics --replays --benchmark`를 실행한다. 진단·11조건 재생 차이 0, Benchmark 기존 MATCH 손실 0·신규 불일치 0·기대 충돌 누락 0·기존 불일치 사유·분류 동일, 원본 SHA-256 동일(spec SC-003, SC-004). `validation/regression.md`에 적는다
-- [ ] T022 [US4] 실제 Windows 전체 시험을 Windows PowerShell에서 `&`로 실행한다(quickstart §5). 23개 통과, `win_execution.py`의 승인 경로 7개 Viewer 결과와 headless 일치, `windows` 정량 기준 충족, 결과 폴더 `runs/windows/<RunId>/`를 `validation/regression.md`에 적는다(spec SC-005, research R9). 에이전트가 Windows를 실행할 수 없으면 사용자에게 명령을 안내하고 결과를 받는다
-- [ ] T023 [US4] 공개 계약 무변경을 확인한다(quickstart §7, spec SC-008): `git diff --stat 3dc47cc -- configs core/motionlab_core/contracts.py core/motionlab_core/errors.py core/motionlab_protocol visualization`가 비어 있고, `core/`의 변경 파일이 `collision.py`·`transforms.py`·`replay.py`뿐이며, `transforms.__all__`과 `motionlab_core` 공개 이름이 같음. `validation/regression.md`에 적는다
+- [X] T020 [US4] 전체 Ubuntu 시험 `$PY -m pytest -rs --motionlab-record-dir=baseline/core-optimization/pytest`를 실행한다. 실패 0, skip 목록이 T003과 같고 사유가 기존 환경 조건뿐인지(spec SC-001), 수집 수 = T003 수 + 새 시험 수인지 확인하고 `git diff --stat 3dc47cc -- tests/`가 새 파일 세 개와 `test_replay_physics.py` 추가분뿐인지 확인한다. `validation/regression.md`에 적는다. 실패가 나면 최초 실패와 같은 환경의 재확인 결과를 함께 남기고 환경 원인·flaky·신규 회귀를 구분한다
+- [X] T021 [US4] 세 변경을 반영한 승인 커밋(Phase 5 Checkpoint)으로 `prepare.py --candidate <커밋>` 뒤 `compare.py --diagnostics --replays --benchmark`를 실행한다. 진단·11조건 재생 차이 0, Benchmark 기존 MATCH 손실 0·신규 불일치 0·기대 충돌 누락 0·기존 불일치 사유·분류 동일, 원본 SHA-256 동일(spec SC-003, SC-004). `validation/regression.md`에 적는다
+- [X] T022 [US4] 실제 Windows 전체 시험을 Windows PowerShell에서 `&`로 실행한다(quickstart §5). 23개 통과, `win_execution.py`의 승인 경로 7개 Viewer 결과와 headless 일치, `windows` 정량 기준 충족, 결과 폴더 `runs/windows/<RunId>/`를 `validation/regression.md`에 적는다(spec SC-005, research R9). 에이전트가 Windows를 실행할 수 없으면 사용자에게 명령을 안내하고 결과를 받는다
+- [X] T023 [US4] 공개 계약 무변경을 확인한다(quickstart §7, spec SC-008): `git diff --stat 3dc47cc -- configs core/motionlab_core/contracts.py core/motionlab_core/errors.py core/motionlab_protocol visualization`가 비어 있고, `core/`의 변경 파일이 `collision.py`·`transforms.py`·`replay.py`뿐이며, `transforms.__all__`과 `motionlab_core` 공개 이름이 같음. `validation/regression.md`에 적는다
 
 **Checkpoint**: 정확성·회귀 관문 통과. 커밋 제안. 여기서 실패가 있으면 Phase 7로 가지 않는다(contracts/perf-comparison.md, E11 README §4 P2)
 
