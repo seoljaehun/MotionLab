@@ -123,7 +123,7 @@ description: "Task list for core-optimization"
 - [X] T027 [US5] `tests/perf/summarize.py`를 만든다: `pairs.jsonl`로 조건별 지표·95% CI·CPU p50 증가율·Warm 워커별 RSS 증가율·관문 판정(p50·p95·CPU·메모리)·무효/보충 기록을 계산하고 `--publish`로 `baseline/core-optimization/<batch-id>/summary.json`·`summary.md`·`commands.txt`를 쓴다(data-model §3.4). T026 통과
 - [X] T028 [US5] pilot: 새 배치에서 11조건 각 1쌍 이상 실행해 작업량(E11: Free 172표본/1,855 step, Box 331/2,647, Cylinder 593/3,957, Edge 315표본)·판정·`result_digest` 일치, 측정 경계, 예상 소요를 확인한다. W-P-CYL 개선율이 10% 근처거나 그 밑이면 본 측정 전에 멈추고 보고한다(research R3 위험). 결과를 `validation/performance.md`에 적는다
 - [X] T029 [US5] 본 배치: 새 배치(`prepare.py --candidate <Phase 6 승인 커밋>`부터. WORKTREE는 쓰지 않는다)로 11조건 × 40쌍을 실행하고 `summarize.py --publish`한다. 실행 중 다른 작업을 하지 않는다. 관문 판정과 무효·보충을 `validation/performance.md`에 적는다
-- [ ] T030 [US5] 독립 재확인: 새 배치·새 사본·새 워커로 T029를 반복하고 판정을 적는다
+- [X] T030 [US5] 독립 재확인: 새 배치·새 사본·새 워커로 T029를 반복하고 판정을 적는다
 - [ ] T031 [US5] 대상 재확인(contracts/perf-comparison.md §통계와 판정의 조건에 해당할 때만): 해당 조건과 두 대표 조건을 새 배치에서 40쌍씩 한 번 실행한다. 해당하지 않으면 "해당 없음"과 근거를 적는다. 유효한 실패 배치는 지우지 않는다
 
 **Checkpoint**: 두 배치 판정 완료. 커밋 제안

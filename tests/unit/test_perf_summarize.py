@@ -80,10 +80,43 @@ def test_condition_summary_excludes_invalid_pairs():
     assert result["functional_mismatch"] == []
 
 
-def test_worker_rss_growth():
-    rows = summarize.worker_rss([{"condition_id": "W-K-CYL", "variant": "candidate", "target": 40,
-                                  "rss_after_prep_kb": 200_000, "rss_after_target_kb": 210_000}])
-    assert rows[0]["increase_pct"] == 5.0
+def warm_pairs(base_rss, cand_rss):
+    return [{"pair_index": i, "base": {"measured_request": i, "rss_kb": b},
+             "candidate": {"measured_request": i, "rss_kb": c}} for i, (b, c) in enumerate(zip(base_rss, cand_rss), 1)]
+
+
+def test_rss_windows_use_p50_of_requests_1_10_and_31_40():
+    base = [100.0] * 9 + [500.0] + [120.0] * 20 + [110.0, 130.0] * 5
+    cand = [200.0 + i for i in range(40)]
+    pairs = warm_pairs(base, cand)
+    assert summarize.rss_window(pairs, "base", summarize.EARLY_REQUESTS) == 100.0  # 이상값 하나는 p50에 영향 없음
+    assert summarize.rss_window(pairs, "base", summarize.LATE_REQUESTS) == 120.0
+    # 후보 31–40번째: 230..239, p50 = 234.5
+    assert summarize.rss_window(pairs, "candidate", summarize.LATE_REQUESTS) == 234.5
+    assert summarize.rss_window(pairs[:39], "candidate", summarize.LATE_REQUESTS) is None
+
+
+@pytest.mark.parametrize(("cand_late", "growth", "level"), [
+    (210.0, True, True),  # 후보 +5% = base 0% + 5%p, late 210 = 200 × 1.05
+    (math.nextafter(210.0, 300.0), False, False),
+])
+def test_memory_gate_boundaries(cand_late, growth, level):
+    # base early 200 → late 200(0%), 후보 early 200 → late
+    result = summarize.memory_check(200.0, 200.0, 200.0, cand_late)
+    assert result["base_increase_pct"] == 0.0
+    assert (result["growth_pass"], result["level_pass"]) == (growth, level)
+
+
+def test_memory_gate_growth_allows_base_growth_plus_5pp():
+    # base 200 → 220(+10%), 후보 200 → 230(+15%) 통과 / 200 → 230.5(+15.25%) 미달, late는 둘 다 ≤ 231
+    assert summarize.memory_check(200.0, 220.0, 200.0, 230.0)["growth_pass"] is True
+    assert summarize.memory_check(200.0, 220.0, 200.0, 230.5)["growth_pass"] is False
+
+
+def test_memory_gate_level_is_independent_of_growth():
+    # 후보가 처음부터 base보다 6% 크면 증가율이 같아도 (2)에서 미달
+    result = summarize.memory_check(1000.0, 1000.0, 1060.0, 1060.0)
+    assert (result["growth_pass"], result["level_pass"]) == (True, False)
 
 
 def condition(cid, p50=20.0, p95=0.0, cpu=0.0, ci=None, mismatch=()):
@@ -94,8 +127,8 @@ def condition(cid, p50=20.0, p95=0.0, cpu=0.0, ci=None, mismatch=()):
                            "cpu_p50_increase_pct": [cpu, cpu]}}
 
 
-def rss(increase):
-    return [{"variant": "candidate", "increase_pct": increase}, {"variant": "base", "increase_pct": 50.0}]
+def rss(growth=True, level=True):
+    return [{"condition_id": "W-K-CYL", "growth_pass": growth, "level_pass": level}]
 
 
 def gates(**overrides):
@@ -112,30 +145,30 @@ def gates(**overrides):
 def test_gate_boundaries(key, value, passed):
     target = "W-P-CYL" if key == "p50" else "C-K-FREE"
     kwargs = {"p50": value} if key == "p50" else {key: value}
-    decision = summarize.decide(gates(**{target: condition(target, **kwargs)}), rss(0.0), 40)
+    decision = summarize.decide(gates(**{target: condition(target, **kwargs)}), rss(), 40)
     assert decision["gates"][key] is passed
     assert decision["gates"]["pass"] is passed
 
 
-@pytest.mark.parametrize(("increase", "passed"), [(5.0, True), (math.nextafter(5.0, 10.0), False)])
-def test_memory_gate_uses_candidate_workers(increase, passed):
-    decision = summarize.decide(gates(), rss(increase), 40)
-    assert decision["gates"]["memory"] is passed
+@pytest.mark.parametrize(("growth", "level", "passed"), [
+    (True, True, True), (False, True, False), (True, False, False), (None, None, None)])
+def test_memory_gate_needs_both_checks(growth, level, passed):
+    assert summarize.decide(gates(), rss(growth, level), 40)["gates"]["memory"] is passed
 
 
 def test_functional_mismatch_and_short_pairs_fail():
-    assert summarize.decide(gates(**{"C-K-FREE": condition("C-K-FREE", mismatch=[3])}), rss(0.0), 40)[
+    assert summarize.decide(gates(**{"C-K-FREE": condition("C-K-FREE", mismatch=[3])}), rss(), 40)[
         "gates"]["functional"] is False
     short = condition("C-K-FREE")
     short["n_valid"] = 39
-    assert summarize.decide(gates(**{"C-K-FREE": short}), rss(0.0), 40)["gates"]["pairs"] is False
+    assert summarize.decide(gates(**{"C-K-FREE": short}), rss(), 40)["gates"]["pairs"] is False
 
 
 def test_recheck_conditions_follow_ci_rules():
     ci = {"p50_improvement_pct": [9.9, 30.0], "p95_change_pct": [-3.0, 5.1], "cpu_p50_increase_pct": [-1.0, 1.0]}
-    decision = summarize.decide(gates(**{"W-P-CYL": condition("W-P-CYL", p50=20.0, ci=ci)}), rss(0.0), 40)
+    decision = summarize.decide(gates(**{"W-P-CYL": condition("W-P-CYL", p50=20.0, ci=ci)}), rss(), 40)
     assert decision["gates"]["pass"] is True
     assert decision["recheck"] == {"W-P-CYL": ["b: p95 change CI upper > 5%",
                                                "c: representative p50 improvement CI lower < 10%"]}
     assert decision["recheck_targets"] == ["W-K-CYL", "W-P-CYL"]
-    assert summarize.decide(gates(), rss(0.0), 40)["recheck_targets"] == []
+    assert summarize.decide(gates(), rss(), 40)["recheck_targets"] == []

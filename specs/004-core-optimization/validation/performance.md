@@ -79,3 +79,46 @@ $PY tests/perf/summarize.py --batch phase7-main-20261218 --publish baseline/core
   W-P-BOX +11.3%였다. 요청별 RSS는 단조 증가가 아니라 약 37 MB 단위로 올랐다 내려가기를 반복했다(예: 후보 W-K-FREE
   268→231→267 MB, 후보 W-K-CYL 최대 258 MB 뒤 239 MB). 누수보다는 할당기 메모리 보유 형태로 보이며 두 비교군에 공통이지만,
   관문(spec SC-007)은 후보 워커의 절대 증가율 ≤5%로 정의돼 있으므로 이 배치는 메모리 관문 미달이다.
+
+`phase7-main-20261218`은 처음 메모리 기준으로 판정한 미달 기록으로 남긴다. 메모리 기준은 2026-12-18 사용자 결정으로
+갱신했다(spec FR-022·SC-007, contracts/perf-comparison.md §통계와 판정). 아래 두 배치는 갱신한 기준으로 판정한다.
+
+## T029 — 본 배치(갱신 기준) `phase7-main-b-20261218`
+
+요약: [baseline/core-optimization/phase7-main-b-20261218/summary.md](../../../baseline/core-optimization/phase7-main-b-20261218/summary.md).
+측정은 20:48–21:06(KST)에 했다. `prepare.py`부터 새로 시작했고 측정 중에는 다른 작업을 하지 않았다.
+
+| 관문 | 결과 |
+| --- | --- |
+| 쌍 수·기능 | 11조건 40/40, 무효 0, 440쌍 `result_digest` 일치 |
+| p50(대표) | W-K-CYL +54.8% [+54.1, +55.4], W-P-CYL +26.3% [+25.7, +26.8] — 통과 |
+| p95 | 11조건 모두 개선(−2.6% ~ −57.4%) — 통과 |
+| CPU | 11조건 모두 감소 — 통과 |
+| 메모리 | **미달**: (1) W-K-BOX(후보 +18.6% / base +3.0%), W-K-EDGE(+19.3% / +5.2%), W-P-BOX(+10.1% / +2.1%), (2) W-P-FREE·W-P-BOX |
+
+대상 재확인 조건 없음, 교차 영향 없음.
+
+## T030 — 독립 재확인 `phase7-recheck-20261218`
+
+요약: [baseline/core-optimization/phase7-recheck-20261218/summary.md](../../../baseline/core-optimization/phase7-recheck-20261218/summary.md).
+새 배치·새 사본·새 워커로 21:06–21:24(KST)에 측정했다.
+
+| 관문 | 결과 |
+| --- | --- |
+| 쌍 수·기능 | 11조건 40/40, 무효 0, 440쌍 `result_digest` 일치 |
+| p50(대표) | W-K-CYL +54.4% [+54.1, +54.9], W-P-CYL +27.6% [+26.3, +28.1] — 통과 |
+| p95 | 11조건 모두 개선 — 통과 |
+| CPU | 11조건 모두 감소 — 통과 |
+| 메모리 | **미달**: W-K-BOX(후보 +16.9% / base +2.9%), W-P-BOX(+20.7% / +4.5%), W-P-CYL(+36.5% / +14.9%), 세 조건 모두 (1)·(2) 미달 |
+
+대상 재확인 조건: W-K-FREE·W-P-FREE (b: p95 변화 95% CI 상한 +9.2%·+5.7%). 대상 재확인 대상은 이 두 조건과 대표 두 조건이다.
+
+## 메모리 미달 관찰(진단, 판정에 쓰지 않음)
+
+- 미달 조건이 배치마다 다르다. 옛 기준 배치에서는 W-K-FREE·W-K-EDGE·W-P-CYL, 본 배치에서는 W-K-BOX·W-K-EDGE·W-P-FREE·W-P-BOX,
+  재확인에서는 W-K-BOX·W-P-BOX·W-P-CYL이 미달했다. base도 조건에 따라 +10–22% 늘었다(옛 기준 배치 W-K-CYL, 본 배치 W-K-FREE·W-P-CYL,
+  재확인 W-K-FREE·W-K-EDGE·W-P-CYL).
+- 워커를 끝내기 직전 `malloc_trim(0)`을 부르면 두 배치 14개 워커 모두 RSS가 218–302 MB에서 127–140 MB로 줄었다.
+  base와 후보의 차이는 조건마다 4 MB 이하였고, 후보의 최댓값은 140.2 MB(재확인 W-K-BOX)였다. 늘어난 RSS의 대부분은
+  glibc 할당기가 돌려주지 않고 쥐고 있는 메모리로 보인다. 다만 이 진단은 요청 40회 뒤 한 시점의 값이므로 누수가 없다는
+  증명은 아니다.

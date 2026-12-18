@@ -75,7 +75,7 @@ Edge 315표본.
 | p95 악화율 | `(cand_p95 − base_p95) / base_p95 × 100` |
 | 속도비 | `base_p50 / cand_p50` |
 | CPU p50 증가율 | `(cand_cpu_p50 − base_cpu_p50) / base_cpu_p50 × 100`, 실행당 user+system |
-| RSS 증가율 | `(rss_after_40 − rss_after_prep) / rss_after_prep × 100`, Warm 워커별 |
+| RSS 증가율 | `(late − early) / early × 100`, Warm 조건·비교군별. early는 측정 요청 1–10번째, late는 31–40번째 요청 직후 워커 RSS의 p50 |
 | 95% CI | 쌍 인덱스를 복원추출하는 bootstrap 5,000회, 고정 seed(배치 요약에 기록) |
 
 - 관문(spec FR-022): W-K-CYL·W-P-CYL p50 개선율 ≥10%, 11조건 각각 p95 악화율 ≤5%, 아래 CPU·메모리 관문.
@@ -86,8 +86,13 @@ Edge 315표본.
 - 교차 영향: 대표가 아닌 9개 조건의 p50이 5% 이상 나빠지면 원인을 진단해 보고한다(관문 실패는 아님).
 - CPU 관문: 조건마다 실행당 CPU 시간 `cpu_user_s + cpu_system_s`의 p50으로 `(cand − base) / base × 100 ≤ 5`. Cold는 자식 프로세스,
   Warm은 요청 전후 차이를 쓴다.
-- 메모리 관문: 비교군별 Warm 워커마다 `rss_after_prep`(준비 3회 직후)와 `rss_after_40`(그 워커의 40번째 측정 요청 직후)을 기록하고
-  후보 워커가 `(rss_after_40 − rss_after_prep) / rss_after_prep × 100 ≤ 5`. base 워커 값은 비교용으로 함께 보고한다.
+- 메모리 관문(2026-12-18 사용자 결정으로 갱신): Warm 조건마다 비교군별 워커의 측정 요청 1–10번째 직후 RSS p50(`early`)과
+  31–40번째 직후 RSS p50(`late`)으로 (1) 후보 RSS 증가율 ≤ base RSS 증가율 + 5%p, (2) 후보 `late` ≤ base `late` × 1.05를
+  모두 충족한다. 측정 요청 번호는 그 워커의 측정 요청 순서이며 보충 쌍으로 40을 넘은 요청은 쓰지 않는다. 준비 3회 직후 RSS와
+  워커 종료 직전 `malloc_trim(0)` 전후 RSS는 진단으로만 기록한다.
+  - 갱신 이유: 처음 기준(후보 워커 `rss_after_40`이 `rss_after_prep` 대비 5% 이하)의 본 배치 `phase7-main-20261218`에서 후보
+    +13–27%, base +11–23%가 함께 나왔고 요청별 RSS가 약 37 MB 단위로 오르내렸다. 단일 시점 값이 할당기 메모리 보유 변동에
+    좌우되므로 구간 p50과 base 대비 비교로 바꿨다. 그 배치는 옛 기준 미달 기록으로 남긴다.
 - 관문은 p50·p95·CPU·메모리 모두 배치마다 따로 판정한다.
 
 ## 기능 결과 정규화

@@ -9,6 +9,7 @@ One JSON request per stdin line, one JSON response per stdout line. Ops:
   so the request's own resource cleanup is inside the timed span. Process CPU user/system and RSS are read just
   before and just after the span.
 - ``rss``: current worker RSS.
+- ``trim``: RSS before and after glibc ``malloc_trim(0)``; diagnostic only, sent just before ``quit``.
 - ``quit``: stop.
 """
 import json
@@ -76,6 +77,12 @@ def main():
                 response = replay(request["config"])
             elif op == "rss":
                 response = {"rss_kb": rss_kb()}
+            elif op == "trim":
+                import ctypes
+
+                before = rss_kb()
+                ctypes.CDLL("libc.so.6").malloc_trim(0)
+                response = {"rss_before_trim_kb": before, "rss_after_trim_kb": rss_kb()}
             elif op == "quit":
                 response = {}
             else:

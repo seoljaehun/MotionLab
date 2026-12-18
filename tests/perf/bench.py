@@ -180,14 +180,14 @@ def warm_condition(batch, stage, condition, target, pairs_file):
             run = workers[variant].replay(config[variant])
             workers[variant].measured += 1
             run["measured_request"] = workers[variant].measured
-            if workers[variant].measured == target:
-                info[variant]["rss_after_target_kb"] = run.get("rss_kb")
             return run
 
         valid = measure_pairs(batch, stage, condition, target, run_pair, pairs_file)
         for variant in VARIANTS:
+            trim = workers[variant].request({"op": "trim"})  # diagnostic only, after every measured request
             info[variant].update(measured_requests=workers[variant].measured, target=target,
-                                 rss_end_kb=workers[variant].request({"op": "rss"})["rss_kb"])
+                                 rss_before_trim_kb=trim.get("rss_before_trim_kb"),
+                                 rss_after_trim_kb=trim.get("rss_after_trim_kb"))
     finally:
         for worker in workers.values():
             worker.close()

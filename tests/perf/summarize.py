@@ -19,7 +19,10 @@ REPRESENTATIVE = ("W-K-CYL", "W-P-CYL")
 P50_MIN_IMPROVEMENT_PCT = 10.0  # spec FR-022
 P95_MAX_REGRESSION_PCT = 5.0
 CPU_MAX_INCREASE_PCT = 5.0
-RSS_MAX_INCREASE_PCT = 5.0
+RSS_MAX_EXTRA_GROWTH_PP = 5.0  # spec FR-022 memory gate (1), updated 2026-12-18
+RSS_MAX_LATE_RATIO = 1.05  # spec FR-022 memory gate (2)
+EARLY_REQUESTS = range(1, 11)
+LATE_REQUESTS = range(31, 41)
 CROSS_IMPACT_PCT = 5.0
 TOP_SLOW = 2
 
@@ -106,30 +109,50 @@ def condition_summary(condition, pairs, seed=SEED):
     return result
 
 
-def worker_rss(workers):
-    """RSS growth per Warm worker: (rss_after_target − rss_after_prep) / rss_after_prep × 100."""
-    rows = []
-    for w in workers:
-        after = w.get("rss_after_target_kb")
-        rows.append({"condition_id": w["condition_id"], "variant": w["variant"], "target": w.get("target"),
-                     "rss_after_prep_kb": w["rss_after_prep_kb"], "rss_after_target_kb": after,
-                     "increase_pct": None if after is None else increase_pct(w["rss_after_prep_kb"], after)})
-    return rows
+def rss_window(pairs, variant, window):
+    """p50 of the worker RSS right after the given measured requests; None unless every request is present."""
+    by_request = {p[variant]["measured_request"]: p[variant]["rss_kb"] for p in pairs
+                  if p[variant].get("measured_request") is not None and p[variant].get("rss_kb") is not None}
+    values = [by_request[i] for i in window if i in by_request]
+    return quantile(values, 0.5) if len(values) == len(window) else None
+
+
+def memory_check(base_early, base_late, cand_early, cand_late):
+    """Memory gate (spec FR-022, 2026-12-18): candidate growth ≤ base growth + 5%p, candidate late ≤ base late × 1.05."""
+    if None in (base_early, base_late, cand_early, cand_late):
+        return {"base_increase_pct": None, "cand_increase_pct": None, "growth_pass": None, "level_pass": None}
+    base_increase = increase_pct(base_early, base_late)
+    cand_increase = increase_pct(cand_early, cand_late)
+    return {"base_increase_pct": base_increase, "cand_increase_pct": cand_increase,
+            "growth_pass": cand_increase <= base_increase + RSS_MAX_EXTRA_GROWTH_PP,
+            "level_pass": cand_late <= base_late * RSS_MAX_LATE_RATIO}
+
+
+def worker_rss(condition, pairs, workers):
+    row = {"condition_id": condition}
+    for variant in ("base", "candidate"):
+        row[f"{variant}_early_kb"] = rss_window(pairs, variant, EARLY_REQUESTS)
+        row[f"{variant}_late_kb"] = rss_window(pairs, variant, LATE_REQUESTS)
+        info = next((w for w in workers if w["condition_id"] == condition and w["variant"] == variant), {})
+        row[f"{variant}_diagnostic"] = {key: info.get(key) for key in (
+            "rss_after_prep_kb", "rss_before_trim_kb", "rss_after_trim_kb", "measured_requests")}
+    row.update(memory_check(row["base_early_kb"], row["base_late_kb"], row["candidate_early_kb"],
+                            row["candidate_late_kb"]))
+    return row
 
 
 def decide(conditions, rss, target):
     """Gates of one batch (spec FR-022), judged on the conditions it measured."""
     measured = list(conditions.values())
     reps = [c for c in measured if c["representative"]]
-    cand_rss = [r for r in rss if r["variant"] == "candidate"]
+    memory = [r[key] for r in rss for key in ("growth_pass", "level_pass")]
     gates = {
         "pairs": all(c["n_valid"] >= target for c in measured),
         "functional": all(not c["functional_mismatch"] for c in measured),
         "p50": all(c.get("p50_improvement_pct", -np.inf) >= P50_MIN_IMPROVEMENT_PCT for c in reps) if reps else None,
         "p95": all(c.get("p95_change_pct", np.inf) <= P95_MAX_REGRESSION_PCT for c in measured),
         "cpu": all(c.get("cpu_p50_increase_pct", np.inf) <= CPU_MAX_INCREASE_PCT for c in measured),
-        "memory": all(r["increase_pct"] is not None and r["increase_pct"] <= RSS_MAX_INCREASE_PCT
-                      for r in cand_rss) if cand_rss else None,
+        "memory": None if not memory or all(v is None for v in memory) else all(v is True for v in memory),
     }
     gates["pass"] = all(v is not False for v in gates.values())
     recheck = {}
@@ -166,7 +189,9 @@ def summarize(batch, seed=SEED):
     pairs = read_jsonl(batch / "pairs.jsonl")
     conditions = {c: condition_summary(c, [p for p in pairs if p["condition_id"] == c], seed)
                   for c in meta["conditions"]}
-    rss = worker_rss(read_jsonl(batch / "workers.jsonl"))
+    workers = read_jsonl(batch / "workers.jsonl")
+    rss = [worker_rss(c, [p for p in pairs if p["condition_id"] == c], workers)
+           for c in meta["conditions"] if c.startswith("W-")]
     variants = {}
     for name, item in sources.items():
         tree = {k: v for k, v in item["hashes"].items() if k.split("/")[0] in ("core", "configs")}
@@ -217,10 +242,17 @@ def markdown(result):
             f"| {c['base_cpu_p50_s']:.3f}/{c['cand_cpu_p50_s']:.3f} · {fmt(c['cpu_p50_increase_pct'], sign=True)}% "
             f"[{fmt(ci['cpu_p50_increase_pct'][0], sign=True)}, {fmt(ci['cpu_p50_increase_pct'][1], sign=True)}] "
             f"| {len(c['functional_mismatch'])} |")
-    lines += ["", "## Warm 워커 RSS", "", "| 조건 | 비교군 | 준비 직후 kB | 목표 요청 직후 kB | 증가율 |", "|---|---|---|---|---|"]
-    lines += [f"| {r['condition_id']} | {r['variant']} | {r['rss_after_prep_kb']:,} | "
-              f"{'—' if r['rss_after_target_kb'] is None else format(r['rss_after_target_kb'], ',')} "
-              f"| {fmt(r['increase_pct'], digits=2, sign=True)}% |" for r in result["worker_rss"]]
+    lines += ["", "## Warm 워커 RSS (측정 요청 1–10번째 p50 → 31–40번째 p50)", "",
+              "| 조건 | base early→late MB · 증가 | 후보 early→late MB · 증가 | (1) 증가율 ≤ base+5%p | (2) late ≤ base×1.05 "
+              "| 진단: 준비 직후 / trim 전→후 MB (base · 후보) |", "|---|---|---|---|---|---|"]
+    mark = {True: "통과", False: "미달", None: "—"}
+    for r in result["worker_rss"]:
+        diag = " · ".join(f"{fmt(d['rss_after_prep_kb'], 1024)} / {fmt(d['rss_before_trim_kb'], 1024)}→"
+                          f"{fmt(d['rss_after_trim_kb'], 1024)}" for d in (r["base_diagnostic"], r["candidate_diagnostic"]))
+        lines.append(f"| {r['condition_id']} | {fmt(r['base_early_kb'], 1024)}→{fmt(r['base_late_kb'], 1024)} · "
+                     f"{fmt(r['base_increase_pct'], digits=2, sign=True)}% | {fmt(r['candidate_early_kb'], 1024)}→"
+                     f"{fmt(r['candidate_late_kb'], 1024)} · {fmt(r['cand_increase_pct'], digits=2, sign=True)}% "
+                     f"| {mark[r['growth_pass']]} | {mark[r['level_pass']]} | {diag} |")
     lines += ["", "## 무효·보충과 상위 지연 쌍", ""]
     for c in result["conditions"].values():
         slow = "; ".join(f"#{s['pair_index']} {s['order']} {s['started_utc'][0]} "

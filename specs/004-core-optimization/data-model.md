@@ -62,7 +62,7 @@
 ### 3.4 Batch summary
 
 조건별 `n_valid`, base·후보 p50/p95, 절감 ms, 개선율, 속도비, p95 변화율, 대응쌍 차이 중앙값·IQR, 각 지표의 95% bootstrap CI,
-CPU p50 증가율, Warm 워커별 `rss_after_prep`·`rss_after_40`과 증가율, 관문별 통과 여부(p50·p95·CPU·메모리), 무효·보충 기록. 배치 단위로 독립 판정한다.
+CPU p50 증가율, Warm 조건·비교군별 RSS `early`(측정 요청 1–10번째 p50)·`late`(31–40번째 p50)·증가율과 메모리 관문 (1)·(2), 진단용 준비 직후·`malloc_trim(0)` 전후 RSS, 관문별 통과 여부(p50·p95·CPU·메모리), 무효·보충 기록. 배치 단위로 독립 판정한다.
 
 ### 3.5 Final verdict
 
