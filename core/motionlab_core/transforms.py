@@ -105,17 +105,20 @@ def quat_normalize(q: Any) -> np.ndarray:
 
 def quat_multiply(a: Any, b: Any) -> np.ndarray:
     """Hamilton 곱 ``a ⊗ b``. 회전으로는 b를 먼저, a를 나중에 적용한다."""
-    w1, x1, y1, z1 = check_vector(a, 4, name="a")
-    w2, x2, y2, z2 = check_vector(b, 4, name="b")
-    return _ro(
-        np.array(
-            [
-                w1 * w2 - x1 * x2 - y1 * y2 - z1 * z2,
-                w1 * x2 + x1 * w2 + y1 * z2 - z1 * y2,
-                w1 * y2 - x1 * z2 + y1 * w2 + z1 * x2,
-                w1 * z2 + x1 * y2 - y1 * x2 + z1 * w2,
-            ]
-        )
+    return _ro(_hamilton(check_vector(a, 4, name="a"), check_vector(b, 4, name="b")))
+
+
+def _hamilton(a: np.ndarray, b: np.ndarray) -> np.ndarray:
+    """검증된 float64 Quaternion의 Hamilton 곱."""
+    w1, x1, y1, z1 = a
+    w2, x2, y2, z2 = b
+    return np.array(
+        [
+            w1 * w2 - x1 * x2 - y1 * y2 - z1 * z2,
+            w1 * x2 + x1 * w2 + y1 * z2 - z1 * y2,
+            w1 * y2 - x1 * z2 + y1 * w2 + z1 * x2,
+            w1 * z2 + x1 * y2 - y1 * x2 + z1 * w2,
+        ]
     )
 
 
@@ -234,9 +237,32 @@ def pose_error(a: Pose, b: Pose) -> tuple[float, float]:
     pb = check_vector(b.position, 3, name="b.position")
     qa = check_quaternion(a.quaternion, name="a.quaternion")
     qb = check_quaternion(b.quaternion, name="b.quaternion")
-    rel = np.array(quat_multiply(quat_conjugate(qa), qb))
+    return _pose_error_values(pa, pb, qa, qb)
+
+
+def _pose_error_values(pa: np.ndarray, pb: np.ndarray, qa: np.ndarray, qb: np.ndarray) -> tuple[float, float]:
+    """검증된 위치와 Quaternion의 공통 오차 계산."""
+    rel = _hamilton(qa * np.array([1.0, -1.0, -1.0, -1.0]), qb)
     angle = 2.0 * math.atan2(float(np.linalg.norm(rel[1:])), abs(float(rel[0])))
     return (float(np.linalg.norm(pa - pb)), angle)
+
+
+def _pose_error_poses(a: Pose, b: Pose) -> tuple[float, float]:
+    """Pose가 보장하는 배열 구조를 이용해 중복 검사와 복사를 줄인다."""
+    if type(a) is not Pose or type(b) is not Pose:
+        return pose_error(a, b)
+
+    pa, pb = a.position, b.position
+    qa, qb = a.quaternion, b.quaternion
+    if not np.isfinite(pa).all():
+        check_vector(pa, 3, name="a.position")
+    if not np.isfinite(pb).all():
+        check_vector(pb, 3, name="b.position")
+    if not np.isfinite(qa).all() or abs(float(np.linalg.norm(qa)) - 1.0) > QUAT_NORM_TOL:
+        check_quaternion(qa, name="a.quaternion")
+    if not np.isfinite(qb).all() or abs(float(np.linalg.norm(qb)) - 1.0) > QUAT_NORM_TOL:
+        check_quaternion(qb, name="b.quaternion")
+    return _pose_error_values(pa, pb, qa, qb)
 
 
 # ---------------------------------------------------------------------------

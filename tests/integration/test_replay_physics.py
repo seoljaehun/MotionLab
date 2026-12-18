@@ -212,3 +212,41 @@ def test_stops_before_using_nonfinite_joint_state(bad_step):
         assert [sample.step for sample in result.samples] == ([bad_step - 1] if bad_step > 1 else [])
         assert np.isfinite(result.final_error).all()
         assert sim.active_execution() is None
+
+
+def test_shared_pose_error_every_step_and_record(monkeypatch, repo_root, replay_config_file):
+    import csv
+    import struct
+
+    from motionlab_core import replay
+    from motionlab_core.replay_run import execute_replay, load_replay_config
+
+    original = replay._pose_error_poses
+    observed = []
+
+    def record(a, b):
+        result = original(a, b)
+        assert struct.pack("<dd", *result) == struct.pack("<dd", *pose_error(a, b))
+        observed.append((a, b, result))
+        return result
+
+    monkeypatch.setattr(replay, "_pose_error_poses", record)
+    config = load_replay_config(replay_config_file(
+        "physics", path=repo_root / "benchmark/e01_v6/paths/dev-free-long-simple-direct.yaml",
+        timetable=f"{{rule: constant_joint_speed, max_joint_speed_rad_s: {RULE.max_joint_speed_rad_s}, "
+                  f"min_segment_s: {RULE.min_segment_s}}}",
+    ))
+    run = execute_replay(config)
+    assert run.status == "completed"
+    with (run.run_dir / "summary.csv").open(newline="", encoding="utf-8") as file:
+        (summary,) = csv.DictReader(file)
+    total = int(summary["steps_completed"])
+    assert summary["acceptance"] == "PASS"
+    assert len(observed) == total == int(summary["steps_requested"])
+    with (run.run_dir / "timeseries.csv").open(newline="", encoding="utf-8") as file:
+        rows = list(csv.DictReader(file))
+    assert rows and int(rows[-1]["step"]) == total
+    for row in rows:
+        _, _, expected = observed[int(row["step"]) - 1]
+        actual = float(row["tcp_pos_err_m"]), float(row["tcp_rot_err_rad"])
+        assert struct.pack("<dd", *actual) == struct.pack("<dd", *expected)

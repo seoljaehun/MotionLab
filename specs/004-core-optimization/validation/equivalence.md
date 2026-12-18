@@ -121,3 +121,69 @@ $PY tests/perf/compare.py --batch phase4-e06-diagnostics-20261218 --diagnostics
 성능 판정은 Phase 7에서 진행한다.
 
 T012–T014 완료.
+
+## Phase 5 — E08-A 공유 Pose 오차 계산 (T015–T019)
+
+- 확인일: 2026-12-18 (KST).
+- 기준: `3dc47cc7176bed7199d2fe15bbf565b30f7e3571`. E05+E06 반영 후 HEAD: `b6287658a`.
+- 요구: spec FR-010–FR-013, contracts/internal-equivalence.md §E08-A.
+- Ubuntu 환경은 preflight와 같다(Python 3.14.8, MuJoCo 3.17.0, NumPy 2.4.6, SciPy 1.18.1). Menagerie 커밋 `8161bba264d7fa7c99ca301e91e7fb44737676ad`.
+
+### T015–T016 — 반영 전 신규 시험
+
+손 계산 Hamilton 곱·해석 위치 거리와 회전각, 독립 SciPy Rotation, 공개 검사 계약을 기준으로 시험했다.
+고정 seed 20261218의 Pose 200쌍과 실제 TCP Pose를 포함한다.
+Quaternion norm 경계는 문턱 및 그 양쪽에서 표현 가능한 float64 값으로 확인한다.
+
+```bash
+PY=/home/seolj/miniforge3/envs/motionlab/bin/python
+$PY -m pytest -q tests/unit/test_pose_error_paths.py \
+  tests/integration/test_replay_physics.py::test_shared_pose_error_every_step_and_record
+```
+
+신규 38개 수집, 1개 통과, 37개 예상 실패(`_pose_error_poses` 미정의), skip 0개, 1.89초, 종료 코드 1.
+Hamilton 곱 시험은 반영 전에 통과했다.
+
+### T017–T018 — 공유 계산식 반영
+
+- `transforms.py`에 `_hamilton`, `_pose_error_values`, `_pose_error_poses`를 추가했다.
+  공개 함수의 기존 검사를 유지하고 Hamilton 곱과 Pose 오차의 계산식을 공유한다.
+  내부 경로는 정확한 Pose 타입에서 유한성·norm을 같은 순서로 확인한다. 위반 시 기존 검사 함수의 오류를 사용한다.
+- `replay.py`의 import와 물리 step의 Pose 오차 호출을 변경했다.
+- E08-A는 research R3에 정의한 공유 산술 설계로 구현했다.
+
+### T019 — 반영 후 시험 및 변경 전후 비교
+
+```bash
+PY=/home/seolj/miniforge3/envs/motionlab/bin/python
+$PY -m pytest -rs --motionlab-record-dir=runs/perf/phase5-e08a-20261218/pytest \
+  tests/unit/test_pose_error_paths.py tests/unit/test_transforms.py \
+  tests/integration/test_replay_physics.py tests/integration/test_replay_records.py
+$PY tests/perf/prepare.py --batch phase5-e08a-equivalence-20261218 --base 3dc47cc --candidate WORKTREE
+$PY tests/perf/compare.py --batch phase5-e08a-equivalence-20261218 --diagnostics --replays
+```
+
+최초 반영 후 시험은 149개 통과, 1개 실패, 9.57초, 종료 코드 1.
+신규 통합 시험에서 승인 경로의 시간표 설정이 누락되어 `INVALID_CONFIG`가 발생했다.
+기존 승인 시간표 규칙(`RULE`)을 시험 설정에 전달한 뒤 같은 시험 묶음을 다시 실행했다.
+
+최종 결과는 신규 38개와 기존 112개, 총 150개 통과, 실패·오류·skip 0개, 12.90초, 종료 코드 0.
+세션 기록은 `runs/perf/phase5-e08a-20261218/pytest/20261218T085034Z-ea28b9/summary.csv`에 있다.
+기록상 경과 시간 12.971초, CPU user 13.40초 및 system 1.28초, peak RSS 295.797 MiB이다.
+승인 Free 경로의 물리 실행에서 매 step 공개·내부 오차와 기록된 표본의 오차가 비트 단위 일치했다.
+
+`runs/perf/phase5-e08a-equivalence-20261218/compare-diagnostics.json`에서 공개 Pose 오차 219사례,
+충돌 및 회전·FK 진단 모두 차이 0건이다. 비교 도구는 float64 값을 바이트 표현으로 대조한다.
+`compare-replays.json`의 기구학 6조건 및 물리 5조건도 정규화 기록 차이 0건, 종료 코드 0이다.
+
+| 물리 조건 | step | 양쪽 판정 | 차이 |
+| --- | ---: | --- | ---: |
+| W-P-FREE, C-P-FREE | 1,855 | PASS | 0 |
+| W-P-BOX | 2,647 | PASS | 0 |
+| W-P-CYL, C-P-CYL | 3,957 | PASS | 0 |
+
+`sources.json`의 양쪽 Core·설정·Menagerie 파일 69개 해시 중 차이는
+`collision.py`, `transforms.py`, `replay.py` 세 개다.
+통합 회귀·Benchmark·Windows 검증은 Phase 6, 성능 판정은 Phase 7에서 진행한다.
+
+T015–T019 완료.
