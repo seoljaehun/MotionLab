@@ -1,0 +1,112 @@
+# Contract: 변경 전후 비교와 성능 측정
+
+측정 방식은 E11(`experiment/core-optimization/e11-integration-validation/README.md` §3–8, 로컬 근거)과 같다. 수용 기준은
+spec FR-022다. 도구는 `tests/perf/`에 있다.
+
+## 비교군
+
+| 이름 | 소스 | 위치 |
+| --- | --- | --- |
+| `base` | 커밋 `3dc47cc` | `runs/perf/<batch-id>/src/base/` (`git archive`로 풂) |
+| `candidate` | 세 변경을 반영한 실행 C의 커밋, 또는 중간 기능 확인용 `WORKTREE`(작업 트리 복사, `git diff HEAD` 해시 기록) | `runs/perf/<batch-id>/src/candidate/` |
+
+판정에 쓰는 성능 배치(pilot 제외)와 통합 회귀 비교는 승인된 커밋만 후보로 쓴다. `WORKTREE`는 Phase 3–5의 중간 동등성 확인에만 쓴다.
+
+두 사본은 같은 Python 인터프리터와 패키지를 쓰고, 각자 `PYTHONPATH=<사본>/core:<사본>/benchmark`로 독립 프로세스에서 실행한다.
+배치마다 새로 푼다. 사본의 `core/`·`configs/` 파일 해시를 기록한다.
+
+## 조건
+
+경로 파일은 `benchmark/e01_v6/paths/`, 실행 설정은 `configs/replay/kinematic-example.yaml`·`physics-example.yaml`을 바탕으로
+`path`·`collision_policy`·`tolerances`를 각 사본의 절대 경로로, `output_dir`를 `runs/perf/<batch-id>/raw/<variant>/<id>/`로
+바꾼 것이다. 시간표·기록 설정은 바꾸지 않는다.
+
+| ID | 경계 | 경로 | 모드 | 대표 |
+| --- | --- | --- | --- | --- |
+| W-K-FREE | Warm | `dev-free-long-simple-direct.yaml` | 기구학 | |
+| W-K-BOX | Warm | `dev-obs-box-simple-via-1.yaml` | 기구학 | |
+| W-K-CYL | Warm | `dev-obs-cyl-simple-via-1.yaml` | 기구학 | 기구학 대표 |
+| W-K-EDGE | Warm | `edge-hit-obs-simple-direct.yaml` | 기구학(기대 충돌) | |
+| W-P-FREE | Warm | `dev-free-long-simple-direct.yaml` | 물리 | |
+| W-P-BOX | Warm | `dev-obs-box-simple-via-1.yaml` | 물리 | |
+| W-P-CYL | Warm | `dev-obs-cyl-simple-via-1.yaml` | 물리 | 물리 대표 |
+| C-K-FREE | Cold | `dev-free-long-simple-direct.yaml` | 기구학 | |
+| C-K-CYL | Cold | `dev-obs-cyl-simple-via-1.yaml` | 기구학 | |
+| C-P-FREE | Cold | `dev-free-long-simple-direct.yaml` | 물리 | |
+| C-P-CYL | Cold | `dev-obs-cyl-simple-via-1.yaml` | 물리 | |
+
+E11 작업량(참고, 실제 값은 매 실행 기록과 대조): Free 기구학 172표본·물리 1,855 step, Box 331·2,647, Cylinder 593·3,957,
+Edge 315표본.
+
+## 측정 경계
+
+- **Cold**: 부모가 `python -m motionlab_core.replay_run --config <cfg>`를 시작하기 직전부터 자식 종료·회수까지. import·설정·
+  compile·재생·기록·정리를 모두 포함. 자식의 CPU user/system과 peak RSS를 기록한다. OS 파일 캐시는 비우지 않는다.
+- **Warm**: 비교군별 지속 워커에서 `load_replay_config` 진입부터 `execute_replay` 정상 반환과 요청 자원 정리까지. 워커 기동·
+  import·준비와 워커 간 명령 전송 시간은 따로 기록한다. 요청 전후 CPU 시간과 RSS를 기록한다.
+- 시간은 `time.perf_counter_ns()`의 원시 ns로 기록하고 반올림 전에 판정한다.
+
+## 반복과 순서
+
+| 단계 | 규모 |
+| --- | --- |
+| Warm 준비 | 비교군·조건마다 3회, 집계 제외 |
+| pilot | 조건마다 1쌍 이상. 입력·출력·경계·기능 비교 확인. 판정에 쓰지 않음 |
+| 본 배치 | 11조건 × 40쌍 |
+| 독립 재확인 | 새 배치·새 사본·새 워커로 11조건 × 40쌍 |
+| 대상 재확인 | 필요할 때만, 해당 조건과 두 대표 조건을 새 배치에서 40쌍씩 한 번 |
+
+- 홀수 쌍은 base→candidate, 짝수 쌍은 candidate→base. 두 비교군을 병렬로 실행하지 않는다.
+- 측정 중에는 pytest·Windows 시험·프로파일을 함께 돌리지 않는다. 배치 시작 전 양쪽에 같은 60초 안정화를 둔다.
+- 측정 시작 후 반복 규모를 바꾸지 않는다.
+- 데이터 손실·입력 불일치·계측 오류는 원시 기록을 남기고 사유를 적은 뒤 그 쌍을 양쪽 함께 집계에서 빼고 같은 방식으로 보충한다.
+  유효한 느린 표본은 빼지 않는다.
+
+## 통계와 판정
+
+| 지표 | 식 |
+| --- | --- |
+| p50, p95 | `numpy.quantile(values, q, method="linear")` |
+| p50 개선율 | `(base_p50 − cand_p50) / base_p50 × 100` |
+| p95 악화율 | `(cand_p95 − base_p95) / base_p95 × 100` |
+| 속도비 | `base_p50 / cand_p50` |
+| CPU p50 증가율 | `(cand_cpu_p50 − base_cpu_p50) / base_cpu_p50 × 100`, 실행당 user+system |
+| RSS 증가율 | `(rss_after_40 − rss_after_prep) / rss_after_prep × 100`, Warm 워커별 |
+| 95% CI | 쌍 인덱스를 복원추출하는 bootstrap 5,000회, 고정 seed(배치 요약에 기록) |
+
+- 관문(spec FR-022): W-K-CYL·W-P-CYL p50 개선율 ≥10%, 11조건 각각 p95 악화율 ≤5%, 아래 CPU·메모리 관문.
+- 대상 재확인 조건: 어느 배치에서 p95 악화율 >5%, 대표 p50 개선율이 10% 근처(CI 하한 <10%), CI 경계 교차, 상위 지연 표본 이상.
+  대상 재확인이 통과해도 유효한 실패 배치 기록은 지우지 않는다. 결과가 상충하거나 원인을 확인하지 못하면 `HOLD`.
+- 교차 영향: 대표가 아닌 9개 조건의 p50이 5% 이상 나빠지면 원인을 진단해 보고한다(관문 실패는 아님).
+- CPU 관문: 조건마다 실행당 CPU 시간 `cpu_user_s + cpu_system_s`의 p50으로 `(cand − base) / base × 100 ≤ 5`. Cold는 자식 프로세스,
+  Warm은 요청 전후 차이를 쓴다.
+- 메모리 관문: 비교군별 Warm 워커마다 `rss_after_prep`(준비 3회 직후)와 `rss_after_40`(그 워커의 40번째 측정 요청 직후)을 기록하고
+  후보 워커가 `(rss_after_40 − rss_after_prep) / rss_after_prep × 100 ≤ 5`. base 워커 값은 비교용으로 함께 보고한다.
+- 관문은 p50·p95·CPU·메모리 모두 배치마다 따로 판정한다.
+
+## 기능 결과 정규화
+
+모든 측정 실행과 기능 비교 실행에서 두 비교군의 기록을 다음 규칙으로 대조한다. 하나라도 다르면 기능 불일치다.
+
+| 파일 | 비교 |
+| --- | --- |
+| `samples.csv`, `timeseries.csv`, `timetable.csv`, `contacts.csv` | 바이트 단위로 같아야 한다 |
+| `summary.csv` | 아래 제외 열을 뺀 나머지 열이 문자열로 같아야 한다 |
+| `config.yaml`, `run.log` | 비교하지 않는다(각 사본의 절대 경로를 담음). `config_sha256`은 각자 자기 파일과 일치하는지만 본다 |
+| 종료 코드, 오류 코드 | 같아야 한다 |
+
+**제외 열(메타데이터)**: `run_id`, 시작·종료 시각, 경과 시간·CPU·RSS 계측 열, Python·플랫폼·패키지 버전, Git commit·dirty,
+`config_sha256`. 그 밖의 `summary.csv` 열(상태, 판정, 수용, 경로·정책 해시, 시간 설정, step·표본 수, 첫 무효 위치, 오차·
+접촉 최대값, 최종 관절각, `resources_released` 등)은 모두 비교한다. 실행 C에서 실제 열 목록을 `tests/perf/records.py`에 상수로
+두고 이 표와 맞는지 확인한다.
+
+진단 비교(spec SC-003)는 같은 정규화를 API 수준 결과에 적용한다: 충돌 판정·최소 거리 쌍·위반 목록(순서 포함)·최근접점·미완료
+사유, 회전 판정과 변환 결과, Pose 오차 값(비트 단위), 오류는 클래스·코드·필드·메시지.
+
+## 기록 형식
+
+`runs/perf/<batch-id>/` (Git 무시): `src/`, `config/`, `raw/<variant>/<condition>/`, `pairs.jsonl`(쌍별 값,
+[data-model §3.3](../data-model.md#33-pair)), `env-before.json`, `env-after.json`, `logs/`.
+
+`baseline/core-optimization/<batch-id>/` (커밋): `summary.json`(조건별 지표·CI·관문 판정, 무효·보충 기록, seed, 비교군 커밋·
+해시, 환경), `summary.md`(사람이 읽는 표), `commands.txt`(재현 명령).

@@ -15,3 +15,19 @@
 - 상태: clarify 질문 1건(Pose 오차 계산식 공유 → 공유)을 `## Clarifications`·FR-010·Assumptions에 반영했다. 더 물을 만한 큰 모호점은 없었다. 품질 체크리스트 16/16. 미커밋(마지막 커밋 `3dc47cc`).
 - 결정: E08-A는 E11 통합 패치와 다른 코드가 되므로 E11의 E08-A 성능 수치를 근거로 쓰지 않는다(spec Assumptions).
 - 다음: 커밋 승인 → 실행 B. plan에서 정할 것: 공유 계산식의 정의 위치와 E06·E08-A의 `transforms.py` 반영 순서, 기존 시험 재사용과 신규 동등성 시험 위치, 기능 결과 비교의 메타데이터 구분 방식, 비교 측정 절차·기록 위치(E11 근거의 공식 기록 범위 포함), Windows 추가 계측 범위.
+
+## 2026-12-18 · Claude Code · 실행 B plan 끝
+- 상태: plan, research(R1–R11), data-model, contracts 2개(internal-equivalence, perf-comparison), quickstart를 작성했다. Constitution Check 관문 8개 설계 전후 모두 PASS. 미커밋(마지막 커밋 `6a1aa57`).
+- 결정: 착수 문서가 위임한 Windows 추가 계측은 하지 않는다(R9, 기존 `win_execution.py`가 승인 경로 7개를 headless와 비교). 개별 패치 E05·E06 해시가 manifest와 같고 현재 소스에 `--check -p2`로 적용됨을 확인했다.
+- 다음: checklist → tasks → analyze.
+
+## 2026-12-18 · Claude Code · 실행 B 끝(analyze, 멈춤)
+- 상태: plan → checklist(`checklists/core-optimization.md` 37개, 모두 미검토) → tasks(T001–T034) → analyze를 마쳤다. 요구 32개(FR 23, SC 9) 모두 작업이 있다. 구현·시험 실행 없음. 미커밋(마지막 커밋 `6a1aa57`).
+- 실패(analyze 지적 7건, 고치지 않음): H1 HIGH — SC-007 "CPU 시간이 늘지 않음·메모리가 지속적으로 늘지 않음"의 판정 기준(통계량·허용 폭·반복 수)이 없어 측정 노이즈로 판정이 흔들림. 사용자 결정 필요. M1 — US1–US3 Independent Test는 "이 변경만 반영"인데 tasks는 누적 반영(E05 → +E06 → +E08-A). M2 — T011 등이 `git archive`용 커밋을 요구해 승인 전 커밋이 생김. M3 — spec FR-022 "직접 최적화하지 않은 경로"와 계약의 "대표가 아닌 조건" 용어 불일치. L1 — T009 "base와 같은 CoreError" 표현이 헌법 III와 헷갈림(생성자 계약에서 기대값을 얻어야 함). L2 — pytest 세션 기록과 성능 요약이 같은 `baseline/core-optimization/`에 섞임. L3 — SC-001 "임의 skip 0"과 원본 저장소가 없을 때의 정당한 skip 구분 없음.
+- 대기: (1) H1 기준 결정. 추천: 조건별 CPU(user+system) p50 증가율 ≤5%, RSS는 Warm 워커의 40번째 요청 뒤 RSS가 준비 직후 대비 +5% 이하. (2) M1–L3 처리 방식(추천: 전부 수정). (3) 실행 C 전 `checklists/core-optimization.md` 37개 검토.
+
+## 2026-12-18 · Claude Code · analyze 지적 7건 반영
+- 상태: 사용자 승인("추천안대로 반영")으로 H1·M1–M3·L1–L3을 spec·contracts·data-model·plan·research·tasks·quickstart에 반영했다. 남은 불일치 문구 없음. 미커밋(마지막 커밋 `6a1aa57`).
+- 결정(사용자): CPU 관문은 11조건 각각 실행당 CPU(user+system) p50 증가율 ≤5%, 메모리 관문은 후보 Warm 워커의 40번째 요청 뒤 RSS가 준비 직후 대비 +5% 이하(spec FR-022, SC-007).
+- 대기: 실행 C 전 `checklists/core-optimization.md` 37개 검토.
+- 다음: 커밋 승인 → 체크리스트 검토 → 실행 C(T001).
