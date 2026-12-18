@@ -135,9 +135,9 @@ description: "Task list for core-optimization"
 
 **Purpose**: 판정·문서 정합성
 
-- [ ] T032 `specs/004-core-optimization/validation/completion-report.md`를 쓴다: 시험 수와 결과(성공·실패·미실행), 동등성·회귀·Benchmark·Windows 결과, 두 배치와 대상 재확인 판정, 최종 판정(`PASS`/`HOLD`/`FAIL`, data-model §3.5), E11 대비 차이(특히 E08-A), 한계. `HOLD`·`FAIL`이면 완료로 보고하지 않는다(spec FR-023)
-- [ ] T033 기존 계약 문서(`specs/001-core-foundation/contracts/core-api.md`, `collision-policy.md`, `data-model.md`, `specs/002-benchmark-path-execution/contracts/replay-api.md`, `replay-config-and-records.md`)와 바뀐 코드의 docstring·주석이 여전히 일치하는지 확인한다. 의미가 바뀐 곳이 있으면 멈추고 영향 분석을 보고한다(헌법 VIII)
-- [ ] T034 quickstart.md의 절차를 처음부터 따라 실행해 명령과 기대 결과가 실제와 맞는지 확인하고, 다르면 quickstart.md를 고친다. 완료 보고에 docflow 수정 안내(`docs/requirements.md §미결정` 4단계 기준 확정, `docs/roadmap.md` 4단계 상태, `experiment/` 링크 처리)를 적는다
+- [X] T032 `specs/004-core-optimization/validation/completion-report.md`를 쓴다: 시험 수와 결과(성공·실패·미실행), 동등성·회귀·Benchmark·Windows 결과, 두 배치와 대상 재확인 판정, 최종 판정(`PASS`/`HOLD`/`FAIL`, data-model §3.5), E11 대비 차이(특히 E08-A), 한계. `HOLD`·`FAIL`이면 완료로 보고하지 않는다(spec FR-023)
+- [X] T033 기존 계약 문서(`specs/001-core-foundation/contracts/core-api.md`, `collision-policy.md`, `data-model.md`, `specs/002-benchmark-path-execution/contracts/replay-api.md`, `replay-config-and-records.md`)와 바뀐 코드의 docstring·주석이 여전히 일치하는지 확인한다. 의미가 바뀐 곳이 있으면 멈추고 영향 분석을 보고한다(헌법 VIII)
+- [X] T034 quickstart.md의 절차를 처음부터 따라 실행해 명령과 기대 결과가 실제와 맞는지 확인하고, 다르면 quickstart.md를 고친다. 완료 보고에 docflow 수정 안내(`docs/requirements.md §미결정` 4단계 기준 확정, `docs/roadmap.md` 4단계 상태, `experiment/` 링크 처리)를 적는다
 
 ---
 

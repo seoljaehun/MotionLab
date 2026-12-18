@@ -98,3 +98,10 @@
 ## 2026-12-18 22:56 · Claude Code · 실행 C Phase 7 끝 (T035·T031)
 - 상태: 마지막 커밋 `bf3f6efa5`. 메모리 배치 `phase7-memory-20261218` 미달(W-K-BOX (2), W-K-EDGE (1)). 사용자 결정에 따라 FAIL 확정. T031 대상 재확인 4조건 통과. 결과 기록과 게시 요약 미커밋.
 - 다음: 커밋 승인 → Phase 8(T032 완료 보고 최종 판정 FAIL, T033, T034). quickstart §6은 배치 분리·memory.py에 맞춤.
+
+## 2026-12-18 23:26 · Claude Code · 실행 C Phase 8 끝 (T032–T034)
+- 상태: 마지막 커밋 `974aa3302`. 완료 보고(최종 판정 `FAIL`, 메모리 관문 미달), T033 계약 일치 확인, quickstart 실행·수정, Phase 8 pytest 기록 미커밋. tasks 34+1개 모두 체크.
+- 결정: 착수 전 확인에서 spec.md(21:52)가 plan.md(16:54)보다 새로웠으나, plan은 메모리 기준을 spec FR-022 ID로만 참조하고 바뀐 것은 Phase 7 사용자 결정의 메모리 기준뿐이라 plan 재실행 없이 진행. Phase 8에서는 본·재확인·메모리 배치를 다시 측정하지 않음(Core가 `dacc22eeb` 뒤 바뀌지 않음), quickstart §6은 pilot 배치로 명령만 확인.
+- 실패: quickstart §6 원안대로 같은 배치에서 pilot 뒤 main을 실행하면 `bench.py`가 거부(종료 2). 문서를 배치 분리로 고침.
+- 대기: FAIL 이후 방향(메모리 원인 진단·변경 조정·기준 재설정·미반영)은 사용자 결정. converge는 판정이 FAIL이라 바로 권하지 않음.
+- 다음: 커밋 승인 → docflow Update 안내(requirements §미결정, roadmap 4단계 상태, E11 링크).

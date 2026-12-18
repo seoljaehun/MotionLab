@@ -26,6 +26,9 @@ git apply --check -p2 experiment/core-optimization/e11-integration-validation/pa
 
 기대: 첫 명령 출력 없음. 해시가 [research R1](research.md#r1-기준-소스와-반영-방식) 값과 같음. 두 `--check`가 오류 없이 끝남.
 
+두 `--check`는 반영 전 상태에서만 통과한다. 반영 뒤(현재 브랜치)에는 `patch does not apply`로 실패하는 것이 정상이며, 대신
+역방향 확인 `git apply --check -R -p2 <patch>`가 오류 없이 끝나야 한다(패치가 그대로 들어 있음).
+
 ## 2. 세 변경의 새 시험 (US1–US3)
 
 ```bash
@@ -42,6 +45,7 @@ $PY -m pytest -rs --motionlab-record-dir=baseline/core-optimization/pytest
 ```
 
 기대: 실패 0. skip은 변경 전 실행과 같은 목록·사유(기존 환경 조건)만 허용(spec SC-001). 수집 수는 기존 수(E11 기준 1,359)에 새 시험 수를 더한 값이며 실제 수집 결과로 보고한다.
+참고값: 세 변경의 새 시험 76개를 더한 1,435개(Phase 6), 성능 집계·메모리 판정 식 시험 22개를 더한 1,457개(Phase 8). 약 4분.
 
 ## 4. 변경 전후 기능 비교와 Benchmark 재검증 (spec SC-003, SC-004)
 
@@ -54,6 +58,8 @@ $PY tests/perf/compare.py --batch func-<날짜> --diagnostics --replays --benchm
 기대 충돌 누락 0, 기존 불일치의 사유·분류 동일. 원본 파일 SHA-256 전후 동일.
 
 ## 5. 실제 Windows 회귀 (spec SC-005)
+
+약 7분. WSL 셸에서 Windows venv의 `python.exe`를 직접 실행하지 않는다(`AGENTS.md`).
 
 후보 커밋이 체크아웃된 상태에서 Core를 끄고 실행한다. 시험이 자기 Core를 WSL에서 시작하고 끝낸다.
 
@@ -68,18 +74,38 @@ $repo = '\\wsl.localhost\Ubuntu-24.04\home\seolj\Workspace\projects\MotionLab'
 
 ## 6. 성능 비교 (spec SC-006, SC-007)
 
+배치 하나에는 측정 하나만 한다. `bench.py`는 `pairs.jsonl`이 이미 있는 배치를 거부하므로(`batch already measured`)
+pilot, 본 배치, 독립 재확인, 대상 재확인, 메모리 배치는 각각 새 `<batch-id>`로 `prepare.py`부터 시작한다. 후보는 통합 회귀를
+통과한 커밋(또는 `HEAD`)이고, `main` 단계는 `WORKTREE` 후보를 거부한다.
+
 ```bash
+# pilot (약 2–3분)
+$PY tests/perf/prepare.py --batch <pilot-id> --base 3dc47cc --candidate HEAD
+$PY tests/perf/bench.py --batch <pilot-id> --stage pilot
+$PY tests/perf/summarize.py --batch <pilot-id>
+
+# 본 배치, 독립 재확인 (각각 새 배치, 약 20분)
 $PY tests/perf/prepare.py --batch <batch-id> --base 3dc47cc --candidate HEAD
-$PY tests/perf/bench.py --batch <batch-id> --stage pilot
 $PY tests/perf/bench.py --batch <batch-id> --stage main --pairs 40
 $PY tests/perf/summarize.py --batch <batch-id> --publish baseline/core-optimization/
+
+# 대상 재확인 (해당할 때만, 새 배치, 4조건 약 6분)
+$PY tests/perf/prepare.py --batch <target-id> --base 3dc47cc --candidate HEAD
+$PY tests/perf/bench.py --batch <target-id> --stage main --pairs 40 --conditions <ID,...>
+$PY tests/perf/summarize.py --batch <target-id> --publish baseline/core-optimization/
+
+# 메모리 배치 (새 배치, 약 55분)
+$PY tests/perf/prepare.py --batch <memory-id> --base 3dc47cc --candidate HEAD
+$PY tests/perf/memory.py --batch <memory-id>
+$PY tests/perf/memory.py --batch <memory-id> --summarize --publish baseline/core-optimization/
 ```
 
-독립 재확인은 새 `<batch-id>`로 `prepare.py`부터 다시 한다. 대상 재확인은 `--conditions <ID,...> --pairs 40`.
-
-기대: 배치마다 `baseline/core-optimization/<batch-id>/summary.json`·`summary.md`·`commands.txt`가 생기고, 두 배치 모두
-W-K-CYL·W-P-CYL p50 개선율 ≥10%, 11조건 p95 악화율 ≤5%, 11조건 CPU p50 증가율 ≤5%, 메모리 배치(`tests/perf/memory.py`)의 Warm 7조건에서 후보 `trim_rss(300) − trim_rss(50)` ≤ base + 5 MB와 후보 `trim_rss(300)` ≤ base × 1.05, 모든 쌍의 기능 결과 일치.
-본 배치 한 번에 약 1시간 30분이 걸린다(E11 실측).
+기대: 지연 배치마다 `baseline/core-optimization/<batch-id>/summary.json`·`summary.md`·`commands.txt`, 메모리 배치는
+`memory-summary.md`가 생긴다. 본 배치와 독립 재확인 모두 W-K-CYL·W-P-CYL p50 개선율 ≥10%, 11조건 p95 악화율 ≤5%, 11조건
+CPU p50 증가율 ≤5%, 메모리 배치의 Warm 7조건에서 후보 `trim_rss(300) − trim_rss(50)` ≤ base + 5 MB와 후보
+`trim_rss(300)` ≤ base × 1.05, 모든 쌍의 기능 결과 일치. 지연 배치 요약의 Warm 워커 RSS 표는 진단 기록이며 메모리 판정에
+쓰지 않는다(spec FR-022).
+소요는 이 기능의 실측이다. E11 배치(약 1시간 30분)는 API 단위 측정과 프로파일을 함께 해서 더 길었다.
 
 ## 7. 공개 계약 무변경 확인 (spec SC-008)
 
