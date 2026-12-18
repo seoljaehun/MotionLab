@@ -1,0 +1,4 @@
+# repository root; tools at commit 66a55a6f3596244e0311e775612b7b682a361027 with uncommitted tests/perf changes (see bench.tools_sha256)
+$PY tests/perf/prepare.py --batch phase7-main-20261218 --base 3dc47cc7176bed7199d2fe15bbf565b30f7e3571 --candidate dacc22eeb5989906ae62769765935280f72ba46c
+$PY tests/perf/bench.py --batch phase7-main-20261218 --stage main --pairs 40
+$PY tests/perf/summarize.py --batch phase7-main-20261218 --publish baseline/core-optimization/

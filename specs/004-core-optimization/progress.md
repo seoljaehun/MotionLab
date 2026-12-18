@@ -67,3 +67,18 @@
 - 상태: 마지막 커밋 `dacc22eeb`. 전체 Ubuntu 1,435개 및 실제 Windows 23개 통과, 기능·Benchmark 비교 차이 0, 공개 계약 동일. 통합 회귀 관문 통과, 커밋 대기.
 - 결정: T020의 전체 tests diff에는 Phase 2 비교 도구 5개가 포함되므로, pytest 파일 변경 범위는 Phase 2 종료 커밋도 기준으로 확인했다. 기존 시험 수정 없이 신규 76개가 추가되었다.
 - 다음: 커밋 승인 → Phase 7(T024–T031), 성능 측정 도구와 pilot 및 공식 배치 검증.
+
+## 2026-12-18 18:43 · Claude Code · 실행 C Phase 7 (T024–T028)
+- 상태: 마지막 커밋 `66a55a6f3`. 측정 도구(worker·bench·summarize)와 집계 시험 미커밋. pilot `phase7-pilot-b-20261218` 11조건 기능 일치, W-P-CYL +25.9%로 R3 위험 없음.
+- 결정: Warm 워커는 조건마다 비교군별로 새로 띄움(rss_after_prep·rss_after_40을 조건별로 정하기 위해). pilot·본·재확인은 배치를 각각 새로 만듦(tasks 기준, quickstart §6은 T034에서 맞춤).
+- 실패: 첫 pilot 배치 `phase7-pilot-20261218`은 PowerShell cp949 출력 디코딩 오류로 측정 전 중단. `common.py`가 cp949도 읽도록 고침.
+- 다음: T029 본 배치(약 20분) → T030 독립 재확인 → T031 판단.
+
+## 2026-12-18 19:05 · Claude Code · 실행 C Phase 7 (T029)
+- 상태: 본 배치 `phase7-main-20261218` 게시. p50·p95·CPU·기능 관문 통과, 메모리 관문 미달(후보 Warm 워커 4개 조건 +13–27%). base 워커도 +11–23%로 비슷하고 RSS는 약 37 MB 계단으로 오르내림. 도구·문서 미커밋.
+- 대기: 메모리 관문 처리. 추천 B(측정 규칙을 정하는 사용자 결정 후 T030부터). A 정의 그대로 T030 진행, B 규칙 보완(spec·contract 갱신) 후 새 배치, C 원인 진단(tracemalloc·malloc_trim) 먼저.
+- 다음: 답에 따라 T030. 정의 그대로면 두 배치 모두 미달 시 data-model §3.5에 따라 FAIL.
+
+## 2026-12-18 19:10 · Claude Code · 실행 C Phase 7 (메모리 관문 답)
+- 결정: 사용자 답 B. Warm 조건마다 측정 요청 1–10번째 RSS p50(early)·31–40번째 p50(late)으로 (1) 후보 증가율 ≤ base 증가율 + 5%p, (2) 후보 late ≤ base late × 1.05, 배치마다 판정. 워커 종료 직전 malloc_trim(0) 뒤 RSS는 진단만. `phase7-main-20261218`은 옛 기준 미달 기록으로 남김.
+- 다음: spec FR-022·SC-007·contract 갱신, 도구 반영 → 새 본 배치 → T030.

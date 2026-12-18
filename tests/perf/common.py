@@ -73,12 +73,18 @@ def environment_info():
 
     def windows_query(command):
         try:
-            return subprocess.check_output(
+            data = subprocess.check_output(
                 ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", command],
-                text=True, stderr=subprocess.DEVNULL, timeout=10,
-            ).strip() or "미측정"
+                stderr=subprocess.DEVNULL, timeout=10,
+            )
         except (OSError, subprocess.SubprocessError):
             return "미측정"
+        for encoding in ("utf-8", "cp949"):  # Windows console output may use the local code page
+            try:
+                return data.decode(encoding).strip() or "미측정"
+            except UnicodeDecodeError:
+                continue
+        return data.decode("utf-8", "replace").strip() or "미측정"
 
     cpuinfo = read("/proc/cpuinfo")
     cpu = next((line.split(":", 1)[1].strip() for line in cpuinfo.splitlines()
