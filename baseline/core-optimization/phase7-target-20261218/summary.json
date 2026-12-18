@@ -1,0 +1,607 @@
+{
+  "batch_id": "phase7-target-20261218",
+  "bench": {
+    "argv": [
+      "tests/perf/bench.py",
+      "--batch",
+      "phase7-target-20261218",
+      "--stage",
+      "main",
+      "--pairs",
+      "40",
+      "--conditions",
+      "W-K-FREE,W-P-FREE,W-K-CYL,W-P-CYL"
+    ],
+    "conditions": [
+      "W-K-FREE",
+      "W-P-FREE",
+      "W-K-CYL",
+      "W-P-CYL"
+    ],
+    "ended_utc": "2026-12-18T13:54:22.595279+00:00",
+    "interpreter": "/home/seolj/miniforge3/envs/motionlab/bin/python",
+    "pairs": 40,
+    "prep_runs": 3,
+    "stabilize_s": 60,
+    "stage": "main",
+    "started_utc": "2026-12-18T13:48:06.882265+00:00",
+    "tools_commit": "bf3f6efa5a3f5c15327e908b21303f1ba117de76",
+    "tools_dirty": false,
+    "tools_sha256": {
+      "bench.py": "3eb25da4dcc4c38b8122c13032ae91feae5cf517db239642e85f8f879a727a32",
+      "common.py": "b19b504aeeaf17358854fbeca70ee3fc82e1c1b5b96bba41920641a5decba1c9",
+      "compare.py": "d0e4e11573acb040080eb2b3d718abf84561fd53c689a0739a411d47e486ed5e",
+      "memory.py": "29987b4d383949f01c368a0ee08d5989926c041b9b50df8cd93f560fa88bc52c",
+      "prepare.py": "2ab0789e6b068393b7a1de2a10bbcbd6571ee72beff66b6267b94c2ee0cf19c0",
+      "records.py": "46b58b00562b6995265e6a2c14a80135d68b51df4421b728990f0b6a580fb44c",
+      "summarize.py": "affb86d8511106f8f88ecaea3564922bbd64174849d8542d32fcc0e18acdb9e2",
+      "worker.py": "8112da4ccd48456c49fdfa966ff385759f66ecefe6a90f0110e3f7ef814e17f4"
+    },
+    "valid_pairs": {
+      "W-K-CYL": 40,
+      "W-K-FREE": 40,
+      "W-P-CYL": 40,
+      "W-P-FREE": 40
+    }
+  },
+  "bootstrap": {
+    "resamples": 5000,
+    "seed": 20261218
+  },
+  "conditions": {
+    "W-K-CYL": {
+      "base_cpu_p50_s": 0.6600000000000004,
+      "base_max_ns": 763059483.0,
+      "base_mean_ns": 651424743.375,
+      "base_min_ns": 619843370.0,
+      "base_p50_ns": 641001180.0,
+      "base_p95_ns": 731044664.4,
+      "cand_cpu_p50_s": 0.2999999999999992,
+      "cand_faster_pairs": 40,
+      "cand_max_ns": 371206919.0,
+      "cand_mean_ns": 297068037.225,
+      "cand_min_ns": 274515972.0,
+      "cand_p50_ns": 289311577.5,
+      "cand_p95_ns": 352054081.79999995,
+      "ci95": {
+        "cpu_p50_increase_pct": [
+          -56.0606060606061,
+          -54.545454545454284
+        ],
+        "p50_improvement_pct": [
+          54.3387335485057,
+          55.53761539968781
+        ],
+        "p95_change_pct": [
+          -56.253150555498706,
+          -46.77446872497714
+        ],
+        "pair_diff_median_ns": [
+          345527581.0,
+          353789342.0
+        ]
+      },
+      "condition_id": "W-K-CYL",
+      "cpu_p50_increase_pct": -54.54545454545469,
+      "functional_mismatch": [],
+      "invalid": [],
+      "n_pairs": 40,
+      "n_valid": 40,
+      "p50_improvement_pct": 54.86567162013649,
+      "p50_saving_ns": 351689602.5,
+      "p95_change_pct": -51.84232934810543,
+      "pair_diff_iqr_ns": 15461509.5,
+      "pair_diff_median_ns": 351256429.0,
+      "representative": true,
+      "speed_ratio": 2.2156084645454603,
+      "supplements": 0,
+      "top_slow": [
+        {
+          "cpu_s": [
+            0.7899999999999986,
+            0.27999999999999936
+          ],
+          "elapsed_ms": [
+            763.059483,
+            275.697775
+          ],
+          "order": "AB",
+          "pair_index": 39,
+          "started_utc": [
+            "2026-12-18T13:51:33.654553+00:00",
+            "2026-12-18T13:51:34.418016+00:00"
+          ]
+        },
+        {
+          "cpu_s": [
+            0.77,
+            0.35000000000000003
+          ],
+          "elapsed_ms": [
+            744.477254,
+            340.442406
+          ],
+          "order": "BA",
+          "pair_index": 4,
+          "started_utc": [
+            "2026-12-18T13:50:59.561794+00:00",
+            "2026-12-18T13:50:59.220926+00:00"
+          ]
+        }
+      ]
+    },
+    "W-K-FREE": {
+      "base_cpu_p50_s": 0.23000000000000076,
+      "base_max_ns": 335231275.0,
+      "base_mean_ns": 235650614.85,
+      "base_min_ns": 209631071.0,
+      "base_p50_ns": 227385266.0,
+      "base_p95_ns": 284306276.99999994,
+      "cand_cpu_p50_s": 0.1400000000000008,
+      "cand_faster_pairs": 40,
+      "cand_max_ns": 271257223.0,
+      "cand_mean_ns": 152175332.8,
+      "cand_min_ns": 132773191.0,
+      "cand_p50_ns": 142975799.5,
+      "cand_p95_ns": 200338476.89999998,
+      "ci95": {
+        "cpu_p50_increase_pct": [
+          -41.666666666666444,
+          -34.78260869565222
+        ],
+        "p50_improvement_pct": [
+          36.3870459090369,
+          38.30368177127233
+        ],
+        "p95_change_pct": [
+          -40.3208492405728,
+          -4.258637135736404
+        ],
+        "pair_diff_median_ns": [
+          81422385.0,
+          88515931.0
+        ]
+      },
+      "condition_id": "W-K-FREE",
+      "cpu_p50_increase_pct": -39.13043478260855,
+      "functional_mismatch": [],
+      "invalid": [],
+      "n_pairs": 40,
+      "n_valid": 40,
+      "p50_improvement_pct": 37.121783651540554,
+      "p50_saving_ns": 84409466.5,
+      "p95_change_pct": -29.53427584717026,
+      "pair_diff_iqr_ns": 10485728.0,
+      "pair_diff_median_ns": 86953479.0,
+      "representative": false,
+      "speed_ratio": 1.5903759013426604,
+      "supplements": 0,
+      "top_slow": [
+        {
+          "cpu_s": [
+            0.34999999999999976,
+            0.20999999999999985
+          ],
+          "elapsed_ms": [
+            335.231275,
+            200.063178
+          ],
+          "order": "AB",
+          "pair_index": 19,
+          "started_utc": [
+            "2026-12-18T13:49:19.918713+00:00",
+            "2026-12-18T13:49:20.254328+00:00"
+          ]
+        },
+        {
+          "cpu_s": [
+            0.3100000000000007,
+            0.18999999999999984
+          ],
+          "elapsed_ms": [
+            302.990098,
+            192.659404
+          ],
+          "order": "BA",
+          "pair_index": 12,
+          "started_utc": [
+            "2026-12-18T13:49:17.390738+00:00",
+            "2026-12-18T13:49:17.197642+00:00"
+          ]
+        }
+      ]
+    },
+    "W-P-CYL": {
+      "base_cpu_p50_s": 2.2099999999999937,
+      "base_max_ns": 2236826489.0,
+      "base_mean_ns": 2137180959.1,
+      "base_min_ns": 2102300666.0,
+      "base_p50_ns": 2123815573.0,
+      "base_p95_ns": 2209802259.5,
+      "cand_cpu_p50_s": 1.5799999999999996,
+      "cand_faster_pairs": 40,
+      "cand_max_ns": 1633557433.0,
+      "cand_mean_ns": 1531644488.425,
+      "cand_min_ns": 1490866951.0,
+      "cand_p50_ns": 1520683592.0,
+      "cand_p95_ns": 1612819571.0,
+      "ci95": {
+        "cpu_p50_increase_pct": [
+          -28.959276018099565,
+          -27.72727272727294
+        ],
+        "p50_improvement_pct": [
+          27.97064459377716,
+          28.85644651425631
+        ],
+        "p95_change_pct": [
+          -29.970179833232248,
+          -25.49898544073161
+        ],
+        "pair_diff_median_ns": [
+          594119076.0,
+          614235607.0
+        ]
+      },
+      "condition_id": "W-P-CYL",
+      "cpu_p50_increase_pct": -28.50678733031656,
+      "functional_mismatch": [],
+      "invalid": [],
+      "n_pairs": 40,
+      "n_valid": 40,
+      "p50_improvement_pct": 28.398510146907185,
+      "p50_saving_ns": 603131981.0,
+      "p95_change_pct": -27.01520852979289,
+      "pair_diff_iqr_ns": 42191640.75,
+      "pair_diff_median_ns": 610627270.0,
+      "representative": true,
+      "speed_ratio": 1.39661898383921,
+      "supplements": 0,
+      "top_slow": [
+        {
+          "cpu_s": [
+            2.3200000000000065,
+            1.5900000000000023
+          ],
+          "elapsed_ms": [
+            2236.826489,
+            1536.791209
+          ],
+          "order": "BA",
+          "pair_index": 38,
+          "started_utc": [
+            "2026-12-18T13:54:12.630935+00:00",
+            "2026-12-18T13:54:11.093661+00:00"
+          ]
+        },
+        {
+          "cpu_s": [
+            2.3100000000000023,
+            1.6200000000000023
+          ],
+          "elapsed_ms": [
+            2234.434401,
+            1556.80746
+          ],
+          "order": "BA",
+          "pair_index": 40,
+          "started_utc": [
+            "2026-12-18T13:54:20.209941+00:00",
+            "2026-12-18T13:54:18.652663+00:00"
+          ]
+        }
+      ]
+    },
+    "W-P-FREE": {
+      "base_cpu_p50_s": 1.0700000000000007,
+      "base_max_ns": 1134347115.0,
+      "base_mean_ns": 1046952466.525,
+      "base_min_ns": 1012430600.0,
+      "base_p50_ns": 1035718177.5,
+      "base_p95_ns": 1111894049.8,
+      "cand_cpu_p50_s": 0.7799999999999988,
+      "cand_faster_pairs": 40,
+      "cand_max_ns": 836979228.0,
+      "cand_mean_ns": 756421396.6,
+      "cand_min_ns": 724155013.0,
+      "cand_p50_ns": 750473951.0,
+      "cand_p95_ns": 794965638.3,
+      "ci95": {
+        "cpu_p50_increase_pct": [
+          -28.37209302325591,
+          -27.102803738317704
+        ],
+        "p50_improvement_pct": [
+          27.012151927658707,
+          28.022888242609486
+        ],
+        "p95_change_pct": [
+          -31.685379292507122,
+          -23.714947663911715
+        ],
+        "pair_diff_median_ns": [
+          281930088.5,
+          292955499.0
+        ]
+      },
+      "condition_id": "W-P-FREE",
+      "cpu_p50_increase_pct": -27.10280373831792,
+      "functional_mismatch": [],
+      "invalid": [],
+      "n_pairs": 40,
+      "n_valid": 40,
+      "p50_improvement_pct": 27.540718382341993,
+      "p50_saving_ns": 285244226.5,
+      "p95_change_pct": -28.503472210954538,
+      "pair_diff_iqr_ns": 24932087.75,
+      "pair_diff_median_ns": 286711004.5,
+      "representative": false,
+      "speed_ratio": 1.3800854461636072,
+      "supplements": 0,
+      "top_slow": [
+        {
+          "cpu_s": [
+            1.1700000000000002,
+            0.7900000000000011
+          ],
+          "elapsed_ms": [
+            1134.347115,
+            755.71514
+          ],
+          "order": "BA",
+          "pair_index": 26,
+          "started_utc": [
+            "2026-12-18T13:50:23.902431+00:00",
+            "2026-12-18T13:50:23.146127+00:00"
+          ]
+        },
+        {
+          "cpu_s": [
+            1.1499999999999986,
+            0.769999999999998
+          ],
+          "elapsed_ms": [
+            1124.565032,
+            740.370053
+          ],
+          "order": "AB",
+          "pair_index": 37,
+          "started_utc": [
+            "2026-12-18T13:50:44.427337+00:00",
+            "2026-12-18T13:50:45.552303+00:00"
+          ]
+        }
+      ]
+    }
+  },
+  "conditions_measured": [
+    "W-K-FREE",
+    "W-P-FREE",
+    "W-K-CYL",
+    "W-P-CYL"
+  ],
+  "cross_impact": [],
+  "environment": {
+    "after": {
+      "ac": "Online",
+      "affinity": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "cpu": "Intel(R) Core(TM) i5-10210U CPU @ 1.60GHz",
+      "interpreter": "/home/seolj/miniforge3/envs/motionlab/bin/python",
+      "load_average": [
+        1.05126953125,
+        1.017578125,
+        1.0
+      ],
+      "logical_cpus": 4,
+      "memory": {
+        "active": 1054494720,
+        "available": 1864863744,
+        "buffers": 69373952,
+        "cached": 1342955520,
+        "free": 548139008,
+        "inactive": 1043161088,
+        "percent": 38.9,
+        "shared": 3059712,
+        "slab": 129417216,
+        "total": 3051933696,
+        "used": 1187069952
+      },
+      "os": "PRETTY_NAME=\"Ubuntu 24.04.5 LTS\"\nNAME=\"Ubuntu\"\nVERSION_ID=\"24.04\"\nVERSION=\"24.04.5 LTS (Noble Numbat)\"\nVERSION_CODENAME=noble\nID=ubuntu\nID_LIKE=debian\nHOME_URL=\"https://www.ubuntu.com/\"\nSUPPORT_URL=\"https://help.ubuntu.com/\"\nBUG_REPORT_URL=\"https://bugs.launchpad.net/ubuntu/\"\nPRIVACY_POLICY_URL=\"https://www.ubuntu.com/legal/terms-and-policies/privacy-policy\"\nUBUNTU_CODENAME=noble\nLOGO=ubuntu-logo",
+      "packages": {
+        "PyYAML": "6.0.3",
+        "mujoco": "3.17.0",
+        "numpy": "2.4.6",
+        "psutil": "7.2.2",
+        "pytest": "9.0.2",
+        "scipy": "1.18.1"
+      },
+      "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+      "power_mode": "전원 구성표 GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (균형 조정)",
+      "python": "3.14.8",
+      "swap": {
+        "free": 1983295488,
+        "percent": 7.6,
+        "sin": 537665536,
+        "sout": 771334144,
+        "total": 2147483648,
+        "used": 164188160
+      },
+      "wsl": "6.18.58.1-microsoft-standard-WSL2"
+    },
+    "before": {
+      "ac": "Online",
+      "affinity": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "cpu": "Intel(R) Core(TM) i5-10210U CPU @ 1.60GHz",
+      "interpreter": "/home/seolj/miniforge3/envs/motionlab/bin/python",
+      "load_average": [
+        0.9267578125,
+        0.98388671875,
+        0.9951171875
+      ],
+      "logical_cpus": 4,
+      "memory": {
+        "active": 1057415168,
+        "available": 1885519872,
+        "buffers": 66682880,
+        "cached": 1460047872,
+        "free": 454492160,
+        "inactive": 1177485312,
+        "percent": 38.2,
+        "shared": 3059712,
+        "slab": 132296704,
+        "total": 3051933696,
+        "used": 1166413824
+      },
+      "os": "PRETTY_NAME=\"Ubuntu 24.04.5 LTS\"\nNAME=\"Ubuntu\"\nVERSION_ID=\"24.04\"\nVERSION=\"24.04.5 LTS (Noble Numbat)\"\nVERSION_CODENAME=noble\nID=ubuntu\nID_LIKE=debian\nHOME_URL=\"https://www.ubuntu.com/\"\nSUPPORT_URL=\"https://help.ubuntu.com/\"\nBUG_REPORT_URL=\"https://bugs.launchpad.net/ubuntu/\"\nPRIVACY_POLICY_URL=\"https://www.ubuntu.com/legal/terms-and-policies/privacy-policy\"\nUBUNTU_CODENAME=noble\nLOGO=ubuntu-logo",
+      "packages": {
+        "PyYAML": "6.0.3",
+        "mujoco": "3.17.0",
+        "numpy": "2.4.6",
+        "psutil": "7.2.2",
+        "pytest": "9.0.2",
+        "scipy": "1.18.1"
+      },
+      "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+      "power_mode": "전원 구성표 GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (균형 조정)",
+      "python": "3.14.8",
+      "swap": {
+        "free": 2001920000,
+        "percent": 6.8,
+        "sin": 537665536,
+        "sout": 753410048,
+        "total": 2147483648,
+        "used": 145563648
+      },
+      "wsl": "6.18.58.1-microsoft-standard-WSL2"
+    }
+  },
+  "gates": {
+    "cpu": true,
+    "functional": true,
+    "p50": true,
+    "p95": true,
+    "pairs": true,
+    "pass": true
+  },
+  "quantile": "numpy.quantile(values, q, method=\"linear\")",
+  "recheck": {},
+  "recheck_targets": [],
+  "stage": "main",
+  "target_pairs": 40,
+  "variants": {
+    "base": {
+      "commit": "3dc47cc7176bed7199d2fe15bbf565b30f7e3571",
+      "tree_digest": "7285acec10c29173798331020b81ffc4716e3f555bf4228c999ba8f7490067d5",
+      "worktree_diff_sha256": null
+    },
+    "candidate": {
+      "commit": "dacc22eeb5989906ae62769765935280f72ba46c",
+      "tree_digest": "8e3ed4b54de2d3d05dedbc2220f07b1d8d8ea2f9a17b9dc09f494d7298da033b",
+      "worktree_diff_sha256": null
+    }
+  },
+  "worker_rss": [
+    {
+      "base_diagnostic": {
+        "measured_requests": 40,
+        "rss_after_prep_kb": 209308,
+        "rss_after_trim_kb": 134448,
+        "rss_before_trim_kb": 224112
+      },
+      "base_early_kb": 223368.0,
+      "base_increase_pct": 0.3277103255614054,
+      "base_late_kb": 224100.0,
+      "cand_increase_pct": 1.975392153277999,
+      "candidate_diagnostic": {
+        "measured_requests": 40,
+        "rss_after_prep_kb": 209300,
+        "rss_after_trim_kb": 133176,
+        "rss_before_trim_kb": 223108
+      },
+      "candidate_early_kb": 218792.0,
+      "candidate_late_kb": 223114.0,
+      "condition_id": "W-K-FREE",
+      "growth_pass": true,
+      "level_pass": true
+    },
+    {
+      "base_diagnostic": {
+        "measured_requests": 40,
+        "rss_after_prep_kb": 218012,
+        "rss_after_trim_kb": 135740,
+        "rss_before_trim_kb": 252116
+      },
+      "base_early_kb": 235304.0,
+      "base_increase_pct": 6.348383367898548,
+      "base_late_kb": 250242.0,
+      "cand_increase_pct": 25.169751651009207,
+      "candidate_diagnostic": {
+        "measured_requests": 40,
+        "rss_after_prep_kb": 215176,
+        "rss_after_trim_kb": 130176,
+        "rss_before_trim_kb": 269576
+      },
+      "candidate_early_kb": 215020.0,
+      "candidate_late_kb": 269140.0,
+      "condition_id": "W-P-FREE",
+      "growth_pass": false,
+      "level_pass": false
+    },
+    {
+      "base_diagnostic": {
+        "measured_requests": 40,
+        "rss_after_prep_kb": 216728,
+        "rss_after_trim_kb": 135584,
+        "rss_before_trim_kb": 264600
+      },
+      "base_early_kb": 222328.0,
+      "base_increase_pct": 17.77823755892195,
+      "base_late_kb": 261854.0,
+      "cand_increase_pct": 16.333123934308535,
+      "candidate_diagnostic": {
+        "measured_requests": 40,
+        "rss_after_prep_kb": 219044,
+        "rss_after_trim_kb": 133200,
+        "rss_before_trim_kb": 308524
+      },
+      "candidate_early_kb": 222860.0,
+      "candidate_late_kb": 259260.0,
+      "condition_id": "W-K-CYL",
+      "growth_pass": true,
+      "level_pass": true
+    },
+    {
+      "base_diagnostic": {
+        "measured_requests": 40,
+        "rss_after_prep_kb": 215640,
+        "rss_after_trim_kb": 132496,
+        "rss_before_trim_kb": 265820
+      },
+      "base_early_kb": 218896.0,
+      "base_increase_pct": 21.000840581828815,
+      "base_late_kb": 264866.0,
+      "cand_increase_pct": 7.0404407436764735,
+      "candidate_diagnostic": {
+        "measured_requests": 40,
+        "rss_after_prep_kb": 214472,
+        "rss_after_trim_kb": 134836,
+        "rss_before_trim_kb": 274376
+      },
+      "candidate_early_kb": 254842.0,
+      "candidate_late_kb": 272784.0,
+      "condition_id": "W-P-CYL",
+      "growth_pass": true,
+      "level_pass": true
+    }
+  ]
+}

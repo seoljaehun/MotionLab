@@ -124,8 +124,8 @@ description: "Task list for core-optimization"
 - [X] T028 [US5] pilot: 새 배치에서 11조건 각 1쌍 이상 실행해 작업량(E11: Free 172표본/1,855 step, Box 331/2,647, Cylinder 593/3,957, Edge 315표본)·판정·`result_digest` 일치, 측정 경계, 예상 소요를 확인한다. W-P-CYL 개선율이 10% 근처거나 그 밑이면 본 측정 전에 멈추고 보고한다(research R3 위험). 결과를 `validation/performance.md`에 적는다
 - [X] T029 [US5] 본 배치: 새 배치(`prepare.py --candidate <Phase 6 승인 커밋>`부터. WORKTREE는 쓰지 않는다)로 11조건 × 40쌍을 실행하고 `summarize.py --publish`한다. 실행 중 다른 작업을 하지 않는다. 관문 판정과 무효·보충을 `validation/performance.md`에 적는다
 - [X] T030 [US5] 독립 재확인: 새 배치·새 사본·새 워커로 T029를 반복하고 판정을 적는다
-- [ ] T035 [US5] 메모리 배치(2026-12-18 사용자 결정, spec FR-022·SC-007, contracts/perf-comparison.md §통계와 판정 메모리 관문): `tests/perf/memory.py`와 그 판정 식 시험을 만들고, 짧은 시험으로 소요 시간을 보고한 뒤 새 배치(`prepare.py --candidate <Phase 6 승인 커밋>`)에서 Warm 7조건 × 비교군별 새 워커 × 준비 3회 + 측정 요청 300회, 25회마다 `malloc_trim(0)` 직후 RSS를 기록해 (1) 후보 `trim_rss(300) − trim_rss(50)` ≤ base + 5 MB, (2) 후보 `trim_rss(300)` ≤ base × 1.05를 판정한다. 결과를 `validation/performance.md`에 적는다. 미달하면 기준을 더 바꾸지 않고 `FAIL`로 확정한다. 변경 이유: 지연 배치 3개에서 trim 뒤 base·후보 차이가 4 MB 이하였고 미달 조건이 배치마다 달라, 지연 배치의 요청 직후 RSS가 할당기 보유 메모리를 쟀다
-- [ ] T031 [US5] 대상 재확인(contracts/perf-comparison.md §통계와 판정의 조건에 해당할 때만): 해당 조건과 두 대표 조건을 새 배치에서 40쌍씩 한 번 실행한다. 해당하지 않으면 "해당 없음"과 근거를 적는다. 유효한 실패 배치는 지우지 않는다. 메모리는 판정하지 않는다(메모리 관문은 T035, 2026-12-18 사용자 결정)
+- [X] T035 [US5] 메모리 배치(2026-12-18 사용자 결정, spec FR-022·SC-007, contracts/perf-comparison.md §통계와 판정 메모리 관문): `tests/perf/memory.py`와 그 판정 식 시험을 만들고, 짧은 시험으로 소요 시간을 보고한 뒤 새 배치(`prepare.py --candidate <Phase 6 승인 커밋>`)에서 Warm 7조건 × 비교군별 새 워커 × 준비 3회 + 측정 요청 300회, 25회마다 `malloc_trim(0)` 직후 RSS를 기록해 (1) 후보 `trim_rss(300) − trim_rss(50)` ≤ base + 5 MB, (2) 후보 `trim_rss(300)` ≤ base × 1.05를 판정한다. 결과를 `validation/performance.md`에 적는다. 미달하면 기준을 더 바꾸지 않고 `FAIL`로 확정한다. 변경 이유: 지연 배치 3개에서 trim 뒤 base·후보 차이가 4 MB 이하였고 미달 조건이 배치마다 달라, 지연 배치의 요청 직후 RSS가 할당기 보유 메모리를 쟀다
+- [X] T031 [US5] 대상 재확인(contracts/perf-comparison.md §통계와 판정의 조건에 해당할 때만): 해당 조건과 두 대표 조건을 새 배치에서 40쌍씩 한 번 실행한다. 해당하지 않으면 "해당 없음"과 근거를 적는다. 유효한 실패 배치는 지우지 않는다. 메모리는 판정하지 않는다(메모리 관문은 T035, 2026-12-18 사용자 결정)
 
 **Checkpoint**: 두 배치 판정 완료. 커밋 제안
 

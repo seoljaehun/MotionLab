@@ -1,0 +1,4 @@
+# repository root; tools at commit bf3f6efa5a3f5c15327e908b21303f1ba117de76
+$PY tests/perf/prepare.py --batch phase7-target-20261218 --base 3dc47cc7176bed7199d2fe15bbf565b30f7e3571 --candidate dacc22eeb5989906ae62769765935280f72ba46c
+$PY tests/perf/bench.py --batch phase7-target-20261218 --stage main --pairs 40 --conditions W-K-FREE,W-P-FREE,W-K-CYL,W-P-CYL
+$PY tests/perf/summarize.py --batch phase7-target-20261218 --publish baseline/core-optimization/

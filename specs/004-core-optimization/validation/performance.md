@@ -122,3 +122,60 @@ $PY tests/perf/summarize.py --batch phase7-main-20261218 --publish baseline/core
   base와 후보의 차이는 조건마다 4 MB 이하였고, 후보의 최댓값은 140.2 MB(재확인 W-K-BOX)였다. 늘어난 RSS의 대부분은
   glibc 할당기가 돌려주지 않고 쥐고 있는 메모리로 보인다. 다만 이 진단은 요청 40회 뒤 한 시점의 값이므로 누수가 없다는
   증명은 아니다.
+
+지연 배치(`phase7-main-b-20261218`, `phase7-recheck-20261218`)의 메모리 판정은 2026-12-18 사용자 결정으로 진단 기록이 됐다.
+두 배치의 게시 요약에 남은 메모리 미달 표시는 그 당시 기준의 기록이므로 고치지 않는다. 메모리 관문은 아래 T035로 판정한다.
+
+## T035 — 메모리 배치 `phase7-memory-20261218`
+
+```bash
+$PY tests/perf/prepare.py --batch phase7-memory-20261218 --base 3dc47cc --candidate dacc22eeb
+$PY tests/perf/memory.py --batch phase7-memory-20261218
+$PY tests/perf/memory.py --batch phase7-memory-20261218 --summarize --publish baseline/core-optimization/
+```
+
+요약: [baseline/core-optimization/phase7-memory-20261218/memory-summary.md](../../../baseline/core-optimization/phase7-memory-20261218/memory-summary.md).
+도구는 커밋 `bf3f6efa5`에서 미커밋 변경 없이 실행했다. 측정은 21:52–22:47(KST), 약 55분 걸렸고 그동안 다른 작업은 하지 않았다.
+측정 전 짧은 시험 `phase7-memory-probe-20261218`(7조건 × 25회, 387초)은 소요 시간 추정에만 썼다.
+
+- 요청 300회 × 7조건 × 2비교군에서 무효 0, 기능 불일치 0이다.
+- **메모리 관문: 미달.**
+  - W-K-BOX: (2) 미달. 후보 `trim_rss(300)` 142.2 MB > base 132.5 MB × 1.05 = 139.1 MB.
+  - W-K-EDGE: (1) 미달. 후보 증가 +7.2 MB > base +0.1 MB + 5 MB.
+  - 나머지 5조건은 (1)·(2) 모두 통과했다.
+- 사용자 결정(2026-12-18)에 따라 기준을 더 바꾸지 않는다. **메모리 관문 결과는 `FAIL`로 확정**한다.
+- 관찰(판정에 쓰지 않음):
+  - W-K-BOX 후보는 요청 25–125회 사이에 137.5 MB에서 142.2 MB로 오른 뒤, 300회까지 142.2 MB를 유지했다.
+  - W-K-EDGE 후보는 요청 225–250회 사이에 131.2 MB에서 135.4 MB로 한 번 오른 뒤, 300회까지 그대로였다.
+  - 두 조건 모두 계속 늘지 않고 한 번 오른 뒤 일정하게 유지됐다. 원인은 확인하지 않았다.
+
+## T031 — 대상 재확인 `phase7-target-20261218`
+
+대상: 독립 재확인에서 조건 (b)에 해당한 W-K-FREE(p95 변화 CI 상한 +9.2%)와 W-P-FREE(+5.7%), 그리고 대표 두 조건(W-K-CYL, W-P-CYL).
+본 배치 `phase7-main-b-20261218`에는 해당 조건이 없었다. 새 배치에서 40쌍씩 한 번만 측정했고 메모리는 판정하지 않았다(T031).
+측정은 22:48–22:54(KST)에 했다.
+
+```bash
+$PY tests/perf/bench.py --batch phase7-target-20261218 --stage main --pairs 40 --conditions W-K-FREE,W-P-FREE,W-K-CYL,W-P-CYL
+$PY tests/perf/summarize.py --batch phase7-target-20261218 --publish baseline/core-optimization/
+```
+
+| 조건 | p50 개선 [95% CI] | p95 변화 [95% CI] | CPU p50 증가 | 판정 |
+| --- | --- | --- | --- | --- |
+| W-K-FREE | +37.1% [+36.4, +38.3] | −29.5% [−40.3, −4.3] | −39.1% | 통과 |
+| W-P-FREE | +27.5% [+27.0, +28.0] | −28.5% [−31.7, −23.7] | −27.1% | 통과 |
+| **W-K-CYL** | +54.9% [+54.3, +55.5] | −51.8% [−56.3, −46.8] | −54.5% | 통과 |
+| **W-P-CYL** | +28.4% [+28.0, +28.9] | −27.0% [−30.0, −25.5] | −28.5% | 통과 |
+
+160쌍 모두 기능 결과가 일치했고 무효 쌍은 없었다. 새로 재확인할 조건은 생기지 않았다. 재확인 배치의 CI 상한 초과는
+대상 재확인에서 재현되지 않았다.
+
+## Phase 7 판정 정리
+
+| 관문 | 본 배치 | 독립 재확인 | 대상 재확인 | 메모리 배치 |
+| --- | --- | --- | --- | --- |
+| p50·p95·CPU·기능 | 통과 | 통과 | 통과 | — |
+| 메모리(T035 기준) | 진단만 | 진단만 | 판정 안 함 | **미달** |
+
+data-model §3.5에 따라 메모리 관문 미달은 `FAIL`이다. 최종 판정과 한계는 T032 완료 보고에 적는다.
+spec FR-023에 따라 이 기능은 완료로 보고하지 않는다.
