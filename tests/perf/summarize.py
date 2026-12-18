@@ -19,8 +19,11 @@ REPRESENTATIVE = ("W-K-CYL", "W-P-CYL")
 P50_MIN_IMPROVEMENT_PCT = 10.0  # spec FR-022
 P95_MAX_REGRESSION_PCT = 5.0
 CPU_MAX_INCREASE_PCT = 5.0
-RSS_MAX_EXTRA_GROWTH_PP = 5.0  # spec FR-022 memory gate (1), updated 2026-12-18
-RSS_MAX_LATE_RATIO = 1.05  # spec FR-022 memory gate (2)
+RSS_MAX_EXTRA_GROWTH_PP = 5.0  # latency-batch RSS diagnostic only (memory gate moved to memory.py, 2026-12-18)
+RSS_MAX_LATE_RATIO = 1.05
+TRIM_MAX_EXTRA_GROWTH_KB = 5 * 1024  # spec FR-022 memory gate (1): 5 MB, MB = 1,024 KiB (2026-12-18)
+TRIM_MAX_RATIO = 1.05  # spec FR-022 memory gate (2)
+TRIM_FROM, TRIM_TO = 50, 300
 EARLY_REQUESTS = range(1, 11)
 LATE_REQUESTS = range(31, 41)
 CROSS_IMPACT_PCT = 5.0
@@ -117,8 +120,20 @@ def rss_window(pairs, variant, window):
     return quantile(values, 0.5) if len(values) == len(window) else None
 
 
+def trim_check(base_trim, cand_trim):
+    """Memory gate (spec FR-022, 2026-12-18) on RSS right after malloc_trim(0), keyed by measured request number:
+    (1) candidate trim_rss(300) − trim_rss(50) ≤ base's + 5 MB, (2) candidate trim_rss(300) ≤ base × 1.05."""
+    if any(n not in t for t in (base_trim, cand_trim) for n in (TRIM_FROM, TRIM_TO)):
+        return {"base_growth_kb": None, "cand_growth_kb": None, "growth_pass": None, "level_pass": None}
+    base_growth = base_trim[TRIM_TO] - base_trim[TRIM_FROM]
+    cand_growth = cand_trim[TRIM_TO] - cand_trim[TRIM_FROM]
+    return {"base_growth_kb": base_growth, "cand_growth_kb": cand_growth,
+            "growth_pass": cand_growth <= base_growth + TRIM_MAX_EXTRA_GROWTH_KB,
+            "level_pass": cand_trim[TRIM_TO] <= base_trim[TRIM_TO] * TRIM_MAX_RATIO}
+
+
 def memory_check(base_early, base_late, cand_early, cand_late):
-    """Memory gate (spec FR-022, 2026-12-18): candidate growth ≤ base growth + 5%p, candidate late ≤ base late × 1.05."""
+    """Latency-batch RSS diagnostic: growth vs base + 5%p and late vs base × 1.05 (not a gate since 2026-12-18)."""
     if None in (base_early, base_late, cand_early, cand_late):
         return {"base_increase_pct": None, "cand_increase_pct": None, "growth_pass": None, "level_pass": None}
     base_increase = increase_pct(base_early, base_late)
@@ -145,14 +160,12 @@ def decide(conditions, rss, target):
     """Gates of one batch (spec FR-022), judged on the conditions it measured."""
     measured = list(conditions.values())
     reps = [c for c in measured if c["representative"]]
-    memory = [r[key] for r in rss for key in ("growth_pass", "level_pass")]
     gates = {
         "pairs": all(c["n_valid"] >= target for c in measured),
         "functional": all(not c["functional_mismatch"] for c in measured),
         "p50": all(c.get("p50_improvement_pct", -np.inf) >= P50_MIN_IMPROVEMENT_PCT for c in reps) if reps else None,
         "p95": all(c.get("p95_change_pct", np.inf) <= P95_MAX_REGRESSION_PCT for c in measured),
         "cpu": all(c.get("cpu_p50_increase_pct", np.inf) <= CPU_MAX_INCREASE_PCT for c in measured),
-        "memory": None if not memory or all(v is None for v in memory) else all(v is True for v in memory),
     }
     gates["pass"] = all(v is not False for v in gates.values())
     recheck = {}
@@ -242,7 +255,7 @@ def markdown(result):
             f"| {c['base_cpu_p50_s']:.3f}/{c['cand_cpu_p50_s']:.3f} · {fmt(c['cpu_p50_increase_pct'], sign=True)}% "
             f"[{fmt(ci['cpu_p50_increase_pct'][0], sign=True)}, {fmt(ci['cpu_p50_increase_pct'][1], sign=True)}] "
             f"| {len(c['functional_mismatch'])} |")
-    lines += ["", "## Warm 워커 RSS (측정 요청 1–10번째 p50 → 31–40번째 p50)", "",
+    lines += ["", "## Warm 워커 RSS 진단 (측정 요청 1–10번째 p50 → 31–40번째 p50, 판정 아님)", "",
               "| 조건 | base early→late MB · 증가 | 후보 early→late MB · 증가 | (1) 증가율 ≤ base+5%p | (2) late ≤ base×1.05 "
               "| 진단: 준비 직후 / trim 전→후 MB (base · 후보) |", "|---|---|---|---|---|---|"]
     mark = {True: "통과", False: "미달", None: "—"}

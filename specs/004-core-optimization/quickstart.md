@@ -78,7 +78,7 @@ $PY tests/perf/summarize.py --batch <batch-id> --publish baseline/core-optimizat
 독립 재확인은 새 `<batch-id>`로 `prepare.py`부터 다시 한다. 대상 재확인은 `--conditions <ID,...> --pairs 40`.
 
 기대: 배치마다 `baseline/core-optimization/<batch-id>/summary.json`·`summary.md`·`commands.txt`가 생기고, 두 배치 모두
-W-K-CYL·W-P-CYL p50 개선율 ≥10%, 11조건 p95 악화율 ≤5%, 11조건 CPU p50 증가율 ≤5%, Warm 7조건 후보 RSS 증가율(early→late) ≤ base 증가율 + 5%p와 후보 late ≤ base late × 1.05, 모든 쌍의 기능 결과 일치.
+W-K-CYL·W-P-CYL p50 개선율 ≥10%, 11조건 p95 악화율 ≤5%, 11조건 CPU p50 증가율 ≤5%, 메모리 배치(`tests/perf/memory.py`)의 Warm 7조건에서 후보 `trim_rss(300) − trim_rss(50)` ≤ base + 5 MB와 후보 `trim_rss(300)` ≤ base × 1.05, 모든 쌍의 기능 결과 일치.
 본 배치 한 번에 약 1시간 30분이 걸린다(E11 실측).
 
 ## 7. 공개 계약 무변경 확인 (spec SC-008)

@@ -88,3 +88,9 @@
 - 결정: 미달 조건이 배치마다 바뀌고, malloc_trim(0) 뒤 RSS는 두 비교군 모두 127–140 MB로 돌아옴(진단).
 - 대기: 메모리 미달 처리. A 그대로 FAIL 확정, B 기준 재정의 후 새 배치, C 판정과 무관한 누수 진단(요청 수백 회, 일정 간격으로 trim 뒤 RSS 추이) 후 결정. 추천 C. T031 대상 재확인(W-K-FREE·W-P-FREE·W-K-CYL·W-P-CYL)도 이 답에 따라 진행.
 - 다음: 답에 따라 T031 → Phase 7 커밋 제안.
+
+## 2026-12-18 21:52 · Claude Code · 실행 C Phase 7 (T035 준비)
+- 상태: 마지막 커밋 `7a2853f34`. 메모리 기준 재확정(spec·contract·data-model·tasks T035·quickstart), `memory.py`, 지연 배치 메모리 진단화, 시험 22개 통과는 미커밋.
+- 결정: 사용자 답 C + 메모리 관문 재확정(trim_rss(300)−trim_rss(50) ≤ base + 5 MB, trim_rss(300) ≤ base × 1.05, 미달 시 FAIL). MB = 1,024 KiB. 메모리 배치 요청은 지연 배치처럼 base·후보 교대.
+- 대기: 짧은 시험 `phase7-memory-probe-20261218`(7조건 × 25회, 387초, 판정 아님)로 본 메모리 배치 약 60분 추정. 측정 시작 승인.
+- 다음: 메모리 배치 → T031(메모리 판정 없음) → Phase 7 커밋 제안.

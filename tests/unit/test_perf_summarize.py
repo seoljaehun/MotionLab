@@ -150,10 +150,34 @@ def test_gate_boundaries(key, value, passed):
     assert decision["gates"]["pass"] is passed
 
 
-@pytest.mark.parametrize(("growth", "level", "passed"), [
-    (True, True, True), (False, True, False), (True, False, False), (None, None, None)])
-def test_memory_gate_needs_both_checks(growth, level, passed):
-    assert summarize.decide(gates(), rss(growth, level), 40)["gates"]["memory"] is passed
+def test_latency_batches_do_not_judge_memory():
+    # 2026-12-18 사용자 결정: 지연 배치의 RSS는 진단만, 메모리 관문은 메모리 배치에서 판정
+    decision = summarize.decide(gates(), rss(False, False), 40)
+    assert "memory" not in decision["gates"] and decision["gates"]["pass"] is True
+
+
+MB = 1024  # KiB
+
+
+@pytest.mark.parametrize(("cand_300", "growth", "level"), [
+    (205 * MB, True, True),  # 후보 증가 5 MB = base 0 + 5 MB, 205 ≤ 200 × 1.05 = 210
+    (205 * MB + 1, False, True),
+    (211 * MB, False, False),
+])
+def test_trim_gate_boundaries(cand_300, growth, level):
+    base = {50: 200 * MB, 300: 200 * MB}
+    cand = {50: 200 * MB, 300: cand_300}
+    result = summarize.trim_check(base, cand)
+    assert (result["growth_pass"], result["level_pass"]) == (growth, level)
+
+
+def test_trim_gate_level_boundary_and_base_growth():
+    # base 100 → 120 MB(+20 MB): 후보 +25 MB까지 (1) 통과. (2) 후보 300번째 ≤ 120 × 1.05 = 126 MB
+    base = {25: 1, 50: 100 * MB, 300: 120 * MB}
+    assert summarize.trim_check(base, {50: 101 * MB, 300: 126 * MB}) == {
+        "base_growth_kb": 20 * MB, "cand_growth_kb": 25 * MB, "growth_pass": True, "level_pass": True}
+    assert summarize.trim_check(base, {50: 101 * MB, 300: 126 * MB + 1})["level_pass"] is False
+    assert summarize.trim_check(base, {50: 101 * MB})["growth_pass"] is None
 
 
 def test_functional_mismatch_and_short_pairs_fail():
