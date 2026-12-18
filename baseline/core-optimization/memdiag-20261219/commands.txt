@@ -1,0 +1,4 @@
+# repository root; tools at commit 1af5916ee06c69f183181a01a3d49927b3bc063a with uncommitted tests/perf/memdiag.py (see meta.json tools_sha256)
+$PY tests/perf/prepare.py --batch memdiag-20261219 --base 3dc47cc --candidate dacc22eeb
+$PY tests/perf/memdiag.py --batch memdiag-20261219 --workers 3 --requests 150 --every 25 --trace-requests 50
+$PY tests/perf/memdiag.py --batch memdiag-20261219 --summarize

@@ -1,0 +1,39 @@
+{
+  "argv": [
+    "tests/perf/memdiag.py",
+    "--batch",
+    "memdiag-20261219",
+    "--workers",
+    "3",
+    "--requests",
+    "150",
+    "--every",
+    "25",
+    "--trace-requests",
+    "50"
+  ],
+  "conditions": [
+    "W-K-BOX",
+    "W-K-EDGE",
+    "W-K-FREE"
+  ],
+  "ended_utc": 1797608874.0984464,
+  "every": 25,
+  "prep": 3,
+  "requests": 150,
+  "started_utc": 1797607797.957935,
+  "tools_commit": "1af5916ee06c69f183181a01a3d49927b3bc063a",
+  "tools_sha256": {
+    "bench.py": "3eb25da4dcc4c38b8122c13032ae91feae5cf517db239642e85f8f879a727a32",
+    "common.py": "b19b504aeeaf17358854fbeca70ee3fc82e1c1b5b96bba41920641a5decba1c9",
+    "compare.py": "d0e4e11573acb040080eb2b3d718abf84561fd53c689a0739a411d47e486ed5e",
+    "memdiag.py": "0f349d6bac82be300bb4f37b417c97dc0419eb157b6004fc1a7c234e7a5d85ee",
+    "memory.py": "29987b4d383949f01c368a0ee08d5989926c041b9b50df8cd93f560fa88bc52c",
+    "prepare.py": "2ab0789e6b068393b7a1de2a10bbcbd6571ee72beff66b6267b94c2ee0cf19c0",
+    "records.py": "46b58b00562b6995265e6a2c14a80135d68b51df4421b728990f0b6a580fb44c",
+    "summarize.py": "affb86d8511106f8f88ecaea3564922bbd64174849d8542d32fcc0e18acdb9e2",
+    "worker.py": "8112da4ccd48456c49fdfa966ff385759f66ecefe6a90f0110e3f7ef814e17f4"
+  },
+  "trace_requests": 50,
+  "workers": 3
+}

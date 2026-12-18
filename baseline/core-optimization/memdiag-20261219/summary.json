@@ -1,0 +1,1370 @@
+{
+  "W-K-BOX": {
+    "base-trace": [
+      {
+        "gc_objects": 52392,
+        "malloc_arena_kb": 239320,
+        "malloc_free_kb": 160793,
+        "malloc_in_use_kb": 80970,
+        "n": 0,
+        "py_blocks": 177786,
+        "rss_kb": 147972,
+        "traced_kb": 12967
+      },
+      {
+        "gc_objects": 52393,
+        "malloc_arena_kb": 243908,
+        "malloc_free_kb": 165268,
+        "malloc_in_use_kb": 81083,
+        "n": 25,
+        "py_blocks": 178190,
+        "rss_kb": 154348,
+        "traced_kb": 12992
+      },
+      {
+        "gc_objects": 52396,
+        "malloc_arena_kb": 243908,
+        "malloc_free_kb": 164374,
+        "malloc_in_use_kb": 81977,
+        "n": 50,
+        "py_blocks": 305486,
+        "rss_kb": 164640,
+        "traced_kb": 13002
+      }
+    ],
+    "base-w1": [
+      {
+        "gc_objects": 52392,
+        "malloc_arena_kb": 215736,
+        "malloc_free_kb": 148076,
+        "malloc_in_use_kb": 68991,
+        "n": 0,
+        "py_blocks": 177872,
+        "rss_kb": 124816
+      },
+      {
+        "gc_objects": 52393,
+        "malloc_arena_kb": 221656,
+        "malloc_free_kb": 153946,
+        "malloc_in_use_kb": 69041,
+        "n": 25,
+        "py_blocks": 178234,
+        "rss_kb": 131032
+      },
+      {
+        "gc_objects": 52393,
+        "malloc_arena_kb": 224516,
+        "malloc_free_kb": 156788,
+        "malloc_in_use_kb": 69059,
+        "n": 50,
+        "py_blocks": 178309,
+        "rss_kb": 133924
+      },
+      {
+        "gc_objects": 52393,
+        "malloc_arena_kb": 224516,
+        "malloc_free_kb": 156780,
+        "malloc_in_use_kb": 69067,
+        "n": 75,
+        "py_blocks": 178367,
+        "rss_kb": 133940
+      },
+      {
+        "gc_objects": 52393,
+        "malloc_arena_kb": 224764,
+        "malloc_free_kb": 157026,
+        "malloc_in_use_kb": 69069,
+        "n": 100,
+        "py_blocks": 178410,
+        "rss_kb": 134228
+      },
+      {
+        "gc_objects": 52393,
+        "malloc_arena_kb": 226884,
+        "malloc_free_kb": 159142,
+        "malloc_in_use_kb": 69073,
+        "n": 125,
+        "py_blocks": 178422,
+        "rss_kb": 136336
+      },
+      {
+        "gc_objects": 52393,
+        "malloc_arena_kb": 226884,
+        "malloc_free_kb": 159143,
+        "malloc_in_use_kb": 69072,
+        "n": 150,
+        "py_blocks": 178441,
+        "rss_kb": 136340
+      }
+    ],
+    "base-w2": [
+      {
+        "gc_objects": 52392,
+        "malloc_arena_kb": 223260,
+        "malloc_free_kb": 155599,
+        "malloc_in_use_kb": 68992,
+        "n": 0,
+        "py_blocks": 177777,
+        "rss_kb": 131028
+      },
+      {
+        "gc_objects": 52393,
+        "malloc_arena_kb": 223312,
+        "malloc_free_kb": 155604,
+        "malloc_in_use_kb": 69039,
+        "n": 25,
+        "py_blocks": 178210,
+        "rss_kb": 131372
+      },
+      {
+        "gc_objects": 52393,
+        "malloc_arena_kb": 226880,
+        "malloc_free_kb": 159155,
+        "malloc_in_use_kb": 69056,
+        "n": 50,
+        "py_blocks": 178271,
+        "rss_kb": 134976
+      },
+      {
+        "gc_objects": 52393,
+        "malloc_arena_kb": 226880,
+        "malloc_free_kb": 159147,
+        "malloc_in_use_kb": 69064,
+        "n": 75,
+        "py_blocks": 178340,
+        "rss_kb": 135092
+      },
+      {
+        "gc_objects": 52393,
+        "malloc_arena_kb": 226880,
+        "malloc_free_kb": 159145,
+        "malloc_in_use_kb": 69066,
+        "n": 100,
+        "py_blocks": 178398,
+        "rss_kb": 135120
+      },
+      {
+        "gc_objects": 52393,
+        "malloc_arena_kb": 226880,
+        "malloc_free_kb": 159141,
+        "malloc_in_use_kb": 69070,
+        "n": 125,
+        "py_blocks": 178418,
+        "rss_kb": 135152
+      },
+      {
+        "gc_objects": 52393,
+        "malloc_arena_kb": 226880,
+        "malloc_free_kb": 159139,
+        "malloc_in_use_kb": 69072,
+        "n": 150,
+        "py_blocks": 178429,
+        "rss_kb": 135136
+      }
+    ],
+    "base-w3": [
+      {
+        "gc_objects": 52392,
+        "malloc_arena_kb": 216972,
+        "malloc_free_kb": 149304,
+        "malloc_in_use_kb": 68999,
+        "n": 0,
+        "py_blocks": 177877,
+        "rss_kb": 124732
+      },
+      {
+        "gc_objects": 52393,
+        "malloc_arena_kb": 223236,
+        "malloc_free_kb": 155518,
+        "malloc_in_use_kb": 69049,
+        "n": 25,
+        "py_blocks": 178216,
+        "rss_kb": 131272
+      },
+      {
+        "gc_objects": 52393,
+        "malloc_arena_kb": 224700,
+        "malloc_free_kb": 156963,
+        "malloc_in_use_kb": 69069,
+        "n": 50,
+        "py_blocks": 178306,
+        "rss_kb": 132772
+      },
+      {
+        "gc_objects": 52393,
+        "malloc_arena_kb": 226808,
+        "malloc_free_kb": 159068,
+        "malloc_in_use_kb": 69071,
+        "n": 75,
+        "py_blocks": 178347,
+        "rss_kb": 134888
+      },
+      {
+        "gc_objects": 52393,
+        "malloc_arena_kb": 226808,
+        "malloc_free_kb": 159066,
+        "malloc_in_use_kb": 69073,
+        "n": 100,
+        "py_blocks": 178370,
+        "rss_kb": 134884
+      },
+      {
+        "gc_objects": 52393,
+        "malloc_arena_kb": 226808,
+        "malloc_free_kb": 159068,
+        "malloc_in_use_kb": 69071,
+        "n": 125,
+        "py_blocks": 178390,
+        "rss_kb": 134908
+      },
+      {
+        "gc_objects": 52393,
+        "malloc_arena_kb": 226808,
+        "malloc_free_kb": 159067,
+        "malloc_in_use_kb": 69072,
+        "n": 150,
+        "py_blocks": 178431,
+        "rss_kb": 134904
+      }
+    ],
+    "candidate-trace": [
+      {
+        "gc_objects": 52399,
+        "malloc_arena_kb": 234452,
+        "malloc_free_kb": 155925,
+        "malloc_in_use_kb": 80970,
+        "n": 0,
+        "py_blocks": 177794,
+        "rss_kb": 143260,
+        "traced_kb": 12973
+      },
+      {
+        "gc_objects": 52400,
+        "malloc_arena_kb": 242456,
+        "malloc_free_kb": 163818,
+        "malloc_in_use_kb": 81081,
+        "n": 25,
+        "py_blocks": 178162,
+        "rss_kb": 152220,
+        "traced_kb": 12999
+      },
+      {
+        "gc_objects": 52403,
+        "malloc_arena_kb": 242456,
+        "malloc_free_kb": 162920,
+        "malloc_in_use_kb": 81979,
+        "n": 50,
+        "py_blocks": 305462,
+        "rss_kb": 162696,
+        "traced_kb": 13009
+      }
+    ],
+    "candidate-w1": [
+      {
+        "gc_objects": 52399,
+        "malloc_arena_kb": 223056,
+        "malloc_free_kb": 155396,
+        "malloc_in_use_kb": 68991,
+        "n": 0,
+        "py_blocks": 177800,
+        "rss_kb": 131008
+      },
+      {
+        "gc_objects": 52400,
+        "malloc_arena_kb": 226816,
+        "malloc_free_kb": 159096,
+        "malloc_in_use_kb": 69051,
+        "n": 25,
+        "py_blocks": 178181,
+        "rss_kb": 135056
+      },
+      {
+        "gc_objects": 52400,
+        "malloc_arena_kb": 226816,
+        "malloc_free_kb": 159080,
+        "malloc_in_use_kb": 69067,
+        "n": 50,
+        "py_blocks": 178293,
+        "rss_kb": 135144
+      },
+      {
+        "gc_objects": 52400,
+        "malloc_arena_kb": 226816,
+        "malloc_free_kb": 159075,
+        "malloc_in_use_kb": 69072,
+        "n": 75,
+        "py_blocks": 178353,
+        "rss_kb": 135244
+      },
+      {
+        "gc_objects": 52400,
+        "malloc_arena_kb": 226816,
+        "malloc_free_kb": 159073,
+        "malloc_in_use_kb": 69074,
+        "n": 100,
+        "py_blocks": 178380,
+        "rss_kb": 135236
+      },
+      {
+        "gc_objects": 52400,
+        "malloc_arena_kb": 226816,
+        "malloc_free_kb": 159073,
+        "malloc_in_use_kb": 69074,
+        "n": 125,
+        "py_blocks": 178409,
+        "rss_kb": 135280
+      },
+      {
+        "gc_objects": 52400,
+        "malloc_arena_kb": 226816,
+        "malloc_free_kb": 159071,
+        "malloc_in_use_kb": 69076,
+        "n": 150,
+        "py_blocks": 178436,
+        "rss_kb": 135272
+      }
+    ],
+    "candidate-w2": [
+      {
+        "gc_objects": 52399,
+        "malloc_arena_kb": 218420,
+        "malloc_free_kb": 150756,
+        "malloc_in_use_kb": 68995,
+        "n": 0,
+        "py_blocks": 177742,
+        "rss_kb": 126392
+      },
+      {
+        "gc_objects": 52400,
+        "malloc_arena_kb": 224496,
+        "malloc_free_kb": 156775,
+        "malloc_in_use_kb": 69052,
+        "n": 25,
+        "py_blocks": 178233,
+        "rss_kb": 132748
+      },
+      {
+        "gc_objects": 52400,
+        "malloc_arena_kb": 224592,
+        "malloc_free_kb": 156857,
+        "malloc_in_use_kb": 69066,
+        "n": 50,
+        "py_blocks": 178347,
+        "rss_kb": 132836
+      },
+      {
+        "gc_objects": 52400,
+        "malloc_arena_kb": 224612,
+        "malloc_free_kb": 156874,
+        "malloc_in_use_kb": 69069,
+        "n": 75,
+        "py_blocks": 178398,
+        "rss_kb": 132928
+      },
+      {
+        "gc_objects": 52400,
+        "malloc_arena_kb": 224612,
+        "malloc_free_kb": 156874,
+        "malloc_in_use_kb": 69069,
+        "n": 100,
+        "py_blocks": 178437,
+        "rss_kb": 132964
+      },
+      {
+        "gc_objects": 52400,
+        "malloc_arena_kb": 224612,
+        "malloc_free_kb": 156874,
+        "malloc_in_use_kb": 69069,
+        "n": 125,
+        "py_blocks": 178465,
+        "rss_kb": 132932
+      },
+      {
+        "gc_objects": 52400,
+        "malloc_arena_kb": 226740,
+        "malloc_free_kb": 159003,
+        "malloc_in_use_kb": 69068,
+        "n": 150,
+        "py_blocks": 178470,
+        "rss_kb": 135048
+      }
+    ],
+    "candidate-w3": [
+      {
+        "gc_objects": 52399,
+        "malloc_arena_kb": 222724,
+        "malloc_free_kb": 155064,
+        "malloc_in_use_kb": 68991,
+        "n": 0,
+        "py_blocks": 177749,
+        "rss_kb": 130760
+      },
+      {
+        "gc_objects": 52400,
+        "malloc_arena_kb": 253196,
+        "malloc_free_kb": 185479,
+        "malloc_in_use_kb": 69048,
+        "n": 25,
+        "py_blocks": 178270,
+        "rss_kb": 134464
+      },
+      {
+        "gc_objects": 52400,
+        "malloc_arena_kb": 253252,
+        "malloc_free_kb": 185524,
+        "malloc_in_use_kb": 69059,
+        "n": 50,
+        "py_blocks": 178376,
+        "rss_kb": 134584
+      },
+      {
+        "gc_objects": 52400,
+        "malloc_arena_kb": 226220,
+        "malloc_free_kb": 158485,
+        "malloc_in_use_kb": 69066,
+        "n": 75,
+        "py_blocks": 178424,
+        "rss_kb": 134612
+      },
+      {
+        "gc_objects": 52400,
+        "malloc_arena_kb": 226220,
+        "malloc_free_kb": 158483,
+        "malloc_in_use_kb": 69068,
+        "n": 100,
+        "py_blocks": 178452,
+        "rss_kb": 134616
+      },
+      {
+        "gc_objects": 52400,
+        "malloc_arena_kb": 226220,
+        "malloc_free_kb": 158484,
+        "malloc_in_use_kb": 69067,
+        "n": 125,
+        "py_blocks": 178464,
+        "rss_kb": 134620
+      },
+      {
+        "gc_objects": 52400,
+        "malloc_arena_kb": 226220,
+        "malloc_free_kb": 158483,
+        "malloc_in_use_kb": 69068,
+        "n": 150,
+        "py_blocks": 178461,
+        "rss_kb": 134640
+      }
+    ]
+  },
+  "W-K-EDGE": {
+    "base-trace": [
+      {
+        "gc_objects": 52392,
+        "malloc_arena_kb": 233104,
+        "malloc_free_kb": 154577,
+        "malloc_in_use_kb": 80970,
+        "n": 0,
+        "py_blocks": 177803,
+        "rss_kb": 142600,
+        "traced_kb": 12967
+      },
+      {
+        "gc_objects": 52393,
+        "malloc_arena_kb": 251744,
+        "malloc_free_kb": 173110,
+        "malloc_in_use_kb": 81077,
+        "n": 25,
+        "py_blocks": 178205,
+        "rss_kb": 149272,
+        "traced_kb": 12992
+      },
+      {
+        "gc_objects": 52396,
+        "malloc_arena_kb": 251764,
+        "malloc_free_kb": 172227,
+        "malloc_in_use_kb": 81980,
+        "n": 50,
+        "py_blocks": 305505,
+        "rss_kb": 159568,
+        "traced_kb": 13004
+      }
+    ],
+    "base-w1": [
+      {
+        "gc_objects": 52392,
+        "malloc_arena_kb": 222164,
+        "malloc_free_kb": 154499,
+        "malloc_in_use_kb": 68996,
+        "n": 0,
+        "py_blocks": 177861,
+        "rss_kb": 130104
+      },
+      {
+        "gc_objects": 52393,
+        "malloc_arena_kb": 222868,
+        "malloc_free_kb": 155156,
+        "malloc_in_use_kb": 69043,
+        "n": 25,
+        "py_blocks": 178198,
+        "rss_kb": 131056
+      },
+      {
+        "gc_objects": 52393,
+        "malloc_arena_kb": 236208,
+        "malloc_free_kb": 168486,
+        "malloc_in_use_kb": 69053,
+        "n": 50,
+        "py_blocks": 178278,
+        "rss_kb": 131128
+      },
+      {
+        "gc_objects": 52393,
+        "malloc_arena_kb": 223816,
+        "malloc_free_kb": 156084,
+        "malloc_in_use_kb": 69063,
+        "n": 75,
+        "py_blocks": 178305,
+        "rss_kb": 132080
+      },
+      {
+        "gc_objects": 52393,
+        "malloc_arena_kb": 226628,
+        "malloc_free_kb": 158894,
+        "malloc_in_use_kb": 69065,
+        "n": 100,
+        "py_blocks": 178325,
+        "rss_kb": 134932
+      },
+      {
+        "gc_objects": 52393,
+        "malloc_arena_kb": 226628,
+        "malloc_free_kb": 158888,
+        "malloc_in_use_kb": 69071,
+        "n": 125,
+        "py_blocks": 178354,
+        "rss_kb": 134964
+      },
+      {
+        "gc_objects": 52393,
+        "malloc_arena_kb": 226936,
+        "malloc_free_kb": 159198,
+        "malloc_in_use_kb": 69069,
+        "n": 150,
+        "py_blocks": 178374,
+        "rss_kb": 135316
+      }
+    ],
+    "base-w2": [
+      {
+        "gc_objects": 52392,
+        "malloc_arena_kb": 217628,
+        "malloc_free_kb": 149962,
+        "malloc_in_use_kb": 68997,
+        "n": 0,
+        "py_blocks": 177709,
+        "rss_kb": 125604
+      },
+      {
+        "gc_objects": 52393,
+        "malloc_arena_kb": 226652,
+        "malloc_free_kb": 158943,
+        "malloc_in_use_kb": 69040,
+        "n": 25,
+        "py_blocks": 178074,
+        "rss_kb": 134964
+      },
+      {
+        "gc_objects": 52393,
+        "malloc_arena_kb": 275840,
+        "malloc_free_kb": 208114,
+        "malloc_in_use_kb": 69057,
+        "n": 50,
+        "py_blocks": 178170,
+        "rss_kb": 134968
+      },
+      {
+        "gc_objects": 52393,
+        "malloc_arena_kb": 275848,
+        "malloc_free_kb": 208114,
+        "malloc_in_use_kb": 69065,
+        "n": 75,
+        "py_blocks": 178213,
+        "rss_kb": 135020
+      },
+      {
+        "gc_objects": 52393,
+        "malloc_arena_kb": 275848,
+        "malloc_free_kb": 208110,
+        "malloc_in_use_kb": 69070,
+        "n": 100,
+        "py_blocks": 178268,
+        "rss_kb": 135024
+      },
+      {
+        "gc_objects": 52393,
+        "malloc_arena_kb": 275864,
+        "malloc_free_kb": 208127,
+        "malloc_in_use_kb": 69068,
+        "n": 125,
+        "py_blocks": 178299,
+        "rss_kb": 135024
+      },
+      {
+        "gc_objects": 52393,
+        "malloc_arena_kb": 275864,
+        "malloc_free_kb": 208121,
+        "malloc_in_use_kb": 69074,
+        "n": 150,
+        "py_blocks": 178321,
+        "rss_kb": 135088
+      }
+    ],
+    "base-w3": [
+      {
+        "gc_objects": 52392,
+        "malloc_arena_kb": 223704,
+        "malloc_free_kb": 156032,
+        "malloc_in_use_kb": 69003,
+        "n": 0,
+        "py_blocks": 177726,
+        "rss_kb": 131536
+      },
+      {
+        "gc_objects": 52393,
+        "malloc_arena_kb": 224452,
+        "malloc_free_kb": 156745,
+        "malloc_in_use_kb": 69038,
+        "n": 25,
+        "py_blocks": 178130,
+        "rss_kb": 132488
+      },
+      {
+        "gc_objects": 52393,
+        "malloc_arena_kb": 224452,
+        "malloc_free_kb": 156733,
+        "malloc_in_use_kb": 69050,
+        "n": 50,
+        "py_blocks": 178216,
+        "rss_kb": 132528
+      },
+      {
+        "gc_objects": 52393,
+        "malloc_arena_kb": 226932,
+        "malloc_free_kb": 159204,
+        "malloc_in_use_kb": 69059,
+        "n": 75,
+        "py_blocks": 178335,
+        "rss_kb": 135072
+      },
+      {
+        "gc_objects": 52393,
+        "malloc_arena_kb": 226932,
+        "malloc_free_kb": 159201,
+        "malloc_in_use_kb": 69062,
+        "n": 100,
+        "py_blocks": 178356,
+        "rss_kb": 135108
+      },
+      {
+        "gc_objects": 52393,
+        "malloc_arena_kb": 226932,
+        "malloc_free_kb": 159194,
+        "malloc_in_use_kb": 69069,
+        "n": 125,
+        "py_blocks": 178404,
+        "rss_kb": 135184
+      },
+      {
+        "gc_objects": 52393,
+        "malloc_arena_kb": 226932,
+        "malloc_free_kb": 159191,
+        "malloc_in_use_kb": 69072,
+        "n": 150,
+        "py_blocks": 178425,
+        "rss_kb": 135192
+      }
+    ],
+    "candidate-trace": [
+      {
+        "gc_objects": 52399,
+        "malloc_arena_kb": 232780,
+        "malloc_free_kb": 154250,
+        "malloc_in_use_kb": 80973,
+        "n": 0,
+        "py_blocks": 177813,
+        "rss_kb": 141756,
+        "traced_kb": 12974
+      },
+      {
+        "gc_objects": 52400,
+        "malloc_arena_kb": 236512,
+        "malloc_free_kb": 157882,
+        "malloc_in_use_kb": 81073,
+        "n": 25,
+        "py_blocks": 178212,
+        "rss_kb": 146376,
+        "traced_kb": 13001
+      },
+      {
+        "gc_objects": 52403,
+        "malloc_arena_kb": 236512,
+        "malloc_free_kb": 156987,
+        "malloc_in_use_kb": 81968,
+        "n": 50,
+        "py_blocks": 305528,
+        "rss_kb": 156756,
+        "traced_kb": 13010
+      }
+    ],
+    "candidate-w1": [
+      {
+        "gc_objects": 52399,
+        "malloc_arena_kb": 221892,
+        "malloc_free_kb": 154221,
+        "malloc_in_use_kb": 69002,
+        "n": 0,
+        "py_blocks": 177842,
+        "rss_kb": 129344
+      },
+      {
+        "gc_objects": 52400,
+        "malloc_arena_kb": 226028,
+        "malloc_free_kb": 158302,
+        "malloc_in_use_kb": 69057,
+        "n": 25,
+        "py_blocks": 178299,
+        "rss_kb": 132716
+      },
+      {
+        "gc_objects": 52400,
+        "malloc_arena_kb": 226072,
+        "malloc_free_kb": 158337,
+        "malloc_in_use_kb": 69066,
+        "n": 50,
+        "py_blocks": 178395,
+        "rss_kb": 132780
+      },
+      {
+        "gc_objects": 52400,
+        "malloc_arena_kb": 226072,
+        "malloc_free_kb": 158327,
+        "malloc_in_use_kb": 69076,
+        "n": 75,
+        "py_blocks": 178453,
+        "rss_kb": 132816
+      },
+      {
+        "gc_objects": 52400,
+        "malloc_arena_kb": 226080,
+        "malloc_free_kb": 158335,
+        "malloc_in_use_kb": 69076,
+        "n": 100,
+        "py_blocks": 178487,
+        "rss_kb": 132828
+      },
+      {
+        "gc_objects": 52400,
+        "malloc_arena_kb": 226092,
+        "malloc_free_kb": 158347,
+        "malloc_in_use_kb": 69076,
+        "n": 125,
+        "py_blocks": 178501,
+        "rss_kb": 132836
+      },
+      {
+        "gc_objects": 52400,
+        "malloc_arena_kb": 226092,
+        "malloc_free_kb": 158347,
+        "malloc_in_use_kb": 69076,
+        "n": 150,
+        "py_blocks": 178516,
+        "rss_kb": 132840
+      }
+    ],
+    "candidate-w2": [
+      {
+        "gc_objects": 52399,
+        "malloc_arena_kb": 221820,
+        "malloc_free_kb": 154153,
+        "malloc_in_use_kb": 68998,
+        "n": 0,
+        "py_blocks": 177814,
+        "rss_kb": 129908
+      },
+      {
+        "gc_objects": 52400,
+        "malloc_arena_kb": 260520,
+        "malloc_free_kb": 192796,
+        "malloc_in_use_kb": 69055,
+        "n": 25,
+        "py_blocks": 178249,
+        "rss_kb": 133008
+      },
+      {
+        "gc_objects": 52400,
+        "malloc_arena_kb": 260520,
+        "malloc_free_kb": 192785,
+        "malloc_in_use_kb": 69066,
+        "n": 50,
+        "py_blocks": 178342,
+        "rss_kb": 133024
+      },
+      {
+        "gc_objects": 52400,
+        "malloc_arena_kb": 260852,
+        "malloc_free_kb": 193113,
+        "malloc_in_use_kb": 69070,
+        "n": 75,
+        "py_blocks": 178398,
+        "rss_kb": 133416
+      },
+      {
+        "gc_objects": 52400,
+        "malloc_arena_kb": 260852,
+        "malloc_free_kb": 193110,
+        "malloc_in_use_kb": 69073,
+        "n": 100,
+        "py_blocks": 178423,
+        "rss_kb": 133388
+      },
+      {
+        "gc_objects": 52400,
+        "malloc_arena_kb": 260864,
+        "malloc_free_kb": 193124,
+        "malloc_in_use_kb": 69071,
+        "n": 125,
+        "py_blocks": 178450,
+        "rss_kb": 133404
+      },
+      {
+        "gc_objects": 52400,
+        "malloc_arena_kb": 260864,
+        "malloc_free_kb": 193123,
+        "malloc_in_use_kb": 69072,
+        "n": 150,
+        "py_blocks": 178469,
+        "rss_kb": 133388
+      }
+    ],
+    "candidate-w3": [
+      {
+        "gc_objects": 52399,
+        "malloc_arena_kb": 221884,
+        "malloc_free_kb": 154218,
+        "malloc_in_use_kb": 68997,
+        "n": 0,
+        "py_blocks": 177864,
+        "rss_kb": 129584
+      },
+      {
+        "gc_objects": 52400,
+        "malloc_arena_kb": 225716,
+        "malloc_free_kb": 158004,
+        "malloc_in_use_kb": 69043,
+        "n": 25,
+        "py_blocks": 178249,
+        "rss_kb": 133672
+      },
+      {
+        "gc_objects": 52400,
+        "malloc_arena_kb": 267392,
+        "malloc_free_kb": 199665,
+        "malloc_in_use_kb": 69058,
+        "n": 50,
+        "py_blocks": 178370,
+        "rss_kb": 135076
+      },
+      {
+        "gc_objects": 52400,
+        "malloc_arena_kb": 227044,
+        "malloc_free_kb": 159307,
+        "malloc_in_use_kb": 69068,
+        "n": 75,
+        "py_blocks": 178416,
+        "rss_kb": 135056
+      },
+      {
+        "gc_objects": 52400,
+        "malloc_arena_kb": 227064,
+        "malloc_free_kb": 159327,
+        "malloc_in_use_kb": 69068,
+        "n": 100,
+        "py_blocks": 178454,
+        "rss_kb": 135080
+      },
+      {
+        "gc_objects": 52400,
+        "malloc_arena_kb": 316388,
+        "malloc_free_kb": 248643,
+        "malloc_in_use_kb": 69076,
+        "n": 125,
+        "py_blocks": 178502,
+        "rss_kb": 135088
+      },
+      {
+        "gc_objects": 52400,
+        "malloc_arena_kb": 227064,
+        "malloc_free_kb": 159319,
+        "malloc_in_use_kb": 69076,
+        "n": 150,
+        "py_blocks": 178507,
+        "rss_kb": 135084
+      }
+    ]
+  },
+  "W-K-FREE": {
+    "base-trace": [
+      {
+        "gc_objects": 52392,
+        "malloc_arena_kb": 239736,
+        "malloc_free_kb": 161491,
+        "malloc_in_use_kb": 80688,
+        "n": 0,
+        "py_blocks": 177719,
+        "rss_kb": 148084,
+        "traced_kb": 12964
+      },
+      {
+        "gc_objects": 52393,
+        "malloc_arena_kb": 305608,
+        "malloc_free_kb": 227264,
+        "malloc_in_use_kb": 80787,
+        "n": 25,
+        "py_blocks": 178153,
+        "rss_kb": 152560,
+        "traced_kb": 12990
+      },
+      {
+        "gc_objects": 52396,
+        "malloc_arena_kb": 306660,
+        "malloc_free_kb": 227410,
+        "malloc_in_use_kb": 81693,
+        "n": 50,
+        "py_blocks": 305385,
+        "rss_kb": 164012,
+        "traced_kb": 12999
+      }
+    ],
+    "base-w1": [
+      {
+        "gc_objects": 52392,
+        "malloc_arena_kb": 222720,
+        "malloc_free_kb": 155058,
+        "malloc_in_use_kb": 68993,
+        "n": 0,
+        "py_blocks": 177708,
+        "rss_kb": 130764
+      },
+      {
+        "gc_objects": 52393,
+        "malloc_arena_kb": 224640,
+        "malloc_free_kb": 156941,
+        "malloc_in_use_kb": 69030,
+        "n": 25,
+        "py_blocks": 178142,
+        "rss_kb": 132884
+      },
+      {
+        "gc_objects": 52393,
+        "malloc_arena_kb": 224640,
+        "malloc_free_kb": 156928,
+        "malloc_in_use_kb": 69043,
+        "n": 50,
+        "py_blocks": 178259,
+        "rss_kb": 132952
+      },
+      {
+        "gc_objects": 52393,
+        "malloc_arena_kb": 224640,
+        "malloc_free_kb": 156915,
+        "malloc_in_use_kb": 69056,
+        "n": 75,
+        "py_blocks": 178321,
+        "rss_kb": 132996
+      },
+      {
+        "gc_objects": 52393,
+        "malloc_arena_kb": 224640,
+        "malloc_free_kb": 156913,
+        "malloc_in_use_kb": 69058,
+        "n": 100,
+        "py_blocks": 178362,
+        "rss_kb": 132972
+      },
+      {
+        "gc_objects": 52393,
+        "malloc_arena_kb": 224644,
+        "malloc_free_kb": 156911,
+        "malloc_in_use_kb": 69064,
+        "n": 125,
+        "py_blocks": 178374,
+        "rss_kb": 133008
+      },
+      {
+        "gc_objects": 52393,
+        "malloc_arena_kb": 224652,
+        "malloc_free_kb": 156919,
+        "malloc_in_use_kb": 69064,
+        "n": 150,
+        "py_blocks": 178387,
+        "rss_kb": 133008
+      }
+    ],
+    "base-w2": [
+      {
+        "gc_objects": 52392,
+        "malloc_arena_kb": 222760,
+        "malloc_free_kb": 155093,
+        "malloc_in_use_kb": 68998,
+        "n": 0,
+        "py_blocks": 177743,
+        "rss_kb": 130652
+      },
+      {
+        "gc_objects": 52393,
+        "malloc_arena_kb": 274888,
+        "malloc_free_kb": 207182,
+        "malloc_in_use_kb": 69037,
+        "n": 25,
+        "py_blocks": 178069,
+        "rss_kb": 134004
+      },
+      {
+        "gc_objects": 52393,
+        "malloc_arena_kb": 275756,
+        "malloc_free_kb": 208036,
+        "malloc_in_use_kb": 69051,
+        "n": 50,
+        "py_blocks": 178198,
+        "rss_kb": 134920
+      },
+      {
+        "gc_objects": 52393,
+        "malloc_arena_kb": 275756,
+        "malloc_free_kb": 208024,
+        "malloc_in_use_kb": 69063,
+        "n": 75,
+        "py_blocks": 178236,
+        "rss_kb": 134976
+      },
+      {
+        "gc_objects": 52393,
+        "malloc_arena_kb": 275756,
+        "malloc_free_kb": 208023,
+        "malloc_in_use_kb": 69064,
+        "n": 100,
+        "py_blocks": 178260,
+        "rss_kb": 134972
+      },
+      {
+        "gc_objects": 52393,
+        "malloc_arena_kb": 275756,
+        "malloc_free_kb": 208020,
+        "malloc_in_use_kb": 69067,
+        "n": 125,
+        "py_blocks": 178350,
+        "rss_kb": 135004
+      },
+      {
+        "gc_objects": 52393,
+        "malloc_arena_kb": 275792,
+        "malloc_free_kb": 208056,
+        "malloc_in_use_kb": 69067,
+        "n": 150,
+        "py_blocks": 178386,
+        "rss_kb": 135004
+      }
+    ],
+    "base-w3": [
+      {
+        "gc_objects": 52392,
+        "malloc_arena_kb": 222960,
+        "malloc_free_kb": 155293,
+        "malloc_in_use_kb": 68998,
+        "n": 0,
+        "py_blocks": 177753,
+        "rss_kb": 130808
+      },
+      {
+        "gc_objects": 52393,
+        "malloc_arena_kb": 230436,
+        "malloc_free_kb": 162738,
+        "malloc_in_use_kb": 69029,
+        "n": 25,
+        "py_blocks": 178032,
+        "rss_kb": 138528
+      },
+      {
+        "gc_objects": 52393,
+        "malloc_arena_kb": 230436,
+        "malloc_free_kb": 162713,
+        "malloc_in_use_kb": 69054,
+        "n": 50,
+        "py_blocks": 178145,
+        "rss_kb": 138540
+      },
+      {
+        "gc_objects": 52393,
+        "malloc_arena_kb": 230460,
+        "malloc_free_kb": 162728,
+        "malloc_in_use_kb": 69063,
+        "n": 75,
+        "py_blocks": 178199,
+        "rss_kb": 138624
+      },
+      {
+        "gc_objects": 52393,
+        "malloc_arena_kb": 230460,
+        "malloc_free_kb": 162723,
+        "malloc_in_use_kb": 69068,
+        "n": 100,
+        "py_blocks": 178253,
+        "rss_kb": 138640
+      },
+      {
+        "gc_objects": 52393,
+        "malloc_arena_kb": 230460,
+        "malloc_free_kb": 162719,
+        "malloc_in_use_kb": 69072,
+        "n": 125,
+        "py_blocks": 178370,
+        "rss_kb": 138676
+      },
+      {
+        "gc_objects": 52393,
+        "malloc_arena_kb": 230460,
+        "malloc_free_kb": 162719,
+        "malloc_in_use_kb": 69072,
+        "n": 150,
+        "py_blocks": 178362,
+        "rss_kb": 138660
+      }
+    ],
+    "candidate-trace": [
+      {
+        "gc_objects": 52399,
+        "malloc_arena_kb": 235424,
+        "malloc_free_kb": 157184,
+        "malloc_in_use_kb": 80683,
+        "n": 0,
+        "py_blocks": 177732,
+        "rss_kb": 143916,
+        "traced_kb": 12970
+      },
+      {
+        "gc_objects": 52400,
+        "malloc_arena_kb": 237404,
+        "malloc_free_kb": 159077,
+        "malloc_in_use_kb": 80770,
+        "n": 25,
+        "py_blocks": 178091,
+        "rss_kb": 146652,
+        "traced_kb": 12994
+      },
+      {
+        "gc_objects": 52403,
+        "malloc_arena_kb": 237424,
+        "malloc_free_kb": 158188,
+        "malloc_in_use_kb": 81679,
+        "n": 50,
+        "py_blocks": 305299,
+        "rss_kb": 157168,
+        "traced_kb": 13004
+      }
+    ],
+    "candidate-w1": [
+      {
+        "gc_objects": 52399,
+        "malloc_arena_kb": 226408,
+        "malloc_free_kb": 158755,
+        "malloc_in_use_kb": 68984,
+        "n": 0,
+        "py_blocks": 177837,
+        "rss_kb": 133992
+      },
+      {
+        "gc_objects": 52400,
+        "malloc_arena_kb": 226408,
+        "malloc_free_kb": 158707,
+        "malloc_in_use_kb": 69032,
+        "n": 25,
+        "py_blocks": 178233,
+        "rss_kb": 134264
+      },
+      {
+        "gc_objects": 52400,
+        "malloc_arena_kb": 226404,
+        "malloc_free_kb": 158686,
+        "malloc_in_use_kb": 69049,
+        "n": 50,
+        "py_blocks": 178332,
+        "rss_kb": 134308
+      },
+      {
+        "gc_objects": 52400,
+        "malloc_arena_kb": 226600,
+        "malloc_free_kb": 158871,
+        "malloc_in_use_kb": 69060,
+        "n": 75,
+        "py_blocks": 178384,
+        "rss_kb": 134552
+      },
+      {
+        "gc_objects": 52400,
+        "malloc_arena_kb": 226600,
+        "malloc_free_kb": 158868,
+        "malloc_in_use_kb": 69063,
+        "n": 100,
+        "py_blocks": 178433,
+        "rss_kb": 134536
+      },
+      {
+        "gc_objects": 52400,
+        "malloc_arena_kb": 226600,
+        "malloc_free_kb": 158867,
+        "malloc_in_use_kb": 69064,
+        "n": 125,
+        "py_blocks": 178451,
+        "rss_kb": 134552
+      },
+      {
+        "gc_objects": 52400,
+        "malloc_arena_kb": 226600,
+        "malloc_free_kb": 158863,
+        "malloc_in_use_kb": 69068,
+        "n": 150,
+        "py_blocks": 178463,
+        "rss_kb": 134584
+      }
+    ],
+    "candidate-w2": [
+      {
+        "gc_objects": 52399,
+        "malloc_arena_kb": 223056,
+        "malloc_free_kb": 155400,
+        "malloc_in_use_kb": 68987,
+        "n": 0,
+        "py_blocks": 177787,
+        "rss_kb": 130808
+      },
+      {
+        "gc_objects": 52400,
+        "malloc_arena_kb": 224588,
+        "malloc_free_kb": 156892,
+        "malloc_in_use_kb": 69027,
+        "n": 25,
+        "py_blocks": 178237,
+        "rss_kb": 132592
+      },
+      {
+        "gc_objects": 52400,
+        "malloc_arena_kb": 224600,
+        "malloc_free_kb": 156880,
+        "malloc_in_use_kb": 69051,
+        "n": 50,
+        "py_blocks": 178315,
+        "rss_kb": 132692
+      },
+      {
+        "gc_objects": 52400,
+        "malloc_arena_kb": 224600,
+        "malloc_free_kb": 156869,
+        "malloc_in_use_kb": 69062,
+        "n": 75,
+        "py_blocks": 178393,
+        "rss_kb": 132748
+      },
+      {
+        "gc_objects": 52400,
+        "malloc_arena_kb": 225928,
+        "malloc_free_kb": 158192,
+        "malloc_in_use_kb": 69067,
+        "n": 100,
+        "py_blocks": 178443,
+        "rss_kb": 134132
+      },
+      {
+        "gc_objects": 52400,
+        "malloc_arena_kb": 225928,
+        "malloc_free_kb": 158186,
+        "malloc_in_use_kb": 69073,
+        "n": 125,
+        "py_blocks": 178456,
+        "rss_kb": 134144
+      },
+      {
+        "gc_objects": 52400,
+        "malloc_arena_kb": 225928,
+        "malloc_free_kb": 158185,
+        "malloc_in_use_kb": 69074,
+        "n": 150,
+        "py_blocks": 178477,
+        "rss_kb": 134148
+      }
+    ],
+    "candidate-w3": [
+      {
+        "gc_objects": 52399,
+        "malloc_arena_kb": 217940,
+        "malloc_free_kb": 150273,
+        "malloc_in_use_kb": 68998,
+        "n": 0,
+        "py_blocks": 177785,
+        "rss_kb": 125900
+      },
+      {
+        "gc_objects": 52400,
+        "malloc_arena_kb": 222548,
+        "malloc_free_kb": 154827,
+        "malloc_in_use_kb": 69052,
+        "n": 25,
+        "py_blocks": 178225,
+        "rss_kb": 130792
+      },
+      {
+        "gc_objects": 52400,
+        "malloc_arena_kb": 224276,
+        "malloc_free_kb": 156541,
+        "malloc_in_use_kb": 69066,
+        "n": 50,
+        "py_blocks": 178334,
+        "rss_kb": 132572
+      },
+      {
+        "gc_objects": 52400,
+        "malloc_arena_kb": 224280,
+        "malloc_free_kb": 156539,
+        "malloc_in_use_kb": 69072,
+        "n": 75,
+        "py_blocks": 178377,
+        "rss_kb": 132580
+      },
+      {
+        "gc_objects": 52400,
+        "malloc_arena_kb": 224280,
+        "malloc_free_kb": 156538,
+        "malloc_in_use_kb": 69073,
+        "n": 100,
+        "py_blocks": 178433,
+        "rss_kb": 132596
+      },
+      {
+        "gc_objects": 52400,
+        "malloc_arena_kb": 224280,
+        "malloc_free_kb": 156537,
+        "malloc_in_use_kb": 69074,
+        "n": 125,
+        "py_blocks": 178443,
+        "rss_kb": 132676
+      },
+      {
+        "gc_objects": 52400,
+        "malloc_arena_kb": 274156,
+        "malloc_free_kb": 206413,
+        "malloc_in_use_kb": 69074,
+        "n": 150,
+        "py_blocks": 178455,
+        "rss_kb": 133216
+      }
+    ]
+  }
+}
