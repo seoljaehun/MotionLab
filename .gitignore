@@ -11,3 +11,9 @@ __pycache__/
 
 # Core optimization experiments: kept locally, not committed
 /experiment/
+
+# Local Python environments and build artifacts
+.venv/
+venv/
+dist/
+*.egg-info/
