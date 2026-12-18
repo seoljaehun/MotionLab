@@ -47,6 +47,10 @@ __all__ = [
 # 회전 행렬 직교성 허용차. Quaternion 노름 허용차(data-model.md 공통 규칙)와 같은 수준으로 둔다.
 _ROTATION_TOL = QUAT_NORM_TOL
 
+# 직교성 검사의 비교 대상. 호출마다 만들지 않도록 읽기 전용으로 한 번 만든다.
+_EYE3 = np.eye(3)
+_EYE3.flags.writeable = False
+
 
 def _ro(arr: np.ndarray) -> np.ndarray:
     arr = np.array(arr, dtype=np.float64, copy=True)
@@ -264,14 +268,16 @@ def _check_matrix(value: Any, shape: tuple[int, int], name: str) -> np.ndarray:
         raise CoreError(ErrorCode.INVALID_INPUT, f"expected a real matrix: {exc}", field=name) from exc
     if m.shape != shape:
         raise CoreError(ErrorCode.DIMENSION_MISMATCH, f"expected shape {shape}, got {m.shape}", field=name)
-    if not np.all(np.isfinite(m)):
+    if not np.isfinite(m).all():
         raise CoreError(ErrorCode.NON_FINITE, "matrix contains NaN or infinity", field=name)
     return m
 
 
 def _check_rotation(value: Any, name: str) -> np.ndarray:
     m = _check_matrix(value, (3, 3), name)
-    if not np.allclose(m.T @ m, np.eye(3), rtol=0.0, atol=_ROTATION_TOL) or abs(np.linalg.det(m) - 1.0) > _ROTATION_TOL:
+    # np.allclose(MᵀM, I, rtol=0, atol=tol)와 같은 판정: I가 유한하고 rtol=0이므로 |MᵀM − I| ≤ tol(원소별, 경계 포함).
+    # NaN(오버플로로 생긴 경우 포함)은 비교가 거짓이라 거절된다. 행렬식 검사와 순서(직교성 먼저)는 그대로다.
+    if not (np.abs(m.T @ m - _EYE3) <= _ROTATION_TOL).all() or abs(np.linalg.det(m) - 1.0) > _ROTATION_TOL:
         raise CoreError(ErrorCode.INVALID_INPUT, "not a proper rotation matrix", field=name)
     return m
 

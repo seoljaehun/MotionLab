@@ -72,9 +72,9 @@ description: "Task list for core-optimization"
 
 **Independent Test**: E06을 더한 상태에서 새 시험과 기존 변환 시험이 통과하고, 회전 진단이 base와 같다
 
-- [ ] T012 [P] [US2] `tests/unit/test_rotation_validity.py`를 만든다(research R5). 기대 판정은 시험 안에서 직접 구현한 `np.allclose(MᵀM, I, rtol=0, atol=tol)`와 `abs(det(M) − 1) > tol`에서 얻고 `tol`은 `QUAT_NORM_TOL`에서 읽는다. 확인: 항등·축별·복합·고정 seed SO(3)와 실제 FK 회전 통과, 직교성 오차 허용차 안·경계(정확히 tol)·밖, 행렬식 경계, 반사·특이·비직교 스케일·전단 거부, NaN/Inf → `NON_FINITE`, 유한 입력의 중간 overflow → 거부, 잘못된 shape → `DIMENSION_MISMATCH`, 실수가 아닌 입력 → `INVALID_INPUT`, 오류 판정 순서(유한성 위반이 직교성보다 먼저)와 메시지, `_EYE3` 쓰기 시도 실패, 입력·이전 반환 결과 불변, `matrix_to_quat` 결과의 순서·canonical 부호(해석 기준)
-- [ ] T013 [US2] E06을 반영한다: `e06-rotation-check.patch`의 SHA-256(`e6f05778…e8a7a`)을 확인하고 `git apply -p2`로 `core/motionlab_core/transforms.py`에 적용한다(contracts/internal-equivalence.md §E06)
-- [ ] T014 [US2] T012와 기존 `tests/unit/test_transforms.py`, `tests/integration/test_kinematics.py`를 실행해 통과를 확인하고, `compare.py --diagnostics`의 회전 결과가 base와 차이 0인지 확인해(`prepare.py --candidate WORKTREE`) `validation/equivalence.md`에 적는다
+- [X] T012 [P] [US2] `tests/unit/test_rotation_validity.py`를 만든다(research R5). 기대 판정은 시험 안에서 직접 구현한 `np.allclose(MᵀM, I, rtol=0, atol=tol)`와 `abs(det(M) − 1) > tol`에서 얻고 `tol`은 `QUAT_NORM_TOL`에서 읽는다. 확인: 항등·축별·복합·고정 seed SO(3)와 실제 FK 회전 통과, 직교성 오차 허용차 안·경계(정확히 tol)·밖, 행렬식 경계, 반사·특이·비직교 스케일·전단 거부, NaN/Inf → `NON_FINITE`, 유한 입력의 중간 overflow → 거부, 잘못된 shape → `DIMENSION_MISMATCH`, 실수가 아닌 입력 → `INVALID_INPUT`, 오류 판정 순서(유한성 위반이 직교성보다 먼저)와 메시지, `_EYE3` 쓰기 시도 실패, 입력·이전 반환 결과 불변, `matrix_to_quat` 결과의 순서·canonical 부호(해석 기준)
+- [X] T013 [US2] E06을 반영한다: `e06-rotation-check.patch`의 SHA-256(`e6f05778…e8a7a`)을 확인하고 `git apply -p2`로 `core/motionlab_core/transforms.py`에 적용한다(contracts/internal-equivalence.md §E06)
+- [X] T014 [US2] T012와 기존 `tests/unit/test_transforms.py`, `tests/integration/test_kinematics.py`를 실행해 통과를 확인하고, `compare.py --diagnostics`의 회전 결과가 base와 차이 0인지 확인해(`prepare.py --candidate WORKTREE`) `validation/equivalence.md`에 적는다
 
 **Checkpoint**: E05+E06 동등성 확인. 커밋 제안
 
