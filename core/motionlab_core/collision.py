@@ -34,6 +34,7 @@ from .contracts import (
     StateCheckPolicy,
     StateCheckResult,
     Verdict,
+    _to_float,
 )
 from .errors import CoreError, ErrorCode
 from .scene import CollisionGeom, ComposedScene
@@ -288,21 +289,45 @@ class CollisionChecker:
         )
 
     def _check_locked(self, q: np.ndarray) -> StateCheckResult:
+        """쌍마다 거리를 한 번 재고, 결과에 들어갈 쌍(최소 거리·위반)만 ``PairDistance``로 만든다.
+
+        쌍 순서·거리 절단·유효성 판단은 ``_measure_locked``와 같다. 최근접점 배열은 쌍마다 새로 만들고(재사용 없음),
+        결과에 들어가는 쌍은 그 배열로 기존 생성자를 거친다. 최소 거리는 유한 쌍 중 처음 나온 최소값, 위반은
+        ``d ≤ margin``인 유한 쌍을 쌍 순서대로 모은다. 비유한 쌍이 있으면 ``INCOMPLETE``이고 위반은 비운다.
+        """
         self._load_locked(q)
-        margin = self._policy.margin_m
-        finite: list[PairDistance] = []
+        policy = self._policy
+        margin = policy.margin_m
+        report_max = policy.distance_report_max_m
+        model, data = self._model, self._data
+        geom_distance = _geom_distance  # 시험이 바꿔 끼운 함수도 그대로 쓴다
+        isfinite = math.isfinite
+        best: tuple[GeomPair, float, np.ndarray] | None = None
+        hits: list[tuple[GeomPair, float, np.ndarray]] = []
         non_finite = False
         for pair in self._pairs.checked:
-            pd = self._measure_locked(pair)
-            if math.isfinite(pd.distance) and np.all(np.isfinite(pd.points)):
-                finite.append(pd)
-            else:
+            fromto = np.zeros(6)
+            dist = geom_distance(model, data, pair.geom1_id, pair.geom2_id, report_max, fromto)
+            if not isfinite(dist):
                 non_finite = True
-        min_distance = min(finite, key=lambda p: p.distance, default=None)
+                continue
+            dist = min(dist, report_max)
+            if type(dist) is not float:
+                dist = _to_float(dist, "distance")  # PairDistance 생성자와 같은 변환·오류
+            if not all(map(isfinite, fromto.tolist())):
+                non_finite = True
+                continue
+            entry = (pair, dist, fromto)
+            if best is None or dist < best[1]:
+                best = entry
+            if dist <= margin:
+                hits.append(entry)  # 최소 쌍과 같은 쌍이면 원본처럼 같은 결과 객체를 쓴다
+
+        min_distance = None if best is None else _pair_distance(*best)
         if non_finite:
             verdict, violations, reason = Verdict.INCOMPLETE, (), IncompleteReason.NON_FINITE_DISTANCE
         else:
-            violations = tuple(p for p in finite if p.distance <= margin)
+            violations = tuple(min_distance if hit is best else _pair_distance(*hit) for hit in hits)
             verdict, reason = (Verdict.INVALID if violations else Verdict.VALID), None
         return StateCheckResult(
             verdict=verdict,
@@ -312,3 +337,14 @@ class CollisionChecker:
             policy=self._state_policy,
             incomplete_reason=reason,
         )
+
+
+def _pair_distance(pair: GeomPair, dist: float, fromto: np.ndarray) -> PairDistance:
+    """``_measure_locked``와 같은 생성자 호출. 생성자가 읽기 전용 독립 사본을 만든다."""
+    return PairDistance(
+        geom1=pair.geom1,
+        geom2=pair.geom2,
+        category=pair.category,
+        distance=dist,
+        points=fromto.reshape(2, 3),
+    )
