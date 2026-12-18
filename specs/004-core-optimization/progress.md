@@ -35,3 +35,8 @@
 ## 2026-12-18 · Claude Code · 체크리스트 검토 끝
 - 상태: `checklists/core-optimization.md` 37개를 검토해 모두 체크했다. 33개는 처음부터 충족, 4개(CHK015 대상 재확인 조건, CHK022 판정 우선순위, CHK034 측정 환경 동일성, CHK036 패치 파일 의존)는 contracts/perf-comparison.md, data-model §3.5, research R1을 보완한 뒤 충족. 미커밋(마지막 커밋 `0c5e047`).
 - 다음: 커밋 승인 → 실행 C(T001).
+
+## 2026-12-18 17:12 · Codex · 실행 C Phase 1
+- 상태: 마지막 커밋 `17deeaf11`. 반영 전 기준 확인 및 Ubuntu·Windows 환경 확인 완료. 전체 시험 1,359개 수집, skip 0개를 기준으로 `validation/preflight.md`에 기록했다.
+- 실패: 최초 전체 시험은 샌드박스 소켓 제한으로 실패 21·오류 71. 승인된 환경에서 전체 재실행은 통과 1,358·실패 1. E11의 기존 간헐적 실패 이력이 있는 `test_silent_connection_gives_way_to_another_app`의 BUSY 응답이 원인이며 동일 환경에서 개별 재확인 통과. 정확한 발생 원인은 미확인. 단일 전체 세션에서 전부 통과한 결과는 없음.
+- 다음: 커밋 승인 → Phase 2(T004–T008) 비교 도구 구현과 base 대 base 확인. T020에서 기존 간헐적 실패 여부를 함께 확인한다.

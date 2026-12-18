@@ -30,9 +30,9 @@ description: "Task list for core-optimization"
 
 **Purpose**: 반영 전 기준·근거·환경 확인
 
-- [ ] T001 반영 전 확인을 하고 `specs/004-core-optimization/validation/preflight.md`에 적는다: 현재 HEAD, `git diff --stat fccf01c 3dc47cc -- core configs tests benchmark visualization`가 비어 있음, E05·E06·통합 패치 SHA-256이 research R1 값과 같음, 두 개별 패치의 `git apply --check -p2` 결과(quickstart §1). 하나라도 다르면 멈추고 보고한다(spec FR-019)
-- [ ] T002 Ubuntu 인터프리터 경로와 Python·MuJoCo·NumPy·SciPy 버전, Windows venv의 같은 정보(PowerShell에서 `&`로 import 확인)를 `validation/preflight.md`에 적는다. E11 기록(Python 3.14.8, MuJoCo 3.17.0, NumPy 2.4.6)과 다르면 차이를 적고 보고한다
-- [ ] T003 변경 전 `3dc47cc`에서 전체 Ubuntu 시험(`$PY -m pytest -rs`)을 실행해 수집 수와 결과를 `validation/preflight.md`에 적는다. 이 수가 이후 SC-001 비교의 기준이다
+- [X] T001 반영 전 확인을 하고 `specs/004-core-optimization/validation/preflight.md`에 적는다: 현재 HEAD, `git diff --stat fccf01c 3dc47cc -- core configs tests benchmark visualization`가 비어 있음, E05·E06·통합 패치 SHA-256이 research R1 값과 같음, 두 개별 패치의 `git apply --check -p2` 결과(quickstart §1). 하나라도 다르면 멈추고 보고한다(spec FR-019)
+- [X] T002 Ubuntu 인터프리터 경로와 Python·MuJoCo·NumPy·SciPy 버전, Windows venv의 같은 정보(PowerShell에서 `&`로 import 확인)를 `validation/preflight.md`에 적는다. E11 기록(Python 3.14.8, MuJoCo 3.17.0, NumPy 2.4.6)과 다르면 차이를 적고 보고한다
+- [X] T003 변경 전 `3dc47cc`에서 전체 Ubuntu 시험(`$PY -m pytest -rs`)을 실행해 수집 수와 결과를 `validation/preflight.md`에 적는다. 이 수가 이후 SC-001 비교의 기준이다
 
 ---
 
