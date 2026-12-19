@@ -8,3 +8,12 @@ __pycache__/
 
 # Run records from configs/runs/*.yaml (output_dir)
 /runs/
+
+# Core optimization experiments: kept locally, not committed
+/experiment/
+
+# Local Python environments and build artifacts
+.venv/
+venv/
+dist/
+*.egg-info/

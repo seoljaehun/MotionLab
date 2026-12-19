@@ -1,16 +1,16 @@
 # MotionLab Core — 아키텍처
 
 > **문서 상태** — 확정  
-> **갱신일** — 2026-12-16\
-> **근거** — `MOTIONLAB-PROJECT-BRIEF.md` §3–5, `MOTIONLAB-FEATURE-NOTES.md` §3–4, §14–16, 로컬 자산 확인, 2026-12-13 공유 계약 담당·결정 시점 승인, [1단계 공유 계약 반영 안내](../specs/001-core-foundation/plan.md#docflow-반영-안내-구현-전에는-고치지-않음), [2단계 공유 계약 반영 안내](../specs/002-benchmark-path-execution/plan.md#docflow-반영-안내-구현-전에는-고치지-않음)
+> **갱신일** — 2026-12-19\
+> **근거** — `MOTIONLAB-PROJECT-BRIEF.md` §3–5, `MOTIONLAB-FEATURE-NOTES.md` §3–4, §14–16, 로컬 자산 확인, 2026-12-13 공유 계약 담당·결정 시점 승인, [1단계 공유 계약 반영 안내](../specs/001-core-foundation/plan.md#docflow-반영-안내-구현-전에는-고치지-않음), [2단계 공유 계약 반영 안내](../specs/002-benchmark-path-execution/plan.md#docflow-반영-안내-구현-전에는-고치지-않음), `MotionLab-Core-Computation-and-Validation-Specification.md`(계산·검증 명세) §2.3, 2026-12-18 갱신안 승인, 2026-12-19 4단계 완료 반영 승인
 
 ## 구성요소
 
 | 구성요소 | 책임과 입출력 | 관련 요구 | 상태 |
 | --- | --- | --- | --- |
 | Ubuntu Core · 시뮬레이션·모델·장면 `C01–C03` | 원본 모델과 장면을 로드하고 시뮬레이션 상태·시간·수명주기를 관리한다. | [FR-001](requirements.md), [FR-002](requirements.md), [CON-002](requirements.md) | 확정 |
-| Ubuntu Core · 계산·검증 `C04–C08`, `C10` | 단위와 좌표 변환, 링크·TCP 기구학, 기본 동역학, 관절 상태·구동·외력, 충돌·거리·유효성 판정을 담당한다. | [FR-002](requirements.md), [FR-003](requirements.md), [FR-004](requirements.md), [NFR-001](requirements.md) | 확정 |
-| Ubuntu Core · 인터페이스·실행 `C09`, `C11–C12` | 명령을 받고 공통 상태와 검증 결과를 제공한다. YAML 설정, 로그·CSV, 시간·자원 계측을 관리한다. | [FR-005](requirements.md), [NFR-002](requirements.md), [NFR-003](requirements.md), [NFR-004](requirements.md) | 확정 |
+| Ubuntu Core · 계산·검증 `C04–C08`, `C10` | 단위와 좌표 변환, 링크·TCP 기구학, 기본 동역학, 관절 상태·구동·외력, 충돌·거리·유효성 판정을 담당한다. `C04`는 공통 회전 유효성 및 Pose 오차 규약을, `C08`은 정책상 검사 대상 형상쌍의 거리·유효성 평가와 결과 집계를, `C10`은 수치·입력·오류·미완료 판정의 일관성을 관리한다. | [FR-002](requirements.md), [FR-003](requirements.md), [FR-004](requirements.md), [NFR-001](requirements.md) | 확정 |
+| Ubuntu Core · 인터페이스·실행 `C09`, `C11–C12` | 명령을 받고 공통 상태와 검증 결과를 제공한다. `C09`는 공통 데이터 형식과 자료 소유권 계약을 관리한다. YAML 설정, 로그·CSV, 시간·자원 계측을 관리한다. | [FR-005](requirements.md), [NFR-002](requirements.md), [NFR-003](requirements.md), [NFR-004](requirements.md), [CON-005](requirements.md) | 확정 |
 | Windows Visualization `V01` | 사용자 명령을 전달하고 Core가 제공한 모델·장면·상태·판정 결과를 표시한다. 카메라와 화면 갱신을 관리한다. | [FR-005](requirements.md), [NFR-003](requirements.md), [NFR-004](requirements.md) | 확정 |
 | Benchmark `B01` | 검증용 장면·관절 상태·사용 가능한 경로·기대 결과를 제공한다. Core는 이 자산을 선택적으로 읽는다. | [FR-001](requirements.md), [FR-006](requirements.md), [CON-004](requirements.md) | 확정 |
 
@@ -26,7 +26,10 @@ Windows의 장면·관절·실행 명령을 Core가 검증하고 처리한다. C
 | 베이스 충돌 형상 | 단일 `pose_base_proxy`를 `base`에 부착한다. 반지름 `0.075526 m`, 반높이 `0.049551 m`, 로컬 중심 `(0, 0, 0.04955) m`, 로컬 Quaternion `(1, 0, 0, 0)`을 유지한다. | 장면, 충돌, Benchmark | 확정 · 기능 인계 §4, E00 기준 장면 대조 |
 | 단위·정밀도·프레임 | 내부는 SI와 `float64`, 화면의 위치·각도는 `mm`·`degree`를 사용한다. World는 오른손 Z-up이며 Base·Link·TCP 프레임을 구분한다. | Core, Visualization, Benchmark | 확정 · 프로젝트 인계 §4.2 |
 | 관절·자세 표현 | 원본 J1→J6의 연속 관절각을 사용한다. Pose는 XYZ와 단위 Quaternion `(w, x, y, z)`로 표현한다. RPY는 고정축 X→Y→Z, 회전 행렬은 능동 회전·열벡터, 좌표 변환은 4×4 SE(3)를 따른다. | Core, Visualization, Benchmark | 확정 · 프로젝트 인계 §4.2 |
-| Pose 오차 | 위치는 유클리드 거리, 방향은 두 자세 사이의 최소 상대 회전각으로 판정한다. | 계산, 검증, Visualization | 확정 · 프로젝트 인계 §4.2 |
+| 회전 행렬 유효성 | `float64` 3×3 회전 행렬에 공통 유한성·직교성·행렬식 방향성 기준을 적용한다. 수치 및 오류 정의는 [공통 수학 코드](../core/motionlab_core/transforms.py)를 따른다. | 좌표 변환, 기구학, 검증 | 확정 · 계산·검증 명세 §2.3 |
+| Pose 오차 | 위치는 유클리드 거리, 방향은 두 자세 사이의 최소 상대 회전각으로 판정한다. 공개 계산과 내부 물리 실행은 동일한 오차 산술·단위·오류 계약을 따른다. [공통 수학 API](../specs/001-core-foundation/contracts/core-api.md) | 계산, 검증, 물리 기반 실행, Visualization | 확정 · 프로젝트 인계 §4.2, 계산·검증 명세 §2.3 |
+| 충돌 결과 처리 | 거리 평가와 최소 거리·위반쌍·검사 미완료 판정의 의미는 [충돌 정책](../specs/001-core-foundation/contracts/collision-policy.md)과 [검증 결과 데이터 모델](../specs/001-core-foundation/data-model.md)을 따른다. | 충돌, 검증, Benchmark, 재생 | 확정 · 계산·검증 명세 §2.3 |
+| 자료 소유권 | 입력 불변성, 반환 데이터의 독립성과 읽기 전용 속성, 모델·장면·검사 및 요청 자원의 수명주기 계약을 따른다. [공통 데이터 모델](../specs/001-core-foundation/data-model.md), [코드 계약](../core/motionlab_core/contracts.py) | Core, Benchmark, Visualization | 확정 · 계산·검증 명세 §2.3 |
 | 실행 모드와 시간 | 기구학적 재생은 참조 관절각을 직접 적용한다. 물리 기반 실행은 원본 위치 액추에이터에 목표 관절각을 전달하고 시뮬레이션 시간을 진행한다. 참조 상태와 실제 상태를 구분한다. | Core, Visualization, Benchmark | 확정 · 프로젝트 인계 §4.3, 기능 인계 §14 |
 
 ## 외부 의존성과 저장소 구조
@@ -34,7 +37,7 @@ Windows의 장면·관절·실행 명령을 Core가 검증하고 처리한다. C
 - 시뮬레이션에는 **MuJoCo**, 수학에는 **NumPy·SciPy**, Windows 화면에는 **PySide6·MuJoCo/OpenGL**을 사용한다.
 - 환경 구성과 설치 정보의 출처는 2026-12-13 사용자 제공 첨부 `DEVELOPMENT-ENVIRONMENT.md` §2–5, §7이다. 실행 환경 확인의 근거는 같은 날 MotionLab 대화에 기록한 Ubuntu·Windows 읽기 전용 환경 점검이다.
 - `core/`, `visualization/`, `benchmark/`, `third_party/menagerie/`가 각 책임의 상위 위치다. `tests/`와 `configs/`는 지원 구조다.
-- `baseline/`은 성능 기준선 기록을 보관한다. 1단계 `core-foundation`의 기준선은 [`baseline/core-foundation/`](../baseline/core-foundation/)에 있다. `experiment/`는 예약 위치다.
+- `baseline/`은 성능 기준선 기록을 보관한다. 1단계 `core-foundation`의 기준선은 [`baseline/core-foundation/`](../baseline/core-foundation/)에, 4단계 `core-optimization`의 성능·메모리 측정 요약은 [`baseline/core-optimization/`](../baseline/core-optimization/)에 있다. `experiment/`는 Core 최적화 등 독립 실험의 설계, 실행 기록, 검증 결과 및 재현 자료를 로컬에만 보관하며 Git이 추적하지 않는다.
 
 ## 위험과 미결정
 

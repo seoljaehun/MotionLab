@@ -59,7 +59,7 @@ from .contracts import (
 )
 from .errors import CoreError, ErrorCode
 from .paths import reference_at
-from .transforms import pose_error
+from .transforms import _pose_error_poses
 from .wakeup import Wakeup
 
 if TYPE_CHECKING:
@@ -462,7 +462,7 @@ class PathExecution:
         contact = next((c for c in self._sim.contacts() if c.category != ALLOWED_CONTACT_CATEGORY), None)
         ref_tcp = self._sim.kinematics.tcp_pose(ref)
         tcp = self._sim.kinematics.tcp_pose()
-        position_error, rotation_error = pose_error(ref_tcp, tcp)
+        position_error, rotation_error = _pose_error_poses(ref_tcp, tcp)
         joint_error = state.positions - ref
         sample = PhysicsSample(
             step=step,

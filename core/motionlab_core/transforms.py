@@ -47,6 +47,10 @@ __all__ = [
 # 회전 행렬 직교성 허용차. Quaternion 노름 허용차(data-model.md 공통 규칙)와 같은 수준으로 둔다.
 _ROTATION_TOL = QUAT_NORM_TOL
 
+# 직교성 검사의 비교 대상. 호출마다 만들지 않도록 읽기 전용으로 한 번 만든다.
+_EYE3 = np.eye(3)
+_EYE3.flags.writeable = False
+
 
 def _ro(arr: np.ndarray) -> np.ndarray:
     arr = np.array(arr, dtype=np.float64, copy=True)
@@ -101,17 +105,20 @@ def quat_normalize(q: Any) -> np.ndarray:
 
 def quat_multiply(a: Any, b: Any) -> np.ndarray:
     """Hamilton 곱 ``a ⊗ b``. 회전으로는 b를 먼저, a를 나중에 적용한다."""
-    w1, x1, y1, z1 = check_vector(a, 4, name="a")
-    w2, x2, y2, z2 = check_vector(b, 4, name="b")
-    return _ro(
-        np.array(
-            [
-                w1 * w2 - x1 * x2 - y1 * y2 - z1 * z2,
-                w1 * x2 + x1 * w2 + y1 * z2 - z1 * y2,
-                w1 * y2 - x1 * z2 + y1 * w2 + z1 * x2,
-                w1 * z2 + x1 * y2 - y1 * x2 + z1 * w2,
-            ]
-        )
+    return _ro(_hamilton(check_vector(a, 4, name="a"), check_vector(b, 4, name="b")))
+
+
+def _hamilton(a: np.ndarray, b: np.ndarray) -> np.ndarray:
+    """검증된 float64 Quaternion의 Hamilton 곱."""
+    w1, x1, y1, z1 = a
+    w2, x2, y2, z2 = b
+    return np.array(
+        [
+            w1 * w2 - x1 * x2 - y1 * y2 - z1 * z2,
+            w1 * x2 + x1 * w2 + y1 * z2 - z1 * y2,
+            w1 * y2 - x1 * z2 + y1 * w2 + z1 * x2,
+            w1 * z2 + x1 * y2 - y1 * x2 + z1 * w2,
+        ]
     )
 
 
@@ -230,9 +237,32 @@ def pose_error(a: Pose, b: Pose) -> tuple[float, float]:
     pb = check_vector(b.position, 3, name="b.position")
     qa = check_quaternion(a.quaternion, name="a.quaternion")
     qb = check_quaternion(b.quaternion, name="b.quaternion")
-    rel = np.array(quat_multiply(quat_conjugate(qa), qb))
+    return _pose_error_values(pa, pb, qa, qb)
+
+
+def _pose_error_values(pa: np.ndarray, pb: np.ndarray, qa: np.ndarray, qb: np.ndarray) -> tuple[float, float]:
+    """검증된 위치와 Quaternion의 공통 오차 계산."""
+    rel = _hamilton(qa * np.array([1.0, -1.0, -1.0, -1.0]), qb)
     angle = 2.0 * math.atan2(float(np.linalg.norm(rel[1:])), abs(float(rel[0])))
     return (float(np.linalg.norm(pa - pb)), angle)
+
+
+def _pose_error_poses(a: Pose, b: Pose) -> tuple[float, float]:
+    """Pose가 보장하는 배열 구조를 이용해 중복 검사와 복사를 줄인다."""
+    if type(a) is not Pose or type(b) is not Pose:
+        return pose_error(a, b)
+
+    pa, pb = a.position, b.position
+    qa, qb = a.quaternion, b.quaternion
+    if not np.isfinite(pa).all():
+        check_vector(pa, 3, name="a.position")
+    if not np.isfinite(pb).all():
+        check_vector(pb, 3, name="b.position")
+    if not np.isfinite(qa).all() or abs(float(np.linalg.norm(qa)) - 1.0) > QUAT_NORM_TOL:
+        check_quaternion(qa, name="a.quaternion")
+    if not np.isfinite(qb).all() or abs(float(np.linalg.norm(qb)) - 1.0) > QUAT_NORM_TOL:
+        check_quaternion(qb, name="b.quaternion")
+    return _pose_error_values(pa, pb, qa, qb)
 
 
 # ---------------------------------------------------------------------------
@@ -264,14 +294,16 @@ def _check_matrix(value: Any, shape: tuple[int, int], name: str) -> np.ndarray:
         raise CoreError(ErrorCode.INVALID_INPUT, f"expected a real matrix: {exc}", field=name) from exc
     if m.shape != shape:
         raise CoreError(ErrorCode.DIMENSION_MISMATCH, f"expected shape {shape}, got {m.shape}", field=name)
-    if not np.all(np.isfinite(m)):
+    if not np.isfinite(m).all():
         raise CoreError(ErrorCode.NON_FINITE, "matrix contains NaN or infinity", field=name)
     return m
 
 
 def _check_rotation(value: Any, name: str) -> np.ndarray:
     m = _check_matrix(value, (3, 3), name)
-    if not np.allclose(m.T @ m, np.eye(3), rtol=0.0, atol=_ROTATION_TOL) or abs(np.linalg.det(m) - 1.0) > _ROTATION_TOL:
+    # np.allclose(MᵀM, I, rtol=0, atol=tol)와 같은 판정: I가 유한하고 rtol=0이므로 |MᵀM − I| ≤ tol(원소별, 경계 포함).
+    # NaN(오버플로로 생긴 경우 포함)은 비교가 거짓이라 거절된다. 행렬식 검사와 순서(직교성 먼저)는 그대로다.
+    if not (np.abs(m.T @ m - _EYE3) <= _ROTATION_TOL).all() or abs(np.linalg.det(m) - 1.0) > _ROTATION_TOL:
         raise CoreError(ErrorCode.INVALID_INPUT, "not a proper rotation matrix", field=name)
     return m
 
