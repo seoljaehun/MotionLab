@@ -94,16 +94,25 @@ $PY tests/perf/prepare.py --batch <target-id> --base 3dc47cc --candidate HEAD
 $PY tests/perf/bench.py --batch <target-id> --stage main --pairs 40 --conditions <ID,...>
 $PY tests/perf/summarize.py --batch <target-id> --publish baseline/core-optimization/
 
-# 메모리 배치 (새 배치, 약 55분)
+# 메모리 관문 (새 배치, 약 2시간, spec FR-022 메모리 관문 재판정)
 $PY tests/perf/prepare.py --batch <memory-id> --base 3dc47cc --candidate HEAD
-$PY tests/perf/memory.py --batch <memory-id>
-$PY tests/perf/memory.py --batch <memory-id> --summarize --publish baseline/core-optimization/
+$PY tests/perf/memdiag.py --batch <memory-id> --conditions W-K-FREE,W-K-BOX,W-K-CYL,W-K-EDGE,W-P-FREE,W-P-BOX,W-P-CYL \
+    --workers 3 --requests 300 --every 50 --trace-requests 0
+$PY tests/perf/memdiag.py --batch <memory-id> --judge --publish baseline/core-optimization/
+
+# 메모리 진단 (판정에 쓰지 않음, 기본 W-K 3조건·워커 3개·요청 150회와 tracemalloc 워커)
+$PY tests/perf/prepare.py --batch <diag-id> --base 3dc47cc --candidate HEAD
+$PY tests/perf/memdiag.py --batch <diag-id> --requests 150
+$PY tests/perf/memdiag.py --batch <diag-id> --summarize
 ```
 
-기대: 지연 배치마다 `baseline/core-optimization/<batch-id>/summary.json`·`summary.md`·`commands.txt`, 메모리 배치는
-`memory-summary.md`가 생긴다. 본 배치와 독립 재확인 모두 W-K-CYL·W-P-CYL p50 개선율 ≥10%, 11조건 p95 악화율 ≤5%, 11조건
-CPU p50 증가율 ≤5%, 메모리 배치의 Warm 7조건에서 후보 `trim_rss(300) − trim_rss(50)` ≤ base + 5 MB와 후보
-`trim_rss(300)` ≤ base × 1.05, 모든 쌍의 기능 결과 일치. 지연 배치 요약의 Warm 워커 RSS 표는 진단 기록이며 메모리 판정에
+`tests/perf/memory.py`는 대체된 메모리 기준(trim 뒤 RSS, 워커 1개)의 배치 `phase7-memory-20261218`을 재현할 때만 쓴다.
+
+기대: 지연 배치마다 `baseline/core-optimization/<batch-id>/summary.json`·`summary.md`·`commands.txt`, 메모리 관문 배치는
+`judge.json`·`judge.md`가 생긴다. 본 배치와 독립 재확인 모두 W-K-CYL·W-P-CYL p50 개선율 ≥10%, 11조건 p95 악화율 ≤5%, 11조건
+CPU p50 증가율 ≤5%, 모든 쌍의 기능 결과 일치. 메모리 관문 배치는 Warm 7조건에서 워커 3개 중앙값으로 후보
+`in_use(300) − in_use(50)` ≤ base + 5 MB와 후보 `in_use(300)` ≤ base × 1.05(`in_use` = `mallinfo2`의 `uordblks + hblkhd`).
+메모리 관문 배치의 trim 뒤 RSS도 진단 기록이다. 지연 배치 요약의 Warm 워커 RSS 표는 진단 기록이며 메모리 판정에
 쓰지 않는다(spec FR-022).
 소요는 이 기능의 실측이다. E11 배치(약 1시간 30분)는 API 단위 측정과 프로파일을 함께 해서 더 길었다.
 

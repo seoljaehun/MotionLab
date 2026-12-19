@@ -118,3 +118,7 @@
 ## 2026-12-19 · Claude Code · docflow Update (4단계 완료 반영)
 - 상태: 사용자 승인으로 docflow Update 실행. requirements §미결정(4단계 기준 확정, 완료 보고 §4.3 링크), roadmap 4단계 `완료`와 E11 링크를 4단계 research로 교체(원본은 로컬 전용 명시), architecture 저장소 구성(`baseline/core-optimization/`, `experiment/` Git 미추적). `validate_documents.py --check-ids` PASS. 미커밋.
 - 다음: 커밋 승인 → main 병합 방식(이전 기능은 GitHub PR) 사용자 결정.
+
+## 2026-12-19 · Claude Code · 최종 점검과 문서 정리
+- 상태: 최종 점검에서 전체 Ubuntu 시험 1,461개 통과, task 37개 체크, 세 최적화가 계약대로 적용됨을 확인. T037을 반영하지 못한 문서 4곳(quickstart §6, performance.md 판정 정리, plan 구조, tests/perf/README)을 고침. 미커밋.
+- 다음: 커밋 승인 → PR #5에 push.

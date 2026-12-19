@@ -91,7 +91,9 @@ tests/
     ├── bench.py           # pilot·본·재확인 배치 실행(Warm/Cold, 교대 순서)
     ├── records.py         # 기능 결과 정규화
     ├── compare.py         # 변경 전후 기능·진단 비교, Benchmark 대조
-    └── summarize.py       # 분위수·bootstrap CI·관문 판정·요약
+    ├── summarize.py       # 분위수·bootstrap CI·관문 판정·요약
+    ├── memory.py          # 대체된 메모리 배치(T035, trim 뒤 RSS)
+    └── memdiag.py         # 메모리 진단(T036)과 메모리 관문 판정(T037, --judge)
 
 baseline/core-optimization/<batch-id>/   # 커밋하는 측정 요약
 baseline/core-optimization/pytest/<RunId>/  # pytest 세션 기록(--motionlab-record-dir)
