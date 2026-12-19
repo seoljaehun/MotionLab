@@ -179,3 +179,11 @@ $PY tests/perf/summarize.py --batch phase7-target-20261218 --publish baseline/co
 
 data-model §3.5에 따라 메모리 관문 미달은 `FAIL`이다. 최종 판정과 한계는 T032 완료 보고에 적는다.
 spec FR-023에 따라 이 기능은 완료로 보고하지 않는다.
+
+## T037 — 메모리 재판정 `phase7-memory-rejudge-20261219` (2026-12-19)
+
+- 기준: spec FR-022 메모리 관문 재판정(2026-12-19 사용자 결정, 커밋 `ea43fbabc`에서 측정 전 확정).
+- 결과: Warm 7조건 모두 (1)·(2) 통과. 메모리 관문 **통과**. 워커 42개 정상 종료.
+- 사용 중 메모리 중앙값 `in_use(300)`: 모든 조건에서 base·후보 67.83 MB. 증가 `in_use(300) − in_use(50)`: 두 비교군 +0.00–+0.03 MB.
+- trim 뒤 RSS 중앙값(진단): W-K-BOX base 132.4 / 후보 136.4 MB, 나머지는 차이 ±0.4 MB 안.
+- 게시 요약: `baseline/core-optimization/phase7-memory-rejudge-20261219/judge.md`. 최종 판정은 [completion-report.md](completion-report.md).

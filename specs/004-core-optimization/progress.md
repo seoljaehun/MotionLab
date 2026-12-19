@@ -110,3 +110,7 @@
 - 상태: 사용자 결정("1단계 진단부터")으로 `tests/perf/memdiag.py`를 만들어 배치 `memdiag-20261219`를 실행했다. 결과는 `validation/memory-diagnosis.md`, 게시 요약은 `baseline/core-optimization/memdiag-20261219/`. 판정에 쓰지 않으며 최종 판정 `FAIL`은 그대로다. 미커밋(마지막 커밋 `1af5916ee`).
 - 결과: `mallinfo2` 사용 중 바이트가 모든 워커에서 base·후보 같음(67.4–67.5 MB). gc 객체 차이는 고정 +7개(함수 8개). trim 뒤 RSS는 같은 비교군 워커끼리도 최대 8.0 MB(base끼리 6.2 MB) 차이. CPython 블록 증가는 후보가 평균 약 55개 많음(KB 단위). 미달은 워커 1개 측정의 워커 간 차이로 설명된다.
 - 대기: 다음 방향(새 기준을 측정 전에 확정하고 재판정 / 위험 수용 / 현 판정 유지) 사용자 결정.
+
+## 2026-12-19 · Claude Code · 메모리 재판정 (T037)
+- 상태: 사용자 승인으로 새 메모리 기준(사용 중 메모리 `mallinfo2`, 워커 3개 중앙값, 허용 폭 유지)을 spec·계약·data-model·tasks에 적고 도구와 함께 측정 전에 커밋(`ea43fbabc`). `phase7-memory-rejudge-20261219`에서 Warm 7조건 모두 통과. 완료 보고 최종 판정을 `PASS`로 갱신. 결과 기록 미커밋.
+- 다음: 커밋 승인 → 004 브랜치 반영 여부(사용자 결정)와 docflow Update 안내.
