@@ -114,3 +114,7 @@
 ## 2026-12-19 · Claude Code · 메모리 재판정 (T037)
 - 상태: 사용자 승인으로 새 메모리 기준(사용 중 메모리 `mallinfo2`, 워커 3개 중앙값, 허용 폭 유지)을 spec·계약·data-model·tasks에 적고 도구와 함께 측정 전에 커밋(`ea43fbabc`). `phase7-memory-rejudge-20261219`에서 Warm 7조건 모두 통과. 완료 보고 최종 판정을 `PASS`로 갱신. 결과 기록 미커밋.
 - 다음: 커밋 승인 → 004 브랜치 반영 여부(사용자 결정)와 docflow Update 안내.
+
+## 2026-12-19 · Claude Code · docflow Update (4단계 완료 반영)
+- 상태: 사용자 승인으로 docflow Update 실행. requirements §미결정(4단계 기준 확정, 완료 보고 §4.3 링크), roadmap 4단계 `완료`와 E11 링크를 4단계 research로 교체(원본은 로컬 전용 명시), architecture 저장소 구성(`baseline/core-optimization/`, `experiment/` Git 미추적). `validate_documents.py --check-ids` PASS. 미커밋.
+- 다음: 커밋 승인 → main 병합 방식(이전 기능은 GitHub PR) 사용자 결정.

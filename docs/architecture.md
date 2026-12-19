@@ -1,8 +1,8 @@
 # MotionLab Core — 아키텍처
 
 > **문서 상태** — 확정  
-> **갱신일** — 2026-12-18\
-> **근거** — `MOTIONLAB-PROJECT-BRIEF.md` §3–5, `MOTIONLAB-FEATURE-NOTES.md` §3–4, §14–16, 로컬 자산 확인, 2026-12-13 공유 계약 담당·결정 시점 승인, [1단계 공유 계약 반영 안내](../specs/001-core-foundation/plan.md#docflow-반영-안내-구현-전에는-고치지-않음), [2단계 공유 계약 반영 안내](../specs/002-benchmark-path-execution/plan.md#docflow-반영-안내-구현-전에는-고치지-않음), `MotionLab-Core-Computation-and-Validation-Specification.md`(계산·검증 명세) §2.3, 2026-12-18 갱신안 승인
+> **갱신일** — 2026-12-19\
+> **근거** — `MOTIONLAB-PROJECT-BRIEF.md` §3–5, `MOTIONLAB-FEATURE-NOTES.md` §3–4, §14–16, 로컬 자산 확인, 2026-12-13 공유 계약 담당·결정 시점 승인, [1단계 공유 계약 반영 안내](../specs/001-core-foundation/plan.md#docflow-반영-안내-구현-전에는-고치지-않음), [2단계 공유 계약 반영 안내](../specs/002-benchmark-path-execution/plan.md#docflow-반영-안내-구현-전에는-고치지-않음), `MotionLab-Core-Computation-and-Validation-Specification.md`(계산·검증 명세) §2.3, 2026-12-18 갱신안 승인, 2026-12-19 4단계 완료 반영 승인
 
 ## 구성요소
 
@@ -37,7 +37,7 @@ Windows의 장면·관절·실행 명령을 Core가 검증하고 처리한다. C
 - 시뮬레이션에는 **MuJoCo**, 수학에는 **NumPy·SciPy**, Windows 화면에는 **PySide6·MuJoCo/OpenGL**을 사용한다.
 - 환경 구성과 설치 정보의 출처는 2026-12-13 사용자 제공 첨부 `DEVELOPMENT-ENVIRONMENT.md` §2–5, §7이다. 실행 환경 확인의 근거는 같은 날 MotionLab 대화에 기록한 Ubuntu·Windows 읽기 전용 환경 점검이다.
 - `core/`, `visualization/`, `benchmark/`, `third_party/menagerie/`가 각 책임의 상위 위치다. `tests/`와 `configs/`는 지원 구조다.
-- `baseline/`은 성능 기준선 기록을 보관한다. 1단계 `core-foundation`의 기준선은 [`baseline/core-foundation/`](../baseline/core-foundation/)에 있다. `experiment/`는 Core 최적화 등 독립 실험의 설계, 실행 기록, 검증 결과 및 재현 자료를 보관한다.
+- `baseline/`은 성능 기준선 기록을 보관한다. 1단계 `core-foundation`의 기준선은 [`baseline/core-foundation/`](../baseline/core-foundation/)에, 4단계 `core-optimization`의 성능·메모리 측정 요약은 [`baseline/core-optimization/`](../baseline/core-optimization/)에 있다. `experiment/`는 Core 최적화 등 독립 실험의 설계, 실행 기록, 검증 결과 및 재현 자료를 로컬에만 보관하며 Git이 추적하지 않는다.
 
 ## 위험과 미결정
 

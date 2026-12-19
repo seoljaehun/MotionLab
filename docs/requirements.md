@@ -1,8 +1,8 @@
 # MotionLab Core — 공통 요구사항
 
 > **문서 상태** — 확정  
-> **갱신일** — 2026-12-18\
-> **근거** — `MOTIONLAB-PROJECT-BRIEF.md` §1–4, §6, `DEVELOPMENT-ENVIRONMENT.md` §2–5, 2026-12-13 사용자 승인, 2026-12-14 2단계·2026-12-15 3단계 정량 수용 기준 승인, `MotionLab-Core-Computation-and-Validation-Specification.md`(계산·검증 명세) §1, §2.2, 2026-12-18 갱신안 승인
+> **갱신일** — 2026-12-19\
+> **근거** — `MOTIONLAB-PROJECT-BRIEF.md` §1–4, §6, `DEVELOPMENT-ENVIRONMENT.md` §2–5, 2026-12-13 사용자 승인, 2026-12-14 2단계·2026-12-15 3단계 정량 수용 기준 승인, `MotionLab-Core-Computation-and-Validation-Specification.md`(계산·검증 명세) §1, §2.2, 2026-12-18 갱신안 승인, 2026-12-19 4단계 완료 반영 승인
 
 이 요구사항은 [프로젝트 성공 기준](project-overview.md#프로젝트-성공-기준)을 구체화한다.
 
@@ -42,4 +42,4 @@
 
 ## 미결정
 
-- **정량 수용 기준** — 1~3단계의 기준은 확정이다. [1단계 정량 기준](../specs/001-core-foundation/research.md#r14-정량-기준-확정)과 [2·3단계 정량 수용 기준](#품질-요구사항)을 참조한다. 4단계의 세부 성능 수용 기준은 [E11 실험 결과](../experiment/core-optimization/e11-integration-validation/RESULTS.md)를 근거로 `core-optimization`의 Spec Kit 문서에서 시험 전에 확정한다.
+- 없음. 정량 수용 기준은 1~4단계 모두 확정이다. [1단계 정량 기준](../specs/001-core-foundation/research.md#r14-정량-기준-확정), [2·3단계 정량 수용 기준](#품질-요구사항), [4단계 성능 수용 기준](../specs/004-core-optimization/spec.md)(§Requirements의 성능 관문, §Success Criteria)을 참조한다. 4단계 메모리 기준의 판정 경위는 [4단계 완료 보고 §4.3](../specs/004-core-optimization/validation/completion-report.md#43-메모리-기준의-경위)에 있다.
