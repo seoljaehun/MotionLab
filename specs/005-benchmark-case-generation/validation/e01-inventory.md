@@ -1,0 +1,83 @@
+# E01 참조 조사 (T003)
+
+- 조사일: 2026-12-21 (KST). 기준 커밋: `a929465a3d660fbe6593c8657d2da27cd120f0aa` (`005-benchmark-case-generation`).
+- 근거: research R13, spec FR-034–FR-037.
+- 검색 명령(추적 파일만):
+  - `git grep -nI -E 'e01_v6|E01|motionlab_benchmark'`
+  - `git grep -nI -E '\b(DEV|EDGE|NEAR|INVALID)-[A-Z0-9]'`
+  - 보조: `git grep -nI -E '"case/|case/[A-Z]'`, `git grep -nI -l 'benchmark' -- tests`
+- 갈래: **활성**(활성 실행 참조, 교체), **과거**(과거 증거, 보존·비활성 표시), **측정**(측정 재현 도구, 보존), **범위 밖**(docflow·Spec Kit 문서 등 이 기능이 고치지 않는 것).
+- "처리 결과" 칸은 해당 task(Phase 6 등)를 끝낼 때 채운다.
+
+## 1. 활성 실행 참조 (교체)
+
+| 파일·줄 | 내용 | 처리 방법 | 처리 결과 |
+| --- | --- | --- | --- |
+| `configs/service/default.yaml:8-11` | `benchmark:` 절 — `e01_v6/cases.yaml`, `revalidation.csv`, `paths` | 새 공식 카탈로그 설정으로 교체(R11·R12) | |
+| `core/motionlab_core/service/config.py:21,28,45,77-109` | `benchmark` 절 키 `cases`·`revalidation`·`paths` 해석 | 새 카탈로그 설정 키로 교체 | |
+| `core/motionlab_core/service/catalog.py:118-120,205-250` | `_benchmark_entries`, `_revalidation`, `_benchmark_entry` — E01 사례·재검증 CSV 읽기 | 새 카탈로그 로더로 교체(R11) | |
+| `core/motionlab_core/service/catalog.py:3` | 독스트링 "`motionlab_benchmark`를 import하지 않는다" | 의존 경계 설명이므로 유지 여부를 교체 때 판단(검사 문자열 `e01_v6`·ID 접두어 없음) | |
+| `visualization/motionlab_viewer/presenter.py:366-377` | E01 필드 표시(`comparison`, `reason_code`, `reason`, `uses`, `q_start`, `q_goal`) | 새 카탈로그 필드 표시로 교체(R12) | |
+| `tests/unit/test_viewer_presenter.py:341-346` | 위 E01 필드 형식의 Benchmark 항목 표시 시험 | 새 필드 형식으로 교체, 검증 의도 유지 | |
+| `tests/integration/test_replay_benchmark_paths.py:9,15` | `motionlab_benchmark.clearance` import, `benchmark/e01_v6` 경로 입력 | 새 공식 자산 또는 `tests/fixtures/` 독립 입력 | |
+| `tests/integration/test_replay_benchmark_collision.py:26,49` | `benchmark/e01_v6/paths`의 `expected_collision` 경로 입력 | 같음 | |
+| `tests/integration/test_replay_physics.py:235` | `benchmark/e01_v6/paths/dev-free-long-simple-direct.yaml` | 같음 | |
+| `tests/integration/test_replay_records.py:80-84` | `edge-hit-obs-simple-direct.yaml`, `EDGE-HIT-OBS-simple`, trace_ref 기대값 | 같음 | |
+| `tests/unit/test_replay_contracts.py:185,193-207` | `DEV-CASE`, `EDGE-HIT-OBS-simple`, `benchmark/e01_v6/revalidation.csv#...` 출처 문자열 | 새 출처 표기(R10) 예시로 교체, 오류 판정 의도 유지 | |
+| `tests/unit/test_service_config.py:26,35-90` | 이전 `benchmark` 설정 키(`cases`·`revalidation`·`paths`)와 기본 설정의 파일 존재 확인 | 새 설정 키로 교체(R13) | |
+| `tests/unit/test_service_catalog.py:32-136` | 기본 설정의 E01 사례 36개, 재검증 CSV 대조, 오류 사례 | 새 카탈로그 기준으로 교체(R13) | |
+| `tests/unit/test_viewer_connection.py:18,104,178` | 프로토콜 1 고정(`welcome`·`hello`), 2를 불일치로 판정 | 프로토콜 2 기준으로 교체(R12·R13) | |
+| `tests/integration/test_service_commands.py:66-68` | `case/DEV-OBS-MULTI-simple` 선택 (**R13 표에 없던 추가 발견**) | 새 공식 사례 키 또는 독립 입력 | |
+| `tests/integration/test_service_cli.py:26` | 설정에서 `benchmark` 절 삭제(키 이름 의존) (**추가 발견**) | 새 설정 키에 맞춤 | |
+| `tests/integration/test_service_disconnect.py:37`, `test_service_runs.py:50` | `replace(config, benchmark=None)` (**추가 발견**) | 설정 필드 이름이 바뀌면 맞춤 | |
+| `tests/windows/win_execution.py:15,222,242` | `e01_v6/paths` 승인 범위 주석, `case/DEV-OBS-BOX-simple` | 새 공식 사례로 교체 | |
+| `tests/windows/win_display.py:17` | `case/DEV-OBS-MULTI-simple` (**추가 발견**) | 새 공식 사례로 교체 | |
+| `tests/windows/win_editing.py:14` | `case/DEV-OBS-MULTI-simple` (**추가 발견**) | 새 공식 사례로 교체 | |
+| `tests/windows/run.py:110-114` | 서비스 설정의 `benchmark` 절 경로를 Windows용으로 바꿔 씀 (**추가 발견**) | 새 설정 키에 맞춤 | |
+| `tests/unit/test_paths.py:95-96` + `tests/fixtures/paths/invalid_trace_ref_missing.yaml:11`, `invalid_trace_ref_case_mismatch.yaml:11-12` | 활성 경로 형식 시험이 E01 ID·`e01_v6` 출처 문자열을 담은 fixture를 씀 (**R13과 다름**: R13은 `invalid_trace_ref_case_mismatch.yaml`을 과거 증거로 분류) | 아래 "확인 필요" 1 | |
+| 경로 형식 계약 예시의 Benchmark 위치 (`specs/002-benchmark-path-execution/contracts/replay-api.md`) | R13 활성 표 항목. 이전 기능 폴더라 직접 고치지 않음 | 이 기능의 계약(`contracts/`)에 새 위치를 적고 plan §이전 단계 계약 변경 표로 안내(T018) | |
+
+## 2. 과거 증거 (보존, 비활성 표시)
+
+| 대상 | 내용 | 처리 방법 | 처리 결과 |
+| --- | --- | --- | --- |
+| `benchmark/e01_v6/` 전체 | 변환 사례·장면·경로·재검증 CSV·source | 내용 변경 없음. `benchmark/e01_v6/README.md`(신규) 추가 | |
+| `benchmark/motionlab_benchmark/` | 변환·재검증·여유 거리 도구 | 내용 변경 없음 | |
+| `benchmark/README.md` | 현재 없음 | 신규 작성 시 "과거 증거, 공식 실행에 쓰지 않음" 표시 | |
+| `tests/unit/test_benchmark_clearance.py`, `test_benchmark_convert.py`, `test_benchmark_source.py` | 과거 도구 시험 | 보존 | |
+| `tests/integration/test_benchmark_artifacts.py`, `test_benchmark_revalidate.py`, `test_benchmark_source_real.py` | 과거 도구·자산 시험 | 보존 | |
+| `tests/_benchmark_fixture.py`, `tests/fixtures/benchmark/` | 과거 도구 시험 전용 합성 입력(`DEV-FIX-*`, `EDGE-HIT-OBS-fixture`, `NEAR-CONTACT-SELF-fixture`) (**R13 표에 없던 추가 분류**) | 보존(과거 도구 시험만 사용) | |
+
+## 3. 측정 재현 도구 (보존)
+
+| 대상 | 내용 | 처리 방법 | 처리 결과 |
+| --- | --- | --- | --- |
+| `tests/perf/compare.py:56-57,149-150,207` | E01 장면·`revalidate` 고정 입력 | 내용 변경 없음 | |
+| `tests/perf/prepare.py:55` | `benchmark/e01_v6/paths` 고정 입력 | 내용 변경 없음 | |
+| `tests/perf/README.md` | 현재 E01 표시 없음 | "E01 고정 입력, 공식 실행 참조 아님" 표시 추가 | |
+| `tests/perf/common.py:54` | `PYTHONPATH`에 `benchmark` 포함 | 내용 변경 없음 | |
+
+## 4. 경계 시험 (유지)
+
+| 대상 | 내용 | 처리 방법 | 처리 결과 |
+| --- | --- | --- | --- |
+| `tests/unit/test_dependency_direction.py:3-56` | Core가 `motionlab_benchmark`를 import하지 않음을 확인 | 유지. 새 제작 도구 패키지에 대한 같은 경계 검사 추가는 R3 해당 task에서 판단. FR-037 검사 문자열(`e01_v6`·ID 접두어)은 없음 | |
+
+## 5. 범위 밖 (이 기능에서 고치지 않음)
+
+| 대상 | 이유 |
+| --- | --- |
+| `docs/decisions.md:43-44`, `docs/requirements.md:21`, `docs/roadmap.md:5,14,17,22,26` | docflow 문서. 고칠 필요가 생기면 docflow 수정 안내로 보고 |
+| `.specify/memory/constitution.md:27` | 헌법. E01 원본 보존 원칙 |
+| `specs/001`–`004`, `kickoff/` | 이전 단계 기록(과거 증거) |
+
+## 확인 필요 (해당 task에서 처리)
+
+1. `tests/unit/test_paths.py`의 `invalid_trace_ref_*` 시험은 활성 경로 형식 시험이지만 fixture에 E01 ID와 `benchmark/e01_v6/...` 출처
+   문자열이 있다. R13은 `invalid_trace_ref_case_mismatch.yaml`을 과거 증거로 분류했고 `invalid_trace_ref_missing.yaml`은 표에 없다.
+   FR-037 검사 범위(R13: 과거 증거·측정 재현 갈래가 아닌 `tests/` 파일)를 그대로 적용하면, 과거 증거로 남길 경우 검사에서 이 fixture를
+   명시적으로 빼야 하고, 활성으로 볼 경우 새 출처 표기로 바꿔야 한다. 추천: 활성으로 보고 새 출처 표기(R10) 예시로 바꾼다(시험
+   의도 — 없는 참조·사례 불일치 거부 — 유지). E01 교체 task(Phase 6) 착수 전에 확정한다.
+2. 추가 발견 항목(`test_service_commands.py`, `test_service_cli.py`, `test_service_disconnect.py`, `test_service_runs.py`,
+   `win_display.py`, `win_editing.py`, `tests/windows/run.py`)은 R13의 "과거 증거·측정 재현 갈래에 들지 않는 `tests/` 파일"
+   정의에 이미 포함되므로 설계 변경 없이 활성 갈래로 처리한다.

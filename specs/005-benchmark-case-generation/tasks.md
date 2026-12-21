@@ -20,10 +20,10 @@ description: "Task list for benchmark-case-generation"
 
 ## Phase 1: Setup
 
-- [ ] T001 착수 전 확인을 `specs/005-benchmark-case-generation/validation/preflight.md`에 적는다: 현재 HEAD·브랜치, `git status`, Python·MuJoCo·NumPy·PyYAML·OMPL 버전(Ubuntu), Windows venv의 Python·MuJoCo·PySide 버전(PowerShell `&` import), `configs/collision/default.yaml`·`configs/validation/tolerances.yaml`·`configs/service/default.yaml`의 SHA-256
-- [ ] T002 착수 기준선으로 전체 Ubuntu 시험을 실행하고(`$PY -m pytest -rs --motionlab-record-dir=baseline/benchmark-case-generation/pytest`) 수집 수·통과 수·skip 목록과 사유를 `validation/preflight.md`에 적는다(spec SC-007 기준, research R1)
-- [ ] T003 E01 참조 조사 결과를 `specs/005-benchmark-case-generation/validation/e01-inventory.md`에 표로 만든다: 파일·줄, 갈래(활성 실행 참조·과거 증거·측정 재현 도구), 처리 방법, 처리 결과 칸(research R13, spec FR-034). `grep -rn "e01_v6\|E01\|motionlab_benchmark"`과 E01 사례 ID 접두어(`DEV-`, `EDGE-`, `NEAR-`, `INVALID-`) 검색을 모두 반영한다
-- [ ] T004 [P] 2026-12-21 사용자가 정한 수용 기준 두 개(research R14: 최소 여유 거리 0.02 m·예외 없음·좁은 공간은 양옆 여유를 0.02 m보다 크게 설계, 대표 회피 사례 범위)를 원문·일시와 함께 `validation/preflight.md`에 옮겨 적는다
+- [X] T001 착수 전 확인을 `specs/005-benchmark-case-generation/validation/preflight.md`에 적는다: 현재 HEAD·브랜치, `git status`, Python·MuJoCo·NumPy·PyYAML·OMPL 버전(Ubuntu), Windows venv의 Python·MuJoCo·PySide 버전(PowerShell `&` import), `configs/collision/default.yaml`·`configs/validation/tolerances.yaml`·`configs/service/default.yaml`의 SHA-256
+- [X] T002 착수 기준선으로 전체 Ubuntu 시험을 실행하고(`$PY -m pytest -rs --motionlab-record-dir=baseline/benchmark-case-generation/pytest`) 수집 수·통과 수·skip 목록과 사유를 `validation/preflight.md`에 적는다(spec SC-007 기준, research R1)
+- [X] T003 E01 참조 조사 결과를 `specs/005-benchmark-case-generation/validation/e01-inventory.md`에 표로 만든다: 파일·줄, 갈래(활성 실행 참조·과거 증거·측정 재현 도구), 처리 방법, 처리 결과 칸(research R13, spec FR-034). `grep -rn "e01_v6\|E01\|motionlab_benchmark"`과 E01 사례 ID 접두어(`DEV-`, `EDGE-`, `NEAR-`, `INVALID-`) 검색을 모두 반영한다
+- [X] T004 [P] 2026-12-21 사용자가 정한 수용 기준 두 개(research R14: 최소 여유 거리 0.02 m·예외 없음·좁은 공간은 양옆 여유를 0.02 m보다 크게 설계, 대표 회피 사례 범위)를 원문·일시와 함께 `validation/preflight.md`에 옮겨 적는다
 
 ---
 

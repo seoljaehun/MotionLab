@@ -46,3 +46,10 @@
   - tasks: T012, T015, T020, T022, T023, T032 보강, 성공 기준 판정 방법 표.
 - 체크리스트 36/36 체크.
 - 다음: 커밋 승인 → 실행 C(Phase 1부터).
+
+## 2026-12-21 22:00 · Claude Code · 실행 C Phase 1 (T001–T004)
+- 상태: Phase 1 완료, 미커밋. 기준선 전체 시험 1,461 통과·skip 0(`validation/preflight.md`).
+- 결정: 착수 전 확인에서 `spec.md`(a929465)가 `plan.md`(4f2f39b)보다 늦게 커밋됐으나, 바뀐 내용은 체크리스트 보완 문구(FR-002·004·037, Edge Cases)이고 설계 문서도 같은 커밋에서 갱신돼 plan에 영향 없음으로 판단, plan 재실행 안 함. docflow·헌법은 spec보다 이전(20:43)이라 영향 분석 불필요.
+- 결정: E01 조사에서 R13 표에 없던 활성 참조 7개 파일 발견(`e01-inventory.md` 표시). R13의 활성 범위 정의에 이미 들어 있어 설계 변경 없이 Phase 6에서 처리.
+- 대기: `tests/unit/test_paths.py`가 쓰는 `tests/fixtures/paths/invalid_trace_ref_*.yaml`의 갈래(R13은 과거 증거로 분류). 추천: 활성으로 보고 새 출처 표기로 교체. Phase 6(T057 무렵) 착수 전 확정.
+- 다음: 커밋 승인 → 실행 C Phase 2.
