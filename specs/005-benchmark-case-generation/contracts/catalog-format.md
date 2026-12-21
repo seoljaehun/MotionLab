@@ -11,6 +11,9 @@
 - `benchmark/review.yaml`: 검토 목록. `approval_status: pending` 항목만. 형식은 카탈로그와 같다.
 - `benchmark/types.yaml`: 10개 유형 정의. 순서·ID 변경은 이 기능의 spec 변경이다.
 - 두 목록을 합쳐 `(type_id, case_id)`가 겹치면 두 항목 모두 오류로 표시한다.
+- 모든 `ref`는 카탈로그 파일 기준 상대 경로이며, 실제 경로(심볼릭 링크 해석 후)가 `benchmark/scenes/` 또는 `benchmark/cases/` 안이어야
+  한다. 절대 경로, `..`로 밖을 가리키는 경로, 그 밖을 가리키는 링크는 `INVALID_CONFIG`(spec FR-024).
+- `appearance` 값은 `types.yaml`의 `palette` 이름이다.
 - 실수는 float64를 그대로 복원하는 `repr` 표기로 쓴다.
 
 ## `catalog.yaml` 예시
@@ -36,7 +39,7 @@ cases:
     validation: {ref: cases/open-space/short-move/validation.yaml, sha256: "sha256:..."}
     approval: {ref: cases/open-space/short-move/approval.yaml, sha256: "sha256:..."}
     approval_status: approved
-    appearance: {}
+    appearance: {}            # 예: {table_top: beige, table_leg: brown}
     identity: {model_id: "ur5e@sha256:...", collision_policy_sha256: "sha256:...", tolerances_sha256: "sha256:..."}
 ```
 
@@ -50,6 +53,11 @@ types:
   - {order: 1, type_id: open-space, title: "Open Space", expected_direct: VALID, intended_violation: null}
   - {order: 2, type_id: single-obstacle, title: "Single Obstacle", expected_direct: BLOCKED, intended_violation: obstacle}
   # ... 10개
+palette:
+  brown: [0.55, 0.38, 0.24, 1.0]
+  beige: [0.80, 0.72, 0.58, 1.0]
+  warm-gray: [0.58, 0.55, 0.50, 1.0]
+  slate-blue: [0.30, 0.38, 0.52, 1.0]
 ```
 
 ## 참조 경로 (`cases/<type_id>/<case_id>/reference.yaml`)

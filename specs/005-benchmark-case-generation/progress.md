@@ -21,3 +21,16 @@
 - 결정: 대기 (1)의 답 — 최소 여유 거리 0.02 m, 예외 없음, 좁은 공간은 양옆 여유를 0.02 m보다 크게 설계(사용자 원문: "최소 여우 거리는 0.02m로 하고 narrow 같은 경우는 애초에 유형 및 case를 만들 때 양옆 여유를 0.02m 보다 크게 설계해서 경로우회를 할 때 여유거리가 0.02m보다 작아지지 않게 해줘. 예외는 없어."). 대표 회피 사례 범위는 추천안 그대로("너가 추천한대로 진행해줘"). spec Clarifications·FR-014·SC-002·SC-004·US3-5, research R5·R14, data-model, plan, tasks T004·T022·T046에 반영. 탐색 단계 상태·edge 판정에도 0.02 m 여유를 요구하도록 R5를 정함(Core 정책 설정은 그대로). analyze H1 해소.
 - 대기: analyze MEDIUM M1–M5 처리 여부(사용자 결정, 자동 수정 안 함).
 - 다음: 커밋 승인 → 실행 C(Phase 1부터).
+
+## 2026-12-21 21:43 · Claude Code · 실행 B 후속 (analyze 지적 보완)
+- 요청: "analyze 지적 7개 모두 적절하게 보완 및 처리해줘."
+- H1: 앞 항목에서 해소(R14 사용자 결정).
+- M1: spec FR-003에 확인 가능한 색 기준(팔레트 4색, 비교 대상 색과 RGB 거리 ≥ 0.25, 실화면 승인이 최종) 추가. data-model §팔레트, catalog-format `palette`, 새 시험 task T009. 계산값은 최소 0.261(beige–linkgray), 팔레트끼리 0.289. 목표 TCP 마커 색 0.85,0.25,0.75는 새로 정한 값.
+- M2: spec FR-024에 참조 위치 제한(`benchmark/scenes/`·`benchmark/cases/` 밖 거부), catalog-format 규칙, T007·T008 오류 자산·시험 추가.
+- M3: T011(서비스 재전송·연속 선택), T015(presenter 단위 시험 선행), T016(Windows 연속 선택·연타) 보강.
+- M4: spec FR-006에 사례별 기대 판정 결정 주체·시점(제작자가 직접 연결 실행 전 고정, 사용자 승인으로 확정) 추가. data-model, T020, T043 반영.
+- M5: plan §이전 단계 계약 변경과 docflow 반영 표 추가, T018을 impact.md 형식 보고로 구체화.
+- L1: tasks에 Requirement Coverage 표(FR-001–FR-039, SC-001–SC-010) 추가.
+- task 번호: 팔레트 시험을 Phase 2에 넣어 T001–T067로 다시 매김(이전 T009–T066 → T010–T067).
+- 체크리스트 CHK001·CHK002·CHK003·CHK014를 충족으로 표시.
+- 다음: 커밋 승인 → 실행 C(Phase 1부터).

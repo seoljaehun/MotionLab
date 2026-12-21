@@ -24,7 +24,7 @@
 | 필드 | 내용 |
 | --- | --- |
 | `case` | Benchmark 사례일 때만. `{type_id, case_id, approval_status, physics_limited, goal_tcp_pose: {position, quaternion}, reference_goal_q}` |
-| `appearance` | `{<장애물 이름>: [r, g, b, a]}`. 없거나 빈 표면 기존 표시 색 |
+| `appearance` | `{<장애물 이름>: [r, g, b, a]}`. Core가 팔레트 이름을 RGBA로 바꿔 보낸다. 없거나 빈 표면 기존 표시 색 |
 
 ## 명령
 

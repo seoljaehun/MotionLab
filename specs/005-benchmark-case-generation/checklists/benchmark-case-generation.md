@@ -7,9 +7,9 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 10개 유형마다 "대표 사례"가 몇 개이고 어떤 직접 연결 판정을 가져야 하는지 정의돼 있는가? [Completeness, Spec §FR-001, Plan research R14-2]
-- [ ] CHK002 `tabletop`처럼 사례별로 기대 직접 판정이 다른 유형에서 판정을 누가 언제 정하는지 적혀 있는가? [Gap, data-model §BenchmarkType]
-- [ ] CHK003 공식 참조 경로의 최소 여유 거리 기준이 시험 전에 확정돼 있는가? [Completeness, research R14-1, 헌법 III]
+- [x] CHK001 10개 유형마다 "대표 사례"가 몇 개이고 어떤 직접 연결 판정을 가져야 하는지 정의돼 있는가? [Completeness, Spec §FR-001, Plan research R14-2]
+- [x] CHK002 `tabletop`처럼 사례별로 기대 직접 판정이 다른 유형에서 판정을 누가 언제 정하는지 적혀 있는가? [Gap, data-model §BenchmarkType]
+- [x] CHK003 공식 참조 경로의 최소 여유 거리 기준이 시험 전에 확정돼 있는가? [Completeness, research R14-1, 헌법 III]
 - [ ] CHK004 사례 실측치(FR-019)마다 단위와 계산 방법(예: 방향 변화, TCP 경로 길이, 우회량)이 정의돼 있는가? [Clarity, Spec §FR-019, data-model §CaseValidation]
 - [ ] CHK005 검토 목록에서 공식 카탈로그로 옮길 때 바뀌는 필드와 다시 확인할 항목이 정의돼 있는가? [Completeness, Spec §FR-026, data-model 상태 전이]
 - [ ] CHK006 사용자 결정 중 "수정"과 "교체"의 차이와 각각의 후속 처리(재검증 범위)가 정의돼 있는가? [Clarity, Spec US3-3]
@@ -23,7 +23,7 @@
 - [ ] CHK011 "인위적 미세 간극", "관절 한계에 가까운 억지 자세"가 측정 가능한 기준으로 정의돼 있거나 사용자 판단 항목으로 명시돼 있는가? [Ambiguity, Spec US3-4]
 - [ ] CHK012 "단순하고 보수적인 시간표 규칙"이 특정 규칙·값으로 확정돼 있는가? [Clarity, Spec §FR-015, research R7]
 - [ ] CHK013 직접 연결의 `INTENT_MISMATCH`(다른 종류의 위반) 판정에서 위반 범주가 여러 개 섞인 경우의 규칙이 정의돼 있는가? [Ambiguity, research R4]
-- [ ] CHK014 무광 환경 색과 "상태·충돌 표시 색과 구별"이 확인 가능한 조건으로 정의돼 있는가? [Measurability, Spec §FR-003]
+- [x] CHK014 무광 환경 색과 "상태·충돌 표시 색과 구별"이 확인 가능한 조건으로 정의돼 있는가? [Measurability, Spec §FR-003]
 - [ ] CHK015 탐색 시간 상한(330 s)에 하위 프로세스 시작·종료 시간이 포함되는지 명확한가? [Clarity, Spec §FR-009, research R5]
 
 ## Requirement Consistency

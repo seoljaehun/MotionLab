@@ -119,6 +119,21 @@ tests/
 4. **전환**: 공식 카탈로그 확정, E01 활성 참조 교체, 서비스 기본 설정 전환, 폐기 참조 검사.
 5. **회귀·완료**: 전체 Ubuntu·Windows 회귀, 공식 사례 재검증, 최종 사용자 확인, 완료 보고.
 
+## 이전 단계 계약 변경과 docflow 반영
+
+이 기능이 바꾸거나 더하는 이전 단계 계약이다(analyze M5). 모두 `docs/architecture.md §위험과 미결정`의 5단계 행("공식 Benchmark 카탈로그
+및 선택·로드", 이 기능 몫)에 속한다. 이전 단계 계약 문서(`specs/001`–`004`)는 고치지 않고 이 기능의 contracts가 변경분의 정본이다.
+Phase 2가 끝나면(tasks T018) 확정 내용을 impact.md 형식으로 보고하고 docflow Update를 안내한다. docflow 문서는 직접 고치지 않는다.
+
+| 변경 | 이전 정본 | 새 정본 | 영향받는 docflow 절 |
+| --- | --- | --- | --- |
+| 경로 출처 `kind: benchmark_generated`, `trace_ref`의 `<type>/<case>` 사례 ID | `specs/002-benchmark-path-execution/contracts/path-format.md`, data-model §PathProvenance | [contracts/catalog-format.md](contracts/catalog-format.md) §참조 경로 | `docs/architecture.md §위험과 미결정` 공유 계약 표(재생 입력 계약 정의 위치에 5단계 확장 추가) |
+| 통신 프로토콜 1 → 2(`welcome.catalog.benchmark`, `scene.case`, `scene.appearance`, E01 필드 제거) | `specs/003-windows-integration/contracts/protocol.md` | [contracts/catalog-protocol.md](contracts/catalog-protocol.md) | `§위험과 미결정` 통신 계약 행과 5단계 행, `§데이터·제어 흐름` |
+| 서비스 설정 `benchmark` 절(`catalog`, `review`, `show_review`, 이전 키 거부) | `specs/003-windows-integration/contracts/service.md` | [contracts/catalog-format.md](contracts/catalog-format.md) §서비스 설정 | `§위험과 미결정` 5단계 행 |
+| Viewer 화면(유형·사례 선택, 목표 마커, 표시 색, E01 비교 상태 제거) | `specs/003-windows-integration/contracts/viewer.md` | [contracts/catalog-protocol.md](contracts/catalog-protocol.md) §화면 | `§구성요소` V01(이미 반영) |
+| 공식 카탈로그·검토 목록·유형·팔레트 형식 | 없음(5단계 행 "세부 미결정") | [contracts/catalog-format.md](contracts/catalog-format.md), [data-model.md](data-model.md) | `§위험과 미결정` 5단계 행 상태 `확정`과 정의 위치 |
+| 저장소 구성(`benchmark/` 공식 자산, `motionlab_casegen`, `experiment/benchmark-generation/` 미추적) | `docs/architecture.md §외부 의존성과 저장소 구조` | plan §Project Structure | `§외부 의존성과 저장소 구조` |
+
 ## Complexity Tracking
 
 | Violation | Why Needed | Simpler Alternative Rejected Because |
