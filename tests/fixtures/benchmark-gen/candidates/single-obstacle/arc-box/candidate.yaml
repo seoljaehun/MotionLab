@@ -1,0 +1,15 @@
+# 해석 기준 후보(시험 자산). 형식: specs/005-benchmark-case-generation/contracts/casegen-cli.md §후보 파일
+type_id: single-obstacle
+case_id: arc-box
+display_name: "상자 넘어 회전"
+description: "Home에서 pan +1.2 rad. 0.6 rad 위치의 상자가 원호를 막는다"
+motion_intent: "손목을 들어 상자를 피해 돈다"
+representative: true
+scene: ../../../scenes/single-obstacle-arc-box.yaml
+start_q: [-1.5708, -1.5708, 1.5708, -1.5708, -1.5708, 0.0]
+reference_goal_q: [-0.3708, -1.5708, 1.5708, -1.5708, -1.5708, 0.0]
+expected_direct:
+  verdict: BLOCKED
+  reason: "pan만 도는 원호에서 TCP가 상자 중심 높이·반경을 지난다"
+appearance: {box: brown}
+external_refs: []

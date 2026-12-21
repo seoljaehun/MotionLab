@@ -1,0 +1,10 @@
+# 두께 5 mm 판. tests/fixtures/scenes/collision_thin_wall.yaml과 같은 기하: Home에서만 forearm을 가로지르고
+# Home ± 0.2·0.4·0.6 rad(pan)와는 떨어져 있다. 구간 검사 표본 사이에만 걸리는 판(../README.md).
+name: casegen-thin-plate
+base_proxy: pose_base_proxy
+obstacles:
+  - name: plate
+    shape: box
+    position: [-0.007, 0.25, 0.588]
+    orientation: [1.0, 0.0, 0.0, 0.0]
+    size: [0.0025, 0.03, 0.03]

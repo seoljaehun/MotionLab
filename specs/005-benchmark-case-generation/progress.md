@@ -135,3 +135,8 @@
 - 사실: 공유 설정 해시(`configs/collision/default.yaml`, `configs/validation/tolerances.yaml`) 변화 없음.
 - 대기(기존): `tests/fixtures/paths/invalid_trace_ref_*.yaml` 갈래, Phase 6 전 확정.
 - 다음: 커밋 승인 → 실행 C Phase 3. docflow Update는 위 T018 안내대로 사용자가 진행.
+
+## 2026-12-21 23:30 · Claude Code · 실행 C Phase 3 (T019–T031)
+- 상태: T019–T031 `[X]`, 미커밋(마지막 커밋 `1a9f3c9f5`). Ubuntu 전체 1,656 통과·실패 0·skip 0(271 s, Phase 2 대비 +78).
+- 결정: 최소 여유 거리는 같은 장면의 두 번째 `CollisionChecker`(margin = 보고 상한)로 모든 쌍 거리를 한 번에 재서 고정 쌍 제외(판정엔 안 씀). RRT-Connect `range` 0.5 rad(기본 ≈5.8 rad는 edge당 표본 1,000개 이상). 승인 대기 경로는 Core 물리 판정이 `NOT_EVALUATED`라 같은 합격 규칙을 도구가 적용. 목표 끝점 충돌 code는 `INVALID_INPUT`, 시작은 `INVALID_START_STATE`. CLI 종료 코드 4(예기치 않은 오류) 추가. planner 자체 Timeout도 `TIMEOUT`(사유로 watchdog과 구분). 상태·edge 판정은 `gates.py`(OMPL 없음)로 분리, 모듈 `context.py`·`commands.py` 추가.
+- 다음: 커밋 승인 → Phase 4(T032–T034).

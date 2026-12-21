@@ -61,3 +61,25 @@ Ubuntu는 venv Python으로 직접 import했다. Windows는 Windows PowerShell�
    직접 연결 `VALID`, `tabletop`은 사례별 의도를 따른다. 사용자 원문:
 
    > 너가 추천한대로 진행해줘.
+
+## T030 — 제작 환경 확인 (`env-check`, spec FR-012, research R2)
+
+2026-12-21 14:18 UTC(2026-12-21 23:18 KST), HEAD `1a9f3c9f5`(Phase 3 구현 미커밋 상태), Ubuntu `motionlab` conda 환경.
+
+```bash
+PYTHONPATH=core:benchmark /home/seolj/miniforge3/envs/motionlab/bin/python -m motionlab_casegen env-check
+```
+
+결과 `env_check: OK`, 종료 코드 0. 기록은 `experiment/benchmark-generation/env-check.yaml`(Git 미추적).
+
+| 항목 | 결과 |
+| --- | --- |
+| 버전 | Python 3.14.8, MuJoCo 3.17.0, NumPy 2.4.6, OMPL 2.0.2(`conda-meta`에서 읽음. `ompl` 모듈은 버전을 노출하지 않음) |
+| import | `from ompl import base, geometric, util` 성공(시도 하위 프로세스 안) |
+| 2차원 막힌 상자, RRT-Connect seed 101 | `Exact solution`, 끝점 일치, 콜백 상태 71회·motion 110회, 종료 코드 0 |
+| 같은 문제, 다른 프로세스에서 seed 101 다시 | 같은 경로(waypoint 18개 모두 같음) — seed 재현 확인 |
+| 2차원 막힌 상자, PRM seed 404 | `Exact solution`, 끝점 일치, 콜백 상태 26회·motion 165회, 종료 코드 0 |
+| 6차원 Core 콜백 탐색(빈 장면, Home → pan +0.5, RRT-Connect seed 101, 10 s) | `EXACT` 채택, 1.07 s, 종료 코드 0 |
+| 자원 수명 | 모든 시도 프로세스 종료 코드 0. 이번 실행의 stderr에는 nanobind leak 경고가 없었다(경고가 나와도 기록만 하고 판정에 쓰지 않음, R2) |
+
+사용자 설치 필요 항목: 없음.

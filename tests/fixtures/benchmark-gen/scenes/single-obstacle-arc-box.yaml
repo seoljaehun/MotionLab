@@ -1,0 +1,10 @@
+# 끝까지 제작 시험용 후보 장면: blocking-box.yaml과 같은 상자, 시작 = Home.
+name: single-obstacle-arc-box
+base_proxy: pose_base_proxy
+obstacles:
+  - name: box
+    shape: box
+    position: [-0.3884, 0.3304, 0.488]
+    orientation: [1.0, 0.0, 0.0, 0.0]
+    size: [0.05, 0.05, 0.05]
+initial_joint_positions: [-1.5708, -1.5708, 1.5708, -1.5708, -1.5708, 0.0]

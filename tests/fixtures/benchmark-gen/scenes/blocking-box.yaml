@@ -1,0 +1,9 @@
+# 반변 0.05 m 상자. 중심 = Rz(0.6) · Home TCP. pan만 도는 직접 연결 Home → Home + 1.2 rad를 가로막는다(../README.md).
+name: casegen-blocking-box
+base_proxy: pose_base_proxy
+obstacles:
+  - name: box
+    shape: box
+    position: [-0.3884, 0.3304, 0.488]
+    orientation: [1.0, 0.0, 0.0, 0.0]
+    size: [0.05, 0.05, 0.05]

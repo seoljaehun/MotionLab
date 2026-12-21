@@ -58,22 +58,22 @@ description: "Task list for benchmark-case-generation"
 
 ### Tests (먼저 작성, 실패 확인)
 
-- [ ] T019 [P] [US1] 해석 기준 장면·후보를 만든다: `tests/fixtures/benchmark-gen/scenes/`(빈 공간, 관절 1축 회전 경로를 가로막는 상자, 구간 검사 표본 사이에만 걸리는 얇은 판, 바닥 근접, self 위반 자세 쌍)과 `candidates/`. 각 장면의 기대 판정·위반 범주·첫 위반 t 범위를 형상 치수에서 손으로 구해 `tests/fixtures/benchmark-gen/README.md`에 근거와 함께 적는다(헌법 III)
-- [ ] T020 [P] [US1] `tests/unit/test_casegen_direct.py`: 후보 파일에 기대 판정이 없거나 직접 연결 실행 뒤 바뀌면 거부(spec FR-006), 끝점 유효성(비유한·한계 밖·충돌 → 기존 code), FK 목표 Pose가 공개 FK와 `fk` 허용차 안, 직접 연결 `VALID`·`BLOCKED`(범주·첫 위반 t)·`INCOMPLETE`·`ERROR` 분류, 의도 비교(`INTENT_MISMATCH`: 의도 범주 없음, 다른 범주가 섞임 — 조밀 표본 전 구간의 범주 집합으로 판정) (research R4)
-- [ ] T021 [P] [US1] `tests/unit/test_casegen_dense.py`: h = 정책 간격/2, 구간 분할 수 공식과 양 끝점 포함(간격이 h의 정수배·비정수배·0인 구간), 얇은 판 장면에서 Core 구간 검사는 통과해도 조밀 검증이 거부, 미완료·오류가 통과가 아님(research R6)
-- [ ] T022 [P] [US1] `tests/integration/test_casegen_planning.py`: 막힌 상자 장면에서 RRT-Connect 정확해, 근사해·끝점 불일치 해 거부, 시간 초과 `TIMEOUT`, 하위 프로세스 비정상 종료(0 아닌 코드·신호·출력 없음·깨진 출력) `ERROR`와 다음 시도 진행, 예산이 `solve` 시간 한계 합으로 계산됨, 예산 소진 `UNRESOLVED`, 시도 순서·seed·시간 한계가 기록과 같음, 상태 판정·edge 판정이 Core 공개 검사를 부름(research R5)
-- [ ] T023 [P] [US1] `tests/unit/test_casegen_records.py`: 최소 여유 거리 판정(고정 쌍 2개 제외, 0.02 m 경계값 포함 통과·바로 아래 `FAIL`, 예외 경로 없음), shortcut이 waypoint 제거만 하고 결정적이며 정리 후 검증 실패면 정리 전 경로 유지, 시간표가 기존 규칙과 같고 `times` 단조·유한, 저장 후 재로딩 재검증, 실측치 계산(data-model §CaseValidation 계산 방법의 각 식을 손으로 구한 값과 대조: 위치 차이, 방향 변화, 관절 경로 길이, TCP 경로 길이, 우회량, 관절 한계 여유), `auto_result`에 물리 결과가 들어가지 않음, `validation.yaml` 필드 완비(data-model §CaseValidation)
+- [X] T019 [P] [US1] 해석 기준 장면·후보를 만든다: `tests/fixtures/benchmark-gen/scenes/`(빈 공간, 관절 1축 회전 경로를 가로막는 상자, 구간 검사 표본 사이에만 걸리는 얇은 판, 바닥 근접, self 위반 자세 쌍)과 `candidates/`. 각 장면의 기대 판정·위반 범주·첫 위반 t 범위를 형상 치수에서 손으로 구해 `tests/fixtures/benchmark-gen/README.md`에 근거와 함께 적는다(헌법 III)
+- [X] T020 [P] [US1] `tests/unit/test_casegen_direct.py`: 후보 파일에 기대 판정이 없거나 직접 연결 실행 뒤 바뀌면 거부(spec FR-006), 끝점 유효성(비유한·한계 밖·충돌 → 기존 code), FK 목표 Pose가 공개 FK와 `fk` 허용차 안, 직접 연결 `VALID`·`BLOCKED`(범주·첫 위반 t)·`INCOMPLETE`·`ERROR` 분류, 의도 비교(`INTENT_MISMATCH`: 의도 범주 없음, 다른 범주가 섞임 — 조밀 표본 전 구간의 범주 집합으로 판정) (research R4)
+- [X] T021 [P] [US1] `tests/unit/test_casegen_dense.py`: h = 정책 간격/2, 구간 분할 수 공식과 양 끝점 포함(간격이 h의 정수배·비정수배·0인 구간), 얇은 판 장면에서 Core 구간 검사는 통과해도 조밀 검증이 거부, 미완료·오류가 통과가 아님(research R6)
+- [X] T022 [P] [US1] `tests/integration/test_casegen_planning.py`: 막힌 상자 장면에서 RRT-Connect 정확해, 근사해·끝점 불일치 해 거부, 시간 초과 `TIMEOUT`, 하위 프로세스 비정상 종료(0 아닌 코드·신호·출력 없음·깨진 출력) `ERROR`와 다음 시도 진행, 예산이 `solve` 시간 한계 합으로 계산됨, 예산 소진 `UNRESOLVED`, 시도 순서·seed·시간 한계가 기록과 같음, 상태 판정·edge 판정이 Core 공개 검사를 부름(research R5)
+- [X] T023 [P] [US1] `tests/unit/test_casegen_records.py`: 최소 여유 거리 판정(고정 쌍 2개 제외, 0.02 m 경계값 포함 통과·바로 아래 `FAIL`, 예외 경로 없음), shortcut이 waypoint 제거만 하고 결정적이며 정리 후 검증 실패면 정리 전 경로 유지, 시간표가 기존 규칙과 같고 `times` 단조·유한, 저장 후 재로딩 재검증, 실측치 계산(data-model §CaseValidation 계산 방법의 각 식을 손으로 구한 값과 대조: 위치 차이, 방향 변화, 관절 경로 길이, TCP 경로 길이, 우회량, 관절 한계 여유), `auto_result`에 물리 결과가 들어가지 않음, `validation.yaml` 필드 완비(data-model §CaseValidation)
 
 ### Implementation
 
-- [ ] T024 [US1] `benchmark/motionlab_casegen/__init__.py`, `__main__.py`(CLI 골격, contracts/casegen-cli.md), `candidate.py`(후보 파일 읽기·검증), `endpoints.py`(끝점 검증·FK)를 만든다
-- [ ] T025 [US1] `benchmark/motionlab_casegen/direct.py`(직접 연결 판정·의도 비교)로 T020를 통과시킨다
-- [ ] T026 [US1] `benchmark/motionlab_casegen/dense.py`(독립 조밀 검증)로 T021을 통과시킨다
-- [ ] T027 [US1] `benchmark/motionlab_casegen/planning.py`(OMPL 상태·MotionValidator·planner, 이 모듈만 `ompl` import)와 `attempt.py`(시도별 하위 프로세스, seed 설정, 시간 감시, stderr 저장, 결과 분류)로 T022을 통과시킨다
-- [ ] T028 [US1] `benchmark/motionlab_casegen/shortcut.py`, `timing.py`, `metrics.py`, `records.py`로 T023를 통과시킨다
-- [ ] T029 [US1] `benchmark/motionlab_casegen/execute.py`: 참조 경로의 기구학적 재생과 물리 기반 실행을 기존 재생 API로 실행하고 결과·기록 폴더를 `validation.yaml`에 넣는다. 물리 판정은 기존 합격 규칙(research R8). 시험 `tests/integration/test_casegen_execute.py`(빈 공간 짧은 경로 두 모드 `PASS`, 기대 충돌 경로 `NOT_EVALUATED`)
-- [ ] T030 [US1] `env-check` 명령을 구현하고 실행해 결과를 `validation/preflight.md`에 덧붙인다(spec FR-012). 실패하면 원인과 사용자 설치 필요 항목을 보고하고 멈춘다
-- [ ] T031 [US1] `direct`·`plan`·`validate` 명령을 연결하고, 해석 기준 후보 하나를 quickstart §3 순서로 끝까지 실행하는 `tests/integration/test_casegen_cli.py`를 쓴다(종료 코드와 기록 파일 대조)
+- [X] T024 [US1] `benchmark/motionlab_casegen/__init__.py`, `__main__.py`(CLI 골격, contracts/casegen-cli.md), `candidate.py`(후보 파일 읽기·검증), `endpoints.py`(끝점 검증·FK)를 만든다
+- [X] T025 [US1] `benchmark/motionlab_casegen/direct.py`(직접 연결 판정·의도 비교)로 T020를 통과시킨다
+- [X] T026 [US1] `benchmark/motionlab_casegen/dense.py`(독립 조밀 검증)로 T021을 통과시킨다
+- [X] T027 [US1] `benchmark/motionlab_casegen/planning.py`(OMPL 상태·MotionValidator·planner, 이 모듈만 `ompl` import)와 `attempt.py`(시도별 하위 프로세스, seed 설정, 시간 감시, stderr 저장, 결과 분류)로 T022을 통과시킨다
+- [X] T028 [US1] `benchmark/motionlab_casegen/shortcut.py`, `timing.py`, `metrics.py`, `records.py`로 T023를 통과시킨다
+- [X] T029 [US1] `benchmark/motionlab_casegen/execute.py`: 참조 경로의 기구학적 재생과 물리 기반 실행을 기존 재생 API로 실행하고 결과·기록 폴더를 `validation.yaml`에 넣는다. 물리 판정은 기존 합격 규칙(research R8). 시험 `tests/integration/test_casegen_execute.py`(빈 공간 짧은 경로 두 모드 `PASS`, 기대 충돌 경로 `NOT_EVALUATED`)
+- [X] T030 [US1] `env-check` 명령을 구현하고 실행해 결과를 `validation/preflight.md`에 덧붙인다(spec FR-012). 실패하면 원인과 사용자 설치 필요 항목을 보고하고 멈춘다
+- [X] T031 [US1] `direct`·`plan`·`validate` 명령을 연결하고, 해석 기준 후보 하나를 quickstart §3 순서로 끝까지 실행하는 `tests/integration/test_casegen_cli.py`를 쓴다(종료 코드와 기록 파일 대조)
 
 **Checkpoint**: 도구 단독 시험 통과.
 
