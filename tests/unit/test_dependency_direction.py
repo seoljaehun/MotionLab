@@ -2,6 +2,9 @@
 
 core(`core/motionlab_core/`)는 Benchmark 패키지(`motionlab_benchmark`)를 import하지 않는다.
 주석·docstring의 언급에 걸리지 않도록 소스를 `ast`로 읽어 import 문만 검사한다.
+
+005 T014(research R3, spec FR-011·SC-009): Core·통신·Viewer는 OMPL(`ompl`)과 오프라인 제작 도구(`motionlab_casegen`)를
+import하지 않는다. 실행 중 분리는 tests/integration/test_runtime_without_ompl.py가 확인한다.
 """
 
 from __future__ import annotations
@@ -103,3 +106,27 @@ def test_headless_viewer_modules_do_not_import_qt_or_mujoco() -> None:
         if root in {"PySide6", "mujoco"}
     ]
     assert not violations, "Viewer의 headless 모듈에 Qt 또는 MuJoCo 의존성:\n" + "\n".join(violations)
+
+
+OFFLINE_ONLY = {"ompl", "motionlab_casegen"}  # 005 research R3: 오프라인 제작 도구 전용
+
+
+def test_runtime_packages_do_not_import_offline_tools() -> None:
+    for directory in (CORE_DIR, PROTOCOL_DIR, VIEWER_DIR):
+        assert sorted(directory.rglob("*.py")), directory
+    violations = [
+        location
+        for directory in (CORE_DIR, PROTOCOL_DIR, VIEWER_DIR)
+        for root, location in _source_imports(directory.rglob("*.py"))
+        if root in OFFLINE_ONLY
+    ]
+    assert not violations, "실행 구성요소의 OMPL·제작 도구 의존성:\n" + "\n".join(violations)
+
+
+def test_offline_import_check_finds_violations(tmp_path: Path) -> None:
+    """검사 자체가 import 문을 찾는지(주석·문자열은 무시) 확인한다."""
+    sample = tmp_path / "sample.py"
+    sample.write_text("# import ompl\nimport os\nfrom ompl import base\nimport motionlab_casegen.planning as p\n"
+                      "text = 'import ompl'\n", encoding="utf-8")
+    roots = [module.partition(".")[0] for _, module in _imported_modules(ast.parse(sample.read_text()))]
+    assert [r for r in roots if r in OFFLINE_ONLY] == ["ompl", "motionlab_casegen"]

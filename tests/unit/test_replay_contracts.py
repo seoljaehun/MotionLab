@@ -95,7 +95,8 @@ def _error(fn, *args, **kw) -> CoreError:
         (ExecutionStatus, {"READY", "RUNNING", "PAUSED", "COMPLETED", "STOPPED"}),
         (StopReason, {"USER_STOP", "RESET", "CLOSED", "FORBIDDEN_CONTACT", "NUMERICAL_ERROR", "ERROR"}),
         (PathPurpose, {"normal", "expected_collision", "test"}),
-        (ProvenanceKind, {"benchmark_direct", "hand_authored", "test_fixture", "user_provided"}),
+        # benchmark_generated: 005 research R10(경로 형식 계약 확장, 하위 호환)
+        (ProvenanceKind, {"benchmark_direct", "benchmark_generated", "hand_authored", "test_fixture", "user_provided"}),
         (EvidenceBasis, {"benchmark_expectation", "user_approval", "analytic"}),
         (TimetableSource, {"path", "rule"}),
         (Acceptance, {"PASS", "FAIL", "NOT_EVALUATED"}),

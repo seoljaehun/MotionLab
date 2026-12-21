@@ -22,7 +22,21 @@ from PySide6.QtWidgets import (
 
 from motionlab_protocol.units import RAD_TO_DEG
 
-from .presenter import EMPTY, MODES, ExecutionView, PathOption, SceneOption, ScreenView, format_input
+from .presenter import (
+    EMPTY,
+    MODES,
+    ExecutionView,
+    PathOption,
+    SceneChoice,
+    SceneOption,
+    ScreenView,
+    format_input,
+    scene_options,
+)
+
+# 결과 표시 색. Benchmark 장애물 팔레트와 구별돼야 한다(005 spec FR-003, tests/unit/test_benchmark_palette.py).
+_SUCCESS_COLOR = "#1b7f3b"
+_FAILURE_COLOR = "#b3261e"
 
 _BREAK = "​"  # lets long identifiers wrap instead of being cut
 
@@ -107,13 +121,17 @@ class _Choices(QComboBox):
     def wheelEvent(self, event: QWheelEvent) -> None:
         event.ignore()
 
-    def replace(self, items: list[tuple[str, str]], current: str | None) -> None:
-        """Set ``(label, key)`` items without reporting a change by the user."""
+    def replace(self, items: list[tuple[str, str]], current: str | None, *, allow_empty: bool = False) -> None:
+        """Set ``(label, key)`` items without reporting a change by the user.
+
+        Without ``allow_empty`` an unknown ``current`` selects the first item; with it, nothing is selected.
+        """
         blocked = self.blockSignals(True)
         self.clear()
         for label, key in items:
             self.addItem(label, key)
-        self.setCurrentIndex(max(0, self.findData(current)) if items else -1)
+        index = self.findData(current) if current is not None else -1
+        self.setCurrentIndex(index if index >= 0 or allow_empty or not items else 0)
         self.blockSignals(blocked)
 
 
@@ -165,14 +183,19 @@ class NumberEdit(QLineEdit):
 
 
 class ScenePanel(_Values):
+    """[유형] → [사례] → [적용] (specs/005-benchmark-case-generation/contracts/catalog-protocol.md §화면)."""
+
     apply_requested = Signal(str)
     pose_requested = Signal(list)
 
     def __init__(self) -> None:
         super().__init__("장면", {})
+        self.types = _Choices()
+        self.form.addRow("유형", self.types)
         self.choices = _Choices()
-        self.form.addRow("목록", self.choices)
-        for key, caption in dict(error="오류", comparison="재검증 비교", reason="사유", uses="용도").items():
+        self.form.addRow("사례", self.choices)
+        for key, caption in dict(error="오류", status="상태", description="설명", intent="관찰 의도",
+                                 expected="기대 직접 판정", lock="잠금").items():
             self.add_row(key, caption)
         self.apply_button = QPushButton("적용")
         self.start_button = QPushButton("시작 자세 보기")
@@ -182,33 +205,57 @@ class ScenePanel(_Values):
         poses.addWidget(self.start_button)
         poses.addWidget(self.goal_button)
         self.form.addRow(poses)
-        self._options: dict[str, SceneOption] = {}
+        self.choice = SceneChoice()
+        self._all: dict[str, SceneOption] = {}
         self._applied: str | None = None
-        self.choices.currentIndexChanged.connect(self._show_choice)
-        self.apply_button.clicked.connect(lambda: self.apply_requested.emit(self.choices.currentData()))
-        self.start_button.clicked.connect(lambda: self.pose_requested.emit(self._options[self._applied].start))
-        self.goal_button.clicked.connect(lambda: self.pose_requested.emit(self._options[self._applied].goal))
+        self.types.currentIndexChanged.connect(self._type_chosen)
+        self.choices.currentIndexChanged.connect(self._case_chosen)
+        self.apply_button.clicked.connect(lambda: self.apply_requested.emit(self.choice.key))
+        self.start_button.clicked.connect(lambda: self.pose_requested.emit(self._all[self._applied].start))
+        self.goal_button.clicked.connect(lambda: self.pose_requested.emit(self._all[self._applied].goal))
 
-    def set_options(self, options: tuple[SceneOption, ...]) -> None:
-        selected = self.choices.currentData()
-        self._options = {option.key: option for option in options}
-        self.choices.replace([(option.label, option.key) for option in options], selected or self._applied)
-        self._show_choice()
+    def set_welcome(self, welcome: dict) -> None:
+        self.choice.set_welcome(welcome)
+        self._all = {option.key: option for option in scene_options(welcome)}
+        self._applied = None
+        self._redraw()
 
-    def show_applied(self, key: str | None) -> None:
-        """Follow the scene that Core holds. The poses belong to it, not to the choice."""
-        if key != self._applied:
-            self._applied = key
-            self.choices.setCurrentIndex(self.choices.findData(key))
+    def show_applied(self, key: str | None, requested: str | None = None) -> None:
+        """Follow the scene that Core holds, or the user's selection that waits for its scene.
+
+        The poses belong to Core's scene, not to the choice.
+        """
+        self._applied = key
+        if self.choice.follow(key, requested):
+            self._redraw()
+        else:
             self._show_choice()
 
+    def show_lock(self, text: str) -> None:
+        self.set("lock", text)
+
+    def _type_chosen(self) -> None:
+        self.choice.choose_group(self.types.currentData())
+        self._redraw()
+
+    def _case_chosen(self) -> None:
+        self.choice.choose(self.choices.currentData())
+        self._show_choice()
+
+    def _redraw(self) -> None:
+        self.types.replace([(group.label, group.group) for group in self.choice.groups], self.choice.group,
+                           allow_empty=True)
+        self.choices.replace([(option.label, option.key) for option in self.choice.options], self.choice.key,
+                             allow_empty=True)
+        self._show_choice()
+
     def _show_choice(self) -> None:
-        option = self._options.get(self.choices.currentData())
-        for key in ("error", "comparison", "reason", "uses"):
+        option = self.choice.option
+        for key in ("error", "status", "description", "intent", "expected"):
             self.set(key, "" if option is None else getattr(option, key))
         self.apply_button.setEnabled(option is not None and option.usable)
-        applied = self._options.get(self._applied)
-        is_applied = option is not None and option is applied
+        applied = self._all.get(self._applied)
+        is_applied = option is not None and applied is not None and option.key == applied.key
         self.start_button.setEnabled(is_applied and applied.start is not None)
         self.goal_button.setEnabled(is_applied and applied.goal is not None)
 
@@ -368,7 +415,8 @@ class ResultPanel(_Values):
         if view.outcome == self._shown:
             return
         self._shown = view.outcome
-        color = "" if view.outcome == EMPTY else "color: #1b7f3b" if view.succeeded else "color: #b3261e"
+        tone = _SUCCESS_COLOR if view.succeeded else _FAILURE_COLOR
+        color = "" if view.outcome == EMPTY else f"color: {tone}"
         self._labels["outcome"].setStyleSheet(f"font-weight: bold; {color}")
 
 

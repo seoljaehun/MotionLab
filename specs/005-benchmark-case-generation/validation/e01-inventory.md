@@ -13,27 +13,27 @@
 
 | 파일·줄 | 내용 | 처리 방법 | 처리 결과 |
 | --- | --- | --- | --- |
-| `configs/service/default.yaml:8-11` | `benchmark:` 절 — `e01_v6/cases.yaml`, `revalidation.csv`, `paths` | 새 공식 카탈로그 설정으로 교체(R11·R12) | |
-| `core/motionlab_core/service/config.py:21,28,45,77-109` | `benchmark` 절 키 `cases`·`revalidation`·`paths` 해석 | 새 카탈로그 설정 키로 교체 | |
-| `core/motionlab_core/service/catalog.py:118-120,205-250` | `_benchmark_entries`, `_revalidation`, `_benchmark_entry` — E01 사례·재검증 CSV 읽기 | 새 카탈로그 로더로 교체(R11) | |
-| `core/motionlab_core/service/catalog.py:3` | 독스트링 "`motionlab_benchmark`를 import하지 않는다" | 의존 경계 설명이므로 유지 여부를 교체 때 판단(검사 문자열 `e01_v6`·ID 접두어 없음) | |
-| `visualization/motionlab_viewer/presenter.py:366-377` | E01 필드 표시(`comparison`, `reason_code`, `reason`, `uses`, `q_start`, `q_goal`) | 새 카탈로그 필드 표시로 교체(R12) | |
-| `tests/unit/test_viewer_presenter.py:341-346` | 위 E01 필드 형식의 Benchmark 항목 표시 시험 | 새 필드 형식으로 교체, 검증 의도 유지 | |
+| `configs/service/default.yaml:8-11` | `benchmark:` 절 — `e01_v6/cases.yaml`, `revalidation.csv`, `paths` | 새 공식 카탈로그 설정으로 교체(R11·R12) | T013: `catalog`·`review`·`show_review` 절로 교체(빈 공식 카탈로그). 검토용 `configs/service/review.yaml` 추가 |
+| `core/motionlab_core/service/config.py:21,28,45,77-109` | `benchmark` 절 키 `cases`·`revalidation`·`paths` 해석 | 새 카탈로그 설정 키로 교체 | T012: `BenchmarkConfig(catalog, review, show_review)`. 이전 키는 `INVALID_CONFIG`로 거부 |
+| `core/motionlab_core/service/catalog.py:118-120,205-250` | `_benchmark_entries`, `_revalidation`, `_benchmark_entry` — E01 사례·재검증 CSV 읽기 | 새 카탈로그 로더로 교체(R11) | T012: E01 읽기 함수 삭제, `motionlab_core.benchmark_catalog.load_benchmark_catalog` 사용 |
+| `core/motionlab_core/service/catalog.py:3` | 독스트링 "`motionlab_benchmark`를 import하지 않는다" | 의존 경계 설명이므로 유지 여부를 교체 때 판단(검사 문자열 `e01_v6`·ID 접두어 없음) | T012: 유지(의존 경계 설명, E01 사례·경로 참조 아님) |
+| `visualization/motionlab_viewer/presenter.py:366-377` | E01 필드 표시(`comparison`, `reason_code`, `reason`, `uses`, `q_start`, `q_goal`) | 새 카탈로그 필드 표시로 교체(R12) | T015: 사례 필드(승인 상태·설명·의도·기대 직접 판정·`start_q`·`reference_goal_q`) 표시로 교체 |
+| `tests/unit/test_viewer_presenter.py:341-346` | 위 E01 필드 형식의 Benchmark 항목 표시 시험 | 새 필드 형식으로 교체, 검증 의도 유지 | T015: 시험 카탈로그 형식의 유형·사례 표시 시험으로 교체(같은 의도: 일반·사례·오류 항목 구분) |
 | `tests/integration/test_replay_benchmark_paths.py:9,15` | `motionlab_benchmark.clearance` import, `benchmark/e01_v6` 경로 입력 | 새 공식 자산 또는 `tests/fixtures/` 독립 입력 | |
 | `tests/integration/test_replay_benchmark_collision.py:26,49` | `benchmark/e01_v6/paths`의 `expected_collision` 경로 입력 | 같음 | |
 | `tests/integration/test_replay_physics.py:235` | `benchmark/e01_v6/paths/dev-free-long-simple-direct.yaml` | 같음 | |
 | `tests/integration/test_replay_records.py:80-84` | `edge-hit-obs-simple-direct.yaml`, `EDGE-HIT-OBS-simple`, trace_ref 기대값 | 같음 | |
-| `tests/unit/test_replay_contracts.py:185,193-207` | `DEV-CASE`, `EDGE-HIT-OBS-simple`, `benchmark/e01_v6/revalidation.csv#...` 출처 문자열 | 새 출처 표기(R10) 예시로 교체, 오류 판정 의도 유지 | |
-| `tests/unit/test_service_config.py:26,35-90` | 이전 `benchmark` 설정 키(`cases`·`revalidation`·`paths`)와 기본 설정의 파일 존재 확인 | 새 설정 키로 교체(R13) | |
-| `tests/unit/test_service_catalog.py:32-136` | 기본 설정의 E01 사례 36개, 재검증 CSV 대조, 오류 사례 | 새 카탈로그 기준으로 교체(R13) | |
-| `tests/unit/test_viewer_connection.py:18,104,178` | 프로토콜 1 고정(`welcome`·`hello`), 2를 불일치로 판정 | 프로토콜 2 기준으로 교체(R12·R13) | |
-| `tests/integration/test_service_commands.py:66-68` | `case/DEV-OBS-MULTI-simple` 선택 (**R13 표에 없던 추가 발견**) | 새 공식 사례 키 또는 독립 입력 | |
-| `tests/integration/test_service_cli.py:26` | 설정에서 `benchmark` 절 삭제(키 이름 의존) (**추가 발견**) | 새 설정 키에 맞춤 | |
-| `tests/integration/test_service_disconnect.py:37`, `test_service_runs.py:50` | `replace(config, benchmark=None)` (**추가 발견**) | 설정 필드 이름이 바뀌면 맞춤 | |
-| `tests/windows/win_execution.py:15,222,242` | `e01_v6/paths` 승인 범위 주석, `case/DEV-OBS-BOX-simple` | 새 공식 사례로 교체 | |
-| `tests/windows/win_display.py:17` | `case/DEV-OBS-MULTI-simple` (**추가 발견**) | 새 공식 사례로 교체 | |
-| `tests/windows/win_editing.py:14` | `case/DEV-OBS-MULTI-simple` (**추가 발견**) | 새 공식 사례로 교체 | |
-| `tests/windows/run.py:110-114` | 서비스 설정의 `benchmark` 절 경로를 Windows용으로 바꿔 씀 (**추가 발견**) | 새 설정 키에 맞춤 | |
+| `tests/unit/test_replay_contracts.py:185,193-207` | `DEV-CASE`, `EDGE-HIT-OBS-simple`, `benchmark/e01_v6/revalidation.csv#...` 출처 문자열 | 새 출처 표기(R10) 예시로 교체, 오류 판정 의도 유지 | T005: 출처 kind 집합에 `benchmark_generated` 추가만 함. E01 출처 문자열 예시 교체는 Phase 6(E01 교체 task) |
+| `tests/unit/test_service_config.py:26,35-90` | 이전 `benchmark` 설정 키(`cases`·`revalidation`·`paths`)와 기본 설정의 파일 존재 확인 | 새 설정 키로 교체(R13) | T012: 새 키 형식으로 교체(정상 수락, 이전 키·잘못된 값 거부, 검토 목록 생략 가능) |
+| `tests/unit/test_service_catalog.py:32-136` | 기본 설정의 E01 사례 36개, 재검증 CSV 대조, 오류 사례 | 새 카탈로그 기준으로 교체(R13) | T012: 시험 카탈로그 기준으로 교체(항목·경로 묶음·오류 표시, 기본 설정은 빈 공식 카탈로그) |
+| `tests/unit/test_viewer_connection.py:18,104,178` | 프로토콜 1 고정(`welcome`·`hello`), 2를 불일치로 판정 | 프로토콜 2 기준으로 교체(R12·R13) | T015: 프로토콜 2 기준. 불일치 시험은 프로토콜 1 클라이언트로 판정 |
+| `tests/integration/test_service_commands.py:66-68` | `case/DEV-OBS-MULTI-simple` 선택 (**R13 표에 없던 추가 발견**) | 새 공식 사례 키 또는 독립 입력 | T012: 시험 카탈로그 사례 `case/single-obstacle/arc-detour` |
+| `tests/integration/test_service_cli.py:26` | 설정에서 `benchmark` 절 삭제(키 이름 의존) (**추가 발견**) | 새 설정 키에 맞춤 | 변경 불필요(절 전체를 지우므로 키 이름에 기대지 않음) |
+| `tests/integration/test_service_disconnect.py:37`, `test_service_runs.py:50` | `replace(config, benchmark=None)` (**추가 발견**) | 설정 필드 이름이 바뀌면 맞춤 | 변경 불필요(`benchmark=None` 그대로 유효) |
+| `tests/windows/win_execution.py:15,222,242` | `e01_v6/paths` 승인 범위 주석, `case/DEV-OBS-BOX-simple` | 새 공식 사례로 교체 | T016: Windows 시험 설정 `tests/windows/service.yaml`의 시험 카탈로그 경로·사례로 교체 |
+| `tests/windows/win_display.py:17` | `case/DEV-OBS-MULTI-simple` (**추가 발견**) | 새 공식 사례로 교체 | T016: `case/single-obstacle/arc-detour` |
+| `tests/windows/win_editing.py:14` | `case/DEV-OBS-MULTI-simple` (**추가 발견**) | 새 공식 사례로 교체 | T016: `case/single-obstacle/arc-detour`, 시작·목표 자세는 `start_q`·`reference_goal_q` |
+| `tests/windows/run.py:110-114` | 서비스 설정의 `benchmark` 절 경로를 Windows용으로 바꿔 씀 (**추가 발견**) | 새 설정 키에 맞춤 | T016: `catalog`·`review` 필드. 기본 설정을 `tests/windows/service.yaml`로 바꿈. 추가 발견: `win_connection.py:24`·`win_refresh.py:7`의 E01 경로 ID도 시험 카탈로그 경로로 교체 |
 | `tests/unit/test_paths.py:95-96` + `tests/fixtures/paths/invalid_trace_ref_missing.yaml:11`, `invalid_trace_ref_case_mismatch.yaml:11-12` | 활성 경로 형식 시험이 E01 ID·`e01_v6` 출처 문자열을 담은 fixture를 씀 (**R13과 다름**: R13은 `invalid_trace_ref_case_mismatch.yaml`을 과거 증거로 분류) | 아래 "확인 필요" 1 | |
 | 경로 형식 계약 예시의 Benchmark 위치 (`specs/002-benchmark-path-execution/contracts/replay-api.md`) | R13 활성 표 항목. 이전 기능 폴더라 직접 고치지 않음 | 이 기능의 계약(`contracts/`)에 새 위치를 적고 plan §이전 단계 계약 변경 표로 안내(T018) | |
 

@@ -53,3 +53,85 @@
 - 결정: E01 조사에서 R13 표에 없던 활성 참조 7개 파일 발견(`e01-inventory.md` 표시). R13의 활성 범위 정의에 이미 들어 있어 설계 변경 없이 Phase 6에서 처리.
 - 대기: `tests/unit/test_paths.py`가 쓰는 `tests/fixtures/paths/invalid_trace_ref_*.yaml`의 갈래(R13은 과거 증거로 분류). 추천: 활성으로 보고 새 출처 표기로 교체. Phase 6(T057 무렵) 착수 전 확정.
 - 다음: 커밋 승인 → 실행 C Phase 2.
+
+## 2026-12-21 22:20 · Claude Code · 실행 C Phase 2 (T005 작성 중)
+- 상태: 착수 전 확인 통과(미결정·미체크 선행 task·HIGH 지적 없음, 체크리스트 52/52). T005 시험 작성, 미커밋.
+- 대기: data-model·contracts의 경로 ID `<type_id>.<case_id>.reference|direct`가 기존 `path_id` 규칙(`[a-z0-9_-]{1,64}`, `.` 불가)과 어긋남. Core 규칙 변경은 CON-006 위반이라 이 기능 표기를 고쳐야 함. 추천: `<type_id>_<case_id>_reference|direct`가 최대 15+1+40+10=66자로 64자를 넘으므로 `_ref`·`_direct`(최대 63자). 
+- 다음: 답을 받아 data-model·contracts·research R12 표기 수정 후 T006.
+- 결정(위 대기의 답): 경로 ID는 `<type_id>_<case_id>_ref`·`_direct`(사용자 선택, 추천안). data-model 식별자 표, research R12, contracts 두 곳 표기 수정.
+
+## 2026-12-21 23:40 · Claude Code · 실행 C Phase 2 (T005–T016 구현, T017 전)
+- 상태: T005–T016 구현, T012 `validation/e01-inventory.md` 처리 결과 기록, T018 아래 기록. 미커밋. Windows 시험(T017) 실행 전.
+- 결정(에이전트, 기능 세부):
+  - Windows 시험은 `tests/windows/service.yaml`(시험 카탈로그+검토 목록, `show_review: true`)을 기본 서비스 설정으로 쓴다. 오류 사례 표시 시험은 `tests/windows/service-errors.yaml`(`catalogs/windows-errors.yaml`: 정상 2개+없는 파일·장면 ID·해시·충돌 정책 해시 오류 4개). 공식 카탈로그가 빈 상태라 기존 Windows 시험이 쓰던 E01 사례·경로를 시험 카탈로그 사례·경로로 바꿨다(`win_display`, `win_editing`, `win_execution`, `win_connection`, `win_refresh`).
+  - Viewer 유형 목록 맨 앞은 "준비된 장면"(기존 `scene/*`), 유형을 알 수 없는 목록 오류(`file/...`)는 맨 뒤 "Benchmark 목록 오류" 묶음.
+  - 사례의 경로 목록은 그 사례의 `path_ids`만 보인다(같은 장면을 쓰는 다른 사례의 경로 제외). 준비된 장면에는 `benchmark_generated` 경로를 보이지 않는다.
+  - 목표 TCP 마커는 정육면체(반변 18 mm, 목표 방향으로 회전), 참조 TCP 표식은 기존 구.
+  - 같은 사례를 다시 고르면 장면이 도착할 때까지 명령을 다시 보내지 않는다. 앞선 선택의 늦은 응답(적용·거절)은 결과 문구로 보이지 않는다.
+- 사실: T008·T009 시험은 모듈 초안 뒤에 썼다(시험 선행 순서 아님).
+
+### T018 docflow 반영 안내 (impact.md 형식, plan §이전 단계 계약 변경과 docflow 반영)
+
+## 영향 분석: 5단계 공유 계약 확정(Phase 2)
+- 분류: 프로젝트 수준(분류 2, 여러 구성요소가 따르는 약속). 이 기능에 맡겨진 미결정(5단계 행 "세부 미결정")의 결과.
+
+| 대상 | 위치 | 필요한 변경 | 처리 |
+| --- | --- | --- | --- |
+| docflow | `docs/architecture.md §위험과 미결정` 5단계 행 | 상태 `세부 미결정` → `확정`, 정의 위치 연결 | 사용자가 docflow Update |
+| docflow | 같은 표 "Ubuntu–Windows 통신" 행 | 프로토콜 2 확장 정의 위치 추가 | 사용자가 docflow Update |
+| docflow | 같은 표 "재생 입력과 결과" 행 | 경로 출처 `benchmark_generated` 확장 정의 위치 추가 | 사용자가 docflow Update |
+| docflow | `§데이터·제어 흐름` 둘째 문단 | 프로토콜 2(`welcome.catalog.benchmark`, `scene.case`·`appearance`) 언급 | 사용자가 docflow Update |
+| docflow | `§외부 의존성과 저장소 구조` | `benchmark/` 공식 자산 구성, `experiment/benchmark-generation/` 미추적 | 사용자가 docflow Update(`motionlab_casegen`은 Phase 3에서 생김) |
+| 이전 기능 | `specs/002`·`003` contracts | 고치지 않음. 이 기능 contracts가 변경분 정본 | 없음 |
+
+## docflow 수정 필요
+- 위치: `docs/architecture.md §위험과 미결정` 공유 계약 표, "공식 Benchmark 카탈로그 및 선택·로드" 행
+- 현재: "세부 미결정 · 5단계 기능 설계에서 정의"
+- 제안: "확정 · [카탈로그 형식](../specs/005-benchmark-case-generation/contracts/catalog-format.md), [통신·화면](../specs/005-benchmark-case-generation/contracts/catalog-protocol.md), [데이터 모델](../specs/005-benchmark-case-generation/data-model.md), [코드](../core/motionlab_core/benchmark_catalog.py)". 확정 내용: 사례 키 `case/<type_id>/<case_id>`, 경로 ID `<type_id>_<case_id>_ref`·`_direct`, 공식 목록 `benchmark/catalog.yaml`(형식 `motionlab-benchmark-catalog/1`)·검토 목록 `benchmark/review.yaml`·유형과 팔레트 `benchmark/types.yaml`(10개 유형), 참조는 목록 파일 옆 `scenes/`·`cases/`만, 해시·모델·정책 불일치는 사례별 오류.
+- 이유: Phase 2에서 형식·로더·서비스 연결이 구현·시험됨
+- 분류: 2
+- DEC 필요: 아니오(기능 설계 안에서 정한 세부)
+- 반영 후: 헌법 갱신 불필요. 재실행 불필요
+
+## docflow 수정 필요
+- 위치: 같은 표, "Ubuntu–Windows 통신" 행 정의 위치
+- 현재: "확정 · [통신 계약](../specs/003-windows-integration/contracts/protocol.md), [공유 코드](../core/motionlab_protocol/)"
+- 제안: 끝에 "; 프로토콜 2 확장(5단계) [catalog-protocol.md](../specs/005-benchmark-case-generation/contracts/catalog-protocol.md)" 추가. 확정 내용: `PROTOCOL_VERSION = 2`, `welcome.catalog.benchmark = {types:[{order,type_id,title,case_keys}], show_review}`, `scene`의 선택 필드 `case`·`appearance`(RGBA), E01 비교 필드 제거, 프로토콜 1 클라이언트는 `PROTOCOL_MISMATCH`로 거절
+- 이유: 통신 계약 버전이 바뀜(양쪽이 함께 따라야 함)
+- 분류: 2
+- DEC 필요: 아니오(plan Complexity Tracking에 근거)
+- 반영 후: 재실행 불필요
+
+## docflow 수정 필요
+- 위치: 같은 표, "재생 입력과 결과" 행 정의 위치
+- 현재: 데이터 모델·코드 계약·경로 파일 형식(002)
+- 제안: "; 경로 출처 `benchmark_generated` 확장(5단계) [catalog-format.md §참조 경로](../specs/005-benchmark-case-generation/contracts/catalog-format.md)" 추가. 확정 내용: `source_case`는 `<type_id>/<case_id>`, `trace_ref`는 `#<type>/<case>` 또는 경로 안 연속한 두 폴더가 사례와 같아야 함, 승인 대기 허용(`benchmark_candidate`와 같은 규칙)
+- 이유: 공통 경로 계약의 출처 값이 늘어남
+- 분류: 2
+- DEC 필요: 아니오
+- 반영 후: 재실행 불필요
+
+## docflow 수정 필요
+- 위치: `docs/architecture.md §데이터·제어 흐름` 둘째 문단
+- 현재: "Windows는 Core가 제공한 목록과 상태로 유형·사례를 선택하고 기존 재생 기능을 조작한다."
+- 제안: 문장 뒤에 "목록·사례 정보는 통신 프로토콜 2의 `welcome.catalog.benchmark`와 `scene.case`로 전달된다." 추가(선택)
+- 이유: 흐름 설명과 실제 통신 수단 연결
+- 분류: 2
+- DEC 필요: 아니오
+- 반영 후: 재실행 불필요
+
+## docflow 수정 필요
+- 위치: `docs/architecture.md §외부 의존성과 저장소 구조`
+- 현재: "`core/`, `visualization/`, `benchmark/`, `third_party/menagerie/`가 각 책임의 상위 위치다." / "`experiment/`는 Core 최적화 등 독립 실험의 ..."
+- 제안: "`benchmark/`는 공식 카탈로그(`catalog.yaml`, `review.yaml`, `types.yaml`과 그 옆 `scenes/`·`cases/`)와 과거 증거(`e01_v6/`, `motionlab_benchmark/`)를 둔다. 서비스 설정 `benchmark` 절은 `catalog`·`review`·`show_review`다." 추가. `experiment/benchmark-generation/`(제작 작업 폴더, 미추적)과 제작 도구 패키지 위치는 Phase 3 구현 뒤 함께 반영 권장
+- 이유: 저장소 구성 변경
+- 분류: 3
+- DEC 필요: 아니오
+- 반영 후: 재실행 불필요
+
+## 2026-12-22 00:00 · Claude Code · 실행 C Phase 2 완료 (T005–T018)
+- 상태: Phase 2 task 전부 `[X]`. 미커밋. Ubuntu 전체 1,578 통과·실패 0·skip 0(236 s). Windows 전체 30 통과(`validation/windows-foundation.md` 회차 5).
+- 사실: Windows 첫 전체 실행에서 3 실패. 1건은 프로토콜 버전을 고정한 시험 자료(`win_display` protocol=2 → 1로 수정), 2건(`win_execution` 첫 사례 선택 중 앱 TIMEOUT, `win_connection` 별도 프로세스 종료 때 `bye` 미수신)은 이후 두 번 재현되지 않음. 원인 미확인으로 기록.
+- 사실: 공유 설정 해시(`configs/collision/default.yaml`, `configs/validation/tolerances.yaml`) 변화 없음.
+- 대기(기존): `tests/fixtures/paths/invalid_trace_ref_*.yaml` 갈래, Phase 6 전 확정.
+- 다음: 커밋 승인 → 실행 C Phase 3. docflow Update는 위 T018 안내대로 사용자가 진행.

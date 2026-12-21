@@ -51,7 +51,8 @@ def test_sends_model_only_when_needed_then_scene_and_snapshot(parts):
             assert scene["scene_id"] == snapshot["scene_id"]
             assert snapshot["model_id"] == welcome["model_id"]
         assert (welcome["heartbeat_s"], welcome["timeout_s"]) == (config.heartbeat_s, config.timeout_s)
-        assert len(welcome["catalog"]["scenes"]) == 38 and len(welcome["catalog"]["paths"]) == 15
+        assert welcome["catalog"] == catalog.message()
+        assert len(welcome["catalog"]["scenes"]) == len(catalog.scenes) and len(welcome["catalog"]["benchmark"]["types"]) == 10
         assert welcome["tcp_position_tolerance_m"] == 1e-6  # research R10
         with app_client(server.port) as app:
             app.connect(welcome["model_sha256"])

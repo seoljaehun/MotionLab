@@ -22,6 +22,7 @@ from .panels import (
     TrackingPanel,
 )
 from .presenter import (
+    CASE_BLOCK,
     Commands,
     ExecutionView,
     ScreenView,
@@ -30,7 +31,6 @@ from .presenter import (
     path_options,
     present,
     present_execution,
-    scene_options,
 )
 from .renderer import Renderer
 from .settings import ViewerSettings
@@ -151,17 +151,19 @@ class MainWindow(QMainWindow):
         connection, commands = self.connection, self.commands
         if connection.welcome is not self._welcome:
             self._welcome = connection.welcome
-            self.scene_panel.set_options(scene_options(self._welcome))
+            self.scene_panel.set_welcome(self._welcome)
             self.joint_panel.set_joints(self._welcome["joint_names"], self._welcome["joint_ranges"])
             self.tracking_panel.set_joints(self._welcome["joint_names"])
             self._scene = self._shown_execution = None
         self._show_execution()
         self.execution_panel.setEnabled(enabled)
-        enabled = enabled and not is_active(connection.snapshot)
+        active = is_active(connection.snapshot)
+        enabled = enabled and not active
         for panel in (self.scene_panel, self.obstacle_panel, self.joint_panel):
             panel.setEnabled(enabled)
+        self.scene_panel.show_lock(CASE_BLOCK if active else "")
         if connection.snapshot is not None:
-            self.scene_panel.show_applied(connection.scene["scene_key"])
+            self.scene_panel.show_applied(connection.scene["scene_key"], commands.requested_scene)
             self.obstacle_panel.show_obstacles(connection.scene["definition"]["obstacles"], commands.obstacle_values,
                                                commands.obstacle_error, discard_input=not enabled)
             self.joint_panel.show_joints(commands.joint_values(), discard_input=not enabled)

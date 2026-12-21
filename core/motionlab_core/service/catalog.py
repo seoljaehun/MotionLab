@@ -1,11 +1,11 @@
 """장면·경로·Benchmark 목록 (specs/003-windows-integration/data-model.md §CatalogScene, §CatalogPath).
 
-Benchmark 자산은 파일로만 읽고 ``motionlab_benchmark``를 import하지 않는다(research R5).
+Benchmark 사례는 공식 카탈로그 모듈(``motionlab_core.benchmark_catalog``)로만 읽는다. 제작 도구와 OMPL을 import하지 않는다
+(specs/005-benchmark-case-generation research R3·R11·R12, contracts/catalog-protocol.md).
 """
 
 from __future__ import annotations
 
-import csv
 from collections import Counter
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, replace
@@ -14,13 +14,14 @@ from typing import Any
 
 from motionlab_protocol.messages import ProtocolCode
 
+from ..benchmark_catalog import BenchmarkCaseEntry, BenchmarkCatalog, load_benchmark_catalog
 from ..contracts import JointPath, SceneDefinition
 from ..errors import CoreError, ErrorCode
 from ..model import compute_model_id
 from ..paths import load_path
 from ..scene import compute_scene_id, load_scene
 from ..yaml_io import load_yaml
-from .config import BenchmarkConfig, ServiceConfig
+from .config import ServiceConfig
 
 Error = dict[str, str]
 
@@ -43,6 +44,8 @@ class CatalogScene:
     error: Error | None = None
     benchmark: dict[str, Any] | None = None
     path_ids: tuple[str, ...] = ()
+    case: dict[str, Any] | None = None  # scene 메시지의 case 필드(Benchmark 사례만)
+    appearance: dict[str, list[float]] | None = None  # 장애물 이름 → RGBA
 
     def message(self) -> dict[str, Any]:
         return dict(key=self.key, title=self.title, source=self.source, scene_id=self.scene_id, error=self.error,
@@ -90,6 +93,7 @@ class CatalogPath:
 class Catalog:
     scenes: tuple[CatalogScene, ...]
     paths: tuple[CatalogPath, ...]
+    benchmark: dict[str, Any] | None = None  # welcome.catalog.benchmark
 
     def scene(self, key: str) -> CatalogScene:
         return _usable((scene for scene in self.scenes if scene.key == key), "scene", key)
@@ -98,7 +102,9 @@ class Catalog:
         return _usable((path for path in self.paths if path.path_id == path_id), "path", path_id)
 
     def message(self) -> dict[str, Any]:
-        return dict(scenes=[scene.message() for scene in self.scenes], paths=[path.message() for path in self.paths])
+        benchmark = self.benchmark or dict(types=[], show_review=False)
+        return dict(scenes=[scene.message() for scene in self.scenes], paths=[path.message() for path in self.paths],
+                    benchmark=benchmark)
 
 
 def _usable(matches: Iterable[Any], kind: str, name: str) -> Any:
@@ -115,18 +121,30 @@ def load_catalog(config: ServiceConfig) -> Catalog:
     """Read every configured asset, keeping unusable entries visible with their error."""
     paths = [entry for folder in config.path_dirs for entry in _path_entries(folder)]
     scenes = [entry for folder in config.scene_dirs for entry in _scene_entries(folder)]
-    if config.benchmark is not None:
-        paths += _path_entries(config.benchmark.paths)
-        scenes += _benchmark_entries(config.benchmark)
-
-    paths = _reject_duplicate_paths(paths)
-    scenes = _unique_scene_keys(scenes)
     grouped: dict[str, list[str]] = {}
     for path in paths:
         if path.error is None:
             grouped.setdefault(path.scene_id, []).append(path.path_id)
-    return Catalog(
-        tuple(replace(scene, path_ids=tuple(grouped.get(scene.scene_id, ()))) for scene in scenes), tuple(paths))
+    scenes = [replace(scene, path_ids=tuple(grouped.get(scene.scene_id, ()))) for scene in scenes]
+
+    benchmark = None
+    if config.benchmark is not None:
+        settings = config.benchmark
+        review = settings.review if settings.show_review else None
+        cases = load_benchmark_catalog(settings.catalog, review, collision_policy=config.collision_policy,
+                                       tolerances=config.tolerances)
+        for entry in cases.entries:
+            scene, case_paths = _benchmark_entry(entry)
+            scenes.append(scene)
+            paths += case_paths
+        benchmark = _benchmark_summary(cases, settings.show_review)
+
+    paths = _reject_duplicate_paths(paths)
+    unusable = {path.path_id for path in paths if path.error is not None}
+    scenes = [scene if not set(scene.path_ids) & unusable
+              else replace(scene, path_ids=tuple(p for p in scene.path_ids if p not in unusable))
+              for scene in _unique_scene_keys(scenes)]
+    return Catalog(tuple(scenes), tuple(paths), benchmark)
 
 
 def _error(exc: CoreError) -> Error:
@@ -202,49 +220,26 @@ def _reject_duplicate_paths(paths: list[CatalogPath]) -> list[CatalogPath]:
     ]
 
 
-def _benchmark_entries(config: BenchmarkConfig) -> list[CatalogScene]:
-    try:
-        data = load_yaml(config.cases, error_code=ErrorCode.INVALID_CONFIG)
-        cases = data.get("cases") if isinstance(data, dict) else None
-        if not isinstance(cases, list):
-            raise CoreError(ErrorCode.INVALID_CONFIG, f"{config.cases} has no case list", field="cases")
-        rows = _revalidation(config.revalidation)
-    except CoreError as exc:
-        name = config.cases.name
-        return [CatalogScene(f"file/{name}", name, "benchmark", error=_error(exc))]
-    return [_benchmark_entry(config.cases, index, case, rows) for index, case in enumerate(cases)]
+def _benchmark_entry(entry: BenchmarkCaseEntry) -> tuple[CatalogScene, list[CatalogPath]]:
+    """사례 하나를 장면 항목 하나와 그 경로 두 개로 바꾼다. 경로는 그 사례에만 속한다(path_ids)."""
+    title = entry.display_name or entry.key
+    if entry.error is not None:
+        return CatalogScene(entry.key, title, "benchmark", error=_error(entry.error), benchmark=entry.summary()), []
+    case_input, reference = entry.case_input(), entry.case_reference()
+    paths = [CatalogPath(reference.reference_path.path_id, reference.reference_file, reference.reference_path),
+             CatalogPath(reference.direct_path.path_id, reference.direct_file, reference.direct_path)]
+    scene = CatalogScene(
+        entry.key, title, "benchmark", scene_id=entry.scene_id, definition=case_input.scene,
+        benchmark=entry.summary(), path_ids=entry.path_ids, case=entry.scene_case(),
+        appearance={name: list(rgba) for name, rgba in entry.appearance.items()},
+    )
+    return scene, paths
 
 
-def _revalidation(file: Path) -> dict[str, dict[str, str]]:
-    try:
-        with file.open(encoding="utf-8", newline="") as stream:
-            return {row["case_id"]: row for row in csv.DictReader(stream)}
-    except (OSError, UnicodeDecodeError, csv.Error, KeyError) as exc:
-        raise CoreError(ErrorCode.INVALID_CONFIG, f"cannot read {file}: {exc}", field="revalidation") from exc
-
-
-def _benchmark_entry(cases_file: Path, index: int, case: Any, rows: dict[str, dict[str, str]]) -> CatalogScene:
-    case_id = case.get("case_id") if isinstance(case, dict) else None
-    if not isinstance(case_id, str) or not case_id:
-        error = dict(code=ErrorCode.INVALID_SCENE.value, message=f"cases[{index}] has no case_id")
-        return CatalogScene(f"file/{cases_file.name}[{index}]", f"cases[{index}]", "benchmark", error=error)
-
-    row = rows.get(case_id)
-
-    def load() -> SceneDefinition:
-        if not isinstance(case.get("scene_file"), str):
-            raise CoreError(ErrorCode.INVALID_SCENE, f"case {case_id} has no scene file", field="scene_file")
-        definition = load_scene(cases_file.parent / case["scene_file"])
-        if row is None:
-            raise CoreError(ErrorCode.INVALID_SCENE, f"case {case_id} has no revalidation result")
-        actual = str(compute_scene_id(definition, compute_model_id()))
-        if row.get("core_scene_id") != actual:
-            raise CoreError(ErrorCode.MODEL_SCENE_MISMATCH,
-                            f"revalidated {row.get('core_scene_id')!r}, but the scene file is {actual}")
-        return definition
-
-    benchmark = None if row is None else dict(
-        comparison=row.get("comparison"), reason_code=row.get("reason_code") or None, reason=row.get("reason") or None,
-        uses=[use for use in (row.get("uses") or "").split(";") if use],
-        q_start=case.get("q_start"), q_goal=case.get("q_goal"))
-    return CatalogScene(f"case/{case_id}", case_id, "benchmark", benchmark=benchmark, **_scene_fields(load))
+def _benchmark_summary(cases: BenchmarkCatalog, show_review: bool) -> dict[str, Any]:
+    """``welcome.catalog.benchmark``: 유형 순서와 유형별 사례 키(공식 사례 뒤 검토 후보)."""
+    return dict(
+        types=[dict(order=t.order, type_id=t.type_id, title=t.title,
+                    case_keys=[entry.key for entry in cases.cases_of(t.type_id)]) for t in cases.types],
+        show_review=show_review,
+    )

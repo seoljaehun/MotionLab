@@ -1,5 +1,6 @@
 """연결 상태와 Core 상태를 화면 값으로 바꾼다 (specs/003-windows-integration/contracts/viewer.md).
 
+Benchmark 유형·사례 선택은 specs/005-benchmark-case-generation/contracts/catalog-protocol.md §화면이다.
 Qt에 의존하지 않는다. 단위 변환은 ``motionlab_protocol.units``의 계수로 여기서만 한다.
 """
 
@@ -48,9 +49,14 @@ _REJECTIONS = {
     "INVALID_PATH": "입력 오류: 잘못된 경로",
     "RECORD_WRITE_FAILED": "기록을 시작할 수 없음",
 }
-_COMPARISONS = {"MATCH": "일치", "MISMATCH": "불일치", "EXCLUDED": "제외", "INCOMPLETE": "검사 미완료"}
-_USES = {"normal_state": "정상 상태", "expected_collision": "기대 충돌", "near": "근접", "error": "오류 사례",
-         "normal_replay_candidate": "정상 재생 후보"}
+_APPROVALS = {"approved": "승인됨", "pending": "승인 대기", "approved_kinematic_only": "기구학 전용"}
+_LIMITED = "기구학 전용: 물리 기반 실행은 합격하지 못했으나 예외 승인됨"
+_DIRECT = {"VALID": "직접 연결해도 충돌 없음", "BLOCKED": "직접 연결하면 충돌함(회피 필요)"}
+_PATH_ROLES = {"ref": "참조 경로", "direct": "직접 연결"}
+SCENES_GROUP = "scenes"  # 준비된 장면
+ERRORS_GROUP = "errors"  # 유형을 알 수 없는 Benchmark 목록 오류
+_GROUP_TITLES = {SCENES_GROUP: "준비된 장면", ERRORS_GROUP: "Benchmark 목록 오류"}
+CASE_BLOCK = "실행을 끝내야 사례를 바꿀 수 있음"
 _PURPOSES = {"normal": "정상", "expected_collision": "기대 충돌", "test": "시험"}
 MODES = {"KINEMATIC": "기구학적 재생", "PHYSICS": "물리 기반 실행"}
 _STATUSES = {"READY": "준비됨", "RUNNING": "실행 중", "PAUSED": "일시정지", "COMPLETED": "끝까지 실행함", "STOPPED": "중단됨"}
@@ -298,13 +304,20 @@ def path_options(welcome: dict, scene: dict) -> tuple[tuple[PathOption, ...], st
 
     The scene of an unreadable path is unknown, so it is reported in every scene.
     """
+    listed = next((entry for entry in welcome["catalog"]["scenes"] if entry.get("key") == scene["scene_key"]), None)
+    if listed is not None and listed.get("source") == "benchmark":
+        # A case owns its paths. Other cases may share the scene, so the scene ID is not enough.
+        own = set(listed.get("path_ids") or ()) if not scene["edited"] else set()
+        offered = [entry for entry in welcome["catalog"]["paths"] if entry["path_id"] in own]
+    else:
+        offered = [entry for entry in welcome["catalog"]["paths"]
+                   if entry["scene_id"] == scene["scene_id"] and entry.get("kind") != "benchmark_generated"]
     options = tuple(
-        PathOption(entry["path_id"], entry["error"] is None,
-                   f"{_PURPOSES.get(entry['purpose'], '기타')} ({entry['purpose']})",
+        PathOption(entry["path_id"], entry["error"] is None, _purpose(entry),
                    "승인됨" if entry["approved"] else "승인 기록 없음",
                    "" if entry["error"] is None else
                    f"사용할 수 없음 [{entry['error']['code']}] {entry['error']['message']}")
-        for entry in welcome["catalog"]["paths"] if entry["scene_id"] == scene["scene_id"])
+        for entry in offered)
     notices = []
     if not options:
         notices.append("현재 장면에 맞는 경로가 없음" + (
@@ -312,6 +325,15 @@ def path_options(welcome: dict, scene: dict) -> tuple[tuple[PathOption, ...], st
     notices += [f"읽을 수 없는 경로 {entry['path_id']}: [{entry['error']['code']}] {entry['error']['message']}"
                 for entry in welcome["catalog"]["paths"] if entry["error"] is not None and entry["scene_id"] is None]
     return options, "\n".join(notices)
+
+
+def _purpose(entry: dict) -> str:
+    text = f"{_PURPOSES.get(entry['purpose'], '기타')} ({entry['purpose']})"
+    if entry.get("kind") == "benchmark_generated":
+        role = _PATH_ROLES.get(entry["path_id"].rsplit("_", 1)[-1])
+        if role:
+            text = f"{role} · {text}"
+    return text
 
 
 class UpdateMeter:
@@ -345,37 +367,122 @@ class UpdateMeter:
 
 @dataclass(frozen=True)
 class SceneOption:
-    """One entry of the scene list."""
+    """One entry of the case list: a prepared scene or a Benchmark case."""
 
     key: str
     label: str
     usable: bool
     error: str = ""
-    comparison: str = ""
-    reason: str = ""
-    uses: str = ""
+    status: str = ""  # approval and limits of a case
+    description: str = ""
+    intent: str = ""
+    expected: str = ""  # expected verdict of the direct connection
     start: list[float] | None = None  # rad, as sent by Core
     goal: list[float] | None = None
 
 
-def scene_options(welcome: dict) -> tuple[SceneOption, ...]:
-    return tuple(map(_scene_option, welcome["catalog"]["scenes"]))
+@dataclass(frozen=True)
+class SceneGroup:
+    """One entry of the type list."""
+
+    group: str  # SCENES_GROUP, a type ID or ERRORS_GROUP
+    label: str
+    keys: tuple[str, ...]
+
+
+def scene_groups(welcome: dict) -> tuple[SceneGroup, ...]:
+    """Prepared scenes first, then the Benchmark types in order, then cases whose type is unknown."""
+    catalog = welcome["catalog"]
+    scenes = [entry for entry in catalog["scenes"] if entry["source"] != "benchmark"]
+    groups = [SceneGroup(SCENES_GROUP, _GROUP_TITLES[SCENES_GROUP], tuple(entry["key"] for entry in scenes))]
+    typed: set[str] = set()
+    for item in catalog.get("benchmark", {}).get("types", []):
+        keys = tuple(item["case_keys"])
+        typed.update(keys)
+        groups.append(SceneGroup(item["type_id"], f"{item['order']:02d} {item['title']} ({len(keys)})", keys))
+    loose = tuple(entry["key"] for entry in catalog["scenes"]
+                  if entry["source"] == "benchmark" and entry["key"] not in typed)
+    if loose:
+        groups.append(SceneGroup(ERRORS_GROUP, f"{_GROUP_TITLES[ERRORS_GROUP]} ({len(loose)})", loose))
+    return tuple(groups)
+
+
+def group_of(welcome: dict, key: str | None) -> str | None:
+    return next((group.group for group in scene_groups(welcome) if key in group.keys), None)
+
+
+def scene_options(welcome: dict, group: str | None = None) -> tuple[SceneOption, ...]:
+    """Entries of one group in its order, or of every group."""
+    by_key = {entry["key"]: entry for entry in welcome["catalog"]["scenes"]}
+    keys = [key for item in scene_groups(welcome) if group in (None, item.group) for key in item.keys]
+    return tuple(_scene_option(by_key[key]) for key in keys if key in by_key)
 
 
 def _scene_option(entry: dict) -> SceneOption:
-    source = "Benchmark" if entry["source"] == "benchmark" else "장면"
-    error, benchmark = entry["error"], entry["benchmark"]
-    option = dict(key=entry["key"], label=f"[{source}] {entry['title']}", usable=error is None,
+    error, case = entry["error"], entry["benchmark"]
+    option = dict(key=entry["key"], label=entry["title"], usable=error is None,
                   error="" if error is None else f"사용할 수 없음 [{error['code']}] {error['message']}")
-    if benchmark is not None:
-        comparison = benchmark["comparison"]
-        code = benchmark["reason_code"]
+    if case is not None:
+        status = case.get("approval_status")
+        marks = [_APPROVALS[status]] if status in ("pending", "approved_kinematic_only") else []
+        if error is not None:
+            marks.append(f"오류 [{error['code']}]")
         option.update(
-            comparison=f"{_COMPARISONS.get(comparison, '알 수 없음')} ({comparison})",
-            reason=" ".join(filter(None, (f"[{code}]" if code else None, benchmark["reason"]))),
-            uses=", ".join(f"{_USES.get(use, '기타')} ({use})" for use in benchmark["uses"]),
-            start=benchmark["q_start"], goal=benchmark["q_goal"])
+            label=" — ".join([entry["title"], *marks]),
+            status=_LIMITED if case.get("physics_limited") else _APPROVALS.get(status, status or ""),
+            description=case.get("description") or "", intent=case.get("motion_intent") or "",
+            expected=(f"{_DIRECT[case['expected_direct']]} ({case['expected_direct']})"
+                      if case.get("expected_direct") in _DIRECT else ""),
+            start=case.get("start_q"), goal=case.get("reference_goal_q"))
     return SceneOption(**option)
+
+
+class SceneChoice:
+    """What the type and case lists show (contracts/catalog-protocol.md §화면).
+
+    Changing the type empties the case choice. The choice follows the scene that Core holds, except while a selection of
+    the user waits for its scene: then it stays on the user's last choice, so a late scene of an earlier choice does
+    not move it.
+    """
+
+    def __init__(self) -> None:
+        self.welcome: dict | None = None
+        self.group: str | None = None
+        self.key: str | None = None
+        self._followed: str | None = None
+
+    def set_welcome(self, welcome: dict) -> None:
+        self.welcome, self._followed = welcome, None
+        if group_of(welcome, self.key) is None:
+            self.group = self.key = None
+
+    @property
+    def groups(self) -> tuple[SceneGroup, ...]:
+        return () if self.welcome is None else scene_groups(self.welcome)
+
+    @property
+    def options(self) -> tuple[SceneOption, ...]:
+        return () if self.welcome is None or self.group is None else scene_options(self.welcome, self.group)
+
+    @property
+    def option(self) -> SceneOption | None:
+        return next((option for option in self.options if option.key == self.key), None)
+
+    def choose_group(self, group: str | None) -> None:
+        if group != self.group:
+            self.group, self.key = group, None
+
+    def choose(self, key: str | None) -> None:
+        self.key = key
+
+    def follow(self, applied: str | None, requested: str | None) -> bool:
+        """Show Core's scene, or the user's waiting selection. True if the choice moved."""
+        target = requested or applied
+        if target == self._followed or self.welcome is None:
+            return False
+        self._followed = target
+        self.group, self.key = group_of(self.welcome, target), target
+        return True
 
 
 _JOINTS = "joints"
@@ -392,6 +499,7 @@ class _Sent:
     target: str | None  # None for select_scene; otherwise joints, execution or "obstacle/<name>"
     changes: _Changes
     applied_seq: int | None = None
+    key: str | None = None  # the scene of select_scene
 
 
 def _merge(original: dict, *changes: _Changes) -> dict:
@@ -438,6 +546,7 @@ class Commands:
         self._sent = None
         self._edits: dict[str, _Changes] = {}
         self._selected: str | None = None
+        self.requested_scene: str | None = None  # the user's last selection until its scene arrives or is refused
         self._controls: list[tuple[str, dict]] = []  # execution commands, sent in order after the edits
         self._undrawn: list[tuple[int, float]] = []  # (seq, sent at) of applied commands
         self._rejected_at: float | None = None
@@ -446,11 +555,16 @@ class Commands:
     # User input, in display units
 
     def select_scene(self, key: str) -> None:
-        if self._live() and self._editable():
-            self._edits.clear()
-            self._controls.clear()
-            self._selected = key
-            self.pump()
+        if not self._live() or not self._editable(CASE_BLOCK):
+            return
+        if key == self.requested_scene:
+            return  # the same choice again before its scene arrived asks for nothing new
+        self._edits.clear()
+        self._controls.clear()
+        self.requested_scene = key
+        in_flight = self._sent is not None and self._sent.target is None and self._sent.key == key
+        self._selected = None if in_flight else key
+        self.pump()
 
     def set_joint(self, index: int, degrees: float) -> None:
         self._edit(_JOINTS, {("positions", index): degrees * DEG_TO_RAD})
@@ -488,9 +602,9 @@ class Commands:
             self._controls.append((name, args))
         self.pump()
 
-    def _editable(self) -> bool:
+    def _editable(self, block: str = EDIT_BLOCK) -> bool:
         if is_active(self._connection.snapshot):
-            self.result = f"거절: {EDIT_BLOCK}"
+            self.result = f"거절: {block}"
             return False
         return True
 
@@ -547,6 +661,10 @@ class Commands:
         sent = self._sent
         if sent is not None and sent.applied_seq is not None and connection.snapshot["seq"] >= sent.applied_seq:
             self._sent = None
+        scene = connection.scene
+        if (self.requested_scene is not None and self._selected is None and self._sent is None
+                and scene is not None and scene["scene_key"] == self.requested_scene):
+            self.requested_scene = None  # its scene is on the screen
         while self._sent is None and (self._selected is not None or self._edits or self._controls):
             self._send_next()
 
@@ -560,6 +678,13 @@ class Commands:
     def _answered(self, response: dict) -> None:
         sent = self._sent
         is_obstacle = sent.target not in (None, _JOINTS, _EXECUTION)
+        if sent.target is None and sent.key != self.requested_scene:
+            # A later selection follows, and its result is the one to show.
+            if response["status"] == "applied":
+                sent.applied_seq = response["seq"]
+            else:
+                self._sent = None
+            return
         if response["status"] == "applied":
             sent.applied_seq = response["seq"]
             self._undrawn.append((response["seq"], sent.sent_at))
@@ -572,6 +697,8 @@ class Commands:
                        f"{f'{field}: ' if field else ''}{response['message']}")
         if is_obstacle:
             self.obstacle_error = self.result
+        if sent.target is None:
+            self.requested_scene = None  # the list goes back to Core's scene
         self._rejected_at = sent.sent_at
         self._sent = None
 
@@ -596,7 +723,8 @@ class Commands:
                 args.update(_merge({field: obstacle[field] for field in _OBSTACLE_FIELDS}, changes),
                             name=obstacle["name"])
         sent_at = self._clock()
-        self._sent = _Sent(connection.send_command(name, args), sent_at, name, target, changes)
+        key = args["key"] if name == "select_scene" else None
+        self._sent = _Sent(connection.send_command(name, args), sent_at, name, target, changes, key=key)
 
     # Time until the result is on the screen (contracts/protocol.md §상태 전송)
 

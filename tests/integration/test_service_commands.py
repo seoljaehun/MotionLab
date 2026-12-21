@@ -12,7 +12,7 @@ from motionlab_core.contracts import JointState
 from motionlab_core.errors import CoreError
 from motionlab_core.scene import compose_scene, load_scene
 from motionlab_core.service.catalog import Catalog, CatalogScene, RequestError, load_catalog
-from motionlab_core.service.config import load_service_config
+from motionlab_core.service.config import BenchmarkConfig, load_service_config
 from motionlab_core.service.session import Session
 
 KEY = "scene/three-obstacles"
@@ -23,8 +23,10 @@ BROKEN = CatalogScene("scene/broken", "broken", "scenes", error=dict(code="INVAL
 
 
 @pytest.fixture(scope="module")
-def parts():
-    config = load_service_config()
+def parts(fixtures_dir):
+    # Benchmark 사례는 시험 카탈로그(005 T012: E01 사례 교체, 검증 의도는 같음)
+    benchmark = BenchmarkConfig(fixtures_dir / "benchmark-gen" / "catalogs" / "catalog.yaml")
+    config = replace(load_service_config(), benchmark=benchmark)
     catalog = load_catalog(config)
     return replace(config, initial_scene=KEY), Catalog((*catalog.scenes, BROKEN), catalog.paths)
 
@@ -63,9 +65,9 @@ def advance_time(session):
 
 def test_select_scene_starts_from_its_initial_state(session, parts):
     advance_time(session)
-    assert session.apply("select_scene", dict(key="case/DEV-OBS-MULTI-simple")) is True
+    assert session.apply("select_scene", dict(key="case/single-obstacle/arc-detour")) is True
     message, state = observed(session)
-    entry = parts[1].scene("case/DEV-OBS-MULTI-simple")
+    entry = parts[1].scene("case/single-obstacle/arc-detour")
     assert (message["scene_key"], message["scene_id"], message["edited"]) == (entry.key, entry.scene_id, False)
     assert state["scene_id"] == entry.scene_id
     assert state["sim_time_s"] == 0.0 and state["velocities"] == [0.0] * 6

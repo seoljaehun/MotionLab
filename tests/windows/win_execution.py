@@ -7,15 +7,17 @@ from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QScrollArea
 
-from _app import spin, viewer, wait_live, wait_until
+from _app import choose_case, spin, viewer, wait_live, wait_until
 from _core import core_state, replay, without_identity
 from tests._service_fixture import app_client
 from tests.reference.ref_kinematics import ref_tcp_pose
 
-# Scope approved in benchmark/e01_v6/paths/*.yaml approval.scope (tasks T006)
-NORMAL = ("dev-free-long-complex-direct", "dev-free-long-simple-direct", "dev-free-short-complex-direct",
-          "dev-free-short-simple-direct", "dev-obs-box-simple-via-1", "dev-obs-cyl-simple-via-1")
-COLLISION = "edge-hit-obs-simple-direct"
+# Paths of the test Benchmark catalog (tests/windows/service.yaml, tests/fixtures/benchmark-gen/README.md):
+# the reference paths and the free direct connections succeed, the blocked direct connection collides.
+NORMAL = ("open-space_pan-left_ref", "open-space_pan-left_direct", "open-space_wrist-turn_ref",
+          "single-obstacle_arc-detour_ref", "single-obstacle_arc-detour-high_ref")
+COLLISION = "single-obstacle_arc-detour_direct"
+CASE = "case/single-obstacle/arc-detour"
 MODES = ("KINEMATIC", "PHYSICS")
 REPEATS = 20  # research R10
 STATUS = {"start": "실행 중", "pause": "일시정지", "resume": "실행 중", "stop": "중단됨 (USER_STOP)",
@@ -51,7 +53,7 @@ class ExecutionTest(unittest.TestCase):
         scene = next(item for item in window.connection.welcome["catalog"]["scenes"] if path_id in item["path_ids"])
         panel = window.scene_panel
         if window.connection.scene["scene_key"] != scene["key"]:
-            panel.choices.setCurrentIndex(panel.choices.findData(scene["key"]))
+            choose_case(window, scene["key"])
             click(panel.apply_button)
             wait_until(lambda: window.connection.scene["scene_key"] == scene["key"])
             wait_live(window)
@@ -219,7 +221,7 @@ class ExecutionTest(unittest.TestCase):
 
     def test_unreadable_path_is_shown_without_blocking_the_others(self):
         message = "cannot read YAML file /home/user/motionlab/configs/paths/a-rather-long-file-name.yaml: not found"
-        with self.windows.start_core("case/DEV-OBS-BOX-simple") as port:
+        with self.windows.start_core(CASE) as port:
             recorded = core_state(port)
         unreadable = dict(path_id="file/a-rather-long-file-name.yaml", scene_id=None, purpose=None, kind=None,
                           approved=False, source_case=None, waypoint_count=None,
@@ -239,7 +241,7 @@ class ExecutionTest(unittest.TestCase):
             window.grab().save(str(self.windows.run_dir / "unreadable-path.png"))
 
     def test_start_is_blocked_for_an_edited_scene(self):
-        with self.windows.start_core("case/DEV-OBS-BOX-simple") as port, viewer(port) as window:
+        with self.windows.start_core(CASE) as port, viewer(port) as window:
             wait_live(window)
             panel, start = window.execution_panel, window.execution_panel.buttons["start"]
             self.assertTrue(start.isEnabled())

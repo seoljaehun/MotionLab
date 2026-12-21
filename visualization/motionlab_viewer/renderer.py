@@ -21,6 +21,10 @@ _OBSTACLE_TYPES = {
 _OBSTACLE_RGBA = np.array([0.95, 0.55, 0.15, 1.0], dtype=np.float32)
 _REFERENCE_RGBA = np.array([0.1, 0.75, 0.3, 0.8], dtype=np.float32)
 _REFERENCE_RADIUS_M = 0.02
+# 목표 TCP 마커: 그림에만 있고 모델·물리 형상에는 없다. 참조 TCP 표식(구)과 다른 모양(정육면체, 목표 방향으로 회전)과 색이다.
+# 값: specs/005-benchmark-case-generation/data-model.md §팔레트
+_GOAL_RGBA = np.array([0.85, 0.25, 0.75, 1.0], dtype=np.float32)
+_GOAL_HALF_M = 0.018
 _MAX_GEOMS = 2000
 _MODEL_FILE = "base.mjb"
 
@@ -40,6 +44,9 @@ class Renderer:
         self._first_obstacle = 0
         self._reference_tcp: list[float] | None = None
         self._marker: int | None = None  # shape number in the last drawn frame
+        self._goal: dict | None = None  # goal TCP pose of a Benchmark case
+        self._goal_marker: int | None = None
+        self._appearance: dict[str, list[float]] = {}
         self._has_pose = False
 
     # Display protocol of ViewerConnection
@@ -78,6 +85,9 @@ class Renderer:
         self.data.qpos[self._qpos] = snapshot["positions"]
         mujoco.mj_forward(self.model, self.data)
         self._obstacles = scene["definition"]["obstacles"]
+        case = scene.get("case")
+        self._goal = None if case is None else case["goal_tcp_pose"]
+        self._appearance = scene.get("appearance") or {}
         # After the end the joints may be moved, so the reference only belongs to an active execution.
         self._reference_tcp = snapshot["execution"].get("ref_tcp_position") if is_active(snapshot) else None
         self._has_pose = True
@@ -95,7 +105,13 @@ class Renderer:
         self._first_obstacle = self.scene.ngeom
         for obstacle in self._obstacles:
             self._add_obstacle(obstacle)
-        self._marker = None
+        self._goal_marker = self._marker = None
+        if self._goal is not None:
+            self._goal_marker = self.scene.ngeom
+            rotation = np.empty(9)
+            mujoco.mju_quat2Mat(rotation, np.array(self._goal["quaternion"], dtype=np.float64))
+            self._add_shape(mujoco.mjtGeom.mjGEOM_BOX, np.full(3, _GOAL_HALF_M), self._goal["position"], rotation,
+                            _GOAL_RGBA)
         if self._reference_tcp is not None:
             self._marker = self.scene.ngeom
             self._add_shape(mujoco.mjtGeom.mjGEOM_SPHERE, np.full(3, _REFERENCE_RADIUS_M), self._reference_tcp,
@@ -112,8 +128,13 @@ class Renderer:
 
     def drawn_obstacles(self) -> list[mujoco.MjvGeom]:
         """Obstacle shapes of the last drawn frame, in scene order."""
-        end = self.scene.ngeom if self._marker is None else self._marker
+        markers = [index for index in (self._goal_marker, self._marker) if index is not None]
+        end = min(markers) if markers else self.scene.ngeom
         return [self.scene.geoms[index] for index in range(self._first_obstacle, end)]
+
+    def drawn_goal(self) -> mujoco.MjvGeom | None:
+        """Marker of the goal TCP pose in the last drawn frame."""
+        return None if self._goal_marker is None else self.scene.geoms[self._goal_marker]
 
     def drawn_reference(self) -> mujoco.MjvGeom | None:
         """Marker of the reference TCP in the last drawn frame."""
@@ -132,7 +153,9 @@ class Renderer:
         size, rotation = np.zeros(3), np.empty(9)
         size[:len(obstacle["size"])] = obstacle["size"]
         mujoco.mju_quat2Mat(rotation, np.array(obstacle["orientation"], dtype=np.float64))
-        self._add_shape(_OBSTACLE_TYPES[obstacle["shape"]], size, obstacle["position"], rotation, _OBSTACLE_RGBA)
+        colour = self._appearance.get(obstacle["name"])
+        rgba = _OBSTACLE_RGBA if colour is None else np.array(colour, dtype=np.float32)
+        self._add_shape(_OBSTACLE_TYPES[obstacle["shape"]], size, obstacle["position"], rotation, rgba)
 
     def _add_shape(self, kind: mujoco.mjtGeom, size: np.ndarray, position: list[float], rotation: np.ndarray,
                    rgba: np.ndarray) -> None:

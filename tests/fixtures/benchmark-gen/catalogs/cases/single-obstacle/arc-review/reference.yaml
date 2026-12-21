@@ -1,0 +1,13 @@
+# 시험 카탈로그 경로. build_catalogs.py가 만든다.
+path_id: single-obstacle_arc-review_ref
+scene: ../../../scenes/single-obstacle-arc-box.yaml
+scene_id: single-obstacle-arc-box@sha256:3fe486f33268
+purpose: normal
+waypoints:
+- [-1.5708, -1.5708, 1.5708, -1.5708, -1.5708, 0.0]
+- [-1.5708, -1.9, 1.5708, -1.5708, -1.5708, 0.0]
+- [-0.1708, -1.9, 1.5708, -1.5708, -1.5708, 0.0]
+- [-0.1708, -1.5708, 1.5708, -1.5708, -1.5708, 0.0]
+times: [0.0, 0.6583999999999999, 3.4583999999999997, 4.1168]
+provenance: {kind: benchmark_generated, source_case: single-obstacle/arc-review, trace_ref: benchmark/cases/single-obstacle/arc-review/validation.yaml,
+  author: tests, created_on: '2026-12-21', basis: user_approval}

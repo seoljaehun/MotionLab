@@ -32,7 +32,8 @@ def test_contract_names():
     assert MESSAGE_TYPES == names(messages)
     assert COMMAND_NAMES == names(commands)
     assert set(ProtocolCode) == names(errors)
-    assert PROTOCOL_VERSION == 1
+    # 005 contracts/catalog-protocol.md: 목록·장면 필드의 뜻이 바뀌어 2로 올렸다. 메시지·명령·오류 이름은 003과 같다.
+    assert PROTOCOL_VERSION == 2
 
 
 @pytest.mark.parametrize("fragmented", [False, True])

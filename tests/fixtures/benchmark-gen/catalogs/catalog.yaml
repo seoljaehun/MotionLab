@@ -1,0 +1,92 @@
+# 정상: 공식 사례 4개(open-space 2, single-obstacle 2)
+format: motionlab-benchmark-catalog/1
+types: ../../../../benchmark/types.yaml
+cases:
+- type_id: open-space
+  case_id: pan-left
+  display_name: 왼쪽 회전
+  description: Home에서 shoulder_pan만 +0.5 rad
+  motion_intent: 어깨 회전만으로 TCP가 옆으로 이동
+  representative: true
+  scene: {ref: scenes/open-space-home.yaml, scene_id: 'open-space-home@sha256:eefd76dc8ed6', sha256: 'sha256:832c2c993a244a98d50d341452377defd45929954d4388a1bf832fc2260307b9'}
+  start_q: [-1.5708, -1.5708, 1.5708, -1.5708, -1.5708, 0.0]
+  goal_tcp_pose:
+    position: [-0.3534711835945382, 0.3675280251032343, 0.48800036731899243]
+    quaternion: [2.2338873352789612e-06, -0.9689128760893199, -0.24740217974297687, -1.325128385895602e-06]
+  constraints: {}
+  reference_goal_q: [-1.0708, -1.5708, 1.5708, -1.5708, -1.5708, 0.0]
+  expected_direct: VALID
+  direct: {ref: cases/open-space/pan-left/direct.yaml, sha256: 'sha256:ee54ad148e2e79b3ace7c22430e403c987e35d7c24c8d425b156545ba635186d'}
+  reference: {ref: cases/open-space/pan-left/reference.yaml, sha256: 'sha256:02fa7b18074625d9299d29fea53447e3042aaf46b0e7153ad44b7443ed56a9d3'}
+  validation: {ref: cases/open-space/pan-left/validation.yaml, sha256: 'sha256:c2e3fcabc3cb59e8992926fdc76097f9e3c8bc29aa4721f06b76d07fd7558859'}
+  approval: {ref: cases/open-space/pan-left/approval.yaml, sha256: 'sha256:c2c4845d099da978c5fcfbeec788d7d374978f7a7d111e183e071798f9df3a0f'}
+  approval_status: approved
+  appearance: {}
+  identity: {model_id: 'menagerie/universal_robots_ur5e@8161bba264d7fa7c99ca301e91e7fb44737676ad+sha256:ffd0a7b336d3', collision_policy_sha256: 'sha256:7815bf1d8afa9dd40415fdf632d6ff0799db64316a44bbcc57b2d3542c4b2bbb',
+    tolerances_sha256: 'sha256:dcb359057734b5b36e08c6e9a80405bd84ed2774689bff950886ffbbc4e8edb9'}
+- type_id: open-space
+  case_id: wrist-turn
+  display_name: 손목 자세 변화
+  description: pan −0.4, wrist_1 −0.3, wrist_3 +0.5 rad
+  motion_intent: 위치와 방향이 함께 바뀜
+  representative: false
+  scene: {ref: scenes/open-space-home.yaml, scene_id: 'open-space-home@sha256:eefd76dc8ed6', sha256: 'sha256:832c2c993a244a98d50d341452377defd45929954d4388a1bf832fc2260307b9'}
+  start_q: [-1.5708, -1.5708, 1.5708, -1.5708, -1.5708, 0.0]
+  goal_tcp_pose:
+    position: [0.07794223695987296, 0.5284478546921464, 0.5220188312171158]
+    quaternion: [0.1492532919053349, -0.890334895607676, 0.43008310297715874, 0.007466796651068866]
+  constraints: {}
+  reference_goal_q: [-1.9708, -1.5708, 1.5708, -1.8708, -1.5708, 0.5]
+  expected_direct: VALID
+  direct: {ref: cases/open-space/wrist-turn/direct.yaml, sha256: 'sha256:49fa8b0ca6f0c2c6b4e9e8511975492977c763df2d14ba4070dba4de1515789c'}
+  reference: {ref: cases/open-space/wrist-turn/reference.yaml, sha256: 'sha256:598b1cfdfd6a339a6e243b673ad3a61c4881220163a760e1d16a089c89dade5b'}
+  validation: {ref: cases/open-space/wrist-turn/validation.yaml, sha256: 'sha256:c2e3fcabc3cb59e8992926fdc76097f9e3c8bc29aa4721f06b76d07fd7558859'}
+  approval: {ref: cases/open-space/wrist-turn/approval.yaml, sha256: 'sha256:c2c4845d099da978c5fcfbeec788d7d374978f7a7d111e183e071798f9df3a0f'}
+  approval_status: approved
+  appearance: {}
+  identity: {model_id: 'menagerie/universal_robots_ur5e@8161bba264d7fa7c99ca301e91e7fb44737676ad+sha256:ffd0a7b336d3', collision_policy_sha256: 'sha256:7815bf1d8afa9dd40415fdf632d6ff0799db64316a44bbcc57b2d3542c4b2bbb',
+    tolerances_sha256: 'sha256:dcb359057734b5b36e08c6e9a80405bd84ed2774689bff950886ffbbc4e8edb9'}
+- type_id: single-obstacle
+  case_id: arc-detour
+  display_name: 상자 위 우회
+  description: pan +1.2 rad 사이에 상자
+  motion_intent: 팔을 젖혀 상자 위로 지나감
+  representative: true
+  scene: {ref: scenes/single-obstacle-arc-box.yaml, scene_id: 'single-obstacle-arc-box@sha256:3fe486f33268', sha256: 'sha256:ac7c3b23d00a39e47cb68545435ba7c6681a2951bc27dec2177744f969e725a9'}
+  start_q: [-1.5708, -1.5708, 1.5708, -1.5708, -1.5708, 0.0]
+  goal_tcp_pose:
+    position: [-0.5071177275295251, 0.05338855020786352, 0.4880003673189924]
+    quaternion: [2.5528364244187264e-06, -0.8253366519312144, -0.564640957575898, -4.787943774231531e-07]
+  constraints: {}
+  reference_goal_q: [-0.3708, -1.5708, 1.5708, -1.5708, -1.5708, 0.0]
+  expected_direct: BLOCKED
+  direct: {ref: cases/single-obstacle/arc-detour/direct.yaml, sha256: 'sha256:943d988b2aaa2f6bd706ff61cd4f759aff1ecabd208e7161d3f8095a01d9c44d'}
+  reference: {ref: cases/single-obstacle/arc-detour/reference.yaml, sha256: 'sha256:ecb118770c7e5f07d4692103f7c54f1cba4a58dd96a1f1b7837dac0cedeae62a'}
+  validation: {ref: cases/single-obstacle/arc-detour/validation.yaml, sha256: 'sha256:c2e3fcabc3cb59e8992926fdc76097f9e3c8bc29aa4721f06b76d07fd7558859'}
+  approval: {ref: cases/single-obstacle/arc-detour/approval.yaml, sha256: 'sha256:c2c4845d099da978c5fcfbeec788d7d374978f7a7d111e183e071798f9df3a0f'}
+  approval_status: approved
+  appearance: {box: slate-blue}
+  identity: {model_id: 'menagerie/universal_robots_ur5e@8161bba264d7fa7c99ca301e91e7fb44737676ad+sha256:ffd0a7b336d3', collision_policy_sha256: 'sha256:7815bf1d8afa9dd40415fdf632d6ff0799db64316a44bbcc57b2d3542c4b2bbb',
+    tolerances_sha256: 'sha256:dcb359057734b5b36e08c6e9a80405bd84ed2774689bff950886ffbbc4e8edb9'}
+- type_id: single-obstacle
+  case_id: arc-detour-high
+  display_name: 더 높이 우회
+  description: pan +1.0 rad 사이에 상자
+  motion_intent: 더 크게 젖혀 지나감
+  representative: true
+  scene: {ref: scenes/single-obstacle-arc-box.yaml, scene_id: 'single-obstacle-arc-box@sha256:3fe486f33268', sha256: 'sha256:ac7c3b23d00a39e47cb68545435ba7c6681a2951bc27dec2177744f969e725a9'}
+  start_q: [-1.5708, -1.5708, 1.5708, -1.5708, -1.5708, 0.0]
+  goal_tcp_pose:
+    position: [-0.4864024682405741, 0.15307307326072905, 0.48800036731899243]
+    quaternion: [2.4922831969309556e-06, -0.8775834424017172, -0.47942392682844454, -7.312607823162232e-07]
+  constraints: {}
+  reference_goal_q: [-0.5708, -1.5708, 1.5708, -1.5708, -1.5708, 0.0]
+  expected_direct: BLOCKED
+  direct: {ref: cases/single-obstacle/arc-detour-high/direct.yaml, sha256: 'sha256:5626d692384c6cbc1d7dd36f73f7f1226991f16f083ae57d38ebe18a90fa7f37'}
+  reference: {ref: cases/single-obstacle/arc-detour-high/reference.yaml, sha256: 'sha256:9224cb3e5e0ac86f390324c161efadcdc59eec0e15114d39328e64139b52b0ee'}
+  validation: {ref: cases/single-obstacle/arc-detour-high/validation.yaml, sha256: 'sha256:c2e3fcabc3cb59e8992926fdc76097f9e3c8bc29aa4721f06b76d07fd7558859'}
+  approval: {ref: cases/single-obstacle/arc-detour-high/approval.yaml, sha256: 'sha256:c2c4845d099da978c5fcfbeec788d7d374978f7a7d111e183e071798f9df3a0f'}
+  approval_status: approved
+  appearance: {box: brown}
+  identity: {model_id: 'menagerie/universal_robots_ur5e@8161bba264d7fa7c99ca301e91e7fb44737676ad+sha256:ffd0a7b336d3', collision_policy_sha256: 'sha256:7815bf1d8afa9dd40415fdf632d6ff0799db64316a44bbcc57b2d3542c4b2bbb',
+    tolerances_sha256: 'sha256:dcb359057734b5b36e08c6e9a80405bd84ed2774689bff950886ffbbc4e8edb9'}

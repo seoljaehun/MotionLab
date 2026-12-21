@@ -65,7 +65,7 @@ palette:
 기존 경로 형식에 `times`를 넣고 출처를 다음처럼 적는다(research R10).
 
 ```yaml
-path_id: open-space.short-move.reference
+path_id: open-space_short-move_ref
 scene: ../../../scenes/open-space-short-move.yaml
 scene_id: open-space-short-move@sha256:0123456789ab
 purpose: normal

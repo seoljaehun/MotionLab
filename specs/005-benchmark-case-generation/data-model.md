@@ -14,7 +14,7 @@
 | `type_id` | `open-space` 등 10개 고정 값 | 아래 §BenchmarkType 표 |
 | `case_id` | `[a-z0-9-]{1,40}` | 유형 안에서 유일. 공식·검토 목록을 합쳐 `(type_id, case_id)` 유일 |
 | 사례 키 | `case/<type_id>/<case_id>` | 서비스 장면 키(`select_scene`의 `key`) |
-| 경로 ID | `<type_id>.<case_id>.reference`, `<type_id>.<case_id>.direct` | 기존 `path_id` 규칙 |
+| 경로 ID | `<type_id>_<case_id>_ref`, `<type_id>_<case_id>_direct` (최대 63자) | 기존 `path_id` 규칙 `[a-z0-9_-]{1,64}`. 두 ID에 `_`가 없어 구분이 확실하다(2026-12-21 사용자 결정) |
 | 장면 이름 | `<type_id>-<case_id>` (64자 이하) | 기존 장면 이름 규칙 `[a-z0-9_-]{1,64}` |
 | 해시 | `sha256:<64 hex>` | 파일 바이트의 SHA-256 |
 

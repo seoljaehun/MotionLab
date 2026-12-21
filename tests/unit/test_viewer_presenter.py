@@ -13,6 +13,9 @@ from motionlab_viewer.presenter import (
     path_options,
     present,
     present_execution,
+    SceneChoice,
+    group_of,
+    scene_groups,
     scene_options,
 )
 
@@ -338,20 +341,156 @@ def test_reflection_time_ends_when_the_result_is_drawn(core, commands):
     assert commands.last_reflect_s == pytest.approx(0.3) and not commands.rejection_waiting
 
 
-def test_scene_options_describe_benchmark_cases():
-    entry = dict(key="scene/a", title="a", source="scenes", error=None, benchmark=None)
-    case = dict(key="case/B", title="B", source="benchmark", error=None, benchmark=dict(
-        comparison="MISMATCH", reason_code="POLICY_THRESHOLD_DIFFERS", reason="기준이 다름", uses=["normal_state"],
-        q_start=[0.0] * 6, q_goal=None))
+# 005 T015: Benchmark 유형·사례 선택 (specs/005-benchmark-case-generation/contracts/catalog-protocol.md §화면)
+
+def _case(key, title, status="approved", error=None, limited=False, expected="BLOCKED"):
+    type_id, case_id = key.split("/")[1:]
+    return dict(key=key, title=title, source="benchmark", error=error, path_ids=[f"{type_id}_{case_id}_ref"],
+                benchmark=dict(type_id=type_id, case_id=case_id, display_name=title, description=f"{title} 설명",
+                               motion_intent=f"{title} 의도", approval_status=status, representative=True,
+                               expected_direct=expected, physics_limited=limited, start_q=[0.0] * 6,
+                               reference_goal_q=[0.5] * 6))
+
+
+CATALOG = dict(
+    scenes=[
+        dict(key="scene/a", title="a", source="scenes", error=None, benchmark=None),
+        _case("case/open-space/short", "짧은 이동", expected="VALID"),
+        _case("case/single-obstacle/box", "상자 우회"),
+        _case("case/single-obstacle/limited", "제한 사례", status="approved_kinematic_only", limited=True),
+        _case("case/single-obstacle/new", "새 후보", status="pending"),
+        _case("case/single-obstacle/broken", "깨진 사례", error=dict(code="MODEL_SCENE_MISMATCH", message="sha256")),
+        dict(key="file/catalog.yaml", title="file/catalog.yaml", source="benchmark", benchmark=dict(
+            type_id=None, case_id=None, display_name=None, description=None, motion_intent=None, approval_status=None,
+            representative=None, expected_direct=None, physics_limited=False, start_q=None, reference_goal_q=None),
+             error=dict(code="INVALID_CONFIG", message="format")),
+    ],
+    paths=[],
+    benchmark=dict(show_review=True, types=[
+        dict(order=1, type_id="open-space", title="Open Space", case_keys=["case/open-space/short"]),
+        dict(order=2, type_id="single-obstacle", title="Single Obstacle", case_keys=[
+            "case/single-obstacle/box", "case/single-obstacle/limited", "case/single-obstacle/broken",
+            "case/single-obstacle/new"]),
+        dict(order=3, type_id="barrier", title="Barrier", case_keys=[]),
+    ]),
+)
+CASE_WELCOME = dict(catalog=CATALOG)
+
+
+def test_type_list_has_prepared_scenes_types_and_list_errors():
+    groups = scene_groups(CASE_WELCOME)
+    assert [g.group for g in groups] == ["scenes", "open-space", "single-obstacle", "barrier", "errors"]
+    assert [g.label for g in groups][1:4] == ["01 Open Space (1)", "02 Single Obstacle (4)", "03 Barrier (0)"]
+    assert groups[0].keys == ("scene/a",) and groups[-1].keys == ("file/catalog.yaml",)
+    assert group_of(CASE_WELCOME, "case/single-obstacle/new") == "single-obstacle"
+    assert group_of(CASE_WELCOME, "scene/a") == "scenes" and group_of(CASE_WELCOME, "nothing") is None
+
+
+def test_case_list_marks_review_limited_and_error_cases():
+    box, limited, broken, new = scene_options(CASE_WELCOME, "single-obstacle")  # case_keys order
+    assert box.label == "상자 우회" and box.usable and box.status == "승인됨"
+    assert "승인 대기" in new.label and new.status == "승인 대기" and new.usable
+    assert "기구학 전용" in limited.label and "예외 승인" in limited.status
+    assert not broken.usable and "MODEL_SCENE_MISMATCH" in broken.label and "sha256" in broken.error
+    assert box.description == "상자 우회 설명" and box.intent == "상자 우회 의도"
+    assert "BLOCKED" in box.expected and "충돌함" in box.expected
+    short, = scene_options(CASE_WELCOME, "open-space")
+    assert "VALID" in short.expected and "충돌 없음" in short.expected
+    assert (box.start, box.goal) == ([0.0] * 6, [0.5] * 6)
+    plain, = scene_options(CASE_WELCOME, "scenes")
+    assert (plain.label, plain.status, plain.description, plain.start) == ("a", "", "", None)
+    assert scene_options(CASE_WELCOME, "barrier") == ()
+    file_error, = scene_options(CASE_WELCOME, "errors")
+    assert not file_error.usable and "INVALID_CONFIG" in file_error.error
+
+
+def test_scene_options_of_a_plain_scene_and_an_error():
     broken = dict(key="scene/x", title="x", source="scenes", benchmark=None,
                   error=dict(code="INVALID_SCENE", message="bad size"))
-    plain, mismatch, error = scene_options(dict(catalog=dict(scenes=[entry, case, broken])))
-    assert plain.label != mismatch.label and "Benchmark" in mismatch.label
-    assert plain.usable and mismatch.usable and not error.usable
-    assert "불일치" in mismatch.comparison and "POLICY_THRESHOLD_DIFFERS" in mismatch.reason
-    assert "기준이 다름" in mismatch.reason and "normal_state" in mismatch.uses
-    assert mismatch.start == [0.0] * 6 and mismatch.goal is None and plain.start is None
+    welcome = dict(catalog=dict(scenes=[CATALOG["scenes"][0], broken], paths=[]))
+    plain, error = scene_options(welcome)
+    assert plain.usable and not error.usable
     assert "INVALID_SCENE" in error.error and "bad size" in error.error
+
+
+def test_changing_the_type_empties_the_case_choice():
+    choice = SceneChoice()
+    choice.set_welcome(CASE_WELCOME)
+    assert choice.follow("scene/a", None)
+    assert (choice.group, choice.key) == ("scenes", "scene/a")
+    choice.choose_group("single-obstacle")
+    assert choice.key is None and choice.option is None
+    assert [o.key for o in choice.options][:1] == ["case/single-obstacle/box"]
+    choice.choose("case/single-obstacle/box")
+    assert choice.option.description == "상자 우회 설명"
+    choice.choose_group("single-obstacle")  # the same type keeps the choice
+    assert choice.key == "case/single-obstacle/box"
+    choice.choose_group("open-space")
+    assert choice.key is None and [o.key for o in choice.options] == ["case/open-space/short"]
+    assert not choice.follow("scene/a", None)  # Core's scene did not change: the user keeps browsing
+
+
+def test_choice_stays_on_the_latest_selection_while_an_earlier_scene_arrives():
+    choice = SceneChoice()
+    choice.set_welcome(CASE_WELCOME)
+    choice.follow("scene/a", None)
+    choice.follow("scene/a", "case/single-obstacle/new")  # the user chose B (waiting)
+    assert choice.key == "case/single-obstacle/new"
+    assert not choice.follow("case/open-space/short", "case/single-obstacle/new")  # late scene of A
+    assert (choice.group, choice.key) == ("single-obstacle", "case/single-obstacle/new")
+    assert not choice.follow("case/single-obstacle/new", None)  # B arrived
+    assert choice.follow("scene/a", None)  # Core changed the scene: follow it
+
+
+def _scene_of(key, scene_id):
+    return dict(scene_key=key, scene_id=scene_id, definition=dict(obstacles=[]))
+
+
+def test_quick_case_selections_end_on_the_last_one(core, commands):
+    commands.select_scene("case/a")
+    commands.select_scene("case/b")
+    assert core.sent == [("select_scene", dict(key="case/a"))] and commands.requested_scene == "case/b"
+    core.apply(2)
+    core.new_state(2, scene=_scene_of("case/a", "a1"))  # A arrives late
+    commands.pump()
+    assert commands.result != "적용됨"  # A's answer is not the user's choice
+    assert core.sent[-1] == ("select_scene", dict(key="case/b")) and commands.requested_scene == "case/b"
+    core.apply(3)
+    core.new_state(3, scene=_scene_of("case/b", "b1"))
+    commands.pump()
+    assert commands.result == "적용됨" and commands.requested_scene is None and len(core.sent) == 2
+
+
+def test_late_rejection_of_an_earlier_case_is_not_shown(core, commands):
+    commands.select_scene("case/a")
+    commands.select_scene("case/b")
+    core.reject("NOT_FOUND", "key")
+    commands.pump()
+    assert "거절" not in commands.result and core.sent[-1] == ("select_scene", dict(key="case/b"))
+    core.reject("MODEL_SCENE_MISMATCH", "key")
+    commands.pump()
+    assert "MODEL_SCENE_MISMATCH" in commands.result and commands.requested_scene is None
+
+
+def test_the_same_case_twice_sends_one_command(core, commands):
+    for _ in range(3):
+        commands.select_scene("case/a")
+    assert core.sent == [("select_scene", dict(key="case/a"))]
+    commands.select_scene("case/b")
+    commands.select_scene("case/a")  # back to the one in flight: nothing more to send
+    core.apply(2)
+    core.new_state(2, scene=_scene_of("case/a", "a1"))
+    commands.pump()
+    assert core.sent == [("select_scene", dict(key="case/a"))] and commands.requested_scene is None
+    assert commands.result == "적용됨"
+    commands.select_scene("case/a")  # once it is on the screen, choosing it again applies it again
+    assert len(core.sent) == 2
+
+
+def test_changing_the_case_is_locked_while_running(core, commands):
+    core.snapshot["execution"] = execution("RUNNING")
+    commands.select_scene("case/a")
+    assert core.sent == [] and "사례를 바꿀 수 있음" in commands.result and commands.requested_scene is None
 
 
 # T040: execution (contracts/viewer.md §화면 영역 실행·추종·결과, data-model.md §ExecutionResult)
@@ -479,6 +618,27 @@ def test_paths_of_the_current_scene_are_offered():
     assert block == ""
     assert "정상" in options[0].purpose and "기대 충돌" in options[1].purpose
     assert options[0].approved != options[1].approved and "INVALID_PATH" in options[2].error
+
+
+def test_case_offers_only_its_own_paths():
+    shared = "s@sha256:1"
+    paths = [
+        dict(path_id=f"open-space_{case}_{role}", scene_id=shared, purpose=purpose, kind="benchmark_generated",
+             approved=True, source_case=f"open-space/{case}", waypoint_count=2, error=None)
+        for case in ("a", "b") for role, purpose in (("ref", "normal"), ("direct", "normal"))
+    ] + [dict(path_id="plain", scene_id=shared, purpose="test", kind="test_fixture", approved=False,
+              source_case=None, waypoint_count=2, error=None)]
+    scenes = [dict(key="case/open-space/a", title="A", source="benchmark", error=None, benchmark={},
+                   path_ids=["open-space_a_ref", "open-space_a_direct"]),
+              dict(key="scene/s", title="s", source="scenes", error=None, benchmark=None)]
+    welcome = dict(catalog=dict(scenes=scenes, paths=paths))
+    options, notice = path_options(welcome, dict(scene_key="case/open-space/a", scene_id=shared, edited=False))
+    assert [o.path_id for o in options] == ["open-space_a_ref", "open-space_a_direct"] and notice == ""
+    assert options[0].purpose.startswith("참조 경로") and options[1].purpose.startswith("직접 연결")
+    plain, _ = path_options(welcome, dict(scene_key="scene/s", scene_id=shared, edited=False))
+    assert [o.path_id for o in plain] == ["plain"]  # case paths belong to their case only
+    edited, block = path_options(welcome, dict(scene_key="case/open-space/a", scene_id="x@sha256:2", edited=True))
+    assert edited == () and "다시 적용" in block
 
 
 def test_unreadable_paths_are_reported_in_every_scene():

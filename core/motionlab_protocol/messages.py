@@ -1,11 +1,15 @@
-"""Version 1 wire messages (specs/003-windows-integration/contracts/protocol.md)."""
+"""Version 2 wire messages.
+
+Version 1 is specs/003-windows-integration/contracts/protocol.md. Version 2 adds the Benchmark type list and the case
+fields of the scene message (specs/005-benchmark-case-generation/contracts/catalog-protocol.md).
+"""
 
 from collections.abc import Callable
 from enum import StrEnum
 from math import isfinite
 from sys import float_info
 
-PROTOCOL_VERSION = 1
+PROTOCOL_VERSION = 2
 _MAX_FLOAT64_INT = int(float_info.max)
 
 
@@ -104,6 +108,17 @@ _PHYSICS_EXECUTION = _record(ref_positions=_nullable(_JOINTS), joint_error=_null
                              ref_tcp_position=_nullable(_VECTOR), tcp_position_error_m=_nullable(_number))
 
 
+_BENCHMARK_TYPE = _record(order=_positive_int, type_id=_text, title=_text, case_keys=_array(_text))
+_BENCHMARK = _record(types=_array(_BENCHMARK_TYPE), show_review=_boolean)
+_POSE = _record(position=_VECTOR, quaternion=_array(_number, 4))
+_CASE = _record(type_id=_text, case_id=_text, approval_status=_one_of("pending", "approved", "approved_kinematic_only"),
+                physics_limited=_boolean, goal_tcp_pose=_POSE, reference_goal_q=_JOINTS)
+
+
+def _appearance(value: object) -> bool:
+    return _object(value) and all(_text(name) and _array(_number, 4)(rgba) for name, rgba in value.items())
+
+
 def _execution(value: object) -> bool:
     return _record(**_EXECUTION)(value) and (
         value["mode"] != "PHYSICS" or _PHYSICS_EXECUTION(value)
@@ -118,7 +133,8 @@ _MESSAGES: dict[str, Fields] = {
         model_size=_positive_int, mujoco_version=_text, timestep_s=_number,
         joint_names=_array(_text, 6), joint_ranges=_array(_array(_number, 2), 6),
         heartbeat_s=_number, timeout_s=_number, tcp_position_tolerance_m=_number,
-        tcp_rotation_tolerance_rad=_number, catalog=_record(scenes=_array(_object), paths=_array(_object)),
+        tcp_rotation_tolerance_rad=_number,
+        catalog=_record(scenes=_array(_object), paths=_array(_object), benchmark=_BENCHMARK),
     ),
     "reject": dict(code=_one_of("PROTOCOL_MISMATCH", "MODEL_MISMATCH", "BUSY", "MALFORMED_MESSAGE"),
                    message=_text, expected=lambda _: True, actual=lambda _: True),
@@ -175,6 +191,8 @@ _RESULTS: dict[str, Fields] = {
         max_joint_error_rad=_nullable(_number),
     ),
 }
+# Optional fields: checked only when present.
+_OPTIONAL: dict[str, Fields] = {"scene": dict(case=_nullable(_CASE), appearance=_appearance)}
 MESSAGE_TYPES = frozenset(_MESSAGES)
 COMMAND_NAMES = frozenset(_COMMANDS)
 
@@ -192,6 +210,8 @@ def validate_message(message: object) -> None:
     if not isinstance(kind, str) or kind not in MESSAGE_TYPES:
         raise ProtocolError("message.type is missing or unknown")
     _validate_fields(message, _MESSAGES[kind], kind)
+    optional = _OPTIONAL.get(kind, {})
+    _validate_fields(message, {key: check for key, check in optional.items() if key in message}, kind)
 
     if kind == "command":
         # The server returns UNKNOWN_COMMAND for a well-formed command with an unknown name.

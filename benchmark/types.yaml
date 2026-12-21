@@ -1,0 +1,21 @@
+# MotionLab 공식 Benchmark 유형과 표시 팔레트.
+# 형식: specs/005-benchmark-case-generation/contracts/catalog-format.md, 필드: data-model.md §BenchmarkType·§팔레트.
+# 순서·ID 변경은 005 spec 변경이다. expected_direct는 대표 사례의 직접 연결 판정이고, tabletop은 사례별(null)이다.
+format: motionlab-benchmark-types/1
+types:
+  - {order: 1, type_id: open-space, title: "Open Space", expected_direct: VALID, intended_violation: null}
+  - {order: 2, type_id: single-obstacle, title: "Single Obstacle", expected_direct: BLOCKED, intended_violation: obstacle}
+  - {order: 3, type_id: barrier, title: "Barrier", expected_direct: BLOCKED, intended_violation: obstacle}
+  - {order: 4, type_id: cluttered-space, title: "Cluttered Space", expected_direct: BLOCKED, intended_violation: obstacle}
+  - {order: 5, type_id: tabletop, title: "Tabletop", expected_direct: null, intended_violation: obstacle}
+  - {order: 6, type_id: shelf, title: "Shelf", expected_direct: BLOCKED, intended_violation: obstacle}
+  - {order: 7, type_id: narrow-passage, title: "Narrow Passage", expected_direct: BLOCKED, intended_violation: obstacle}
+  - {order: 8, type_id: container, title: "Container", expected_direct: BLOCKED, intended_violation: obstacle}
+  - {order: 9, type_id: self-collision, title: "Self Collision", expected_direct: BLOCKED, intended_violation: self}
+  - {order: 10, type_id: ground, title: "Ground", expected_direct: BLOCKED, intended_violation: floor}
+# 장애물 표시 색(RGBA, 불투명). 로봇·표식·결과 색과 RGB 거리 0.25 이상(005 spec FR-003, tests/unit/test_benchmark_palette.py).
+palette:
+  brown: [0.55, 0.38, 0.24, 1.0]
+  beige: [0.80, 0.72, 0.58, 1.0]
+  warm-gray: [0.58, 0.55, 0.50, 1.0]
+  slate-blue: [0.30, 0.38, 0.52, 1.0]

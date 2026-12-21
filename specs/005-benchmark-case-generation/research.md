@@ -160,8 +160,8 @@
   - 서비스 설정의 `benchmark` 절을 `{catalog, review, show_review}`로 바꾼다(`show_review` 기본 `false`). 기존 `{cases,
     revalidation, paths}` 형식은 제거한다(E01 활성 참조 제거).
   - 사례 선택은 기존 `select_scene` 명령을 그대로 쓴다. 키는 `case/<type-id>/<case-id>`, 장면의 `initial_joint_positions`가
-    `start_q`다. 공식 사례의 경로는 기존 `start(path_id, mode)`로 실행한다(path_id는 `<type-id>.<case-id>.reference`,
-    `<type-id>.<case-id>.direct`). 새 명령은 없다.
+    `start_q`다. 공식 사례의 경로는 기존 `start(path_id, mode)`로 실행한다(path_id는 `<type-id>_<case-id>_ref`,
+    `<type-id>_<case-id>_direct`, 기존 path_id 규칙에 `.`이 없어 2026-12-21 사용자 결정으로 바꿈). 새 명령은 없다.
   - 통신 프로토콜 버전을 `1` → `2`로 올린다. `welcome.catalog`에 `benchmark`(유형 목록과 사례 요약)를 더하고, `scenes`의 Benchmark
     항목에서 E01 필드(`comparison`, `reason_code`, `reason`, `uses`)를 사례 필드로 바꾼다. `scene` 메시지에 선택 사항 `case`(목표 TCP
     Pose, 참조 목표 q, 승인 상태, 제한 표시)와 `appearance`(장애물별 표시 색)를 더한다. 자세한 형식은

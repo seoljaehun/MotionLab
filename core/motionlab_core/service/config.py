@@ -1,4 +1,7 @@
-"""Core 서비스 YAML 설정 (specs/003-windows-integration/contracts/service.md)."""
+"""Core 서비스 YAML 설정 (specs/003-windows-integration/contracts/service.md).
+
+``benchmark`` 절은 specs/005-benchmark-case-generation/contracts/catalog-format.md §서비스 설정의 형식이다.
+"""
 
 from __future__ import annotations
 
@@ -18,15 +21,15 @@ _REQUIRED = (
     "port", "initial_scene", "scene_dirs", "path_dirs", "collision_policy", "tolerances",
     "output_dir", "timetable", "heartbeat_s", "timeout_s", "publish_hz",
 )
-_BENCHMARK_KEYS = ("cases", "revalidation", "paths")
+_BENCHMARK_KEYS = ("catalog", "review", "show_review")
 _TIMETABLE_KEYS = ("rule", "max_joint_speed_rad_s", "min_segment_s")
 
 
 @dataclass(frozen=True)
 class BenchmarkConfig:
-    cases: Path
-    revalidation: Path
-    paths: Path
+    catalog: Path  # 공식 카탈로그
+    review: Path | None = None  # 검토 목록
+    show_review: bool = False  # True이고 review가 있으면 검토 후보를 목록에 함께 보인다
 
 
 @dataclass(frozen=True)
@@ -88,10 +91,14 @@ def load_service_config(path: str | Path = DEFAULT_SERVICE_CONFIG_PATH) -> Servi
 
     benchmark = None
     if "benchmark" in raw:
-        fields = check_keys(raw["benchmark"], allowed=_BENCHMARK_KEYS, required=_BENCHMARK_KEYS,
+        # 이전 키(cases, revalidation, paths)는 알 수 없는 키로 거부된다(E01 활성 참조 제거).
+        fields = check_keys(raw["benchmark"], allowed=_BENCHMARK_KEYS, required=("catalog",),
                             path="benchmark", error_code=_CODE)
         benchmark = BenchmarkConfig(
-            **{key: _path(fields[key], base, join_path("benchmark", key)) for key in _BENCHMARK_KEYS}
+            catalog=_path(fields["catalog"], base, "benchmark.catalog"),
+            review=None if fields.get("review") is None else _path(fields["review"], base, "benchmark.review"),
+            show_review=expect_type(fields.get("show_review", False), bool, path="benchmark.show_review",
+                                    error_code=_CODE),
         )
 
     return ServiceConfig(

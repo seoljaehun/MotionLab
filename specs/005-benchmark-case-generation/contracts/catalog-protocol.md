@@ -28,8 +28,8 @@
 
 ## 명령
 
-새 명령은 없다. 사례 선택은 `select_scene(key="case/<type_id>/<case_id>")`, 실행은 `start(path_id="<type_id>.<case_id>.reference"
-또는 ".direct", mode)`다. 진행 중 실행이 있으면 기존대로 `INVALID_STATE`로 거절된다. 앱은 실행 중 사례 변경을 막으므로(아래 §화면) 정상 흐름에서는
+새 명령은 없다. 사례 선택은 `select_scene(key="case/<type_id>/<case_id>")`, 실행은 `start(path_id="<type_id>_<case_id>_ref"
+또는 "_direct", mode)`다. 진행 중 실행이 있으면 기존대로 `INVALID_STATE`로 거절된다. 앱은 실행 중 사례 변경을 막으므로(아래 §화면) 정상 흐름에서는
 이 거절이 나오지 않는다. 오류가 있는 사례를 고르면 그 사례의 `error` code와 이유로 거절된다(기존 규칙).
 
 ## 화면 (`specs/003-windows-integration/contracts/viewer.md`에 더함)
