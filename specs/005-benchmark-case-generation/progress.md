@@ -140,3 +140,16 @@
 - 상태: T019–T031 `[X]`, 미커밋(마지막 커밋 `1a9f3c9f5`). Ubuntu 전체 1,656 통과·실패 0·skip 0(271 s, Phase 2 대비 +78).
 - 결정: 최소 여유 거리는 같은 장면의 두 번째 `CollisionChecker`(margin = 보고 상한)로 모든 쌍 거리를 한 번에 재서 고정 쌍 제외(판정엔 안 씀). RRT-Connect `range` 0.5 rad(기본 ≈5.8 rad는 edge당 표본 1,000개 이상). 승인 대기 경로는 Core 물리 판정이 `NOT_EVALUATED`라 같은 합격 규칙을 도구가 적용. 목표 끝점 충돌 code는 `INVALID_INPUT`, 시작은 `INVALID_START_STATE`. CLI 종료 코드 4(예기치 않은 오류) 추가. planner 자체 Timeout도 `TIMEOUT`(사유로 watchdog과 구분). 상태·edge 판정은 `gates.py`(OMPL 없음)로 분리, 모듈 `context.py`·`commands.py` 추가.
 - 다음: 커밋 승인 → Phase 4(T032–T034).
+
+## 2026-12-21 23:47 · Claude Code · 실행 C Phase 4 착수 전 확인
+- 상태: 마지막 커밋 `45d9f5b59`(Phase 3), 작업 트리 깨끗. 체크리스트 52/52, 오래된 산출물은 Phase 2 판단 유지, Phase 4를 막는 대기 없음.
+- 결정: `promote-review`·`record-approval`의 "사례 폴더"는 quickstart §3·§4대로 공식 자산 폴더 `benchmark/cases/<type>/<case>/`. 표시 정보는 후보 파일에서 읽으므로 `validate`가 `identity.candidate`(후보 파일 경로)를 함께 기록하고, `promote-review`는 그 해시가 `identity.candidate_sha256`과 같을 때만 쓴다.
+- 대기: T033의 "시험 카탈로그 후보를 검토 목록에 올리고 `configs/service/review.yaml`로 T016 재실행"의 대상 목록(공식 `benchmark/review.yaml`에 시험 후보를 올릴지). 사용자에게 질문.
+- 결정(위 대기의 답, 사용자 선택 "임시 위치 사용"): 공식 `benchmark/`는 건드리지 않는다. 시험 후보는 미추적 폴더 `experiment/benchmark-generation/review-trial/`(그 안의 `catalog.yaml`·`review.yaml`·`scenes/`·`cases/`)에 올리고, 그곳을 가리키는 설정으로 서비스를 띄워 Windows에서 확인한다. T016은 기존 시험 카탈로그로 그대로 다시 실행한다.
+
+## 2026-12-22 00:01 · Claude Code · 실행 C Phase 4 (T032–T033), T034 사용자 확인 대기
+- 상태: T032·T033 `[X]`, 미커밋(마지막 커밋 `45d9f5b59`). Ubuntu 전체 1,691 통과·실패 0·skip 0(273 s, Phase 3 대비 +35). Windows `win_benchmark.py` 7 통과(회차 6).
+- 결정: `validate` 본체를 `measure_case`로 나눠 `revalidate-catalog`가 같은 계산을 임시 자산 위치에서 다시 돌린다(승인 전 참조 경로 = 승인 파일에서 `provenance.approval`만 뺀 것, 바이트까지 같음). `validate`는 승인된 사례와 목록에 올라 있는 사례를 덮어쓰지 않는다(수정 결정 뒤에는 다시 검증 가능). 이전 결정 기록은 `approval-<기록 시각>-<결정>.yaml`로 보존. 승격·결정 처리 중 확인이 하나라도 실패하면 참조 경로·목록·결정 기록을 모두 되돌린다. `revalidate-catalog` 결과는 `<runs>/revalidate-<UTC>/report.yaml`과 사례별 새 검증 기록. `record-approval`에 `--scope`(기본 "공식 Benchmark")·`--exception`(기구학 전용 승인에 필수) 추가.
+- 대기: T034 사용자 실화면 확인(임시 검토 목록 `experiment/benchmark-generation/review-trial/service.yaml`로 Core 시작 → 두 후보 선택·두 모드 실행·전환·오류 표시). 확인 전 Phase 5 착수 금지.
+- 다음: 사용자 확인 결과를 `validation/windows-foundation.md`에 원문·일시와 기록 → T034 `[X]` → Phase 4 커밋 제안.
+- 결정(위 대기의 답, 2026-12-22 00:11): 사용자 원문 "T034 확인 완료: 1~4 모두 정상 작동". T034 `[X]`. (5) 오류 표시는 실화면 확인 밖이고 T016 자동 시험으로만 확인됨을 `validation/windows-foundation.md`에 적음. Phase 4 완료, 커밋 제안 단계.

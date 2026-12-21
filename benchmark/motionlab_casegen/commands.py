@@ -7,7 +7,8 @@
 
 ``validate``는 탐색과 별도로 다시 검증하고 공식 자산 위치(기본 ``benchmark/``)에 장면·경로·검증 기록을 쓴다:
 ``scenes/<type_id>-<case_id>.yaml``, ``cases/<type_id>/<case_id>/{direct,reference,validation}.yaml``. 카탈로그·검토 목록 등록과
-승인은 하지 않는다(Phase 4 명령). 이미 승인 기록(``approval.yaml``)이 있는 사례는 덮어쓰지 않는다.
+승인은 하지 않는다(``review.py``). 승인된 사례(``approval.yaml``의 결정이 ``approved*``)와 공식 카탈로그·검토 목록에 올라 있는 사례는
+덮어쓰지 않는다. 검증 본체(``measure_case``)는 ``revalidate-catalog``도 쓴다.
 """
 
 from __future__ import annotations
@@ -17,6 +18,7 @@ import json
 import subprocess
 import traceback
 from collections.abc import Sequence
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -44,8 +46,9 @@ from .records import auto_result, meets_clearance, ompl_version, run_info, write
 from .shortcut import choose_reference, shortcut
 from .timing import reference_times
 
-__all__ = ["DEFAULT_ASSETS", "DEFAULT_ENV_CHECK", "DEFAULT_RUNS", "cmd_direct", "cmd_env_check", "cmd_plan",
-           "cmd_validate", "verify_path"]
+__all__ = ["APPROVED_DECISIONS", "DEFAULT_ASSETS", "DEFAULT_ENV_CHECK", "DEFAULT_RUNS", "CaseSpec", "InputError",
+           "candidate_ref", "cmd_direct", "cmd_env_check", "cmd_plan", "cmd_validate", "listed_in", "measure_case",
+           "verify_path"]
 
 DEFAULT_ASSETS = REPO_ROOT / "benchmark"
 DEFAULT_RUNS = REPO_ROOT / "runs" / "casegen"
@@ -54,6 +57,7 @@ DEFAULT_SCENE = REPO_ROOT / "configs" / "scenes" / "default.yaml"
 DIRECT_RECORD = "direct-result.yaml"
 PLAN_RECORD = "plan-result.yaml"
 AUTHOR = "MotionLab"
+APPROVED_DECISIONS = ("approved", "approved_kinematic_only")
 
 # 4는 계약 표에 없는 예기치 않은 오류다. 실패(1)와 섞이지 않게 따로 둔다(contracts/casegen-cli.md §공통 규칙).
 EXIT_OK, EXIT_FAIL, EXIT_INPUT, EXIT_UNRESOLVED, EXIT_ERROR = 0, 1, 2, 3, 4
@@ -292,23 +296,64 @@ def cmd_validate(candidate_path: str | Path, argv: Sequence[str] | None = None, 
     return _run(argv, body)
 
 
+@dataclass(frozen=True)
+class CaseSpec:
+    """검증 입력 하나. ``validate``는 후보 파일과 작업 기록에서, ``revalidate-catalog``는 승인된 자산과 저장된 검증 기록에서 만든다."""
+
+    type_id: str
+    case_id: str
+    scene_def: Any  # SceneDefinition
+    scene_bytes: bytes
+    start_q: tuple[float, ...]
+    goal_q: tuple[float, ...]
+    expected_direct: str
+    expected_reason: str
+    intended_violation: str | None
+    direct_action: str  # use_direct · search (직접 연결 기록의 처리)
+    direct_verdict: str  # 직접 연결 기록의 판정
+    reference: np.ndarray
+    search_doc: dict[str, Any]
+    external_refs: list[dict[str, Any]]
+    candidate: str | None
+    candidate_sha256: str | None
+    created_on: str
+
+
+def candidate_ref(path: Path) -> str:
+    """후보 파일 위치. 저장소 안이면 저장소 기준 상대 경로다."""
+    path = Path(path).resolve()
+    return path.relative_to(REPO_ROOT).as_posix() if path.is_relative_to(REPO_ROOT) else str(path)
+
+
+def listed_in(assets: Path, type_id: str, case_id: str) -> list[str]:
+    """자산 위치의 공식 카탈로그·검토 목록 중 이 사례가 올라 있는 파일 이름."""
+    found = []
+    for name in ("catalog.yaml", "review.yaml"):
+        file = assets / name
+        if not file.exists():
+            continue
+        data = yaml.safe_load(file.read_text(encoding="utf-8")) or {}
+        if any(isinstance(e, dict) and e.get("type_id") == type_id and e.get("case_id") == case_id
+               for e in data.get("cases") or []):
+            found.append(name)
+    return found
+
+
 def _validate(candidate_path: Path, argv: Sequence[str] | None, assets: Path, runs: Path) -> int:
-    meter = ResourceMeter()
-    stages: dict[str, float] = {}
-    clock = [dt.datetime.now()]
-
-    def stage(name: str) -> None:
-        now = dt.datetime.now()
-        stages[name] = (now - clock[0]).total_seconds()
-        clock[0] = now
-
     cand = _load(candidate_path)
     direct_rec = _direct_record(cand)
     t, c = cand.type_id, cand.case_id
     scene_name = f"{t}-{c}"
     case_dir = assets / "cases" / t / c
-    if (case_dir / "approval.yaml").exists():
-        raise InputError(f"{case_dir} already has an approval record; an approved case is not overwritten")
+    approval = case_dir / "approval.yaml"
+    if approval.exists():
+        decision = (yaml.safe_load(approval.read_text(encoding="utf-8")) or {}).get("decision")
+        if decision in APPROVED_DECISIONS:
+            raise InputError(f"{case_dir} has an approval record ({decision}); an approved case is not overwritten")
+    listed = listed_in(assets, t, c)
+    if listed:
+        raise InputError(f"{t}/{c} is listed in {', '.join(listed)}; record a decision (e.g. revise) before "
+                         "validating it again")
     scene_def = load_scene(cand.scene_path)
     if scene_def.name != scene_name:
         raise InputError(f"scene name must be {scene_name!r}, got {scene_def.name!r}")
@@ -335,41 +380,77 @@ def _validate(candidate_path: Path, argv: Sequence[str] | None, assets: Path, ru
         }
     else:
         raise InputError(f"no reference path: direct action is {direct_rec['action']!r}")
+
+    spec = CaseSpec(
+        type_id=t, case_id=c, scene_def=scene_def, scene_bytes=cand.scene_path.read_bytes(), start_q=cand.start_q,
+        goal_q=cand.goal_q, expected_direct=cand.expected_direct, expected_reason=cand.expected_reason,
+        intended_violation=cand.type.intended_violation, direct_action=direct_rec["action"],
+        direct_verdict=direct_rec["verdict"], reference=reference, search_doc=search_doc,
+        external_refs=[dict(r) for r in cand.external_refs], candidate=candidate_ref(cand.path),
+        candidate_sha256=cand.sha256, created_on=dt.date.today().isoformat(),
+    )
+    doc = measure_case(spec, argv, assets, runs)
+    validation_file = case_dir / "validation.yaml"
+    write_validation(validation_file, doc)
+    result = doc["auto_result"]["result"]
+    _say(validate=result, failed_checks=",".join(doc["auto_result"]["failed_checks"]) or "-",
+         physics=doc["physics"]["acceptance"], min_clearance_m=doc["clearance"]["min_distance_m"],
+         record=validation_file)
+    return EXIT_OK if result == "PASS" else EXIT_FAIL
+
+
+def measure_case(spec: CaseSpec, argv: Sequence[str] | None, assets: Path, runs: Path) -> dict[str, Any]:
+    """장면·직접 연결·참조 경로 파일을 ``assets``에 쓰고 검증해 검증 기록(data-model §CaseValidation)을 돌려준다.
+
+    파일 이름: ``scenes/<type>-<case>.yaml``, ``cases/<type>/<case>/{direct,reference}.yaml``. 검증 기록 파일은 쓰지 않는다.
+    """
+    meter = ResourceMeter()
+    stages: dict[str, float] = {}
+    clock = [dt.datetime.now()]
+
+    def stage(name: str) -> None:
+        now = dt.datetime.now()
+        stages[name] = (now - clock[0]).total_seconds()
+        clock[0] = now
+
+    t, c = spec.type_id, spec.case_id
+    scene_name = f"{t}-{c}"
+    case_dir = assets / "cases" / t / c
+    reference = np.asarray(spec.reference, dtype=np.float64)
     stage("load")
 
     tol = load_tolerances()
     threshold = tol.replay_min_clearance_m
     model_id = compute_model_id()
-    scene_sid = compute_scene_id(scene_def, model_id)
+    scene_sid = compute_scene_id(spec.scene_def, model_id)
     scene_id = str(scene_sid)
-    today = dt.date.today().isoformat()
-    with CaseContext(scene_def) as ctx:
+    with CaseContext(spec.scene_def) as ctx:
         try:
-            ends = check_endpoints(ctx, cand.start_q, cand.goal_q, tolerances=tol)
+            ends = check_endpoints(ctx, spec.start_q, spec.goal_q, tolerances=tol)
         except EndpointError as exc:
             raise InputError(str(exc)) from None
-        direct = run_direct(ctx, ends.start_q, ends.goal_q, expected=cand.expected_direct,
-                            intended=cand.type.intended_violation)
+        direct = run_direct(ctx, ends.start_q, ends.goal_q, expected=spec.expected_direct,
+                            intended=spec.intended_violation)
         stage("endpoints_direct")
-        ok, summary, detail = verify_path(ctx, reference, cand.start_q, cand.goal_q, threshold)
+        ok, summary, detail = verify_path(ctx, reference, spec.start_q, spec.goal_q, threshold)
         core, dense = detail.get("core"), detail.get("dense")
         stage("path_checks")
 
         # 경로 파일
         scene_file = assets / "scenes" / f"{scene_name}.yaml"
         scene_file.parent.mkdir(parents=True, exist_ok=True)
-        scene_file.write_bytes(cand.scene_path.read_bytes())
+        scene_file.write_bytes(spec.scene_bytes)
         trace = f"benchmark/cases/{t}/{c}/validation.yaml"
         provenance = {"kind": "benchmark_generated", "source_case": f"{t}/{c}", "trace_ref": trace, "author": AUTHOR,
-                      "created_on": today}
+                      "created_on": spec.created_on}
         in_memory = JointPath(path_id=f"{t}_{c}_ref", model_id=model_id, scene_id=scene_sid, waypoints=reference,
                               provenance=PathProvenance(basis="user_approval", **provenance), purpose="normal")
         times, rule = reference_times(in_memory, tol)
         scene_ref = f"../../../scenes/{scene_name}.yaml"
         direct_file, reference_file = case_dir / "direct.yaml", case_dir / "reference.yaml"
         write_path_file(direct_file, path_id=f"{t}_{c}_direct", scene_ref=scene_ref, scene_id=scene_id,
-                        purpose="normal" if cand.expected_direct == "VALID" else "expected_collision",
-                        waypoints=[cand.start_q, cand.goal_q], times=None, provenance={**provenance, "basis": "analytic"})
+                        purpose="normal" if spec.expected_direct == "VALID" else "expected_collision",
+                        waypoints=[spec.start_q, spec.goal_q], times=None, provenance={**provenance, "basis": "analytic"})
         write_path_file(reference_file, path_id=f"{t}_{c}_ref", scene_ref=scene_ref, scene_id=scene_id,
                         purpose="normal", waypoints=reference, times=times,
                         provenance={**provenance, "basis": "user_approval"})
@@ -381,7 +462,7 @@ def _validate(candidate_path: Path, argv: Sequence[str] | None, assets: Path, ru
             loaded_direct = load_path(direct_file)
             same = (np.array_equal(loaded.waypoints, reference) and loaded.times is not None
                     and np.array_equal(loaded.times, times) and loaded_direct.waypoints.shape == (2, 6))
-            ok2, summary2, detail2 = verify_path(ctx, loaded.waypoints, cand.start_q, cand.goal_q, threshold)
+            ok2, summary2, detail2 = verify_path(ctx, loaded.waypoints, spec.start_q, spec.goal_q, threshold)
             same_numbers = (ok2 and detail2["core"]["min_distance_m"] == core["min_distance_m"]
                             and detail2["dense"].criterion.distance == dense.criterion.distance)
             reload = {"passed": bool(same and ok2 and same_numbers), "bit_exact": bool(same), "checks": summary2,
@@ -411,11 +492,11 @@ def _validate(candidate_path: Path, argv: Sequence[str] | None, assets: Path, ru
 
     clearance_value = detail.get("clearance_m")
     clearance_ok = clearance_value is not None and meets_clearance(clearance_value, threshold)
-    expected_action = "use_direct" if direct_rec["action"] == "use_direct" else "search"
+    expected_action = "use_direct" if spec.direct_action == "use_direct" else "search"
     checks = {
         "endpoints": bool(ends.fk_within_tolerance),
         "direct_intent": direct.intent == "MATCH" and direct.action == expected_action
-        and direct.verdict == direct_rec["verdict"],
+        and direct.verdict == spec.direct_verdict,
         "core": bool(core and core["passed"]),
         "dense": bool(dense is not None and dense.passed),
         "clearance": bool(clearance_ok),
@@ -424,21 +505,21 @@ def _validate(candidate_path: Path, argv: Sequence[str] | None, assets: Path, ru
     }
     result, failed = auto_result(checks)
     info = run_info(argv)
-    doc = {
+    return {
         "identity": {
             "type_id": t, "case_id": c, "model_id": str(model_id), "scene_id": scene_id,
             "scene_sha256": file_sha256(scene_file),
             "collision_policy_sha256": file_sha256(DEFAULT_COLLISION_POLICY_PATH),
             "tolerances_sha256": file_sha256(DEFAULT_TOLERANCES_PATH),
             "direct_sha256": file_sha256(direct_file), "reference_sha256": file_sha256(reference_file),
-            "candidate_sha256": cand.sha256, "versions": info["versions"], "platform": info["platform"],
-            "command": info["command"], "time_utc": info["time_utc"], "git_commit": info["git_commit"],
-            "git_dirty": info["git_dirty"],
+            "candidate": spec.candidate, "candidate_sha256": spec.candidate_sha256, "versions": info["versions"],
+            "platform": info["platform"], "command": info["command"], "time_utc": info["time_utc"],
+            "git_commit": info["git_commit"], "git_dirty": info["git_dirty"],
         },
-        "endpoints": {**_endpoint_record(ends), "expected_direct": cand.expected_direct,
-                      "expected_reason": cand.expected_reason},
+        "endpoints": {**_endpoint_record(ends), "expected_direct": spec.expected_direct,
+                      "expected_reason": spec.expected_reason},
         "direct": direct.record(),
-        "search": search_doc,
+        "search": spec.search_doc,
         "clearance": {
             "threshold_m": threshold, "min_distance_m": clearance_value,
             "min_distance_pair": None if dense is None or dense.criterion is None
@@ -457,14 +538,9 @@ def _validate(candidate_path: Path, argv: Sequence[str] | None, assets: Path, ru
         "kinematic": kinematic.record(),
         "physics": {**physics.record(), "acceptance": physics.result},
         "resources": {**meter.finish(), "stages_s": stages},
-        "external_refs": [dict(r) for r in cand.external_refs],
+        "external_refs": [dict(r) for r in spec.external_refs],
         "auto_result": {"result": result, "failed_checks": failed, "checks": checks},
     }
-    validation_file = case_dir / "validation.yaml"
-    write_validation(validation_file, doc)
-    _say(validate=result, failed_checks=",".join(failed) or "-", physics=physics.result,
-         min_clearance_m=clearance_value, record=validation_file)
-    return EXIT_OK if result == "PASS" else EXIT_FAIL
 
 
 # ---------------------------------------------------------------------------

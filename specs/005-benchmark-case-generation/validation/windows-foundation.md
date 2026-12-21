@@ -51,3 +51,41 @@
 | 다음 앱 연결 | 0.247 s |
 
 판정 기준값은 `configs/validation/tolerances.yaml`의 `windows_*` 항목이며 시험이 직접 비교한다(모두 통과).
+
+## Phase 4 검토 경로 (T033)
+
+- 실행일: 2026-12-22 00:00 (KST). 기준 커밋 `45d9f5b59` + Phase 4 미커밋 변경(T032 `promote-review`·`record-approval`·
+  `revalidate-catalog`·`type-report`).
+- 대상 목록(2026-12-21 사용자 결정 "임시 위치 사용"): 공식 `benchmark/`는 건드리지 않고, Git 미추적 폴더
+  `experiment/benchmark-generation/review-trial/`에 시험 후보를 올렸다. 서비스 설정은 같은 폴더의 `service.yaml`이며
+  `configs/service/review.yaml`과 `benchmark` 절(이 폴더의 `assets/catalog.yaml`·`assets/review.yaml`, `show_review: true`)과 상대 경로만
+  다르다.
+- 검토 후보 제작(Ubuntu, `PYTHONPATH=core:benchmark`): 해석 기준 후보 두 유형을 `direct` → (`plan`) → `validate` → `promote-review`
+  → `type-report`로 처리했다.
+
+| 후보 | 직접 연결 | 탐색 | `validate` | 물리 | 최소 여유 거리 | `promote-review` |
+| --- | --- | --- | --- | --- | --- | --- |
+| `open-space/pan-left` | `VALID`(의도 일치, 직접 연결 채택) | 안 함 | `PASS` | `PASS` | 0.0394 m | `LISTED`(pending) |
+| `single-obstacle/arc-box` | `BLOCKED`(의도 일치) | `rrt_connect`/101 `EXACT`(첫 시도 채택) | `PASS` | `PASS` | 0.0255 m | `LISTED`(pending) |
+
+- 서비스 쪽 확인(Ubuntu headless): `load_service_config`·`load_catalog`로 위 설정을 읽으면 `case/open-space/pan-left`,
+  `case/single-obstacle/arc-box`가 오류 없이 각각 `_ref`·`_direct` 경로 두 개와 함께 나온다.
+- 유형 검토 보고: `experiment/benchmark-generation/review-trial/assets/validation/{open-space,single-obstacle}-review.md`.
+
+| 회차 | run_id | 범위 | 결과 |
+| --- | --- | --- | --- |
+| 6 | `20261221T150008.092973Z` | `win_benchmark.py`(T016) 단독, `tests/windows/service.yaml`(시험 카탈로그) | **7 통과** (37 s) |
+
+- 명령: 위와 같고 `--pattern "win_benchmark.py"`를 붙였다.
+- T016은 결정대로 기존 시험 카탈로그로 다시 실행했다. 임시 검토 목록의 두 후보를 실제 앱에서 고르고 실행하는 확인은 T034(사용자 확인)다.
+
+## Phase 4 사용자 실화면 확인 (T034)
+
+- 기록: 2026-12-22 00:11 (KST). 설정: `experiment/benchmark-generation/review-trial/service.yaml`(임시 검토 목록, 후보
+  `open-space/pan-left`·`single-obstacle/arc-box`). Core 기록 폴더(Git 미추적): `runs/service/20261221T1509*`·`20261221T151039Z-a78f85`.
+- 요청한 확인 항목: (1) 두 유형에서 후보가 "승인 대기"로 보임, (2) [적용] 뒤 장면·시작 자세·목표 마커 표시, (3) `_ref`·`_direct`
+  경로를 기구학·물리 두 모드로 실행, (4) 사례 전환 때 이전 실행 정리, (5) 오류 표시(임시 목록에는 오류 사례가 없어 필요하면
+  `tests/windows/service-errors.yaml`로 확인).
+- 사용자 답(원문): "T034 확인 완료: 1~4 모두 정상 작동"
+- 판정: (1)~(4) 사용자 확인 통과. (5) 오류 표시는 사용자 실화면 확인 대상에 들지 않았고, 자동 Windows 시험 T016(회차 6)의 오류 사례
+  4개(code·이유 표시와 [적용] 비활성) 통과로만 확인됐다.

@@ -85,9 +85,9 @@ description: "Task list for benchmark-case-generation"
 
 **Independent Test**: 시험 카탈로그(유형 2개 이상, 후보 2개 이상)로 T016 Windows 시험 통과.
 
-- [ ] T032 [US2] `promote-review`·`type-report`·`record-approval`·`revalidate-catalog` 명령을 구현한다: 승격 조건(`auto_result: PASS`, 물리 확정), 결정별 처리(data-model §사용자 결정별 처리), 승격 확인(§승격: 바뀌는 필드만 바뀌고 경로 값 동일), 결정 원문·일시 기록, 승인 뒤 자산 변경 감지(data-model §CaseApproval), 다시 검증할 때의 대조 규칙(§다시 검증할 때의 대조). 시험 `tests/integration/test_casegen_review_flow.py`(승격 거부 조건, 승격 중 경로 값이 바뀌면 거부, 수정·교체·제외 각각의 목록 변화, 승인 후 공식 카탈로그 검증 통과, 자산 변경 뒤 카탈로그 오류, 대조에서 시각·자원 차이는 무시하고 판정·수치 차이는 불일치)
-- [ ] T033 [US2] 시험 카탈로그 두 유형의 후보를 T032 명령으로 검토 목록에 올리고, `configs/service/review.yaml`로 서비스를 띄워 Windows에서 T016를 다시 실행한다. 결과를 `validation/windows-foundation.md`에 덧붙인다
-- [ ] T034 [US2] 사용자에게 실제 앱에서 시험 후보 선택·두 모드 실행·전환·오류 표시를 확인해 달라고 요청하고 결과를 `validation/windows-foundation.md`에 원문·일시와 함께 기록한다. **사용자 확인 전 Phase 5를 시작하지 않는다**
+- [X] T032 [US2] `promote-review`·`type-report`·`record-approval`·`revalidate-catalog` 명령을 구현한다: 승격 조건(`auto_result: PASS`, 물리 확정), 결정별 처리(data-model §사용자 결정별 처리), 승격 확인(§승격: 바뀌는 필드만 바뀌고 경로 값 동일), 결정 원문·일시 기록, 승인 뒤 자산 변경 감지(data-model §CaseApproval), 다시 검증할 때의 대조 규칙(§다시 검증할 때의 대조). 시험 `tests/integration/test_casegen_review_flow.py`(승격 거부 조건, 승격 중 경로 값이 바뀌면 거부, 수정·교체·제외 각각의 목록 변화, 승인 후 공식 카탈로그 검증 통과, 자산 변경 뒤 카탈로그 오류, 대조에서 시각·자원 차이는 무시하고 판정·수치 차이는 불일치)
+- [X] T033 [US2] 시험 카탈로그 두 유형의 후보를 T032 명령으로 검토 목록에 올리고, `configs/service/review.yaml`로 서비스를 띄워 Windows에서 T016를 다시 실행한다. 결과를 `validation/windows-foundation.md`에 덧붙인다
+- [X] T034 [US2] 사용자에게 실제 앱에서 시험 후보 선택·두 모드 실행·전환·오류 표시를 확인해 달라고 요청하고 결과를 `validation/windows-foundation.md`에 원문·일시와 함께 기록한다. **사용자 확인 전 Phase 5를 시작하지 않는다**
 
 ---
 
