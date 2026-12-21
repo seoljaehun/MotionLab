@@ -24,9 +24,14 @@ docflow 문서(`docs/`)가 정본이며, 이 헌법은 그 값을 복사하지 �
   보조 설정은 별도 파일로 추가한다(`docs/requirements.md CON-002`, `docs/decisions.md DEC-001`).
 - Home·관절 제한·구동 설정은 원본 MJCF에서 읽는다. 코드에 같은 값을 따로 두지 않는다
   (`docs/architecture.md §구성요소 간 약속` 로봇 모델 정본).
-- 기존 Benchmark 원본은 읽기 전용으로 보존한다. 변환 결과는 별도 위치에 두고 원본 식별자·버전과
-  변환 근거를 함께 남긴다(`docs/requirements.md CON-004`, `FR-006`, `docs/decisions.md DEC-004`).
-- 기존 기대 결과에 맞추려고 Core의 공통 판정 기준을 조정하지 않는다(`docs/decisions.md DEC-004`).
+- 외부 Benchmark 원본(기존 E01 v6 포함)은 읽기 전용으로 보존한다. 변환 결과는 별도 위치에 두고
+  원본 식별자·버전과 변환 근거를 함께 남긴다(`docs/requirements.md CON-004`, `FR-006`,
+  `docs/decisions.md DEC-004`).
+- 공식 사례에서 교체·폐기한 자산도 원본과 이전 단계의 검증 기록은 지우거나 고치지 않는다.
+  교체는 공식 카탈로그와 활성 실행 참조에서만 한다(`docs/decisions.md DEC-005`,
+  `docs/requirements.md FR-009`).
+- 기존 기대 결과에 맞추거나 새 Benchmark 사례를 통과시키려고 Core의 공통 판정 기준을 조정하지
+  않는다(`docs/decisions.md DEC-004`, `DEC-005`).
 
 *근거: 계산·충돌·표시가 같은 모델을 따라야 결과를 비교하고 반복 검증할 수 있다.*
 
@@ -41,6 +46,8 @@ docflow 문서(`docs/`)가 정본이며, 이 헌법은 그 값을 복사하지 �
   확정한다. 시험이 실패한 뒤 허용차나 수용 기준을 넓히려면 사용자 승인과 근거 기록이 필요하다.
 - 내부 처리 변경 전후의 결과를 비교하는 동등성 시험은 독립 기준값 시험에 더하는 확인이며,
   이를 대신하지 않는다(`docs/requirements.md NFR-001`).
+- Core로 생성하거나 확인한 Benchmark 참조 자산과 기대 판정은 공통 입력·회귀 자료다. Core 계산·판정
+  정확성 시험의 독립 기준값으로 쓰지 않는다(원칙 IX).
 - 시험은 Ubuntu에서 GUI 없이 실행할 수 있어야 한다(`docs/requirements.md FR-001`).
 
 *근거: 시뮬레이션 결과는 그럴듯해 보여도 틀릴 수 있으며, 독립 기준값 없이는 오류를 발견할 수 없다.*
@@ -115,6 +122,29 @@ docflow 문서(`docs/`)가 정본이며, 이 헌법은 그 값을 복사하지 �
 
 *근거: 빨라졌지만 결과가 달라진 Core는 이전의 모든 검증과 기록을 무효로 만든다.*
 
+### IX. 독립 Benchmark 제작과 승인
+
+- 공식 공통 Benchmark 사례는 기존 Core의 로봇·장면·충돌·실행 계약에 맞춘 독립 자산으로 만든다
+  (`docs/requirements.md CON-006`, `docs/decisions.md DEC-005`). 사례에 맞추려고 그 계약을 바꿔야
+  하면 구현을 멈추고 영향 분석을 보고한다.
+- 참조 경로 생성·탐색 도구와 그 의존성(`docs/architecture.md §외부 의존성과 저장소 구조`)은 오프라인
+  제작 도구에만 둔다. `core/`, 공식 사례 실행 경로, Classical Baseline은 이를 import하거나 런타임에
+  필요로 하지 않으며, 이 분리를 시험으로 확인한다(`docs/requirements.md CON-006`).
+- 공통 입력과 참조 자산, 임시 탐색 기록을 구분해 관리한다(`docs/architecture.md §구성요소 간 약속`
+  공식 Benchmark 입력과 참조 자산). 임시 탐색 기록은 공식 입력이나 재생 자산으로 쓰지 않는다.
+- 사례마다 생성 도구·버전·설정·seed, 적용한 Core 모델·설정, 검증 결과를 남긴다
+  (`docs/requirements.md FR-006`, `NFR-002`).
+- 참조 자산의 유효성은 `docs/requirements.md FR-008`에 따라 Core 구간 검사와 그와 독립된 추가 조밀
+  검증을 함께 써서 판정한다. 어느 한쪽이라도 위반·미완료가 있으면 유효로 보지 않는다(원칙 VII).
+- 사용자 실화면 승인을 받지 않은 사례는 공식 카탈로그에 넣지 않는다. 승인 대상·일시·판단과 예외
+  승인(`docs/requirements.md FR-008` 물리 실행 제한)은 자산과 함께 기록한다. 제작 순서와 승인
+  단위는 `docs/roadmap.md §의존성과 위험`을 따른다.
+- 공식 사례의 선택·로드·실행은 단일 승인 카탈로그를 통해서만 한다(`docs/requirements.md FR-009`).
+  카탈로그 밖의 경로나 하드코딩한 사례 목록으로 공식 사례를 실행하지 않는다.
+
+*근거: Core로 만들고 Core로만 확인한 사례는 Core의 오류를 함께 담을 수 있으며, 승인과 출처가
+기록되지 않은 사례는 Baseline 비교의 공통 기준이 될 수 없다.*
+
 ## 실행 환경과 기술 제약
 
 - Core와 Visualization의 실행 환경은 `docs/requirements.md CON-001`을 따른다.
@@ -139,6 +169,8 @@ docflow 문서(`docs/`)가 정본이며, 이 헌법은 그 값을 복사하지 �
   6. 실행 기록 항목이 설계에 포함돼 있다(VI).
   7. 오류 구분, 자원 정리, 입력 불변성·반환 데이터 독립성이 설계돼 있다(VII).
   8. 내부 처리 변경이면 보존할 계약, 동등성·회귀 시험, 사전 확정한 성능 수용 기준이 있다(VIII).
+  9. Benchmark 자산을 제작·교체하면 Core 계약 보존, 제작 도구 의존성 분리, 생성 기록, 독립 추가
+     검증, 승인 전 공식 카탈로그 미등록이 설계돼 있다(IX).
 - 변경을 완료로 보고하려면 관련 시험을 Ubuntu에서 headless로 실행하고 통과해야 한다.
   Windows 화면·통신에 관한 확인은 실제 Windows 환경에서 해야 하며, Ubuntu 결과로 대신하지 않는다
   (`docs/requirements.md FR-005`).
@@ -158,4 +190,4 @@ docflow 문서(`docs/`)가 정본이며, 이 헌법은 그 값을 복사하지 �
   확인한다.
 - 에이전트의 실행 환경·작업 운영 지침은 `AGENTS.md`를 따른다.
 
-**Version**: 1.1.0 | **Ratified**: 2026-12-13 | **Last Amended**: 2026-12-18
+**Version**: 1.2.0 | **Ratified**: 2026-12-13 | **Last Amended**: 2026-12-21
