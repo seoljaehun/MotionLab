@@ -38,10 +38,10 @@ description: "Task list for benchmark-case-generation"
 - [ ] T009 [P] `tests/unit/test_benchmark_palette.py`를 쓴다: `benchmark/types.yaml` 팔레트 색이 모두 불투명이고, 로봇 재질 색(원본 MJCF에서 읽음)·참조 TCP 표식·목표 TCP 마커(`renderer.py` 상수)·결과 성공·실패 색(`panels.py` 상수)과 RGB 유클리드 거리 0.25 이상, 팔레트끼리 0.25 이상(spec FR-003, data-model §팔레트). 기대 경계값은 spec의 0.25이며 코드 상수에서 다시 계산한다
 - [ ] T010 `benchmark/types.yaml`(10개 유형과 팔레트, data-model §BenchmarkType·§팔레트)과 `core/motionlab_core/benchmark_catalog.py`(research R11, contracts/catalog-format.md)를 만들어 T008·T009을 통과시킨다(spec FR-021–FR-024). 목표 TCP 마커 색 상수는 T015에서 `renderer.py`에 두되 T009이 먼저 그 값을 기대하도록 data-model §팔레트 값을 쓴다
 - [ ] T011 [P] 서비스·통신 시험을 먼저 쓴다: `tests/integration/test_service_benchmark.py` — 새 `benchmark` 설정 절(`catalog`, `review`, `show_review`) 검증과 이전 키 거부(`INVALID_CONFIG`), `welcome.catalog.benchmark`의 유형·`case_keys` 순서와 `show_review` 켬/끔, `select_scene(case/...)` 뒤 `scene.case`·`appearance`·시작 상태 = `start_q`, 오류 사례 선택 거절 code, 실행 중 사례 변경 `INVALID_STATE`, `reference`·`direct` 경로 `start` 두 모드, 프로토콜 1 클라이언트 `reject(PROTOCOL_MISMATCH)`, 같은 `id`의 `select_scene` 재전송은 다시 적용하지 않고 보관한 응답을 다시 보냄, 빠르게 연달아 보낸 `select_scene` 두 개는 받은 순서대로 응답하고 두 번째 장면의 `scene` 뒤에는 첫 장면의 `snapshot`을 보내지 않음(contracts/catalog-protocol.md, spec FR-025–FR-028, FR-031)
-- [ ] T012 `core/motionlab_protocol/messages.py`를 프로토콜 2로 바꾸고(`welcome.catalog.benchmark`, `scene.case`, `scene.appearance` 필드 검증) `core/motionlab_core/service/config.py`·`catalog.py`·`session.py`에서 E01 사례 읽기(`_benchmark_entries`, `_revalidation`)를 새 카탈로그 모듈 사용으로 바꿔 T011과 기존 서비스 시험을 통과시킨다. E01 활성 참조 처리 결과를 `validation/e01-inventory.md`에 적는다
+- [ ] T012 `core/motionlab_protocol/messages.py`를 프로토콜 2로 바꾸고(`welcome.catalog.benchmark`, `scene.case`, `scene.appearance` 필드 검증) `core/motionlab_core/service/config.py`·`catalog.py`·`session.py`에서 E01 사례 읽기(`_benchmark_entries`, `_revalidation`)를 새 카탈로그 모듈 사용으로 바꿔 T011과 기존 서비스 시험을 통과시킨다. 이전 `benchmark` 설정 키를 쓰는 `tests/unit/test_service_config.py`·`test_service_catalog.py`의 해당 시험은 같은 의도(정상 설정 수락, 잘못된 설정 거부, 카탈로그 항목·오류 표시)를 새 형식으로 바꾼다. E01 활성 참조 처리 결과를 `validation/e01-inventory.md`에 적는다
 - [ ] T013 [P] `configs/service/review.yaml`(검토용, `show_review: true`)을 만들고, 임시로 빈 `benchmark/catalog.yaml`·`benchmark/review.yaml`(형식 헤더만)을 둔다. `configs/service/default.yaml`의 `benchmark` 절을 새 형식으로 바꾼다(빈 카탈로그로도 서비스가 시작해야 함)
 - [ ] T014 [P] 의존 분리 시험을 넓힌다: `tests/unit/test_dependency_direction.py`에 `core/`, `core/motionlab_protocol/`, `visualization/`이 `ompl`·`motionlab_casegen`을 import하지 않음(ast), `tests/integration/test_runtime_without_ompl.py`에 `ompl` import를 막은 하위 프로세스에서 서비스 시작·시험 카탈로그 사례 로드·기구학 재생 성공(spec FR-011, SC-009, research R3)
-- [ ] T015 Viewer를 프로토콜 2에 맞춘다: `visualization/motionlab_viewer/panels.py`(유형 선택, 사례 목록과 "승인 대기"·"기구학 전용"·오류 표시, 설명·의도·기대 직접 판정), `presenter.py`(E01 비교 상태 표시 제거, [시작 자세 보기]·[목표 자세 보기]가 `start_q`·`reference_goal_q` 사용, 실행 중 사례 변경 잠금, 마지막 요청 `key`와 다른 결과 무시), `renderer.py`(목표 TCP 마커, `appearance` 색). contracts/catalog-protocol.md §화면. 먼저 `tests/unit/test_viewer_presenter.py`에 시험을 더한다: 유형 변경 시 사례 목록·설명 비움, 실행 중 사례 변경 잠금, 연달아 고른 사례 A→B에서 늦게 온 A의 `scene`·응답이 선택 상태와 화면 값을 바꾸지 않음, 같은 사례 중복 선택 시 명령 하나만 보냄, 검토 후보·기구학 전용·오류 사례 표시 문구(spec FR-025–FR-030)
+- [ ] T015 Viewer를 프로토콜 2에 맞춘다(프로토콜 1을 고정한 `tests/unit/test_viewer_connection.py`의 `welcome` 시험 자료도 2로 바꾼다): `visualization/motionlab_viewer/panels.py`(유형 선택, 사례 목록과 "승인 대기"·"기구학 전용"·오류 표시, 설명·의도·기대 직접 판정), `presenter.py`(E01 비교 상태 표시 제거, [시작 자세 보기]·[목표 자세 보기]가 `start_q`·`reference_goal_q` 사용, 실행 중 사례 변경 잠금, 마지막 요청 `key`와 다른 결과 무시), `renderer.py`(목표 TCP 마커, `appearance` 색). contracts/catalog-protocol.md §화면. 먼저 `tests/unit/test_viewer_presenter.py`에 시험을 더한다: 유형 변경 시 사례 목록·설명 비움, 실행 중 사례 변경 잠금, 연달아 고른 사례 A→B에서 늦게 온 A의 `scene`·응답이 선택 상태와 화면 값을 바꾸지 않음, 같은 사례 중복 선택 시 명령 하나만 보냄, 검토 후보·기구학 전용·오류 사례 표시 문구(spec FR-025–FR-030)
 - [ ] T016 Windows 시험 `tests/windows/win_benchmark.py`를 만들고 `tests/windows/run.py`에 넣는다: 시험 카탈로그로 유형·사례 선택, 로드된 장면·시작 상태·경로가 카탈로그와 일치, 두 모드 실행·일시정지·재개·정지·초기화, 사례 전환 시 이전 실행·목록 정리, 오류 사례(누락·잘못된 ID·해시 불일치·설정 불일치)의 표시와 실행 비활성, 통신 단절 표시, 목표 마커가 물리 형상을 추가하지 않음, 사례 A→B를 응답 전에 연달아 고를 때 화면이 B로 끝나고 A의 늦은 상태가 B 화면에 섞이지 않음, 같은 사례 버튼 연타 시 장면 전환 1회(spec SC-005, FR-027, FR-028)
 - [ ] T017 Windows에서 T016와 기존 Windows 시험 전체를 실행하고(quickstart §6 PowerShell) 결과를 `validation/windows-foundation.md`에 적는다. 실패하면 멈추고 보고한다
 - [ ] T018 docflow 반영 안내를 `progress.md`에 impact.md 형식으로 적는다: plan §이전 단계 계약 변경과 docflow 반영의 표 항목마다 실제 확정 내용·정의 위치·영향받는 docflow 절(`docs/architecture.md §위험과 미결정` 공유 계약 표의 5단계 행 상태 `확정`과 정의 위치, `§데이터·제어 흐름`의 프로토콜 2 언급, `§외부 의존성과 저장소 구조`의 `benchmark/` 구성). docflow 문서는 직접 고치지 않는다
@@ -59,10 +59,10 @@ description: "Task list for benchmark-case-generation"
 ### Tests (먼저 작성, 실패 확인)
 
 - [ ] T019 [P] [US1] 해석 기준 장면·후보를 만든다: `tests/fixtures/benchmark-gen/scenes/`(빈 공간, 관절 1축 회전 경로를 가로막는 상자, 구간 검사 표본 사이에만 걸리는 얇은 판, 바닥 근접, self 위반 자세 쌍)과 `candidates/`. 각 장면의 기대 판정·위반 범주·첫 위반 t 범위를 형상 치수에서 손으로 구해 `tests/fixtures/benchmark-gen/README.md`에 근거와 함께 적는다(헌법 III)
-- [ ] T020 [P] [US1] `tests/unit/test_casegen_direct.py`: 후보 파일에 기대 판정이 없거나 직접 연결 실행 뒤 바뀌면 거부(spec FR-006), 끝점 유효성(비유한·한계 밖·충돌 → 기존 code), FK 목표 Pose가 공개 FK와 `fk` 허용차 안, 직접 연결 `VALID`·`BLOCKED`(범주·첫 위반 t)·`INCOMPLETE`·`ERROR` 분류, 의도 비교(`INTENT_MISMATCH`, 범주가 섞이면 의도 범주 포함 여부 규칙) (research R4)
+- [ ] T020 [P] [US1] `tests/unit/test_casegen_direct.py`: 후보 파일에 기대 판정이 없거나 직접 연결 실행 뒤 바뀌면 거부(spec FR-006), 끝점 유효성(비유한·한계 밖·충돌 → 기존 code), FK 목표 Pose가 공개 FK와 `fk` 허용차 안, 직접 연결 `VALID`·`BLOCKED`(범주·첫 위반 t)·`INCOMPLETE`·`ERROR` 분류, 의도 비교(`INTENT_MISMATCH`: 의도 범주 없음, 다른 범주가 섞임 — 조밀 표본 전 구간의 범주 집합으로 판정) (research R4)
 - [ ] T021 [P] [US1] `tests/unit/test_casegen_dense.py`: h = 정책 간격/2, 구간 분할 수 공식과 양 끝점 포함(간격이 h의 정수배·비정수배·0인 구간), 얇은 판 장면에서 Core 구간 검사는 통과해도 조밀 검증이 거부, 미완료·오류가 통과가 아님(research R6)
-- [ ] T022 [P] [US1] `tests/integration/test_casegen_planning.py`: 막힌 상자 장면에서 RRT-Connect 정확해, 근사해·끝점 불일치 해 거부, 시간 초과 `TIMEOUT`, 하위 프로세스 비정상 종료 `ERROR`, 예산 소진 `UNRESOLVED`, 시도 순서·seed·시간 한계가 기록과 같음, 상태 판정·edge 판정이 Core 공개 검사를 부름(research R5)
-- [ ] T023 [P] [US1] `tests/unit/test_casegen_records.py`: 최소 여유 거리 판정(고정 쌍 2개 제외, 0.02 m 경계값 포함 통과·바로 아래 `FAIL`, 예외 경로 없음), shortcut이 waypoint 제거만 하고 결정적이며 정리 후 검증 실패면 정리 전 경로 유지, 시간표가 기존 규칙과 같고 `times` 단조·유한, 저장 후 재로딩 재검증, 실측치 계산(단위·식: 관절 경로 길이 인접 L2 합, 방향 변화 최소 회전각, 우회량), `validation.yaml` 필드 완비(data-model §CaseValidation)
+- [ ] T022 [P] [US1] `tests/integration/test_casegen_planning.py`: 막힌 상자 장면에서 RRT-Connect 정확해, 근사해·끝점 불일치 해 거부, 시간 초과 `TIMEOUT`, 하위 프로세스 비정상 종료(0 아닌 코드·신호·출력 없음·깨진 출력) `ERROR`와 다음 시도 진행, 예산이 `solve` 시간 한계 합으로 계산됨, 예산 소진 `UNRESOLVED`, 시도 순서·seed·시간 한계가 기록과 같음, 상태 판정·edge 판정이 Core 공개 검사를 부름(research R5)
+- [ ] T023 [P] [US1] `tests/unit/test_casegen_records.py`: 최소 여유 거리 판정(고정 쌍 2개 제외, 0.02 m 경계값 포함 통과·바로 아래 `FAIL`, 예외 경로 없음), shortcut이 waypoint 제거만 하고 결정적이며 정리 후 검증 실패면 정리 전 경로 유지, 시간표가 기존 규칙과 같고 `times` 단조·유한, 저장 후 재로딩 재검증, 실측치 계산(data-model §CaseValidation 계산 방법의 각 식을 손으로 구한 값과 대조: 위치 차이, 방향 변화, 관절 경로 길이, TCP 경로 길이, 우회량, 관절 한계 여유), `auto_result`에 물리 결과가 들어가지 않음, `validation.yaml` 필드 완비(data-model §CaseValidation)
 
 ### Implementation
 
@@ -85,7 +85,7 @@ description: "Task list for benchmark-case-generation"
 
 **Independent Test**: 시험 카탈로그(유형 2개 이상, 후보 2개 이상)로 T016 Windows 시험 통과.
 
-- [ ] T032 [US2] `promote-review`·`type-report`·`record-approval`·`revalidate-catalog` 명령을 구현한다: 승격 조건(자동 `PASS`, 물리 확정), 공식 이동 시 참조 경로 `approval` 채움과 해시 갱신, 결정 원문·일시 기록, 승인 뒤 자산 변경 감지(data-model §CaseApproval). 시험 `tests/integration/test_casegen_review_flow.py`(승격 거부 조건, 승인 후 공식 카탈로그 검증 통과, 자산 변경 뒤 카탈로그 오류)
+- [ ] T032 [US2] `promote-review`·`type-report`·`record-approval`·`revalidate-catalog` 명령을 구현한다: 승격 조건(`auto_result: PASS`, 물리 확정), 결정별 처리(data-model §사용자 결정별 처리), 승격 확인(§승격: 바뀌는 필드만 바뀌고 경로 값 동일), 결정 원문·일시 기록, 승인 뒤 자산 변경 감지(data-model §CaseApproval), 다시 검증할 때의 대조 규칙(§다시 검증할 때의 대조). 시험 `tests/integration/test_casegen_review_flow.py`(승격 거부 조건, 승격 중 경로 값이 바뀌면 거부, 수정·교체·제외 각각의 목록 변화, 승인 후 공식 카탈로그 검증 통과, 자산 변경 뒤 카탈로그 오류, 대조에서 시각·자원 차이는 무시하고 판정·수치 차이는 불일치)
 - [ ] T033 [US2] 시험 카탈로그 두 유형의 후보를 T032 명령으로 검토 목록에 올리고, `configs/service/review.yaml`로 서비스를 띄워 Windows에서 T016를 다시 실행한다. 결과를 `validation/windows-foundation.md`에 덧붙인다
 - [ ] T034 [US2] 사용자에게 실제 앱에서 시험 후보 선택·두 모드 실행·전환·오류 표시를 확인해 달라고 요청하고 결과를 `validation/windows-foundation.md`에 원문·일시와 함께 기록한다. **사용자 확인 전 Phase 5를 시작하지 않는다**
 
@@ -187,6 +187,14 @@ spec 요구와 성공 기준을 맡는 task다(analyze L1 보완). 한 task가 �
 | SC-003 | T029, T056 | SC-008 | T062, T063 |
 | SC-004 | T056 | SC-009 | T014 |
 | SC-005 | T016, T017, T063 | SC-010 | T064 |
+
+성공 기준의 판정 방법:
+
+| 방법 | 성공 기준 |
+| --- | --- |
+| 자동 시험 | SC-002(카탈로그·공식 사례 회귀 시험), SC-004(공식 카탈로그 구성 시험), SC-006(활성 참조 검색 시험), SC-007(전체 Ubuntu 시험), SC-009(의존 분리 시험) |
+| 기록 대조 | SC-001(카탈로그와 `approval.yaml`), SC-003(`validation.yaml` 물리 결과와 승인 예외), SC-007(T002 기준선 대조), SC-010(`revalidate-catalog` 결과와 저장 기록) |
+| 사용자 확인 | SC-001(유형별 실화면 승인), SC-005(Windows 실화면, 자동 Windows 시험과 함께), SC-008(최종 사용자 확인) |
 
 ---
 

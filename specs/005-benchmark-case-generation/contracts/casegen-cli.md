@@ -14,15 +14,16 @@ PYTHONPATH=core:benchmark $PY -m motionlab_casegen <명령> [인자]
 | `direct` | 후보 파일 | 끝점 검증, FK 목표 Pose 계산, 직접 연결 판정과 유형 의도 비교 | 0 판정 완료, 2 입력 오류 |
 | `plan` | 후보 파일 | 직접 연결이 의도한 `BLOCKED`일 때만 research R5 절차로 탐색. 시도마다 하위 프로세스 | 0 정확해 채택, 3 `UNRESOLVED`, 2 입력 오류 |
 | `validate` | 후보 파일 또는 사례 폴더 | Core 구간 검사, 조밀 검증, 시간표, 저장 후 재로딩 재검증, 기구학·물리 실행, 실측치 계산, `validation.yaml` 작성 | 0 `PASS`, 1 `FAIL` |
-| `promote-review` | 사례 폴더 | 자동 `PASS`이고 물리 결과가 확정된 사례를 `review.yaml`에 등록 | 0, 1 조건 불충족 |
-| `record-approval` | 사례 폴더, 결정, 원문 | `approval.yaml` 작성. 승인이면 카탈로그로 옮기고 참조 경로 `approval` 채움 | 0, 1 |
-| `revalidate-catalog` | 카탈로그 | 공식 사례 전체를 다시 검증해 저장된 `validation.yaml`과 대조 | 0 일치, 1 불일치 |
+| `promote-review` | 사례 폴더 | `auto_result: PASS`이고 물리 결과가 `PASS`·`FAIL`로 확정된 사례를 `review.yaml`에 등록 | 0, 1 조건 불충족 |
+| `record-approval` | 사례 폴더, 결정, 원문 | `approval.yaml` 작성. 결정별 처리는 data-model §사용자 결정별 처리, 승인이면 §승격 확인 뒤 카탈로그로 옮김 | 0, 1 승격 확인 실패 |
+| `revalidate-catalog` | 카탈로그 | 공식 사례 전체를 다시 검증해 저장된 `validation.yaml`과 대조(data-model §다시 검증할 때의 대조) | 0 일치, 1 불일치 |
 | `type-report` | 유형 ID | `benchmark/validation/<type_id>-review.md` 작성 | 0 |
 
 ## 후보 파일
 
 `experiment/benchmark-generation/<type_id>/<case_id>/candidate.yaml`: `type_id`, `case_id`, 표시 정보, `representative`, 장면 파일,
-`start_q`, `reference_goal_q`, `expected_direct`, `appearance`, (선택) 참고한 외부 Benchmark 링크와 개념.
+`start_q`, `reference_goal_q`, `expected_direct`(근거 포함), `appearance`, (선택) 참고한 외부 Benchmark 링크와 개념. 외부 참고는
+`validation.yaml`의 `external_refs`로 옮긴다.
 
 ## 공통 규칙
 

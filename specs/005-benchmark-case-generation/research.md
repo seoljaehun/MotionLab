@@ -48,7 +48,9 @@
 - **Decision**: 직접 연결은 `[start_q, reference_goal_q]` 두 waypoint 경로를 Core 구간 검사(공식 정책)로 판정한다. 결과를
   `VALID` · `BLOCKED` · `INCOMPLETE` · `ERROR`로 기록하고, `BLOCKED`면 위반 형상쌍의 범주(self · base · floor · obstacle)와 첫 위반
   위치(보간 비율 t, 관절 상태)를 남긴다. 유형별 의도는 data-model §BenchmarkType의 `expected_direct`·`intended_violation`으로
-  정한다. 의도와 다른 범주의 위반만 있으면 `INTENT_MISMATCH`로 보고하고 탐색하지 않는다.
+  정한다. Core 구간 검사는 첫 위반에서 멈추므로, `BLOCKED`이면 R6 조밀 표본으로 직접 연결 전 구간을 다시 판정해 위반 범주 집합을
+  구한다. 집합이 의도 범주 하나뿐이면 의도한 위반이다. 의도 범주가 없거나 다른 범주가 섞이면 `INTENT_MISMATCH`로 보고하고(섞인
+  경우 범주 목록과 각 첫 위반 위치 기록) 탐색하지 않는다. 대표 사례가 의도한 위반을 섞임 없이 보이게 하기 위해서다.
 - **Rationale**: spec FR-007의 분기를 기계적으로 판정하려면 위반 범주와 의도를 같은 어휘로 비교해야 한다.
 - **Alternatives**: 위반 형상쌍 이름으로 비교 — 장면마다 이름이 달라 범주로 비교.
 
@@ -59,6 +61,10 @@
     상한 330 s(spec FR-009). 첫 검증 통과 해에서 멈춘다.
   - 시도마다 새 프로세스: 시작 직후 `RNG.setSeed(seed)` → 공간·검사기·planner 생성 → `solve(time_limit)` → 정확해이면 waypoint를
     float64 그대로 JSON으로 출력 → 종료. 부모 프로세스가 시간 상한 + 30 s 여유로 감시하고 넘으면 종료시켜 `TIMEOUT`으로 기록한다.
+  - 예산: 330 s는 planner `solve` 시간 한계의 합(30 s × 3 + 120 s × 2)이다. 하위 프로세스 시작·Core 로드·종료 시간은 예산에 넣지
+    않고 시도별 벽시계 시간으로 따로 기록한다.
+  - 비정상 종료: 시도 프로세스가 0이 아닌 종료 코드나 신호(메모리 부족 종료 포함)로 끝나거나 출력이 없거나 읽을 수 없으면 `ERROR`로
+    분류하고 종료 코드·신호·stderr를 남긴 뒤 다음 시도로 넘어간다. `ERROR` 시도는 검토 보고에 표시한다.
   - 상태 공간: 6차원 `RealVectorStateSpace`, 경계는 `motionlab_core`가 원본 MJCF에서 읽은 관절 한계.
   - 상태 판정: Core의 단일 상태 충돌 검사(공식 정책)에서 `VALID`이고 최소 거리(고정 쌍 2개 제외)가 0.02 m 이상일 때만 참(R14-1).
   - edge 판정: `MotionValidator.checkMotion`이 Core 구간 검사(공식 정책, 같은 `max_joint_step_rad`)를 부른다. OMPL의 상대 해상도
@@ -68,7 +74,8 @@
   - 결과 분류: `EXACT`, `APPROXIMATE`(거부), `NO_SOLUTION`, `TIMEOUT`, `ERROR`. 정확해라도 시작·끝 waypoint가 입력과 비트 단위로
     다르면 거부한다.
   - 단순 정리: 정확해를 얻으면 waypoint 사이 직접 연결을 앞에서부터 시도하는 결정적 shortcut(중간 waypoint 제거만, 새 점 추가
-    없음)을 한 번 적용한다. 정리 결과는 Core 구간 검사와 의도 확인을 다시 통과할 때만 쓰고, 정리 전 경로를 함께 저장한다.
+    없음)을 한 번 적용한다. 정리 결과는 Core 구간 검사와 의도 확인을 다시 통과할 때만 쓰고, 정리 전 경로를 함께 저장한다. 정리 결과가 검증(조밀 검증·최소
+    여유 포함)을 통과하지 못하면 정리 전 경로를 참조 후보로 쓰고 실패 내용을 기록한다.
 - **Rationale**: seed 값은 착수 문서 예시를 그대로 확정한다. OMPL 내부 정리(`simplifySolution`)는 난수를 쓰므로 쓰지 않는다.
 - **Alternatives**: OMPL `PathSimplifier` — 난수·보간 추가로 재현·검증 범위가 커져 기각.
 
@@ -175,7 +182,7 @@
 
   | 갈래 | 대상 | 처리 |
   | --- | --- | --- |
-  | 활성 실행 참조(교체) | `configs/service/default.yaml`의 `benchmark` 절, `core/motionlab_core/service/catalog.py`의 E01 사례 읽기(`_benchmark_entries`, `_revalidation`), Viewer의 E01 필드 표시(`presenter.py` 비교 상태·사유·용도), 공식 경로를 입력으로 쓰는 시험(`tests/integration/test_replay_benchmark_paths.py`, `test_replay_benchmark_collision.py`, `test_replay_physics.py`·`test_replay_records.py`의 E01 경로 사용 부분, `tests/windows/win_execution.py`), 경로 형식 계약 예시의 Benchmark 위치 | 새 공식 자산 또는 `tests/fixtures/` 독립 최소 입력으로 바꾸고 검증 의도·기준 유지 |
+  | 활성 실행 참조(교체) | `configs/service/default.yaml`의 `benchmark` 절, `core/motionlab_core/service/catalog.py`의 E01 사례 읽기(`_benchmark_entries`, `_revalidation`), Viewer의 E01 필드 표시(`presenter.py` 비교 상태·사유·용도), 공식 경로를 입력으로 쓰는 시험(`tests/integration/test_replay_benchmark_paths.py`, `test_replay_benchmark_collision.py`, `test_replay_physics.py`·`test_replay_records.py`의 E01 경로 사용 부분, `tests/windows/win_execution.py`), 이전 `benchmark` 설정 키를 쓰는 서비스 시험(`tests/unit/test_service_config.py`, `test_service_catalog.py`), 프로토콜 1을 고정한 Viewer 시험(`tests/unit/test_viewer_connection.py`), 경로 형식 계약 예시의 Benchmark 위치 | 새 공식 자산 또는 `tests/fixtures/` 독립 최소 입력으로 바꾸고 검증 의도·기준 유지 |
   | 과거 증거(보존, 비활성 표시) | `benchmark/e01_v6/` 전체, `benchmark/motionlab_benchmark/`, 그 도구의 시험(`tests/unit/test_benchmark_*.py`, `tests/integration/test_benchmark_artifacts.py`, `test_benchmark_revalidate.py`, `test_benchmark_source_real.py`), `tests/fixtures/paths/invalid_trace_ref_case_mismatch.yaml`, 1~4단계 `specs/`·`kickoff/` | 내용 변경 없음. `benchmark/e01_v6/README.md`(신규)와 `benchmark/README.md`에 "과거 증거, 공식 실행에 쓰지 않음" 표시 |
   | 측정 재현 도구(보존) | `tests/perf/compare.py`, `tests/perf/prepare.py`(4단계 성능 측정 재현용) | 내용 변경 없음. `tests/perf/README.md`에 E01 고정 입력임을 표시. 공식 실행 참조 아님 |
 
