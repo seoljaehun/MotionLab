@@ -1,0 +1,17 @@
+path_id: ground_ground-avoidance_ref
+scene: ../../../scenes/ground-ground-avoidance.yaml
+scene_id: ground-ground-avoidance@sha256:7c1f8ca26177
+purpose: normal
+waypoints:
+- [1.7453, -0.1468, 0.2291, -0.3919, -1.9463, 0.0]
+- [4.157411832351288, -1.1644342820724813, 2.110330162815252, -3.567289751133569, -0.6825579700809143, -0.60969604517881]
+- [4.1318, -0.8162, 2.3522, -3.4253, -0.5283, 0.0]
+times: [0.0, 6.350779502267137, 7.5701715926247575]
+provenance:
+  kind: benchmark_generated
+  source_case: ground/ground-avoidance
+  trace_ref: benchmark/cases/ground/ground-avoidance/validation.yaml
+  author: MotionLab
+  created_on: '2026-12-22'
+  basis: user_approval
+  approval: {approved_by: 프로젝트 사용자, approved_on: '2026-12-22', scope: 공식 Benchmark, revalidation_ref: validation.yaml, min_distance_m: 0.02919459738423672}

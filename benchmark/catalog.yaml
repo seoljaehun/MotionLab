@@ -585,3 +585,69 @@ cases:
   appearance: {}
   identity: {model_id: 'menagerie/universal_robots_ur5e@8161bba264d7fa7c99ca301e91e7fb44737676ad+sha256:ffd0a7b336d3', collision_policy_sha256: 'sha256:7815bf1d8afa9dd40415fdf632d6ff0799db64316a44bbcc57b2d3542c4b2bbb',
     tolerances_sha256: 'sha256:dcb359057734b5b36e08c6e9a80405bd84ed2774689bff950886ffbbc4e8edb9'}
+- type_id: ground
+  case_id: low-to-high
+  display_name: 바닥 근처에서 위로
+  description: 장애물 없이, 바닥 가까이 접혀 있던 팔이 바닥을 피해 높은 곳까지 올라간다
+  motion_intent: 팔꿈치를 열며 손을 바닥 위로 낮게 빼낸 뒤, 팔을 펴면서 손을 위로 높이 들어 올림
+  representative: true
+  scene: {ref: scenes/ground-low-to-high.yaml, scene_id: 'ground-low-to-high@sha256:41c5b87d02ae', sha256: 'sha256:beb7dbbc9f0edbb41b156377006b62efdfd80252eefd5fa2b9a0d385b086deea'}
+  start_q: [-2.0071, -0.8649, 2.7, -3.6, -1.7444, 0.0]
+  goal_tcp_pose:
+    position: [0.1928668586752314, 0.24195303974041707, 0.8782883300328813]
+    quaternion: [0.821299395954561, -0.04793622806306037, 0.3096462791022925, -0.4767479439723518]
+  constraints: {}
+  reference_goal_q: [-2.519, -0.5054, -1.1005, 3.56, -2.0934, 0.0]
+  expected_direct: BLOCKED
+  direct: {ref: cases/ground/low-to-high/direct.yaml, sha256: 'sha256:f48b7474937da7ebc72081c978050de47d815171b84c3a882e01f02f411700cd'}
+  reference: {ref: cases/ground/low-to-high/reference.yaml, sha256: 'sha256:f899c602971b7089d2a16813ad32b32d34a8808357658a7eb422a320c14df4b5'}
+  validation: {ref: cases/ground/low-to-high/validation.yaml, sha256: 'sha256:4915db39f32bca2e4e4910df2136764d0c3d4a0529fef6a4f323a13333e55b47'}
+  approval: {ref: cases/ground/low-to-high/approval.yaml, sha256: 'sha256:1b3b8173c4bd22bf33bd50b73586bfc79ee4103c757bf23a68d7c01270d02389'}
+  approval_status: approved
+  appearance: {}
+  identity: {model_id: 'menagerie/universal_robots_ur5e@8161bba264d7fa7c99ca301e91e7fb44737676ad+sha256:ffd0a7b336d3', collision_policy_sha256: 'sha256:7815bf1d8afa9dd40415fdf632d6ff0799db64316a44bbcc57b2d3542c4b2bbb',
+    tolerances_sha256: 'sha256:dcb359057734b5b36e08c6e9a80405bd84ed2774689bff950886ffbbc4e8edb9'}
+- type_id: ground
+  case_id: ground-avoidance
+  display_name: 바닥을 피해 반대편으로
+  description: 장애물 없이, 바닥 가까이 뻗은 팔을 들어 반대편 바닥 근처로 옮긴다
+  motion_intent: 뻗은 팔을 들어 올리며 반대편으로 돌고, 도착한 쪽에서 손을 바닥 가까이 내림
+  representative: false
+  scene: {ref: scenes/ground-ground-avoidance.yaml, scene_id: 'ground-ground-avoidance@sha256:7c1f8ca26177', sha256: 'sha256:9403debf01ac6efa17cbad4067781b3d9a8aee36d7019f64b5ef359ed2cee7d2'}
+  start_q: [1.7453, -0.1468, 0.2291, -0.3919, -1.9463, 0.0]
+  goal_tcp_pose:
+    position: [0.04365976219590041, 0.4683034765789598, 0.06431343626676159]
+    quaternion: [0.2724965634645925, -0.8430031881620657, 0.1694183025968452, 0.43172756038245225]
+  constraints: {}
+  reference_goal_q: [4.1318, -0.8162, 2.3522, -3.4253, -0.5283, 0.0]
+  expected_direct: BLOCKED
+  direct: {ref: cases/ground/ground-avoidance/direct.yaml, sha256: 'sha256:e242a3107a36479aa9e4b53291a3e23dc470a4e63cc515b2d9b4389412a75f02'}
+  reference: {ref: cases/ground/ground-avoidance/reference.yaml, sha256: 'sha256:ebed3ead404e52f058f3194b1e4534aa9e3ec792b811a7f4372fdaf99c192f6f'}
+  validation: {ref: cases/ground/ground-avoidance/validation.yaml, sha256: 'sha256:777ebf400b327e71159989a635d8a42a736c3a85dbc311db3103a498b914815b'}
+  approval: {ref: cases/ground/ground-avoidance/approval.yaml, sha256: 'sha256:b032b3c16d40db778fcb86a0f227b6902b60fb8ada5bd3c1f13f684ff4f0c37d'}
+  approval_status: approved
+  appearance: {}
+  identity: {model_id: 'menagerie/universal_robots_ur5e@8161bba264d7fa7c99ca301e91e7fb44737676ad+sha256:ffd0a7b336d3', collision_policy_sha256: 'sha256:7815bf1d8afa9dd40415fdf632d6ff0799db64316a44bbcc57b2d3542c4b2bbb',
+    tolerances_sha256: 'sha256:dcb359057734b5b36e08c6e9a80405bd84ed2774689bff950886ffbbc4e8edb9'}
+- type_id: ground
+  case_id: low-reach-transition
+  display_name: 바닥 가까이에서 멀리 뻗기
+  description: 장애물 없이, 로봇 가까운 바닥 근처에서 같은 쪽의 먼 바닥 근처로 손을 낮게 유지하며 뻗는다
+  motion_intent: 접힌 팔을 펴며 손을 바닥 위로 낮게 앞으로 내보내고, 손을 앞으로 돌리면서 목표점까지 그대로 뻗음
+  representative: false
+  scene: {ref: scenes/ground-low-reach-transition.yaml, scene_id: 'ground-low-reach-transition@sha256:78a432c8e1eb', sha256: 'sha256:eacb124a26434ae704536d70e680e11088d2e4ed813bd82936a098b763254646'}
+  start_q: [0.0, -0.9575, 2.5481, -3.4407, -1.4568, 0.0]
+  goal_tcp_pose:
+    position: [-0.7890942680482029, 0.16346415053656088, 0.10592347055155361]
+    quaternion: [0.7069191960665822, 0.704849947941399, -0.04373130902629062, -0.03923485351612202]
+  constraints: {}
+  reference_goal_q: [-0.49, -0.1651, 0.2345, -0.0624, -0.3726, 0.0]
+  expected_direct: BLOCKED
+  direct: {ref: cases/ground/low-reach-transition/direct.yaml, sha256: 'sha256:99a2c0f5a9037525877bd77be13a8fc81a60ea46037d2abada6f6eec27e610f0'}
+  reference: {ref: cases/ground/low-reach-transition/reference.yaml, sha256: 'sha256:9fe9302bc629dc0e4d5a5b7abc959dd708e49ef52823f24c1e70e4f522893564'}
+  validation: {ref: cases/ground/low-reach-transition/validation.yaml, sha256: 'sha256:2d4a628ab3f73feb5430217deb8ac8aca05039783474c407067b8931c556e34d'}
+  approval: {ref: cases/ground/low-reach-transition/approval.yaml, sha256: 'sha256:12f9ceec2795f190841f9cee44a4666d75d0f775959e2e1c66beceb1c4b9fa07'}
+  approval_status: approved
+  appearance: {}
+  identity: {model_id: 'menagerie/universal_robots_ur5e@8161bba264d7fa7c99ca301e91e7fb44737676ad+sha256:ffd0a7b336d3', collision_policy_sha256: 'sha256:7815bf1d8afa9dd40415fdf632d6ff0799db64316a44bbcc57b2d3542c4b2bbb',
+    tolerances_sha256: 'sha256:dcb359057734b5b36e08c6e9a80405bd84ed2774689bff950886ffbbc4e8edb9'}

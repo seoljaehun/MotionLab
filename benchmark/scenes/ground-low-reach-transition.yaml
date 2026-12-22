@@ -1,0 +1,5 @@
+# 바닥 가까이에서 멀리 뻗기: 장애물 없이, 로봇 가까운 바닥 근처에서 같은 쪽의 먼 바닥 근처로 손을 낮게 유지하며 뻗는다
+name: ground-low-reach-transition
+base_proxy: pose_base_proxy
+obstacles: []
+initial_joint_positions: [0.0, -0.9575, 2.5481, -3.4407, -1.4568, 0.0]

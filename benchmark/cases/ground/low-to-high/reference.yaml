@@ -1,0 +1,17 @@
+path_id: ground_low-to-high_ref
+scene: ../../../scenes/ground-low-to-high.yaml
+scene_id: ground-low-to-high@sha256:41c5b87d02ae
+purpose: normal
+waypoints:
+- [-2.0071, -0.8649, 2.7, -3.6, -1.7444, 0.0]
+- [-2.2146769345745185, -1.062634755523085, 2.4341223659415805, -2.991836632995847, -1.4463759772459444, -0.09010148603385174]
+- [-2.519, -0.5054, -1.1005, 3.56, -2.0934, 0.0]
+times: [0.0, 1.2163267340083062, 14.32]
+provenance:
+  kind: benchmark_generated
+  source_case: ground/low-to-high
+  trace_ref: benchmark/cases/ground/low-to-high/validation.yaml
+  author: MotionLab
+  created_on: '2026-12-22'
+  basis: user_approval
+  approval: {approved_by: 프로젝트 사용자, approved_on: '2026-12-22', scope: 공식 Benchmark, revalidation_ref: validation.yaml, min_distance_m: 0.020354701598143152}

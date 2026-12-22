@@ -332,3 +332,25 @@
 ## 2026-12-22 23:10 · Claude Code · 실행 C Phase 5 (T052 완료, T053 시작)
 - 상태: T052 `[X]`. `self-collision` 세 사례 approved, 공식 카탈로그 26개. 유형 커밋 후 T053 `ground` 후보 제작 시작.
 - 다음: T053 후보 3개 → T054에서 사용자 결정 대기.
+
+## 2026-12-22 23:31 · Claude Code · 실행 C Phase 5 (T053), T054 사용자 결정 대기
+- 상태: T053 `[X]`, 마지막 커밋 `27243efd5`(`self-collision`). `ground` 후보 `low-to-high`(대표)·`ground-avoidance`·`low-reach-transition` 검증·물리 PASS, 검토 목록 등록, 미커밋. 장애물 없는 장면, 기대 판정은 모두 BLOCKED(floor)로 `direct` 실행 전에 고정, 실제와 일치. 실제 Windows 앱 미실행.
+- 사실: 직접 연결에서 손목2·손목3이 바닥에 닿음. 최소 여유 0.0204 / 0.0292 / 0.0234 m, 모두 seed 101에서 채택. 경유점 하나 성공 22 / 219 / 217 (각 600번): 뒤 두 사례는 손만 들면 풀려 쉬운 편.
+- 시험: Ubuntu 전체 1,712 통과. 공식 사례 26개 `revalidate-catalog` MATCH(두 차례). 첫 시도는 118초 제한에 걸려 끝나지 않아 제한을 늘려 다시 실행함.
+- 대기: T054 세 후보의 결정. `test_responses_keep_the_received_order` 시험 보완 여부, `test_silent_connection_gives_way_to_another_app` 간헐 실패 조사 여부, Phase 6 전에 확정할 `tests/fixtures/paths/invalid_trace_ref_*.yaml` 갈래.
+- 다음: 결정 기록 → 유형 커밋 → Phase 5 완료 보고. Phase 6은 사용자가 요청할 때 시작.
+
+## 2026-12-22 23:46 · Claude Code · 실행 C Phase 5 (T054 진행 중)
+- 상태: `low-to-high`·`ground-avoidance` approved, 공식 카탈로그 28개. `low-reach-transition`은 revise 기록 뒤 다시 만들어 검토 목록에 등록. T054 `[ ]`, `ground` 유형 전체 미커밋.
+- 원인: 수정 전 경로는 손이 0.368 m까지 올랐다가 목표 0.119 m로 내려옴(약 0.25 m 솟음). 동작을 크게 보이려고 탐색에서 높이 드는 경로를 우대한 것이 원인.
+- 변경: 시작·목표 자세만 바꿈(탐색 조건·판정 기준 그대로). 새 경로는 손 높이 0.037~0.106 m로 목표보다 위로 올라가지 않음. 우회량 0.032 m(이전 0.477 m), 최소 여유 0.0234 m, seed 101, 총시간 6.76 s. 경유점 하나 성공 232/600으로 여전히 쉬운 편.
+- 시험: Ubuntu 전체 1,712 통과, 공식 사례 28개 `revalidate-catalog` MATCH. 실제 Windows 앱 미실행.
+- 대기: 수정한 `low-reach-transition`의 결정.
+- 다음: 결정 기록 → 유형 커밋 → Phase 5 완료 보고.
+
+## 2026-12-22 23:52 · Claude Code · 실행 C Phase 5 완료 (T054 완료)
+- 상태: T054 `[X]`, Phase 5(T035–T054) 완료. `ground` 세 사례 approved, 공식 카탈로그 29개(10개 유형, `cluttered-space` 2개·나머지 3개씩). Phase 6 미착수.
+- 사실: 승인 뒤 `revalidate-catalog` 29개 MATCH, 카탈로그 관련 시험 39 통과. 직전 Ubuntu 전체 1,712 통과. Windows 시험과 앱은 에이전트가 실행하지 않음.
+- 대기(Phase 6 전 확정): `tests/fixtures/paths/invalid_trace_ref_*.yaml` 갈래. 추천: 활성으로 보고 새 출처 표기로 교체.
+- 대기: `test_responses_keep_the_received_order` 시험 보완 여부(원인 확인됨), `test_silent_connection_gives_way_to_another_app` 간헐 실패 조사 여부(원인 미확인).
+- 다음: 사용자가 요청하면 실행 C Phase 6(T055–T060).

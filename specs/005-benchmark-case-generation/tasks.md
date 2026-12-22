@@ -121,8 +121,8 @@ description: "Task list for benchmark-case-generation"
 - [X] T050 [US3] 08 `container` 사용자 결정 (e)–(f)
 - [X] T051 [US3] 09 `self-collision`: Fold-to-Unfold, Posture Transition, Different Link Interaction 후보로 (a)–(d). 장애물 없는 장면, 대표 사례 직접 연결 `BLOCKED`(self)
 - [X] T052 [US3] 09 `self-collision` 사용자 결정 (e)–(f)
-- [ ] T053 [US3] 10 `ground`: Low-to-High, Ground Avoidance, Low Reach Transition 후보로 (a)–(d). 대표 사례 직접 연결 `BLOCKED`(floor)
-- [ ] T054 [US3] 10 `ground` 사용자 결정 (e)–(f)
+- [X] T053 [US3] 10 `ground`: Low-to-High, Ground Avoidance, Low Reach Transition 후보로 (a)–(d). 대표 사례 직접 연결 `BLOCKED`(floor)
+- [X] T054 [US3] 10 `ground` 사용자 결정 (e)–(f)
 
 **Checkpoint**: 10개 유형 모두 승인 사례 2~3개.
 
