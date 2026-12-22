@@ -307,3 +307,15 @@
 - 상태: T048 `[X]`. `narrow-passage` 세 사례 approved, 공식 카탈로그 20개. 유형 커밋 후 T049 `container` 후보 제작 시작.
 - 사실: 승인 뒤 `revalidate-catalog` 20개 MATCH, 관련 시험 54 통과. 직전 Ubuntu 전체 1,712 통과.
 - 다음: T049 후보 3개 → T050에서 사용자 결정 대기.
+
+## 2026-12-22 22:12 · Claude Code · 실행 C Phase 5 (T049), T050 사용자 결정 대기
+- 상태: T049 `[X]`, 마지막 커밋 `b017fd3d9`(`narrow-passage`). `container` 후보 `outside-to-inside`(대표)·`inside-to-outside`·`different-approach` 검증·물리 PASS, 검토 목록 등록, 미커밋. 기대 판정은 모두 BLOCKED로 `direct` 실행 전에 고정, 실제와 일치. 실제 Windows 앱 미실행.
+- 사실: 세 사례 모두 TCP 한 끝점은 용기 안, 다른 끝점은 밖. 최소 여유 0.0222 / 0.0283 / 0.0204 m, 모두 seed 101에서 채택. 경유점 하나 성공 13 / 35 / 0 (각 600번).
+- 사실: 부재 제거 시험(경유점을 흔든 150번 중 통과 수): outside 15 → wall_left 56·wall_far 41, inside 23 → wall_right 64, different 7 → panel_top 29. 나머지 벽과 바닥은 영향이 작거나 없지만 용기 모양에 필요해 유지.
+- 실패: 낮은 용기(높이 약 0.2 m) 배치와 먼 쪽 벽을 넘어 나가는 inside-to-outside 첫 배치(경유점 하나 93/600)는 너무 쉬워 정식 제작 전에 제외.
+- 대기: T050 세 후보의 결정(결정 전 T051 착수 금지). `test_silent_connection_gives_way_to_another_app` 간헐 실패 조사 여부.
+- 다음: 결정 기록 → 유형 커밋 → T051 `self-collision`.
+
+## 2026-12-22 22:27 · Claude Code · 실행 C Phase 5 (T050 완료, T051 시작)
+- 상태: T050 `[X]`. `container` 세 사례 approved, 공식 카탈로그 23개. 유형 커밋 후 T051 `self-collision` 후보 제작 시작.
+- 다음: T051 후보 3개 → T052에서 사용자 결정 대기.

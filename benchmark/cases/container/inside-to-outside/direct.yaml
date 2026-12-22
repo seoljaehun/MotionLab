@@ -1,0 +1,9 @@
+path_id: container_inside-to-outside_direct
+scene: ../../../scenes/container-inside-to-outside.yaml
+scene_id: container-inside-to-outside@sha256:27a2036d064a
+purpose: expected_collision
+waypoints:
+- [1.6546, -1.2516, 1.9259, -2.2451, -1.7282, 0.0]
+- [0.7363, -1.1011, 2.0939, -2.5636, -0.3213, 0.0]
+provenance: {kind: benchmark_generated, source_case: container/inside-to-outside, trace_ref: benchmark/cases/container/inside-to-outside/validation.yaml,
+  author: MotionLab, created_on: '2026-12-22', basis: analytic}

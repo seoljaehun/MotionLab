@@ -1,0 +1,30 @@
+# 용기 바깥에서 안으로: 위가 열린 용기의 왼쪽 바깥 낮은 곳에서 벽을 넘어 용기 안으로 손을 넣는다
+name: container-outside-to-inside
+base_proxy: pose_base_proxy
+obstacles:
+  - name: wall_left
+    shape: box
+    position: [-0.2316, 0.4654, 0.1445]
+    orientation: [0.9981310673, 0.0, 0.0, -0.061109512]
+    size: [0.01, 0.185, 0.1445]
+  - name: wall_right
+    shape: box
+    position: [0.2051, 0.4117, 0.1445]
+    orientation: [0.9981310673, 0.0, 0.0, -0.061109512]
+    size: [0.01, 0.185, 0.1445]
+  - name: wall_near
+    shape: box
+    position: [-0.0346, 0.2648, 0.1445]
+    orientation: [0.9981310673, 0.0, 0.0, -0.061109512]
+    size: [0.21, 0.01, 0.1445]
+  - name: wall_far
+    shape: box
+    position: [0.0081, 0.6122, 0.1445]
+    orientation: [0.9981310673, 0.0, 0.0, -0.061109512]
+    size: [0.21, 0.01, 0.1445]
+  - name: bottom
+    shape: box
+    position: [-0.0133, 0.4385, 0.01]
+    orientation: [0.9981310673, 0.0, 0.0, -0.061109512]
+    size: [0.21, 0.165, 0.01]
+initial_joint_positions: [-0.8513, -0.7201, 1.3106, -2.1612, -1.9181, 0.0]

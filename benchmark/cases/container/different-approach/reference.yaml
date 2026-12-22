@@ -1,0 +1,18 @@
+path_id: container_different-approach_ref
+scene: ../../../scenes/container-different-approach.yaml
+scene_id: container-different-approach@sha256:1eca45babee8
+purpose: normal
+waypoints:
+- [-2.0397, -1.6597, 1.2681, -1.1792, -0.2203, 0.0]
+- [-1.0134605361402687, -1.5262325641915993, 1.5488167745880435, -3.1602290603035925, -1.58211242290001, -0.5591386207473763]
+- [-1.0185438147433565, -1.123360081389293, 1.7900558754020155, -3.875693582734136, -2.6819986884002662, -0.3285043767007716]
+- [-1.351, -1.1402, 1.7368, -3.7381, -2.5845, 0.0]
+times: [0.0, 3.962058120607185, 6.161830651607698, 6.826743022120985]
+provenance:
+  kind: benchmark_generated
+  source_case: container/different-approach
+  trace_ref: benchmark/cases/container/different-approach/validation.yaml
+  author: MotionLab
+  created_on: '2026-12-22'
+  basis: user_approval
+  approval: {approved_by: 프로젝트 사용자, approved_on: '2026-12-22', scope: 공식 Benchmark, revalidation_ref: validation.yaml, min_distance_m: 0.020367869467906065}

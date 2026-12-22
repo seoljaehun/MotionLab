@@ -451,3 +451,69 @@ cases:
   appearance: {wall_left: slate-blue, wall_right: slate-blue}
   identity: {model_id: 'menagerie/universal_robots_ur5e@8161bba264d7fa7c99ca301e91e7fb44737676ad+sha256:ffd0a7b336d3', collision_policy_sha256: 'sha256:7815bf1d8afa9dd40415fdf632d6ff0799db64316a44bbcc57b2d3542c4b2bbb',
     tolerances_sha256: 'sha256:dcb359057734b5b36e08c6e9a80405bd84ed2774689bff950886ffbbc4e8edb9'}
+- type_id: container
+  case_id: outside-to-inside
+  display_name: 용기 바깥에서 안으로
+  description: 위가 열린 용기의 왼쪽 바깥 낮은 곳에서 벽을 넘어 용기 안으로 손을 넣는다
+  motion_intent: 용기 옆 낮은 곳에서 몸 쪽으로 당기며 벽보다 높이 들어 올리고, 벽을 넘은 뒤 용기 안으로 내려감
+  representative: true
+  scene: {ref: scenes/container-outside-to-inside.yaml, scene_id: 'container-outside-to-inside@sha256:f281f0c623a6', sha256: 'sha256:c542d63d878821851de7dad188d7c06b23602d50ddb2aa1574a5fe0b8f9651bc'}
+  start_q: [-0.8513, -0.7201, 1.3106, -2.1612, -1.9181, 0.0]
+  goal_tcp_pose:
+    position: [-0.060280260495772814, 0.5407952584313162, 0.1930065108464673]
+    quaternion: [0.004290307751218971, 0.995373763612779, -0.05370464172824, 0.07955171542822338]
+  constraints: {}
+  reference_goal_q: [-1.6786, -1.2176, 1.9775, -2.3307, -1.7303, 0.0]
+  expected_direct: BLOCKED
+  direct: {ref: cases/container/outside-to-inside/direct.yaml, sha256: 'sha256:c8b9bc70a60b761e9a8a9c946a24dbf06cee63d37a390bf99f4ee2b27aa44bdc'}
+  reference: {ref: cases/container/outside-to-inside/reference.yaml, sha256: 'sha256:9ec7fb60e2a5cdf74ea45a0f1bfc05731ee4a04b2646af49db19720fe3cac753'}
+  validation: {ref: cases/container/outside-to-inside/validation.yaml, sha256: 'sha256:9f273033f8de78e73fc142f908957ed0e15889222dd819b4ee3c6f0259589b99'}
+  approval: {ref: cases/container/outside-to-inside/approval.yaml, sha256: 'sha256:4ec9e7f46605be944f760a8ffa933eb9f168a7e088642fd60f442f98b1ee7b4f'}
+  approval_status: approved
+  appearance: {bottom: brown, wall_far: beige, wall_left: beige, wall_near: beige, wall_right: beige}
+  identity: {model_id: 'menagerie/universal_robots_ur5e@8161bba264d7fa7c99ca301e91e7fb44737676ad+sha256:ffd0a7b336d3', collision_policy_sha256: 'sha256:7815bf1d8afa9dd40415fdf632d6ff0799db64316a44bbcc57b2d3542c4b2bbb',
+    tolerances_sha256: 'sha256:dcb359057734b5b36e08c6e9a80405bd84ed2774689bff950886ffbbc4e8edb9'}
+- type_id: container
+  case_id: inside-to-outside
+  display_name: 용기 안에서 바깥으로
+  description: 위가 열린 용기 안에서 손을 빼내 오른쪽 바깥 낮은 곳에 내려놓는 자세로 간다
+  motion_intent: 용기 안에서 위로 곧게 빠져나오고, 오른쪽 벽 위를 옆으로 넘은 뒤 벽 바깥의 낮은 곳으로 내려감
+  representative: false
+  scene: {ref: scenes/container-inside-to-outside.yaml, scene_id: 'container-inside-to-outside@sha256:27a2036d064a', sha256: 'sha256:b2f7f0ae96dafde309fb25603816b7746b7488cf8d01bfd08ab75d3fca42c75a'}
+  start_q: [1.6546, -1.2516, 1.9259, -2.2451, -1.7282, 0.0]
+  goal_tcp_pose:
+    position: [-0.22161108727479784, -0.5097529455056327, 0.18207215214350306]
+    quaternion: [0.5347130277223322, 0.3286984756871262, 0.7415237436060726, -0.2370270611837639]
+  constraints: {}
+  reference_goal_q: [0.7363, -1.1011, 2.0939, -2.5636, -0.3213, 0.0]
+  expected_direct: BLOCKED
+  direct: {ref: cases/container/inside-to-outside/direct.yaml, sha256: 'sha256:f50da02c61194295bfe1b2c5110a49fd0a860291a936353bd7150d0d8351cb58'}
+  reference: {ref: cases/container/inside-to-outside/reference.yaml, sha256: 'sha256:3a086e2055edf7aca479453dec734a9be322232b1f51293010d864622f1f0f16'}
+  validation: {ref: cases/container/inside-to-outside/validation.yaml, sha256: 'sha256:84ed373a03805aa666ad151ab1b9b99b8940dddd54bb5738ad3ea1c112376e7b'}
+  approval: {ref: cases/container/inside-to-outside/approval.yaml, sha256: 'sha256:6fb5ed292fa9748c0c98dfb7c9e2f8da54b68c5940446b98bb79c56af637463f'}
+  approval_status: approved
+  appearance: {bottom: warm-gray, wall_far: slate-blue, wall_left: slate-blue, wall_near: slate-blue, wall_right: slate-blue}
+  identity: {model_id: 'menagerie/universal_robots_ur5e@8161bba264d7fa7c99ca301e91e7fb44737676ad+sha256:ffd0a7b336d3', collision_policy_sha256: 'sha256:7815bf1d8afa9dd40415fdf632d6ff0799db64316a44bbcc57b2d3542c4b2bbb',
+    tolerances_sha256: 'sha256:dcb359057734b5b36e08c6e9a80405bd84ed2774689bff950886ffbbc4e8edb9'}
+- type_id: container
+  case_id: different-approach
+  display_name: 옆이 열린 용기로 접근
+  description: 위가 막히고 옆이 열린 용기의 윗면 위에서 옆 입구로 돌아 안으로 들어간다
+  motion_intent: 윗면 위에서 열린 옆쪽으로 빠져나오고, 입구 높이로 내려온 뒤 손을 옆으로 돌려 용기 안으로 들어감
+  representative: false
+  scene: {ref: scenes/container-different-approach.yaml, scene_id: 'container-different-approach@sha256:1eca45babee8', sha256: 'sha256:53b9b79f783345e7d9700535682e81c01f1793d886693ab2a8a2989416597c4a'}
+  start_q: [-2.0397, -1.6597, 1.2681, -1.1792, -0.2203, 0.0]
+  goal_tcp_pose:
+    position: [-0.16885073210282123, 0.5305124713291964, 0.4289612594026739]
+    quaternion: [0.6520975656107164, -0.6521510110929385, 0.2733560913268506, -0.27339398491836303]
+  constraints: {}
+  reference_goal_q: [-1.351, -1.1402, 1.7368, -3.7381, -2.5845, 0.0]
+  expected_direct: BLOCKED
+  direct: {ref: cases/container/different-approach/direct.yaml, sha256: 'sha256:37daefdec82d243010168c1de1ab27fae52fcfbc582bc9f5e95f763757cd207b'}
+  reference: {ref: cases/container/different-approach/reference.yaml, sha256: 'sha256:448026ee1e3a16e7d4c348a870995edd25bca15ed4f3f28d1b027523c35d095f'}
+  validation: {ref: cases/container/different-approach/validation.yaml, sha256: 'sha256:f604c83345e922f1f4e33015ae1c341a15001e7527fee255bb5e1d47f79be121'}
+  approval: {ref: cases/container/different-approach/approval.yaml, sha256: 'sha256:863cecc2ef0ae0f6b3f862695fb2142767233e9a0ee4de82db75f20a0112366e'}
+  approval_status: approved
+  appearance: {panel_bottom: brown, panel_end: beige, panel_far: beige, panel_near: beige, panel_top: brown, stand: warm-gray}
+  identity: {model_id: 'menagerie/universal_robots_ur5e@8161bba264d7fa7c99ca301e91e7fb44737676ad+sha256:ffd0a7b336d3', collision_policy_sha256: 'sha256:7815bf1d8afa9dd40415fdf632d6ff0799db64316a44bbcc57b2d3542c4b2bbb',
+    tolerances_sha256: 'sha256:dcb359057734b5b36e08c6e9a80405bd84ed2774689bff950886ffbbc4e8edb9'}
