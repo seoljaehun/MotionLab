@@ -1,0 +1,19 @@
+path_id: tabletop_object-detour_ref
+scene: ../../../scenes/tabletop-object-detour.yaml
+scene_id: tabletop-object-detour@sha256:8d7ad6747fb8
+purpose: normal
+waypoints:
+- [-4.3714, -0.9781, 0.9206, -1.5134, -1.5708, 0.0]
+- [-4.940779692761904, -1.359582377889833, 0.7505218955739784, -0.9069869617245122, -1.5810583746241904, -0.6035836191443795]
+- [-5.325263531201726, -1.2031594750550583, 0.7060757027708566, -1.1440286412342586, -1.505575103411083, -0.7212361046038811]
+- [-5.464984267351056, -1.045675752710602, 0.6804126781392403, -1.2097144086017693, -1.742977257762123, -0.3413097968440647]
+- [-5.4282, -0.9352, 0.833, -1.4686, -1.5708, 0.0]
+times: [0.0, 1.2128260765509757, 1.9817937534306196, 2.7416463689502524, 3.4242659626383816]
+provenance:
+  kind: benchmark_generated
+  source_case: tabletop/object-detour
+  trace_ref: benchmark/cases/tabletop/object-detour/validation.yaml
+  author: MotionLab
+  created_on: '2026-12-22'
+  basis: user_approval
+  approval: {approved_by: 프로젝트 사용자, approved_on: '2026-12-22', scope: 공식 Benchmark, revalidation_ref: validation.yaml, min_distance_m: 0.027703290277113927}

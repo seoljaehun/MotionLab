@@ -398,6 +398,8 @@ def test_type_report_shows_the_review_state_and_measurements(capsys, ws):
     assert f"`{KEY}`" in report and "[승인 대기]" in report
     assert "| `pan-left` | 검토 |" in report and "VALID / VALID" in report
     assert "직접 연결 채택" in report
+    reason = yaml.safe_load((ws.case / "validation.yaml").read_text(encoding="utf-8"))["endpoints"]["expected_reason"]
+    assert reason and f"- `pan-left`: VALID — {reason}" in report  # 기대 판정의 근거(spec FR-006)
     assert "승인된 사례 0개" in report and "사용자 결정 대기" in report
 
     assert _run(capsys, "record-approval", ws.case, "--decision", "approved", "--quote", "보고 확인 후 승인",

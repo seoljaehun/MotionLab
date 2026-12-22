@@ -1,0 +1,40 @@
+# 바닥 옆에서 상판 물체 사이로: 작업대 왼쪽 옆 바닥 가까운 위치에서 상판의 원기둥과 상자 사이 빈 자리로 간다
+name: tabletop-table-approach
+base_proxy: pose_base_proxy
+obstacles:
+  - name: table
+    shape: box
+    position: [-0.2688, 0.5764, 0.288]
+    orientation: [0.9762960071, 0.0, 0.0, 0.2164396139]
+    size: [0.317, 0.224, 0.015]
+  - name: table_leg_a
+    shape: cylinder
+    position: [-0.6042, 0.6285, 0.1365]
+    orientation: [1.0, 0.0, 0.0, 0.0]
+    size: [0.02, 0.1365]
+  - name: table_leg_b
+    shape: cylinder
+    position: [-0.0931, 0.8669, 0.1365]
+    orientation: [1.0, 0.0, 0.0, 0.0]
+    size: [0.02, 0.1365]
+  - name: table_leg_c
+    shape: cylinder
+    position: [-0.4445, 0.2859, 0.1365]
+    orientation: [1.0, 0.0, 0.0, 0.0]
+    size: [0.02, 0.1365]
+  - name: table_leg_d
+    shape: cylinder
+    position: [0.0667, 0.5243, 0.1365]
+    orientation: [1.0, 0.0, 0.0, 0.0]
+    size: [0.02, 0.1365]
+  - name: can
+    shape: cylinder
+    position: [-0.4582, 0.4715, 0.4305]
+    orientation: [1.0, 0.0, 0.0, 0.0]
+    size: [0.045, 0.1275]
+  - name: box
+    shape: box
+    position: [-0.2033, 0.5496, 0.443]
+    orientation: [0.9762960071, 0.0, 0.0, 0.2164396139]
+    size: [0.04, 0.06, 0.14]
+initial_joint_positions: [-0.3259, -0.8528, 1.5248, -2.2429, -1.5708, 0.0]

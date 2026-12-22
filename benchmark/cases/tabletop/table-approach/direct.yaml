@@ -1,0 +1,9 @@
+path_id: tabletop_table-approach_direct
+scene: ../../../scenes/tabletop-table-approach.yaml
+scene_id: tabletop-table-approach@sha256:155897753c51
+purpose: expected_collision
+waypoints:
+- [-0.3259, -0.8528, 1.5248, -2.2429, -1.5708, 0.0]
+- [-1.2621, -1.3918, 1.6981, -1.8771, -1.5708, 0.0]
+provenance: {kind: benchmark_generated, source_case: tabletop/table-approach, trace_ref: benchmark/cases/tabletop/table-approach/validation.yaml,
+  author: MotionLab, created_on: '2026-12-22', basis: analytic}

@@ -249,3 +249,69 @@ cases:
   appearance: {box_g: beige, box_s: beige, can_g: warm-gray, can_s: warm-gray, post: slate-blue}
   identity: {model_id: 'menagerie/universal_robots_ur5e@8161bba264d7fa7c99ca301e91e7fb44737676ad+sha256:ffd0a7b336d3', collision_policy_sha256: 'sha256:7815bf1d8afa9dd40415fdf632d6ff0799db64316a44bbcc57b2d3542c4b2bbb',
     tolerances_sha256: 'sha256:dcb359057734b5b36e08c6e9a80405bd84ed2774689bff950886ffbbc4e8edb9'}
+- type_id: tabletop
+  case_id: below-to-above
+  display_name: 작업대 밑에서 위로
+  description: 작업대 밑의 낮은 위치에서 같은 작업대의 상판 바로 위로 간다
+  motion_intent: 팔을 당겨 작업대 밑에서 앞으로 빠져나온 뒤 앞 가장자리를 돌아 올라가 상판 위로 다시 뻗음
+  representative: true
+  scene: {ref: scenes/tabletop-below-to-above.yaml, scene_id: 'tabletop-below-to-above@sha256:cfc0ec912252', sha256: 'sha256:5a85861667e1e4747f4ced39dfe534a0aadd4b48d4dbafb3bea2559abead4dc2'}
+  start_q: [0.9868, -1.0823, 1.6729, -2.1614, -1.5708, 0.0]
+  goal_tcp_pose:
+    position: [-0.31325140112598127, -0.5766207335730078, 0.5930074768229593]
+    quaternion: [2.3568236522386603e-06, -0.3444455807473846, -0.9388062856078727, 1.0916043872710726e-06]
+  constraints: {}
+  reference_goal_q: [0.8675, -1.1392, 0.7631, -1.1947, -1.5708, 0.0]
+  expected_direct: BLOCKED
+  direct: {ref: cases/tabletop/below-to-above/direct.yaml, sha256: 'sha256:487476e3d0d37048c0d8715fe2fa4911dc80222d1ec15b6b8009078a328eb57d'}
+  reference: {ref: cases/tabletop/below-to-above/reference.yaml, sha256: 'sha256:7b8b6aec3510547c62e4bfc9b7333495f0334754d87898c12a4804fcc224c248'}
+  validation: {ref: cases/tabletop/below-to-above/validation.yaml, sha256: 'sha256:cca4bd602b88fd784bc70aad98d9012f094564fc88478ee378ab6a199478b890'}
+  approval: {ref: cases/tabletop/below-to-above/approval.yaml, sha256: 'sha256:90eea8580d3a2b14a11eb2797497ac5a02c57ea96676bf9fc179091f18eacb51'}
+  approval_status: approved
+  appearance: {table: brown, table_leg_a: brown, table_leg_b: brown, table_leg_c: brown, table_leg_d: brown}
+  identity: {model_id: 'menagerie/universal_robots_ur5e@8161bba264d7fa7c99ca301e91e7fb44737676ad+sha256:ffd0a7b336d3', collision_policy_sha256: 'sha256:7815bf1d8afa9dd40415fdf632d6ff0799db64316a44bbcc57b2d3542c4b2bbb',
+    tolerances_sha256: 'sha256:dcb359057734b5b36e08c6e9a80405bd84ed2774689bff950886ffbbc4e8edb9'}
+- type_id: tabletop
+  case_id: object-detour
+  display_name: 상판 위 물체 돌아가기
+  description: 작업대 위에 높은 기둥 모양 물체와 상자가 떨어져 놓여 있고, 상판 가까이에서 한쪽 끝에서 반대쪽 끝으로 간다
+  motion_intent: 팔을 당겨 높은 물체의 로봇 쪽을 돌고, 다시 뻗어 상자를 넘은 뒤 반대쪽 상판 가까이 내려감
+  representative: false
+  scene: {ref: scenes/tabletop-object-detour.yaml, scene_id: 'tabletop-object-detour@sha256:8d7ad6747fb8', sha256: 'sha256:1bd7afcff633e6629d758b5cce5d429be832e2b4062a5f57d1aa8f156c95a022'}
+  start_q: [-4.3714, -0.9781, 0.9206, -1.5134, -1.5708, 0.0]
+  goal_tcp_pose:
+    position: [-0.3859816497573689, -0.648014720003632, 0.44499813876582406]
+    quaternion: [2.363608014643859e-06, -0.35031323529831737, -0.9366326052236702, 1.0768356509816006e-06]
+  constraints: {}
+  reference_goal_q: [-5.4282, -0.9352, 0.833, -1.4686, -1.5708, 0.0]
+  expected_direct: BLOCKED
+  direct: {ref: cases/tabletop/object-detour/direct.yaml, sha256: 'sha256:2387d9460cbdebf89768651b1323d6d20b1a69d36eeb466c0f7d7e4e6613dd6b'}
+  reference: {ref: cases/tabletop/object-detour/reference.yaml, sha256: 'sha256:a13d9e989f2a8723ec8e21736cbfa3c902572c063119e711d16d1a355c19449c'}
+  validation: {ref: cases/tabletop/object-detour/validation.yaml, sha256: 'sha256:2d5a87205d287f85ec8dbf5db0686c75fb75a386de816083f2ce852fa1a0eddc'}
+  approval: {ref: cases/tabletop/object-detour/approval.yaml, sha256: 'sha256:ba45ef081e39606b961310843be5ce461a1f5412ff7c920acf952acc56dd05a5'}
+  approval_status: approved
+  appearance: {box: beige, post: slate-blue, table: brown, table_leg_a: brown, table_leg_b: brown, table_leg_c: brown, table_leg_d: brown}
+  identity: {model_id: 'menagerie/universal_robots_ur5e@8161bba264d7fa7c99ca301e91e7fb44737676ad+sha256:ffd0a7b336d3', collision_policy_sha256: 'sha256:7815bf1d8afa9dd40415fdf632d6ff0799db64316a44bbcc57b2d3542c4b2bbb',
+    tolerances_sha256: 'sha256:dcb359057734b5b36e08c6e9a80405bd84ed2774689bff950886ffbbc4e8edb9'}
+- type_id: tabletop
+  case_id: table-approach
+  display_name: 바닥 옆에서 상판 물체 사이로
+  description: 작업대 왼쪽 옆 바닥 가까운 위치에서 상판의 원기둥과 상자 사이 빈 자리로 간다
+  motion_intent: 작업대 옆을 따라 올라간 뒤 팔을 당겨 원기둥을 피해 상판 위로 건너가고, 다시 뻗으며 원기둥과 상자 사이로 내려감
+  representative: false
+  scene: {ref: scenes/tabletop-table-approach.yaml, scene_id: 'tabletop-table-approach@sha256:155897753c51', sha256: 'sha256:f50f9761f0deb372a672a639005fdcbdbb48da8f9d05425fa2b8a566ffd866dc'}
+  start_q: [-0.3259, -0.8528, 1.5248, -2.2429, -1.5708, 0.0]
+  goal_tcp_pose:
+    position: [-0.2945894602853368, 0.482740573966666, 0.3630091877094139]
+    quaternion: [2.0971209430675768e-06, -0.9881119514651481, -0.1537360444560436, -1.5324169199415487e-06]
+  constraints: {}
+  reference_goal_q: [-1.2621, -1.3918, 1.6981, -1.8771, -1.5708, 0.0]
+  expected_direct: BLOCKED
+  direct: {ref: cases/tabletop/table-approach/direct.yaml, sha256: 'sha256:f454f3c564540068bc8ef59e9aeb6ae6145fe253953790fb287cfb49577135a2'}
+  reference: {ref: cases/tabletop/table-approach/reference.yaml, sha256: 'sha256:86ce754968ebc672b96d9a144011c6c5ba6df95d819307846f24ae43ee0bce0f'}
+  validation: {ref: cases/tabletop/table-approach/validation.yaml, sha256: 'sha256:7d3624bf4743c15d0ec267b63ece9539eb681c7b4541be5981ac8766f19ddb8f'}
+  approval: {ref: cases/tabletop/table-approach/approval.yaml, sha256: 'sha256:ad70862f6503a3337713ef84079c013d46e408db74b3c8d0b3e3fe8a9caaf242'}
+  approval_status: approved
+  appearance: {box: beige, can: warm-gray, table: brown, table_leg_a: brown, table_leg_b: brown, table_leg_c: brown, table_leg_d: brown}
+  identity: {model_id: 'menagerie/universal_robots_ur5e@8161bba264d7fa7c99ca301e91e7fb44737676ad+sha256:ffd0a7b336d3', collision_policy_sha256: 'sha256:7815bf1d8afa9dd40415fdf632d6ff0799db64316a44bbcc57b2d3542c4b2bbb',
+    tolerances_sha256: 'sha256:dcb359057734b5b36e08c6e9a80405bd84ed2774689bff950886ffbbc4e8edb9'}

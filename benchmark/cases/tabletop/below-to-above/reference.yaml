@@ -1,0 +1,19 @@
+path_id: tabletop_below-to-above_ref
+scene: ../../../scenes/tabletop-below-to-above.yaml
+scene_id: tabletop-below-to-above@sha256:cfc0ec912252
+purpose: normal
+waypoints:
+- [0.9868, -1.0823, 1.6729, -2.1614, -1.5708, 0.0]
+- [1.358756516121829, -1.441691868679666, 1.754791497151548, -1.4263163246745088, -2.335026029491746, -0.40819776636900035]
+- [1.4042750992814494, -1.3611975719408302, 1.3528154508874495, -1.3155575090821194, -2.58675330201721, -0.47323506370680574]
+- [1.0609766996166032, -1.3582831027472357, 1.07540872959675, -1.117546725476409, -2.5933252819484496, -0.45265856084505546]
+- [0.8675, -1.1392, 0.7631, -1.1947, -1.5708, 0.0]
+times: [0.0, 1.528452058983492, 2.332404151511689, 3.0190009508413813, 5.0640515147382805]
+provenance:
+  kind: benchmark_generated
+  source_case: tabletop/below-to-above
+  trace_ref: benchmark/cases/tabletop/below-to-above/validation.yaml
+  author: MotionLab
+  created_on: '2026-12-22'
+  basis: user_approval
+  approval: {approved_by: 프로젝트 사용자, approved_on: '2026-12-22', scope: 공식 Benchmark, revalidation_ref: validation.yaml, min_distance_m: 0.02246233786790664}

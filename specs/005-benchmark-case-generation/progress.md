@@ -249,3 +249,25 @@
 ## 2026-12-22 18:59 · Claude Code · 실행 C Phase 5 (T042 완료)
 - 결정(위 대기의 답): 사용자 원문 "모두 승인하고 다음 tabletop 제작 진행해줘." → `under-board-over-box`·`between-objects-around-post` approved. T042 `[X]`. Ubuntu 전체 1,696 통과(승인 전 자산 기준).
 - 다음: T043 `tabletop` 후보 설계(기대 판정과 근거를 `direct` 전에 고정).
+
+## 2026-12-22 19:24 · Claude Code · 실행 C Phase 5 (T043), T044 사용자 결정 대기
+- 상태: T043 `[X]`, 마지막 커밋 `3c2ac6022`(`cluttered-space`). `tabletop` 후보 `below-to-above`·`object-detour`·`table-approach` 검증·물리 PASS, 검토 목록 등록, 미커밋. 기대 판정은 `direct` 실행 전에 고정(BLOCKED·BLOCKED·VALID)했고 실제 판정과 일치. 실제 Windows 앱 미실행.
+- 변경: 유형 검토 보고에 기대 판정의 근거가 빠져 있어(spec FR-006) `review.py`의 `type-report`에 항목을 추가하고 시험을 보강.
+- 사실: Ubuntu 전체 1,696 통과(보고서 수정 전), 수정 뒤 casegen 시험 재실행 통과. `below-to-above` 최소 여유 0.0225 m.
+- 사실: `object-detour` 경유점 하나로 600번 중 8번 성공. 경유점을 흔든 150번 중 통과 13 → post 제거 26, box 제거 21.
+- 실패: 병과 상자가 2 cm 간격인 배치는 한 덩어리로 보여 쓰지 않음(현재 10 cm).
+- 대기: T044 세 후보의 결정. 결정 전 T045 착수 금지.
+- 다음: 결정 기록 → 유형 커밋 → T045 `shelf`.
+
+## 2026-12-22 19:46 · Claude Code · 실행 C Phase 5 (T044 진행 중), `table-approach` 재확인 대기
+- 상태: `below-to-above`·`object-detour` approved 기록, 공식 카탈로그로 옮김. `table-approach`는 revise 기록 뒤 다시 만들어 검토 목록에 등록. T044 `[ ]`, 유형 전체 미커밋.
+- 결정: 사용자 지시로 `table-approach`의 시작점을 작업대 왼쪽 옆 바닥 가까이로 옮김. 기대 판정은 VALID에서 BLOCKED로 바꾸고 `direct` 실행 전에 고정(시작이 상판보다 낮은 옆, 목표가 상판 위 물체 사이).
+- 사실: 새 배치 검증·물리 PASS, 최소 여유 0.0245 m, seed 101에서 채택. 경유점 하나로 600번 중 52번 성공. 경유점을 흔든 150번 중 통과 29 → can 제거 45, table 제거 50, box 제거 35. 실제 Windows 앱 미실행.
+- 실패: 작업대 옆 가운데·안쪽에서 시작하는 배치는 팔뚝·손목이 상판과 다리에 닿아 시작 자세가 성립하지 않아 앞 모서리 옆으로 정함.
+- 대기: 새 `table-approach`의 결정. 결정 전 T045 착수 금지.
+- 다음: 결정 기록 → 유형 커밋 → T045 `shelf`.
+
+## 2026-12-22 19:51 · Claude Code · 실행 C Phase 5 (T044 완료, T045 시작)
+- 상태: T044 `[X]`. `tabletop` 세 사례 approved, 공식 카탈로그 14개. 유형 커밋 후 T045 `shelf` 후보 제작 시작.
+- 사실: `table-approach` 승인 뒤 `revalidate-catalog` 14개 MATCH, 카탈로그 관련 시험 39 통과. 직전 Ubuntu 전체 1,696 통과.
+- 다음: T045 후보 3개 → T046에서 사용자 결정 대기.

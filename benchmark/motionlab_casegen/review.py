@@ -538,6 +538,12 @@ def type_report(kind: Any, assets: Path, catalog_file: Path, review_file: Path |
             f"{e.expected_direct} / {v['direct']['verdict']} | {cats} | {v['auto_result']['result']} | {physics_text} | "
             f"{_status(e)} |")
     add("")
+    add("기대 직접 판정과 근거(직접 연결 실행 전에 고정, spec FR-006):")
+    add("")
+    for e, _f, v, _a in rows:
+        if v is not None:
+            add(f"- `{e.case_id}`: {v['endpoints']['expected_direct']} — {v['endpoints'].get('expected_reason') or '근거 기록 없음'}")
+    add("")
     add("## 핵심 실측치")
     add("")
     add("| 사례 | 위치 차이 (mm) | 방향 변화 (°) | 관절 경로 길이 (rad) | waypoint 수 | 우회량 (m) | 최소 거리 (m) | 형상쌍 | "

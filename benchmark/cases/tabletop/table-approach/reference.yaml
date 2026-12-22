@@ -1,0 +1,18 @@
+path_id: tabletop_table-approach_ref
+scene: ../../../scenes/tabletop-table-approach.yaml
+scene_id: tabletop-table-approach@sha256:155897753c51
+purpose: normal
+waypoints:
+- [-0.3259, -0.8528, 1.5248, -2.2429, -1.5708, 0.0]
+- [-0.5599317611089049, -1.3744467757073096, 1.4848927358943744, -2.0122670569063574, -1.3783137782426658, -0.2068574478243235]
+- [-0.9642731705419882, -1.6490639890940377, 1.5156107961135428, -1.936245203749891, -1.4444144850475065, -0.20576845365331203]
+- [-1.2621, -1.3918, 1.6981, -1.8771, -1.5708, 0.0]
+times: [0.0, 1.043293551414619, 1.8519763702807859, 2.4476300291968096]
+provenance:
+  kind: benchmark_generated
+  source_case: tabletop/table-approach
+  trace_ref: benchmark/cases/tabletop/table-approach/validation.yaml
+  author: MotionLab
+  created_on: '2026-12-22'
+  basis: user_approval
+  approval: {approved_by: 프로젝트 사용자, approved_on: '2026-12-22', scope: 공식 Benchmark, revalidation_ref: validation.yaml, min_distance_m: 0.024464310243818434}
