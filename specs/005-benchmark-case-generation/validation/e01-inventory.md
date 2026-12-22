@@ -34,7 +34,7 @@
 | `tests/windows/win_display.py:17` | `case/DEV-OBS-MULTI-simple` (**추가 발견**) | 새 공식 사례로 교체 | T016: `case/single-obstacle/arc-detour` |
 | `tests/windows/win_editing.py:14` | `case/DEV-OBS-MULTI-simple` (**추가 발견**) | 새 공식 사례로 교체 | T016: `case/single-obstacle/arc-detour`, 시작·목표 자세는 `start_q`·`reference_goal_q` |
 | `tests/windows/run.py:110-114` | 서비스 설정의 `benchmark` 절 경로를 Windows용으로 바꿔 씀 (**추가 발견**) | 새 설정 키에 맞춤 | T016: `catalog`·`review` 필드. 기본 설정을 `tests/windows/service.yaml`로 바꿈. 추가 발견: `win_connection.py:24`·`win_refresh.py:7`의 E01 경로 ID도 시험 카탈로그 경로로 교체 |
-| `tests/unit/test_paths.py:95-96` + `tests/fixtures/paths/invalid_trace_ref_missing.yaml:11`, `invalid_trace_ref_case_mismatch.yaml:11-12` | 활성 경로 형식 시험이 E01 ID·`e01_v6` 출처 문자열을 담은 fixture를 씀 (**R13과 다름**: R13은 `invalid_trace_ref_case_mismatch.yaml`을 과거 증거로 분류) | 아래 "확인 필요" 1 | |
+| `tests/unit/test_paths.py:95-96` + `tests/fixtures/paths/invalid_trace_ref_missing.yaml:11`, `invalid_trace_ref_case_mismatch.yaml:11-12` | 활성 경로 형식 시험이 E01 ID·`e01_v6` 출처 문자열을 담은 fixture를 씀 (**R13과 다름**: R13은 `invalid_trace_ref_case_mismatch.yaml`을 과거 증거로 분류) | 활성으로 확정, 새 출처 표기로 교체(아래 "확인 필요" 1) | 2026-12-22 교체: 두 fixture를 `benchmark_generated`·`single-obstacle/box-side-detour`로, 불일치 쪽 `trace_ref`는 `cylinder-detour`를 가리킴. 기대 오류(`INVALID_PATH`, `provenance.trace_ref`) 그대로. 예전 `#` 형식의 두 거부는 `test_replay_contracts.py`가 계속 시험 |
 | 경로 형식 계약 예시의 Benchmark 위치 (`specs/002-benchmark-path-execution/contracts/replay-api.md`) | R13 활성 표 항목. 이전 기능 폴더라 직접 고치지 않음 | 이 기능의 계약(`contracts/`)에 새 위치를 적고 plan §이전 단계 계약 변경 표로 안내(T018) | |
 
 ## 2. 과거 증거 (보존, 비활성 표시)
@@ -78,6 +78,7 @@
    FR-037 검사 범위(R13: 과거 증거·측정 재현 갈래가 아닌 `tests/` 파일)를 그대로 적용하면, 과거 증거로 남길 경우 검사에서 이 fixture를
    명시적으로 빼야 하고, 활성으로 볼 경우 새 출처 표기로 바꿔야 한다. 추천: 활성으로 보고 새 출처 표기(R10) 예시로 바꾼다(시험
    의도 — 없는 참조·사례 불일치 거부 — 유지). E01 교체 task(Phase 6) 착수 전에 확정한다.
+   **확정(2026-12-22, 사용자)**: "A. 새 출처 표기로 교체해줘." 추천안대로 활성으로 보고 교체했다. R13 표도 맞췄다.
 2. 추가 발견 항목(`test_service_commands.py`, `test_service_cli.py`, `test_service_disconnect.py`, `test_service_runs.py`,
    `win_display.py`, `win_editing.py`, `tests/windows/run.py`)은 R13의 "과거 증거·측정 재현 갈래에 들지 않는 `tests/` 파일"
    정의에 이미 포함되므로 설계 변경 없이 활성 갈래로 처리한다.

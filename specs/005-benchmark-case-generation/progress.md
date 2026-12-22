@@ -354,3 +354,10 @@
 - 대기(Phase 6 전 확정): `tests/fixtures/paths/invalid_trace_ref_*.yaml` 갈래. 추천: 활성으로 보고 새 출처 표기로 교체.
 - 대기: `test_responses_keep_the_received_order` 시험 보완 여부(원인 확인됨), `test_silent_connection_gives_way_to_another_app` 간헐 실패 조사 여부(원인 미확인).
 - 다음: 사용자가 요청하면 실행 C Phase 6(T055–T060).
+
+## 2026-12-22 23:55 · Claude Code · Phase 6 전 결정 반영 (Phase 6 미착수)
+- 결정(사용자): `tests/fixtures/paths/invalid_trace_ref_*.yaml`은 활성으로 보고 새 출처 표기로 교체. "다만 아직 phase 6은 실행하지마."
+- 변경: 두 fixture 교체, research R13 표와 `validation/e01-inventory.md`에 결정·처리 결과 기록. 시험 코드와 Core는 바꾸지 않음. T055–T060은 모두 `[ ]`.
+- 시험: 경로 형식·출처 시험 111 통과. Ubuntu 전체 1,712 중 1,711 통과·1 실패(`test_silent_connection_gives_way_to_another_app`, 새 앱이 `BUSY`로 거부됨). 교체한 fixture를 쓰지 않는 시험이고 전에도 간헐 실패함. 해당 묶음 18개 재실행 통과, 단독 12회 반복 모두 통과. 원인 미확인.
+- 대기: `test_responses_keep_the_received_order` 시험 보완 여부, `test_silent_connection_gives_way_to_another_app` 간헐 실패 조사 여부.
+- 다음: 사용자가 요청하면 실행 C Phase 6(T055–T060).

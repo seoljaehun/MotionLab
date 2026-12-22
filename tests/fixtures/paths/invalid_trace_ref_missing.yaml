@@ -7,8 +7,8 @@ waypoints:
   - [-1.5708, -1.5708, 1.5708, -1.5708, -1.5708, 0.0]
   - [-1.2708, -1.5708, 1.5708, -1.5708, -1.5708, 0.0]
 provenance:
-  kind: benchmark_direct
-  source_case: EDGE-HIT-OBS-simple
+  kind: benchmark_generated
+  source_case: single-obstacle/box-side-detour
   author: tests
   created_on: 2026-12-14
-  basis: benchmark_expectation
+  basis: analytic
