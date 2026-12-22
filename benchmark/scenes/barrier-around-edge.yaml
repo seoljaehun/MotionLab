@@ -1,0 +1,10 @@
+# 벽 끝 돌아가기: 로봇 앞을 나누는 높은 칸막이(길이 약 0.53 m, 높이 0.90 m)에 가려 서로 보이지 않는 두 위치를 오간다
+name: barrier-around-edge
+base_proxy: pose_base_proxy
+obstacles:
+  - name: wall
+    shape: box
+    position: [-0.4031, 0.6175, 0.45]
+    orientation: [0.9537169507, 0.0, 0.0, 0.3007057995]
+    size: [0.02, 0.263, 0.45]
+initial_joint_positions: [-1.7812, -1.072, 1.3703, -1.8691, -1.5708, -0.8213]

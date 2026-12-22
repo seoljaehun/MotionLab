@@ -1,0 +1,17 @@
+path_id: barrier_alternative-side_ref
+scene: ../../../scenes/barrier-alternative-side.yaml
+scene_id: barrier-alternative-side@sha256:13522588131c
+purpose: normal
+waypoints:
+- [-1.0186, -0.8199, 0.7682, -1.519, -1.5708, 0.5522]
+- [-1.2003996545939306, -1.8901670548865748, 1.4113943593399447, -1.7466823150161543, -1.272423611131932, -0.5087522864675651]
+- [-2.5957, -2.0357, 2.0558, -1.5909, -1.5708, -1.0249]
+times: [0.0, 2.1405341097731494, 4.931134800585288]
+provenance:
+  kind: benchmark_generated
+  source_case: barrier/alternative-side
+  trace_ref: benchmark/cases/barrier/alternative-side/validation.yaml
+  author: MotionLab
+  created_on: '2026-12-22'
+  basis: user_approval
+  approval: {approved_by: 프로젝트 사용자, approved_on: '2026-12-22', scope: 공식 Benchmark, revalidation_ref: validation.yaml, min_distance_m: 0.03936488615233552}

@@ -1,0 +1,9 @@
+path_id: barrier_over-barrier_direct
+scene: ../../../scenes/barrier-over-barrier.yaml
+scene_id: barrier-over-barrier@sha256:dab7aa7e8e20
+purpose: expected_collision
+waypoints:
+- [-3.9058, -1.1566, 1.8718, -2.286, -1.5708, -1.2878]
+- [-5.029, -1.1257, 1.9197, -2.3649, -1.5708, -2.411]
+provenance: {kind: benchmark_generated, source_case: barrier/over-barrier, trace_ref: benchmark/cases/barrier/over-barrier/validation.yaml,
+  author: MotionLab, created_on: '2026-12-22', basis: analytic}

@@ -1,0 +1,18 @@
+path_id: barrier_over-barrier_ref
+scene: ../../../scenes/barrier-over-barrier.yaml
+scene_id: barrier-over-barrier@sha256:dab7aa7e8e20
+purpose: normal
+waypoints:
+- [-3.9058, -1.1566, 1.8718, -2.286, -1.5708, -1.2878]
+- [-3.981256964373922, -1.307525055495839, 1.1842660260353954, -1.9862884489656947, -1.3501581978642143, -1.5630007889483073]
+- [-4.737023117206223, -1.19232600402577, 1.3967797120775538, -2.2972611429523337, -1.6286572231617333, -1.8642436715103037]
+- [-5.029, -1.1257, 1.9197, -2.3649, -1.5708, -2.411]
+times: [0.0, 1.375067947929209, 2.886600253593811, 3.9801129105732036]
+provenance:
+  kind: benchmark_generated
+  source_case: barrier/over-barrier
+  trace_ref: benchmark/cases/barrier/over-barrier/validation.yaml
+  author: MotionLab
+  created_on: '2026-12-22'
+  basis: user_approval
+  approval: {approved_by: 프로젝트 사용자, approved_on: '2026-12-22', scope: 공식 Benchmark, revalidation_ref: validation.yaml, min_distance_m: 0.034624765584435634}

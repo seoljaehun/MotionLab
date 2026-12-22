@@ -1,0 +1,9 @@
+path_id: barrier_alternative-side_direct
+scene: ../../../scenes/barrier-alternative-side.yaml
+scene_id: barrier-alternative-side@sha256:13522588131c
+purpose: expected_collision
+waypoints:
+- [-1.0186, -0.8199, 0.7682, -1.519, -1.5708, 0.5522]
+- [-2.5957, -2.0357, 2.0558, -1.5909, -1.5708, -1.0249]
+provenance: {kind: benchmark_generated, source_case: barrier/alternative-side, trace_ref: benchmark/cases/barrier/alternative-side/validation.yaml,
+  author: MotionLab, created_on: '2026-12-22', basis: analytic}

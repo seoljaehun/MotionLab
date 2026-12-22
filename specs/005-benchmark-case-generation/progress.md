@@ -211,3 +211,21 @@
 ## 2026-12-22 16:03 · Claude Code · 실행 C Phase 5 (open-space/large-pose-change 재승인)
 - 결정(위 대기의 답): 사용자 원문 "승인. barrier로 넘어가줘" → approved, 공식 목록 재등록.
 - 다음: T039 `barrier` 후보 설계.
+
+## 2026-12-22 16:08 · Claude Code · 실행 C Phase 5 (T039), T040 사용자 결정 대기
+- 상태: T039 `[X]`, 마지막 커밋 `8f6f57402`. `barrier` 후보 `around-edge`(대표)·`over-barrier`·`alternative-side` 검증·물리 PASS, 검토 목록 등록, 미커밋. 세 경로 모두 경유점 1개, 베이스 되돌아감 0°. Ubuntu 전체 실패 0, 서비스 loopback 의도대로. 실제 Windows 앱 미실행.
+- 사실: `over-barrier` 최소 여유 0.0203 m로 기준 0.02 m에 가깝다.
+- 실패: 벽 안쪽 → 바깥, 목표가 벽 끝에 가까운 배치(목표를 17~50° 지나침).
+- 대기: T040 `barrier` 세 후보의 결정. 결정 전 T041 착수 금지.
+- 다음: 결정 기록 → 유형 커밋 → T041 `cluttered-space`.
+
+## 2026-12-22 16:21 · Claude Code · 실행 C Phase 5 (T040 1차 결정과 수정안), 사용자 재결정 대기
+- 결정(위 대기의 답): `alternative-side` approved("완벽해. 이건 승인해줘."). `around-edge`는 출발·목표점이 벽에 가려 서로 안 보이게, `over-barrier`는 벽을 높이거나 끝점을 낮추게 수정(revise).
+- 상태: 두 수정안 검증·물리 PASS, 검토 목록 재등록, 미커밋(마지막 커밋 `8f6f57402`). 가림 조건: 벽의 로봇 쪽 끝이 두 점보다 0.08 m 이상 안쪽. 두 장면은 베이스 둘레로 각각 35°, -60° 돌려 놓음(지나침 없는 경로를 얻기 위해).
+- 사실: Ubuntu 전체 1,695 통과·1 실패(`test_responses_keep_the_received_order`, 연결 끊김). 단독 10/10, 파일 전체 33/33 통과 → 동시 실행 부하로 판단. 이후 서비스 통신 시험은 한 묶음으로 모으고 무거운 묶음은 2개만 동시 실행.
+- 대기: `around-edge`, `over-barrier` 수정안 결정. 결정 전 T041 착수 금지.
+- 다음: 결정 기록 → 유형 커밋 → T041 `cluttered-space`.
+
+## 2026-12-22 16:24 · Claude Code · 실행 C Phase 5 (T040 완료)
+- 결정(위 대기의 답): 사용자 원문 "둘 다 승인. cluttered-space로 넘어가줘" → `around-edge`·`over-barrier` approved. T040 `[X]`.
+- 다음: T041 `cluttered-space` 후보 설계.

@@ -137,3 +137,69 @@ cases:
   appearance: {}
   identity: {model_id: 'menagerie/universal_robots_ur5e@8161bba264d7fa7c99ca301e91e7fb44737676ad+sha256:ffd0a7b336d3', collision_policy_sha256: 'sha256:7815bf1d8afa9dd40415fdf632d6ff0799db64316a44bbcc57b2d3542c4b2bbb',
     tolerances_sha256: 'sha256:dcb359057734b5b36e08c6e9a80405bd84ed2774689bff950886ffbbc4e8edb9'}
+- type_id: barrier
+  case_id: alternative-side
+  display_name: 벽 옆으로 들어오기
+  description: 로봇 앞을 가로막는 벽(폭 약 0.60 m, 높이 0.80 m)의 왼쪽 바깥에서 벽과 로봇 사이 안쪽으로 들어온다
+  motion_intent: 뻗은 팔을 접으며 벽의 왼쪽 끝을 돌아 벽 안쪽의 좁은 앞공간으로 들어옴
+  representative: false
+  scene: {ref: scenes/barrier-alternative-side.yaml, scene_id: 'barrier-alternative-side@sha256:13522588131c', sha256: 'sha256:63f04e4cf987816408b04da1c540b20a808eb7c77261361a4e086f65f8fb886d'}
+  start_q: [-1.0186, -0.8199, 0.7682, -1.519, -1.5708, 0.5522]
+  goal_tcp_pose:
+    position: [0.18800696348328014, 0.27099452794446377, 0.43501421940827345]
+    quaternion: [6.161442374086335e-07, 0.9999999999949404, -1.8366059247029397e-06, 2.5232090963122847e-06]
+  constraints: {}
+  reference_goal_q: [-2.5957, -2.0357, 2.0558, -1.5909, -1.5708, -1.0249]
+  expected_direct: BLOCKED
+  direct: {ref: cases/barrier/alternative-side/direct.yaml, sha256: 'sha256:a7aa10dc2d19dc61aa5751b7b6691be60f5287347aae8a5d2da94929c912f383'}
+  reference: {ref: cases/barrier/alternative-side/reference.yaml, sha256: 'sha256:8b394d035fa5e52dc81cca34c9101736cbaf46ceefb348601df9a04d8fdaf60e'}
+  validation: {ref: cases/barrier/alternative-side/validation.yaml, sha256: 'sha256:9c55f1fec164b4b2f4febaa9ed6777ee5de17c74af52880b097ee8d75c0fcc06'}
+  approval: {ref: cases/barrier/alternative-side/approval.yaml, sha256: 'sha256:8c46e39d538f04c32838fb45a31e1813f16249c635a444f6d5b9db3e914e9347'}
+  approval_status: approved
+  appearance: {wall: slate-blue}
+  identity: {model_id: 'menagerie/universal_robots_ur5e@8161bba264d7fa7c99ca301e91e7fb44737676ad+sha256:ffd0a7b336d3', collision_policy_sha256: 'sha256:7815bf1d8afa9dd40415fdf632d6ff0799db64316a44bbcc57b2d3542c4b2bbb',
+    tolerances_sha256: 'sha256:dcb359057734b5b36e08c6e9a80405bd84ed2774689bff950886ffbbc4e8edb9'}
+- type_id: barrier
+  case_id: around-edge
+  display_name: 벽 끝 돌아가기
+  description: 로봇 앞을 나누는 높은 칸막이(길이 약 0.53 m, 높이 0.90 m)에 가려 서로 보이지 않는 두 위치를 오간다
+  motion_intent: 팔을 접어 올려 칸막이의 로봇 쪽 끝을 돌아 반대편에서 다시 뻗음
+  representative: true
+  scene: {ref: scenes/barrier-around-edge.yaml, scene_id: 'barrier-around-edge@sha256:cb10c33fbbf6', sha256: 'sha256:75207f7cd44c5cbabd43e75ab5ae2b33f8749fc4e91e604dba04a0f1649b2c12'}
+  start_q: [-1.7812, -1.072, 1.3703, -1.8691, -1.5708, -0.8213]
+  goal_tcp_pose:
+    position: [-0.7023649059351077, 0.22720843545643551, 0.2860189109691984]
+    quaternion: [2.5970382467876978e-06, -0.9537122763701131, -0.3007206243246224, -4.01274337369362e-08]
+  constraints: {}
+  reference_goal_q: [-0.4954, -0.9349, 1.2431, -1.879, -1.5708, 0.4645]
+  expected_direct: BLOCKED
+  direct: {ref: cases/barrier/around-edge/direct.yaml, sha256: 'sha256:5c8dd5045cd2489edadd45ff8632d907dd9ffb8c5d1450698b78a7d6bccb4d57'}
+  reference: {ref: cases/barrier/around-edge/reference.yaml, sha256: 'sha256:1ffdc59607f42189bc42f37e6c261e9a456ca69c33b0bdb0d9453e9dba7da77f'}
+  validation: {ref: cases/barrier/around-edge/validation.yaml, sha256: 'sha256:d9b890da7d4edd3fcaa09f4cd1fbb8ea36a912cd28af6e1c8c78694a8d81aa50'}
+  approval: {ref: cases/barrier/around-edge/approval.yaml, sha256: 'sha256:e14a4a315216478487a794c4a0d21571cb6bb45291c8991f440f957d2cf5e789'}
+  approval_status: approved
+  appearance: {wall: warm-gray}
+  identity: {model_id: 'menagerie/universal_robots_ur5e@8161bba264d7fa7c99ca301e91e7fb44737676ad+sha256:ffd0a7b336d3', collision_policy_sha256: 'sha256:7815bf1d8afa9dd40415fdf632d6ff0799db64316a44bbcc57b2d3542c4b2bbb',
+    tolerances_sha256: 'sha256:dcb359057734b5b36e08c6e9a80405bd84ed2774689bff950886ffbbc4e8edb9'}
+- type_id: barrier
+  case_id: over-barrier
+  display_name: 벽 위로 넘기
+  description: 로봇 옆을 나누는 벽(높이 약 0.42 m)의 한쪽 바닥 가까운 위치에서 반대쪽 바닥 가까운 위치로 간다
+  motion_intent: 벽이 로봇 가까이까지 이어져 돌아갈 틈이 없으므로 팔을 들어 벽 위로 넘긴 뒤 다시 내림
+  representative: false
+  scene: {ref: scenes/barrier-over-barrier.yaml, scene_id: 'barrier-over-barrier@sha256:dab7aa7e8e20', sha256: 'sha256:e49fea05ecf427cd66a0cbd659fbabe6aa3efbfcb7202f349f739cebe8defd51'}
+  start_q: [-3.9058, -1.1566, 1.8718, -2.286, -1.5708, -1.2878]
+  goal_tcp_pose:
+    position: [-0.046325278376927306, -0.5717796915842573, 0.16704239477060762]
+    quaternion: [5.1107537989425473e-05, 0.8660238720656753, -0.5000026503149444, 8.855847292849054e-06]
+  constraints: {}
+  reference_goal_q: [-5.029, -1.1257, 1.9197, -2.3649, -1.5708, -2.411]
+  expected_direct: BLOCKED
+  direct: {ref: cases/barrier/over-barrier/direct.yaml, sha256: 'sha256:d6cc7eb7c9255ed850c01d311aabec0103c32a4a2f1fee1935ce79a938e31612'}
+  reference: {ref: cases/barrier/over-barrier/reference.yaml, sha256: 'sha256:0831111353fba25641eddd4cdfedd71e280721597417860c7b1731cbeda7c55c'}
+  validation: {ref: cases/barrier/over-barrier/validation.yaml, sha256: 'sha256:c25b504ba25eacf6eef54cee35d65486504ac4f223b07f3945bd227b9978946e'}
+  approval: {ref: cases/barrier/over-barrier/approval.yaml, sha256: 'sha256:e5176400b28bebddf9b392fd8f447806dacf6aeb3cf17a5fcde5c868988d2082'}
+  approval_status: approved
+  appearance: {wall: beige}
+  identity: {model_id: 'menagerie/universal_robots_ur5e@8161bba264d7fa7c99ca301e91e7fb44737676ad+sha256:ffd0a7b336d3', collision_policy_sha256: 'sha256:7815bf1d8afa9dd40415fdf632d6ff0799db64316a44bbcc57b2d3542c4b2bbb',
+    tolerances_sha256: 'sha256:dcb359057734b5b36e08c6e9a80405bd84ed2774689bff950886ffbbc4e8edb9'}
