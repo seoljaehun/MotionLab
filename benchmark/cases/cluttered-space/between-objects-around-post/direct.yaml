@@ -1,0 +1,9 @@
+path_id: cluttered-space_between-objects-around-post_direct
+scene: ../../../scenes/cluttered-space-between-objects-around-post.yaml
+scene_id: cluttered-space-between-objects-around-post@sha256:fbd9b9f8118b
+purpose: expected_collision
+waypoints:
+- [1.7589, -1.2136, 1.8828, -2.24, -1.5708, 0.0]
+- [-0.1341, -1.1867, 1.8985, -2.2826, -1.5708, 0.0]
+provenance: {kind: benchmark_generated, source_case: cluttered-space/between-objects-around-post, trace_ref: benchmark/cases/cluttered-space/between-objects-around-post/validation.yaml,
+  author: MotionLab, created_on: '2026-12-22', basis: analytic}

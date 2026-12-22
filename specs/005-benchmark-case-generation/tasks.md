@@ -109,8 +109,8 @@ description: "Task list for benchmark-case-generation"
 - [X] T038 [US3] 02 `single-obstacle` 사용자 결정 (e)–(f)
 - [X] T039 [US3] 03 `barrier`: Around Edge, Over Barrier, Alternative Side 후보로 (a)–(d)
 - [X] T040 [US3] 03 `barrier` 사용자 결정 (e)–(f)
-- [ ] T041 [US3] 04 `cluttered-space`: Multi-Obstacle Detour, Clutter-to-Clutter, Different Route 후보로 (a)–(d). 장애물 3~5개 내외
-- [ ] T042 [US3] 04 `cluttered-space` 사용자 결정 (e)–(f)
+- [X] T041 [US3] 04 `cluttered-space`: Multi-Obstacle Detour, Clutter-to-Clutter, Different Route 후보로 (a)–(d). 장애물 3~5개 내외
+- [X] T042 [US3] 04 `cluttered-space` 사용자 결정 (e)–(f)
 - [ ] T043 [US3] 05 `tabletop`: Below-to-Above, Tabletop Object Detour, Table Approach/Retract 후보로 (a)–(d). 사례별 기대 직접 판정을 의도에서 정해 근거와 함께 후보 파일에 적고 `direct` 실행 전에 고정한다. 결과에 맞춰 바꾸지 않고, 다르면 장면·끝점을 다시 설계한다. 검토 보고에 사례별 기대 판정과 근거를 보인다(spec FR-006)
 - [ ] T044 [US3] 05 `tabletop` 사용자 결정 (e)–(f)
 - [ ] T045 [US3] 06 `shelf`: Outside-to-Compartment, Inter-Level Move, Retract-and-Reach 후보로 (a)–(d)

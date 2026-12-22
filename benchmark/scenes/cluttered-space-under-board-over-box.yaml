@@ -1,0 +1,30 @@
+# 판 밑에서 기둥을 돌아 상자 너머로: 다리가 있는 낮은 판, 높은 기둥, 낮은 상자가 떨어져 놓인 곳에서 판 밑의 낮은 위치에서 상자 너머의 낮은 위치로 간다
+name: cluttered-space-under-board-over-box
+base_proxy: pose_base_proxy
+obstacles:
+  - name: board
+    shape: box
+    position: [0.2596, -0.7228, 0.563]
+    orientation: [-0.1715680273, 0.0, 0.0, 0.9851722753]
+    size: [0.179, 0.179, 0.015]
+  - name: board_leg_a
+    shape: cylinder
+    position: [0.4502, -0.8126, 0.274]
+    orientation: [1.0, 0.0, 0.0, 0.0]
+    size: [0.02, 0.274]
+  - name: board_leg_b
+    shape: cylinder
+    position: [0.3596, -0.5604, 0.274]
+    orientation: [1.0, 0.0, 0.0, 0.0]
+    size: [0.02, 0.274]
+  - name: post
+    shape: cylinder
+    position: [-0.1553, -0.6023, 0.55]
+    orientation: [1.0, 0.0, 0.0, 0.0]
+    size: [0.05, 0.55]
+  - name: low_box
+    shape: box
+    position: [-0.4556, -0.3965, 0.2235]
+    orientation: [0.4144073494, 0.0, 0.0, 0.9100915057]
+    size: [0.045, 0.13, 0.2235]
+initial_joint_positions: [1.728, -0.9376, 1.3822, -2.0154, -1.5708, 0.0]

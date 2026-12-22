@@ -203,3 +203,49 @@ cases:
   appearance: {wall: beige}
   identity: {model_id: 'menagerie/universal_robots_ur5e@8161bba264d7fa7c99ca301e91e7fb44737676ad+sha256:ffd0a7b336d3', collision_policy_sha256: 'sha256:7815bf1d8afa9dd40415fdf632d6ff0799db64316a44bbcc57b2d3542c4b2bbb',
     tolerances_sha256: 'sha256:dcb359057734b5b36e08c6e9a80405bd84ed2774689bff950886ffbbc4e8edb9'}
+- type_id: cluttered-space
+  case_id: under-board-over-box
+  display_name: 판 밑에서 기둥을 돌아 상자 너머로
+  description: 다리가 있는 낮은 판, 높은 기둥, 낮은 상자가 떨어져 놓인 곳에서 판 밑의 낮은 위치에서 상자 너머의 낮은 위치로 간다
+  motion_intent: 낮은 채로 판 밑에서 팔을 당겨 빠져나와 기둥의 로봇 쪽을 돌고, 올라가며 다시 뻗어 상자를 넘은 뒤 내려감
+  representative: true
+  scene: {ref: scenes/cluttered-space-under-board-over-box.yaml, scene_id: 'cluttered-space-under-board-over-box@sha256:0fa2d51ea300',
+    sha256: 'sha256:09dd67b89b36d54f67d042add4d3323159ccbe1987ac18fd9f2a8c70b7bf6e55'}
+  start_q: [1.728, -0.9376, 1.3822, -2.0154, -1.5708, 0.0]
+  goal_tcp_pose:
+    position: [-0.5509327176068592, -0.05779371747216803, 0.14800182714678117]
+    quaternion: [2.591005485719223e-06, -0.7547665429304767, -0.6559934951400285, -1.8140683155643003e-07]
+  constraints: {}
+  reference_goal_q: [-0.1398, -1.1248, 1.9901, -2.4361, -1.5708, 0.0]
+  expected_direct: BLOCKED
+  direct: {ref: cases/cluttered-space/under-board-over-box/direct.yaml, sha256: 'sha256:ad330feb276efcc4d42140223fffd7c9a49a1cb5d6d656ed722d908d7c5046ad'}
+  reference: {ref: cases/cluttered-space/under-board-over-box/reference.yaml, sha256: 'sha256:d421a33d65fc8c62d5379dec1935d2c0ca16d3bc4f97e85f41cff731568d806c'}
+  validation: {ref: cases/cluttered-space/under-board-over-box/validation.yaml, sha256: 'sha256:ef873ad8951774b6a38f81ca5d22c06d11831d6499ab57b4ba4e1a1bd5a57ac9'}
+  approval: {ref: cases/cluttered-space/under-board-over-box/approval.yaml, sha256: 'sha256:2d11300bbf6f888a6a03ad464d33c360e432d54d7247ff9d3af571533b5b0e9e'}
+  approval_status: approved
+  appearance: {board: brown, board_leg_a: brown, board_leg_b: brown, low_box: beige, post: slate-blue}
+  identity: {model_id: 'menagerie/universal_robots_ur5e@8161bba264d7fa7c99ca301e91e7fb44737676ad+sha256:ffd0a7b336d3', collision_policy_sha256: 'sha256:7815bf1d8afa9dd40415fdf632d6ff0799db64316a44bbcc57b2d3542c4b2bbb',
+    tolerances_sha256: 'sha256:dcb359057734b5b36e08c6e9a80405bd84ed2774689bff950886ffbbc4e8edb9'}
+- type_id: cluttered-space
+  case_id: between-objects-around-post
+  display_name: 물체 사이에서 기둥을 돌아 다른 물체 사이로
+  description: 원기둥과 상자 한 쌍 사이의 낮은 위치에서 높은 기둥 건너편의 다른 원기둥과 상자 사이로 간다
+  motion_intent: 물체 사이에서 위로 빠져나와 팔을 당겨 기둥의 로봇 쪽을 돌고, 다시 뻗어 반대편 물체 사이로 내려감
+  representative: false
+  scene: {ref: scenes/cluttered-space-between-objects-around-post.yaml, scene_id: 'cluttered-space-between-objects-around-post@sha256:fbd9b9f8118b',
+    sha256: 'sha256:86bc87fecb52d980de7f78fa979b4e32c0e8e91056584cc77e1c430362fa74d1'}
+  start_q: [1.7589, -1.2136, 1.8828, -2.24, -1.5708, 0.0]
+  goal_tcp_pose:
+    position: [-0.5689975685804571, -0.058450305581280934, 0.20098025386731577]
+    quaternion: [2.591511971627992e-06, -0.7528938987067249, -0.6581419127235719, -1.7402173929648178e-07]
+  constraints: {}
+  reference_goal_q: [-0.1341, -1.1867, 1.8985, -2.2826, -1.5708, 0.0]
+  expected_direct: BLOCKED
+  direct: {ref: cases/cluttered-space/between-objects-around-post/direct.yaml, sha256: 'sha256:4f0871c9ee279e6fc963c9dde97078df7a25629de25fc19d6ddd403353ce9904'}
+  reference: {ref: cases/cluttered-space/between-objects-around-post/reference.yaml, sha256: 'sha256:aabecb3657cee07163d858340b2b2744b31caaec446fdefe4ea86e9884ae935d'}
+  validation: {ref: cases/cluttered-space/between-objects-around-post/validation.yaml, sha256: 'sha256:c312122b2f9f9a1992849aa5ea815b3bf33faea658d144660c7bbf3bc1c00a79'}
+  approval: {ref: cases/cluttered-space/between-objects-around-post/approval.yaml, sha256: 'sha256:53b12bbfcde92387a9125f3c67f598092b5e79a49f92784ee2335535c20d4ec7'}
+  approval_status: approved
+  appearance: {box_g: beige, box_s: beige, can_g: warm-gray, can_s: warm-gray, post: slate-blue}
+  identity: {model_id: 'menagerie/universal_robots_ur5e@8161bba264d7fa7c99ca301e91e7fb44737676ad+sha256:ffd0a7b336d3', collision_policy_sha256: 'sha256:7815bf1d8afa9dd40415fdf632d6ff0799db64316a44bbcc57b2d3542c4b2bbb',
+    tolerances_sha256: 'sha256:dcb359057734b5b36e08c6e9a80405bd84ed2774689bff950886ffbbc4e8edb9'}

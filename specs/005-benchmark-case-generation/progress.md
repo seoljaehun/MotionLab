@@ -229,3 +229,23 @@
 ## 2026-12-22 16:24 · Claude Code · 실행 C Phase 5 (T040 완료)
 - 결정(위 대기의 답): 사용자 원문 "둘 다 승인. cluttered-space로 넘어가줘" → `around-edge`·`over-barrier` approved. T040 `[X]`.
 - 다음: T041 `cluttered-space` 후보 설계.
+
+## 2026-12-22 16:34 · Claude Code · 실행 C Phase 5 (T041), T042 사용자 결정 대기
+- 상태: T041 `[X]`, 마지막 커밋 `8a3878648`(`barrier`). `cluttered-space` 후보 `multi-obstacle-detour`(대표)·`clutter-to-clutter`·`different-route` 검증·물리 PASS, 검토 목록 등록, 미커밋. 세 경로 모두 베이스 되돌아감 0°. 실제 Windows 앱 미실행.
+- 사실: 직접 연결이 부딪히는 물체는 각각 3/3, 2/4, 2/3개. `multi-obstacle-detour` 최소 여유 0.0205 m로 기준 0.02 m에 가깝다.
+- 사실: Ubuntu 전체 1,695 통과·1 실패(`test_replay_pacing.py` `test_duration_follows_the_factor[PHYSICS-1.0]`, 0.504 s 기대·0.544 s 측정). 단독 8/8, 파일 전체 32/32 통과 → 동시 실행 부하로 판단. 이후 시간 측정 시험은 다른 묶음이 끝난 뒤 단독 실행.
+- 대기: T042 `cluttered-space` 세 후보의 결정. 결정 전 T043 착수 금지.
+- 다음: 결정 기록 → 유형 커밋 → T043 `tabletop`.
+
+## 2026-12-22 18:49 · Claude Code · 실행 C Phase 5 (T042 1차 결정: 세 후보 교체), 새 후보 결정 대기
+- 결정(위 대기의 답): `multi-obstacle-detour`·`clutter-to-clutter`·`different-route` 모두 replace. 이유: 한 번 들었다 내리면 끝나 Single Obstacle과 구별 안 됨, 한 덩어리처럼 보임, 장식용 물체. 새 후보는 2개만.
+- 상태: 새 후보 `under-board-over-box`(대표)·`between-objects-around-post` 검증·물리 PASS, 검토 목록 등록, 미커밋(마지막 커밋 `8a3878648`). 최소 여유 0.0260 / 0.0267 m. 교체된 세 사례 파일은 결정 기록과 함께 남아 있고 목록에는 없음. 실제 Windows 앱 미실행.
+- 사실(참고 배치): 공식 seed 101·202에서 A는 판 바깥으로 빠져 높게 넘었고, B는 기둥 옆에서 거의 당겨지지 않아 배치를 다시 찾음. 장면 방향과 물체 위치만 바꾸고 seed·판정 기준은 그대로.
+- 사실(조건 2, 경유점 하나를 끝점 범위 ±60°에서 무작위로 1,200번): A 2번, B 0번.
+- 사실(조건 3, 최종 경로의 경유점을 σ 20°로 흔든 150번 중 통과 수, 전부 있음 → 하나 뺌): A 9 → board 37·low_box 25·post 17. B 9 → can_s 23·box_g 17·box_s 15·post 12·can_g 11.
+- 대기: T042 두 후보의 결정. 결정 전 T043 착수 금지.
+- 다음: 결정 기록 → 유형 커밋 → T043 `tabletop`.
+
+## 2026-12-22 18:59 · Claude Code · 실행 C Phase 5 (T042 완료)
+- 결정(위 대기의 답): 사용자 원문 "모두 승인하고 다음 tabletop 제작 진행해줘." → `under-board-over-box`·`between-objects-around-post` approved. T042 `[X]`. Ubuntu 전체 1,696 통과(승인 전 자산 기준).
+- 다음: T043 `tabletop` 후보 설계(기대 판정과 근거를 `direct` 전에 고정).
