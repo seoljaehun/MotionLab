@@ -1,0 +1,5 @@
+# 짧은 이동: 장애물 없는 자유 공간(바닥 + 베이스 원통)
+name: open-space-short-move
+base_proxy: pose_base_proxy
+obstacles: []
+initial_joint_positions: [-1.5354, -1.545, 2.0448, -2.0706, -1.5708, 0.0354]

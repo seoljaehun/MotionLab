@@ -50,8 +50,27 @@ def test_lists_prepared_and_benchmark_scenes(catalog):
     assert [entry for entry in (*catalog.scenes, *catalog.paths) if entry.error] == []
 
 
-def test_packaged_config_has_an_empty_official_catalog():
-    catalog = load_catalog(load_service_config())
+def test_packaged_config_lists_exactly_the_official_cases():
+    """기본 설정은 공식 카탈로그의 승인 사례만 보인다(검토 목록은 숨김). 사례가 늘어도 파일과 같아야 한다."""
+    config = load_service_config()
+    catalog = load_catalog(config)
+    official = yaml.safe_load(config.benchmark.catalog.read_text(encoding="utf-8"))["cases"]
+    assert {case["approval_status"] for case in official} <= {"approved", "approved_kinematic_only"}
+    benchmark = [scene for scene in catalog.scenes if scene.source == "benchmark"]
+    assert [scene.key for scene in benchmark] == [f"case/{c['type_id']}/{c['case_id']}" for c in official]
+    assert [scene.key for scene in benchmark if scene.error] == []
+    assert len(catalog.scenes) == 2 + len(official) and len(catalog.paths) == 1 + 2 * len(official)
+    listed = {t["type_id"]: t["case_keys"] for t in catalog.message()["benchmark"]["types"]}
+    assert len(listed) == 10
+    for type_id, keys in listed.items():
+        assert keys == [f"case/{type_id}/{c['case_id']}" for c in official if c["type_id"] == type_id]
+
+
+def test_empty_official_catalog(config, tmp_path):
+    shutil.copy(load_service_config().benchmark.catalog.parent / "types.yaml", tmp_path / "types.yaml")
+    (tmp_path / "catalog.yaml").write_text(
+        "format: motionlab-benchmark-catalog/1\ntypes: types.yaml\ncases: []\n", encoding="utf-8")
+    catalog = load_catalog(replace(config, benchmark=BenchmarkConfig(tmp_path / "catalog.yaml", None, False)))
     assert [scene.source for scene in catalog.scenes] == ["scenes", "scenes"] and len(catalog.paths) == 1
     assert [t["case_keys"] for t in catalog.message()["benchmark"]["types"]] == [[]] * 10
 

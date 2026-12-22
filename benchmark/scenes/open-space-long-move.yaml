@@ -1,0 +1,5 @@
+# 긴 이동: 장애물 없는 자유 공간(바닥 + 베이스 원통)
+name: open-space-long-move
+base_proxy: pose_base_proxy
+obstacles: []
+initial_joint_positions: [-2.9386, -1.1231, 1.8018, -2.2496, -1.5708, -1.3678]

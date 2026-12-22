@@ -2,4 +2,70 @@
 # 형식: specs/005-benchmark-case-generation/contracts/catalog-format.md, 필드: data-model.md §BenchmarkCase.
 format: motionlab-benchmark-catalog/1
 types: types.yaml
-cases: []
+cases:
+- type_id: open-space
+  case_id: short-move
+  display_name: 짧은 이동
+  description: 로봇 앞쪽 높이 0.30 m에서 공구를 아래로 둔 채 옆으로 짧게 옮긴다
+  motion_intent: TCP가 같은 높이와 방향으로 옆으로 0.30 m 이동
+  representative: true
+  scene: {ref: scenes/open-space-short-move.yaml, scene_id: 'open-space-short-move@sha256:adbd159eed66', sha256: 'sha256:09489d76aac15e409f4c42d2bf083348466a4e64c3d699d840c292bcc7fc59ba'}
+  start_q: [-1.5354, -1.545, 2.0448, -2.0706, -1.5708, 0.0354]
+  goal_tcp_pose:
+    position: [0.14997626604356182, 0.44999936430340143, 0.2999929620354356]
+    quaternion: [4.580915307084155e-07, -0.9999999999949404, 1.8366059249188273e-06, -2.5566325537703685e-06]
+  constraints: {}
+  reference_goal_q: [-2.1789, -1.545, 2.0448, -2.0706, -1.5708, -0.6081]
+  expected_direct: VALID
+  direct: {ref: cases/open-space/short-move/direct.yaml, sha256: 'sha256:70b0379520f083b3f081d7d946c731ee8600bd02ff1b368d36d1446f67ffa79f'}
+  reference: {ref: cases/open-space/short-move/reference.yaml, sha256: 'sha256:8478979efa83abd7c90d0206a6ff6903f2fb17bfd4d3d966ea692907d4add67b'}
+  validation: {ref: cases/open-space/short-move/validation.yaml, sha256: 'sha256:61880e2565dbabdc5145f562a85c4999aa03d21d9efa12b18e3801c6cd3fa29b'}
+  approval: {ref: cases/open-space/short-move/approval.yaml, sha256: 'sha256:3553df77154cb0251e2eb98fa1b1d1d3f3a6de17c291c48be01098dd06f7be9e'}
+  approval_status: approved
+  appearance: {}
+  identity: {model_id: 'menagerie/universal_robots_ur5e@8161bba264d7fa7c99ca301e91e7fb44737676ad+sha256:ffd0a7b336d3', collision_policy_sha256: 'sha256:7815bf1d8afa9dd40415fdf632d6ff0799db64316a44bbcc57b2d3542c4b2bbb',
+    tolerances_sha256: 'sha256:dcb359057734b5b36e08c6e9a80405bd84ed2774689bff950886ffbbc4e8edb9'}
+- type_id: open-space
+  case_id: long-move
+  display_name: 긴 이동
+  description: 로봇 한쪽의 낮은 위치에서 반대쪽의 높은 위치로 작업 공간을 가로지른다
+  motion_intent: TCP가 높이 0.20 m에서 0.65 m로 오르며 앞쪽을 크게 돌아 약 1.15 m 떨어진 반대쪽으로 이동
+  representative: false
+  scene: {ref: scenes/open-space-long-move.yaml, scene_id: 'open-space-long-move@sha256:3f5c319cd817', sha256: 'sha256:e7d5d07ea82b89c06c22720166f7a5d83f12d44be8d982dc75a39738a6fe1f68'}
+  start_q: [-2.9386, -1.1231, 1.8018, -2.2496, -1.5708, -1.3678]
+  goal_tcp_pose:
+    position: [-0.4999798003653177, 0.3499930312426178, 0.6500435532194921]
+    quaternion: [3.956180373759779e-05, -0.9999999986531101, 1.8366977523650602e-06, 3.354504666346158e-05]
+  constraints: {}
+  reference_goal_q: [-0.8321, -1.2031, 0.6958, -1.0636, -1.5708, 0.7387]
+  expected_direct: VALID
+  direct: {ref: cases/open-space/long-move/direct.yaml, sha256: 'sha256:98b9471d4a15a3ae375a875f44c6f1b70e4f411d2c390d0224ab7ffd0157ebf6'}
+  reference: {ref: cases/open-space/long-move/reference.yaml, sha256: 'sha256:587c293fd97891a777054b248b57912663b105201e98017ba72b36a1cbdc7886'}
+  validation: {ref: cases/open-space/long-move/validation.yaml, sha256: 'sha256:e8bc8950f9493cc757cb58e21a8e834f9da7fe806c0047e877c5a9c3171297cf'}
+  approval: {ref: cases/open-space/long-move/approval.yaml, sha256: 'sha256:5f90ece8a8659a459ef0b5eb6921b9cb3a2c2e926e975a8f5000e58a5afa4505'}
+  approval_status: approved
+  appearance: {}
+  identity: {model_id: 'menagerie/universal_robots_ur5e@8161bba264d7fa7c99ca301e91e7fb44737676ad+sha256:ffd0a7b336d3', collision_policy_sha256: 'sha256:7815bf1d8afa9dd40415fdf632d6ff0799db64316a44bbcc57b2d3542c4b2bbb',
+    tolerances_sha256: 'sha256:dcb359057734b5b36e08c6e9a80405bd84ed2774689bff950886ffbbc4e8edb9'}
+- type_id: open-space
+  case_id: large-pose-change
+  display_name: 큰 자세 변화
+  description: 아래를 향한 공구를 정면 바깥쪽으로 세우면서 공구축 둘레로도 돌린다
+  motion_intent: TCP 이동은 약 0.32 m로 작고 공구 방향이 약 120° 바뀜(아래 → 정면, 공구축 90° 회전)
+  representative: false
+  scene: {ref: scenes/open-space-large-pose-change.yaml, scene_id: 'open-space-large-pose-change@sha256:39c7365139aa', sha256: 'sha256:305b3dc9c82410c5f7f30fa174cd8cfe16542d05d2ebea30111907ff726cacc5'}
+  start_q: [-1.5797, -1.6137, 1.9724, -1.9295, -1.5708, -0.0089]
+  goal_tcp_pose:
+    position: [-0.12996982632370063, 0.6499912325637077, 0.6000186168231026]
+    quaternion: [0.503093130706871, -0.4999954084860313, 0.50000091828694, 0.49689131109394813]
+  constraints: {}
+  reference_goal_q: [-1.577, -1.1817, 1.3256, -3.2855, -1.5708, 1.5646]
+  expected_direct: VALID
+  direct: {ref: cases/open-space/large-pose-change/direct.yaml, sha256: 'sha256:5124958ed00b3121b3a625a35fdbdef8bf4454acdd66b267a36cfbaf665bab68'}
+  reference: {ref: cases/open-space/large-pose-change/reference.yaml, sha256: 'sha256:87d074d35f778cd248630a3e607ae6898d97a1bc4e45c57806bc9b2bf15373cc'}
+  validation: {ref: cases/open-space/large-pose-change/validation.yaml, sha256: 'sha256:34d40ce47b7803dd10f2f5947356c3c5445bc61aa85d96d5deacbb90aa389143'}
+  approval: {ref: cases/open-space/large-pose-change/approval.yaml, sha256: 'sha256:d54fc0cf894846098582923bceffd3059de1bee9547d437bccb6dfd7614002f8'}
+  approval_status: approved
+  appearance: {}
+  identity: {model_id: 'menagerie/universal_robots_ur5e@8161bba264d7fa7c99ca301e91e7fb44737676ad+sha256:ffd0a7b336d3', collision_policy_sha256: 'sha256:7815bf1d8afa9dd40415fdf632d6ff0799db64316a44bbcc57b2d3542c4b2bbb',
+    tolerances_sha256: 'sha256:dcb359057734b5b36e08c6e9a80405bd84ed2774689bff950886ffbbc4e8edb9'}

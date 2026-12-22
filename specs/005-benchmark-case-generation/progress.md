@@ -153,3 +153,25 @@
 - 대기: T034 사용자 실화면 확인(임시 검토 목록 `experiment/benchmark-generation/review-trial/service.yaml`로 Core 시작 → 두 후보 선택·두 모드 실행·전환·오류 표시). 확인 전 Phase 5 착수 금지.
 - 다음: 사용자 확인 결과를 `validation/windows-foundation.md`에 원문·일시와 기록 → T034 `[X]` → Phase 4 커밋 제안.
 - 결정(위 대기의 답, 2026-12-22 00:11): 사용자 원문 "T034 확인 완료: 1~4 모두 정상 작동". T034 `[X]`. (5) 오류 표시는 실화면 확인 밖이고 T016 자동 시험으로만 확인됨을 `validation/windows-foundation.md`에 적음. Phase 4 완료, 커밋 제안 단계.
+
+## 2026-12-22 14:45 · Claude Code · 실행 C Phase 5 (T035), T036 사용자 결정 대기
+- 상태: T035 `[X]`, 미커밋(마지막 커밋 `800ac2643`). `open-space` 후보 `short-move`(대표)·`long-move`·`large-pose-change`를 검토 목록에 등록. 전체 Ubuntu 시험 1,691 통과·실패 0·skip 0(279 s). `configs/service/review.yaml` 구성의 서비스에서 세 사례 × 두 경로 × 두 모드 12회 모두 `COMPLETED`(Ubuntu loopback, 실제 Windows 앱은 미실행).
+- 결정: 큰 자세 변화의 목표 공구 방향은 바깥쪽(q2+q3+q4 = -π). 0으로 두면 공구가 로봇 쪽을 향해 부자연스러움.
+- 사실: 승인 전 `reference` 경로의 물리 실행은 앱에 `NOT_EVALUATED`로 나온다(Core 규칙). 도구 판정은 PASS이고 같은 경로인 `direct`는 앱에서도 `PASS`.
+- 대기: T036 `open-space` 세 후보의 승인·수정·교체·제외 결정. 결정 기록 전 T037 착수 금지.
+- 다음: 결정 원문·일시로 `record-approval` → 보고서 갱신 → T036 `[X]` → T037.
+
+## 2026-12-22 15:01 · Claude Code · 실행 C Phase 5 (T036)
+- 결정(위 대기의 답): 사용자 원문 "세 사례 모두 승인" → `open-space` 세 후보 approved, 공식 카탈로그 등록. `revalidate-catalog` 3건 MATCH. T036 `[X]`.
+- 상태: 미커밋(유형 단위 커밋 제안, 답 대기).
+- 다음: T037 `single-obstacle` 후보 설계.
+
+## 2026-12-22 15:08 · Claude Code · 실행 C Phase 5 (T037), T038 사용자 결정 대기
+- 상태: T037 `[X]`, 미커밋(마지막 커밋 `800ac2643`). `single-obstacle` 후보 `box-side-detour`(대표)·`cylinder-detour`·`box-overpass` 검토 목록 등록. Ubuntu 전체를 파일 기준 3묶음으로 동시에 실행: 1,690 통과·1 실패·skip 0. 실패는 `test_service_catalog.py`의 "공식 카탈로그가 비어 있음" 고정 기대(첫 승인으로 낡음)이며, 승인 사례와 정확히 같음 + 빈 카탈로그 시험 두 개로 나눈 뒤 그 파일과 관련 시험 41개 통과(전체 재실행은 안 함). 서비스 loopback 12회: `reference` 완주, `direct`는 기구학 `INVALID`·물리 `FORBIDDEN_CONTACT` 정지(의도대로). 실제 Windows 앱 미실행.
+- 실패: 상자 높이 0.6 m(경로가 위로 넘어감), 상자 위치·끝점 변형 여러 개(목표를 지나쳤다 돌아오는 큰 우회)는 채택하지 않음. seed·예산은 그대로 두고 장면·끝점만 바꿈.
+- 대기: T038 `single-obstacle` 세 후보의 승인·수정·교체·제외 결정. 유형 단위 커밋 여부.
+- 다음: 결정 기록 → T038 `[X]` → T039 `barrier`.
+
+## 2026-12-22 15:16 · Claude Code · 실행 C Phase 5 (T038 1차 결정)
+- 결정(위 대기의 답): `single-obstacle` 세 후보 모두 수정(revise). 상자·원기둥을 본체에 더 가깝게, 넘기 상자는 더 높게, 과하지 않게. 시작·끝점과 넘기 상자 가로세로는 유지(원문은 각 `approval.yaml`). 유형별 승인 뒤 로컬 커밋 허용("유형별 승인 후 커밋은 허용할게.").
+- 다음: 수정 후보 재제작·재검증 → 다시 사용자 결정.

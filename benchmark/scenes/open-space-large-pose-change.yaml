@@ -1,0 +1,5 @@
+# 큰 자세 변화: 장애물 없는 자유 공간(바닥 + 베이스 원통)
+name: open-space-large-pose-change
+base_proxy: pose_base_proxy
+obstacles: []
+initial_joint_positions: [-1.5797, -1.6137, 1.9724, -1.9295, -1.5708, -0.0089]

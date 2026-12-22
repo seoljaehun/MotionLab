@@ -105,7 +105,7 @@ def test_packaged_configs(configs_dir, repo_root):
                                                 repo_root / "benchmark" / "review.yaml", False)
     assert review.benchmark == replace(default.benchmark, show_review=True)
     assert replace(review, benchmark=default.benchmark) == default
-    for config in (default, review):  # 빈 공식 목록으로도 시작한다
+    for config in (default, review):  # 공식 목록의 사례 수와 상관없이 기본 장면으로 시작한다
         with Session(config, load_catalog(config)) as session:
             assert session.scene_message()["scene_key"] == "scene/default"
 

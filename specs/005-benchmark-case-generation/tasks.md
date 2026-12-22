@@ -103,9 +103,9 @@ description: "Task list for benchmark-case-generation"
 (e) **멈추고** 사용자 결정 요청 → (f) `record-approval`, 수정·교체 후보는 (a)부터 다시 → 승인 2개 이상이면 유형 완료.
 사례를 맞추려고 Core 계약·정책·허용차를 바꿔야 하면 멈추고 영향 분석을 보고한다(spec FR-004).
 
-- [ ] T035 [US3] 01 `open-space`: Short Move, Long Move, Large Pose Change 후보로 절차 (a)–(d). 모든 사례 직접 연결 `VALID`
-- [ ] T036 [US3] 01 `open-space` 사용자 결정 (e)–(f). 결정 기록 후에만 T037 시작
-- [ ] T037 [US3] 02 `single-obstacle`: Box Side Detour, Cylinder Detour, Box Overpass 후보로 (a)–(d). 대표 사례 직접 연결 `BLOCKED`(obstacle)
+- [X] T035 [US3] 01 `open-space`: Short Move, Long Move, Large Pose Change 후보로 절차 (a)–(d). 모든 사례 직접 연결 `VALID`
+- [X] T036 [US3] 01 `open-space` 사용자 결정 (e)–(f). 결정 기록 후에만 T037 시작
+- [X] T037 [US3] 02 `single-obstacle`: Box Side Detour, Cylinder Detour, Box Overpass 후보로 (a)–(d). 대표 사례 직접 연결 `BLOCKED`(obstacle)
 - [ ] T038 [US3] 02 `single-obstacle` 사용자 결정 (e)–(f)
 - [ ] T039 [US3] 03 `barrier`: Around Edge, Over Barrier, Alternative Side 후보로 (a)–(d)
 - [ ] T040 [US3] 03 `barrier` 사용자 결정 (e)–(f)

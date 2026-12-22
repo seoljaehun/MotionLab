@@ -72,7 +72,7 @@ def test_case_load_and_kinematic_replay_without_ompl(repo_root: Path, fixtures_d
 
 
 def test_service_cli_starts_without_ompl(repo_root: Path, tmp_path: Path):
-    """서비스 CLI가 기본 설정(빈 공식 카탈로그)으로 시작해 연결 대기에 들어가는지 본다."""
+    """서비스 CLI가 기본 설정(공식 카탈로그)으로 시작해 연결 대기에 들어가는지 본다."""
     import socket
 
     import yaml
