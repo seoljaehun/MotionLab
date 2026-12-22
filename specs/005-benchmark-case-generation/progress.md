@@ -368,3 +368,10 @@
 - 시험: 연결된 앱의 읽기만 0.05초 늦춘 조건에서 수정 전 5/5 실패, 수정 뒤 5/5 통과. Ubuntu 전체 1,712 통과.
 - 대기: `test_responses_keep_the_received_order` 시험 보완 여부(원인 확인됨).
 - 다음: 사용자가 요청하면 실행 C Phase 6(T055–T060).
+
+## 2026-12-23 00:45 · Claude Code · 두 번째 간헐 실패 시험 보완 (Phase 6 미착수)
+- 원인: `test_responses_keep_the_received_order`는 명령 30개를 보낸 뒤 아무것도 보내지 않아, 응답을 다 받는 데 `timeout_s`(2초)를 넘으면 서버가 `TIMEOUT`으로 끊음. 시험 문제.
+- 변경: `tests/integration/test_service_server.py`에서 메시지를 받을 때마다 `ping`을 보냄. 서비스 코드 변경 없음.
+- 시험: 서버 송신을 0.1·0.2초씩 늦춘 조건에서 수정 전 4/4 실패, 수정 뒤 4/4 통과(0.05초는 전후 모두 통과). Ubuntu 전체 1,712 통과.
+- 대기: 없음.
+- 다음: 사용자가 요청하면 실행 C Phase 6(T055–T060).

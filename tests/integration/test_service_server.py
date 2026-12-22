@@ -317,6 +317,7 @@ def test_responses_keep_the_received_order(obstacle_server, sha256):
         answered, last = [], None
         while len(answered) < 30:
             message, _ = app.receive()
+            app.send("ping")  # a slow computer may need longer than timeout_s for all the answers
             if message["type"] == "response":
                 answered.append(message["id"])
                 last = message if message["status"] == "applied" else last
