@@ -1,0 +1,9 @@
+path_id: shelf_retract-and-reach_direct
+scene: ../../../scenes/shelf-retract-and-reach.yaml
+scene_id: shelf-retract-and-reach@sha256:61fb622e45d5
+purpose: expected_collision
+waypoints:
+- [-1.7472, -1.3317, 1.6587, -3.4686, -1.5666, 0.0]
+- [-2.8262, -1.462, 1.8782, -3.5578, -0.607, 0.0]
+provenance: {kind: benchmark_generated, source_case: shelf/retract-and-reach, trace_ref: benchmark/cases/shelf/retract-and-reach/validation.yaml,
+  author: MotionLab, created_on: '2026-12-22', basis: analytic}

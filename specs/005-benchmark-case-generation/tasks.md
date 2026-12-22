@@ -113,8 +113,8 @@ description: "Task list for benchmark-case-generation"
 - [X] T042 [US3] 04 `cluttered-space` 사용자 결정 (e)–(f)
 - [X] T043 [US3] 05 `tabletop`: Below-to-Above, Tabletop Object Detour, Table Approach/Retract 후보로 (a)–(d). 사례별 기대 직접 판정을 의도에서 정해 근거와 함께 후보 파일에 적고 `direct` 실행 전에 고정한다. 결과에 맞춰 바꾸지 않고, 다르면 장면·끝점을 다시 설계한다. 검토 보고에 사례별 기대 판정과 근거를 보인다(spec FR-006)
 - [X] T044 [US3] 05 `tabletop` 사용자 결정 (e)–(f)
-- [ ] T045 [US3] 06 `shelf`: Outside-to-Compartment, Inter-Level Move, Retract-and-Reach 후보로 (a)–(d)
-- [ ] T046 [US3] 06 `shelf` 사용자 결정 (e)–(f)
+- [X] T045 [US3] 06 `shelf`: Outside-to-Compartment, Inter-Level Move, Retract-and-Reach 후보로 (a)–(d)
+- [X] T046 [US3] 06 `shelf` 사용자 결정 (e)–(f)
 - [ ] T047 [US3] 07 `narrow-passage`: Enter Passage, Through Passage, Directional Passage 후보로 (a)–(d). 통로 양옆 여유를 0.02 m보다 크게 설계하고(예외 없음), 통로 치수와 링크 여유를 `validation.yaml`·검토 보고에 기록
 - [ ] T048 [US3] 07 `narrow-passage` 사용자 결정 (e)–(f)
 - [ ] T049 [US3] 08 `container`: Outside-to-Inside, Inside-to-Outside, Different Approach 후보로 (a)–(d). 대표 사례 한 끝점 TCP 내부·다른 끝점 외부

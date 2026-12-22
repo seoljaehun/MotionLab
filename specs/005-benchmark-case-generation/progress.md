@@ -271,3 +271,25 @@
 - 상태: T044 `[X]`. `tabletop` 세 사례 approved, 공식 카탈로그 14개. 유형 커밋 후 T045 `shelf` 후보 제작 시작.
 - 사실: `table-approach` 승인 뒤 `revalidate-catalog` 14개 MATCH, 카탈로그 관련 시험 39 통과. 직전 Ubuntu 전체 1,696 통과.
 - 다음: T045 후보 3개 → T046에서 사용자 결정 대기.
+
+## 2026-12-22 20:29 · Claude Code · 실행 C Phase 5 (T045), T046 사용자 결정 대기
+- 상태: T045 `[X]`, 마지막 커밋 `dabc63510`(`tabletop`). `shelf` 후보 `outside-to-compartment`(대표)·`inter-level-move`·`retract-and-reach` 검증·물리 PASS, 검토 목록 등록, 미커밋. 기대 판정은 모두 BLOCKED로 `direct` 실행 전에 고정, 실제와 일치. 실제 Windows 앱 미실행.
+- 사실: 최소 여유 0.0269 / 0.0246 / 0.0301 m, 모두 seed 101에서 채택(탐색 5.2 / 20.0 / 5.2 s). 경유점 하나 성공 4 / 11 / 0 (각 600번). 칸 안 끝점은 모두 앞면에서 9.5 cm 이상 안쪽.
+- 사실: 부재 제거 시험(경유점을 흔든 150번 중 통과 수): outside 13 → side_left 제거 41, inter 23 → board_2 제거 95, reach 11 → divider_1 제거 55. inter의 board_3, reach의 기둥, outside의 side_right는 영향 없음(선반 모양 유지용).
+- 결정: 뒤판은 팔을 가려 빼고 앞뒤가 열린 선반으로 함. outside의 맨 위 칸은 경로에 영향이 없어 뺌.
+- 실패: `retract-and-reach` 첫 배치는 목표가 칸 안 6 cm뿐이라 교체. 이미 목록에 있어 `validate`가 거부됐고(결정 기록 필요), 사용자 보고 전 미커밋 산출물이라 결정 기록을 만들지 않고 `shelf` 산출물 전체를 치운 뒤 세 사례를 처음부터 다시 제작함.
+- 대기: T046 세 후보의 결정. 결정 전 T047 착수 금지.
+- 다음: 결정 기록 → 유형 커밋 → T047 `narrow-passage`.
+
+## 2026-12-22 20:52 · Claude Code · 실행 C Phase 5 (T046 진행 중), `shelf` 두 사례 재확인 대기
+- 상태: `outside-to-compartment` approved, 공식 카탈로그 15개. `inter-level-move`·`retract-and-reach`는 revise 기록 뒤 다시 만들어 검토 목록에 등록. T046 `[ ]`, 유형 전체 미커밋.
+- 결정: 사용자 지시로 두 사례의 선반을 로봇에 가까이 붙임. 베이스 중심에서 선반 앞면까지 inter 0.52 → 0.41 m, reach 0.60 → 0.39 m. 의도와 기대 판정(BLOCKED)은 그대로.
+- 사실: 검증·물리 PASS, 최소 여유 0.0204 / 0.0202 m(기준 0.02 m), seed 101에서 채택. 경유점 하나 성공 2 / 0 (각 600번). 경유점을 흔든 150번 중 통과: inter 6 → board_2 제거 43, reach 6 → divider_1 제거 43. 실제 Windows 앱 미실행.
+- 실패: Ubuntu 전체 1,695 통과·1 실패(`test_silent_connection_gives_way_to_another_app`, 다른 앱에 자리를 넘겨야 할 때 BUSY 거부). 단독 반복에서도 8번 중 1번 실패, 이어서 30번과 파일 전체 18개는 통과. **앞서 "동시 실행 부하 영향"으로 적은 판단은 맞지 않음(부하 없이도 실패). 원인 미확인.** 004 progress에도 원인 미확인 간헐 실패로 있음. 서비스 코드와 이 시험은 이번 단계에서 바꾸지 않았고, 시험은 Benchmark 자산을 읽지 않음.
+- 대기: 두 사례의 결정(결정 전 T047 착수 금지). 위 간헐 실패를 따로 조사할지 여부.
+- 다음: 결정 기록 → 유형 커밋 → T047 `narrow-passage`.
+
+## 2026-12-22 20:58 · Claude Code · 실행 C Phase 5 (T046 완료, T047 시작)
+- 상태: T046 `[X]`. `shelf` 세 사례 approved, 공식 카탈로그 17개. 유형 커밋 후 T047 `narrow-passage` 후보 제작 시작.
+- 사실: 승인 뒤 `revalidate-catalog` 17개 MATCH, 카탈로그 관련 시험 통과.
+- 다음: T047 후보 3개(통로 치수·양옆 여유 기록) → T048에서 사용자 결정 대기.

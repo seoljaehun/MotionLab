@@ -1,0 +1,9 @@
+path_id: shelf_inter-level-move_direct
+scene: ../../../scenes/shelf-inter-level-move.yaml
+scene_id: shelf-inter-level-move@sha256:6013b6bee38c
+purpose: expected_collision
+waypoints:
+- [-0.8758, -1.3909, 1.9416, -3.6923, -1.3932, 0.0]
+- [-0.5283, -0.9488, 0.0, -2.1928, -2.0516, 0.0]
+provenance: {kind: benchmark_generated, source_case: shelf/inter-level-move, trace_ref: benchmark/cases/shelf/inter-level-move/validation.yaml,
+  author: MotionLab, created_on: '2026-12-22', basis: analytic}

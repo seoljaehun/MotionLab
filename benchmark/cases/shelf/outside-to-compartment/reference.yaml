@@ -1,0 +1,19 @@
+path_id: shelf_outside-to-compartment_ref
+scene: ../../../scenes/shelf-outside-to-compartment.yaml
+scene_id: shelf-outside-to-compartment@sha256:a4c8c93568f9
+purpose: normal
+waypoints:
+- [-1.3804, -0.3785, 0.7906, -3.5538, -1.7888, 0.0]
+- [-1.2712873704117733, -1.362053647588443, 1.3038818116657183, -2.0350892601871005, -1.178430993721594, -0.197795692394268]
+- [-1.5351236169619016, -1.5375537367589664, 1.429707960914321, -2.2707011202197016, -0.9407640674710898, -0.34530642912675846]
+- [-1.99608519169828, -1.6199824356041703, 1.4572861319941959, -2.2725333487195063, -1.060543042880865, -0.47024249554331854]
+- [-2.1557, -1.1808, 1.2295, -3.1903, -1.3849, 0.0]
+times: [0.0, 3.037421479625799, 3.5650939727260553, 4.487017122198813, 6.3225504247598]
+provenance:
+  kind: benchmark_generated
+  source_case: shelf/outside-to-compartment
+  trace_ref: benchmark/cases/shelf/outside-to-compartment/validation.yaml
+  author: MotionLab
+  created_on: '2026-12-22'
+  basis: user_approval
+  approval: {approved_by: 프로젝트 사용자, approved_on: '2026-12-22', scope: 공식 Benchmark, revalidation_ref: validation.yaml, min_distance_m: 0.026856308039329264}

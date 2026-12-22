@@ -1,0 +1,40 @@
+# 아래 칸에서 위 칸으로: 선반 아래 칸 안에서 같은 선반의 위 칸 안으로 간다
+name: shelf-inter-level-move
+base_proxy: pose_base_proxy
+obstacles:
+  - name: shelf_leg_a
+    shape: cylinder
+    position: [-0.7128, 0.2739, 0.5315]
+    orientation: [1.0, 0.0, 0.0, 0.0]
+    size: [0.015, 0.5315]
+  - name: shelf_leg_b
+    shape: cylinder
+    position: [-0.1459, 0.7495, 0.5315]
+    orientation: [1.0, 0.0, 0.0, 0.0]
+    size: [0.015, 0.5315]
+  - name: shelf_leg_c
+    shape: cylinder
+    position: [-0.5592, 0.0908, 0.5315]
+    orientation: [1.0, 0.0, 0.0, 0.0]
+    size: [0.015, 0.5315]
+  - name: shelf_leg_d
+    shape: cylinder
+    position: [0.0077, 0.5665, 0.5315]
+    orientation: [1.0, 0.0, 0.0, 0.0]
+    size: [0.015, 0.5315]
+  - name: board_1
+    shape: box
+    position: [-0.3526, 0.4202, 0.279]
+    orientation: [0.9396926208, 0.0, 0.0, 0.3420201433]
+    size: [0.355, 0.1345, 0.01]
+  - name: board_2
+    shape: box
+    position: [-0.3526, 0.4202, 0.656]
+    orientation: [0.9396926208, 0.0, 0.0, 0.3420201433]
+    size: [0.355, 0.1345, 0.01]
+  - name: board_3
+    shape: box
+    position: [-0.3526, 0.4202, 1.033]
+    orientation: [0.9396926208, 0.0, 0.0, 0.3420201433]
+    size: [0.355, 0.1345, 0.01]
+initial_joint_positions: [-0.8758, -1.3909, 1.9416, -3.6923, -1.3932, 0.0]

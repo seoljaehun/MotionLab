@@ -315,3 +315,71 @@ cases:
   appearance: {box: beige, can: warm-gray, table: brown, table_leg_a: brown, table_leg_b: brown, table_leg_c: brown, table_leg_d: brown}
   identity: {model_id: 'menagerie/universal_robots_ur5e@8161bba264d7fa7c99ca301e91e7fb44737676ad+sha256:ffd0a7b336d3', collision_policy_sha256: 'sha256:7815bf1d8afa9dd40415fdf632d6ff0799db64316a44bbcc57b2d3542c4b2bbb',
     tolerances_sha256: 'sha256:dcb359057734b5b36e08c6e9a80405bd84ed2774689bff950886ffbbc4e8edb9'}
+- type_id: shelf
+  case_id: outside-to-compartment
+  display_name: 선반 옆에서 칸 안으로
+  description: 선반 왼쪽 옆의 낮은 위치에서 선반 칸 안으로 들어간다
+  motion_intent: 팔을 당기며 선반 옆을 따라 올라가 앞쪽으로 빠져나온 뒤, 옆판을 돌아 칸 앞에서 곧게 뻗어 들어감
+  representative: true
+  scene: {ref: scenes/shelf-outside-to-compartment.yaml, scene_id: 'shelf-outside-to-compartment@sha256:a4c8c93568f9', sha256: 'sha256:a7e49423836cd73fe4488f133249608d1eb9ab2f0c6911bc7f53c0d5200e4c33'}
+  start_q: [-1.3804, -0.3785, 0.7906, -3.5538, -1.7888, 0.0]
+  goal_tcp_pose:
+    position: [0.23251015111932338, 0.6272951925549242, 0.6370048111249758]
+    quaternion: [0.6930837688699183, -0.6930789552141188, 0.14013547702108764, -0.14013742986242977]
+  constraints: {}
+  reference_goal_q: [-2.1557, -1.1808, 1.2295, -3.1903, -1.3849, 0.0]
+  expected_direct: BLOCKED
+  direct: {ref: cases/shelf/outside-to-compartment/direct.yaml, sha256: 'sha256:23d1ff64bd2e47c98c2b201fc42f06dd69bdafb999568c7810f671bd1cd7c42d'}
+  reference: {ref: cases/shelf/outside-to-compartment/reference.yaml, sha256: 'sha256:0d5209e05903c967eebeede30cde5670051864db312f8cf203b2ed8a838e7ebc'}
+  validation: {ref: cases/shelf/outside-to-compartment/validation.yaml, sha256: 'sha256:d46e32c8010bd7dc0d564574fe313745e32c806e2abc3262bb22e8970222b096'}
+  approval: {ref: cases/shelf/outside-to-compartment/approval.yaml, sha256: 'sha256:9f34fad90d613f78278459012e97dd36512dba2128f5eb6a18cceebb3301162b'}
+  approval_status: approved
+  appearance: {board_1: beige, board_2: beige, side_left: brown, side_right: brown}
+  identity: {model_id: 'menagerie/universal_robots_ur5e@8161bba264d7fa7c99ca301e91e7fb44737676ad+sha256:ffd0a7b336d3', collision_policy_sha256: 'sha256:7815bf1d8afa9dd40415fdf632d6ff0799db64316a44bbcc57b2d3542c4b2bbb',
+    tolerances_sha256: 'sha256:dcb359057734b5b36e08c6e9a80405bd84ed2774689bff950886ffbbc4e8edb9'}
+- type_id: shelf
+  case_id: inter-level-move
+  display_name: 아래 칸에서 위 칸으로
+  description: 선반 아래 칸 안에서 같은 선반의 위 칸 안으로 간다
+  motion_intent: 팔을 당겨 아래 칸에서 빠져나오고, 선반 앞에서 층 판 높이를 지나 올라간 뒤 위 칸으로 다시 뻗어 들어감
+  representative: false
+  scene: {ref: scenes/shelf-inter-level-move.yaml, scene_id: 'shelf-inter-level-move@sha256:6013b6bee38c', sha256: 'sha256:65d473b188c630933a4bf928223030817703191e7985cfca0f7aa57e6da87a16'}
+  start_q: [-0.8758, -1.3909, 1.9416, -3.6923, -1.3932, 0.0]
+  goal_tcp_pose:
+    position: [-0.5319386144188017, 0.2088555448940711, 0.9269903583127033]
+    quaternion: [0.679405070642097, -0.6794013112490674, -0.1959862278911991, 0.1959898128368768]
+  constraints: {}
+  reference_goal_q: [-0.5283, -0.9488, 0.0, -2.1928, -2.0516, 0.0]
+  expected_direct: BLOCKED
+  direct: {ref: cases/shelf/inter-level-move/direct.yaml, sha256: 'sha256:f9fae9b3304aaf7189a3771c52b2a0f078a0c4e2c4e44963f41d2ebce7a97713'}
+  reference: {ref: cases/shelf/inter-level-move/reference.yaml, sha256: 'sha256:89f8d3ea623c3f2c763f4fddc0cf9a64ea41324463ac30d07b78a81435cd436c'}
+  validation: {ref: cases/shelf/inter-level-move/validation.yaml, sha256: 'sha256:3dfd75c95ad3650b726004093d6538b920b34df4d664af1d88fbb63d02b3e23f'}
+  approval: {ref: cases/shelf/inter-level-move/approval.yaml, sha256: 'sha256:74085c12ec04b5aceb1213c3937f68421b44233950b57bbd987f5157fa43c5bb'}
+  approval_status: approved
+  appearance: {board_1: beige, board_2: beige, board_3: beige, shelf_leg_a: brown, shelf_leg_b: brown, shelf_leg_c: brown,
+    shelf_leg_d: brown}
+  identity: {model_id: 'menagerie/universal_robots_ur5e@8161bba264d7fa7c99ca301e91e7fb44737676ad+sha256:ffd0a7b336d3', collision_policy_sha256: 'sha256:7815bf1d8afa9dd40415fdf632d6ff0799db64316a44bbcc57b2d3542c4b2bbb',
+    tolerances_sha256: 'sha256:dcb359057734b5b36e08c6e9a80405bd84ed2774689bff950886ffbbc4e8edb9'}
+- type_id: shelf
+  case_id: retract-and-reach
+  display_name: 칸막이 옆 칸으로
+  description: 같은 층에서 칸막이로 나뉜 왼쪽 칸 안에서 오른쪽 칸 안으로 간다
+  motion_intent: 팔을 당겨 왼쪽 칸에서 빠져나오고, 칸막이 앞을 옆으로 지난 뒤 오른쪽 칸으로 다시 뻗어 들어감
+  representative: false
+  scene: {ref: scenes/shelf-retract-and-reach.yaml, scene_id: 'shelf-retract-and-reach@sha256:61fb622e45d5', sha256: 'sha256:a135f3dd95f5c9962a17313bb9ffb4c3dc6a11a80ac127bc51dc8595490579ea'}
+  start_q: [-1.7472, -1.3317, 1.6587, -3.4686, -1.5666, 0.0]
+  goal_tcp_pose:
+    position: [0.3719049069052091, 0.3486969940352401, 0.5270068034245161]
+    quaternion: [0.6996051534228493, -0.6996028416802675, 0.10273153700241196, -0.1027361889608916]
+  constraints: {}
+  reference_goal_q: [-2.8262, -1.462, 1.8782, -3.5578, -0.607, 0.0]
+  expected_direct: BLOCKED
+  direct: {ref: cases/shelf/retract-and-reach/direct.yaml, sha256: 'sha256:e131d2c37a520152ba9cefb188532cd65184e8598b4c16245c7876506545281c'}
+  reference: {ref: cases/shelf/retract-and-reach/reference.yaml, sha256: 'sha256:b762c03bd6e4a9fa2f55430a47af447280aa9e9192ede7ca9645eeb5fe93922b'}
+  validation: {ref: cases/shelf/retract-and-reach/validation.yaml, sha256: 'sha256:9f06225fe329c5f2cf093ec875599b500b2e30517ee70cefcef9b9b6644c851f'}
+  approval: {ref: cases/shelf/retract-and-reach/approval.yaml, sha256: 'sha256:2c026c927c87b90505aabb1b366b33efed93d9767968527132d071c057905700'}
+  approval_status: approved
+  appearance: {board_1: beige, board_2: beige, divider_1: slate-blue, shelf_leg_a: brown, shelf_leg_b: brown, shelf_leg_c: brown,
+    shelf_leg_d: brown}
+  identity: {model_id: 'menagerie/universal_robots_ur5e@8161bba264d7fa7c99ca301e91e7fb44737676ad+sha256:ffd0a7b336d3', collision_policy_sha256: 'sha256:7815bf1d8afa9dd40415fdf632d6ff0799db64316a44bbcc57b2d3542c4b2bbb',
+    tolerances_sha256: 'sha256:dcb359057734b5b36e08c6e9a80405bd84ed2774689bff950886ffbbc4e8edb9'}
