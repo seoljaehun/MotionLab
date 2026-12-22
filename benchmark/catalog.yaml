@@ -517,3 +517,71 @@ cases:
   appearance: {panel_bottom: brown, panel_end: beige, panel_far: beige, panel_near: beige, panel_top: brown, stand: warm-gray}
   identity: {model_id: 'menagerie/universal_robots_ur5e@8161bba264d7fa7c99ca301e91e7fb44737676ad+sha256:ffd0a7b336d3', collision_policy_sha256: 'sha256:7815bf1d8afa9dd40415fdf632d6ff0799db64316a44bbcc57b2d3542c4b2bbb',
     tolerances_sha256: 'sha256:dcb359057734b5b36e08c6e9a80405bd84ed2774689bff950886ffbbc4e8edb9'}
+- type_id: self-collision
+  case_id: fold-to-unfold
+  display_name: 접힌 팔 펴기
+  description: 장애물 없이, 베이스 위로 접혀 있던 팔이 바깥으로 펴진다
+  motion_intent: 접힌 팔꿈치를 먼저 열어 아래팔을 세우면서 손을 아래팔에서 떼고, 이어서 팔을 바깥으로 뻗으며 손 방향을 맞춤
+  representative: true
+  scene: {ref: scenes/self-collision-fold-to-unfold.yaml, scene_id: 'self-collision-fold-to-unfold@sha256:1e634f9ecb25', sha256: 'sha256:167a91ef4f30bdf2f2b4200ad00114e42849e6b65e11726ed868c0ac70cf9afc'}
+  start_q: [0.6109, -2.3434, 2.5179, -1.496, -3.6098, 0.0]
+  goal_tcp_pose:
+    position: [0.6501255691123555, -0.12217343294718552, 0.3777824533214197]
+    quaternion: [0.23229759127894403, 0.49482984095967086, 0.6588313238898845, 0.5168389925724738]
+  constraints: {}
+  reference_goal_q: [-0.0581, -3.14, 1.0533, 1.6614, -2.0919, 0.0]
+  expected_direct: BLOCKED
+  direct: {ref: cases/self-collision/fold-to-unfold/direct.yaml, sha256: 'sha256:b6c436e957c76e7110a879aa05e1aa3872f034ec4e07935629d00c767799c8d6'}
+  reference: {ref: cases/self-collision/fold-to-unfold/reference.yaml, sha256: 'sha256:a811b3b1c956ea0f50541f5cfd16da281ff0802bb506166a4c766d28e334166e'}
+  validation: {ref: cases/self-collision/fold-to-unfold/validation.yaml, sha256: 'sha256:91d8f8f218782842d66f85220cf03d847998c111cd1b405b7e8c099e0cf61ba9'}
+  approval: {ref: cases/self-collision/fold-to-unfold/approval.yaml, sha256: 'sha256:a40cf1d444cb637e39032e74aca5fee58718c38ce4665ae507cd64410fcf0ab0'}
+  approval_status: approved
+  appearance: {}
+  identity: {model_id: 'menagerie/universal_robots_ur5e@8161bba264d7fa7c99ca301e91e7fb44737676ad+sha256:ffd0a7b336d3', collision_policy_sha256: 'sha256:7815bf1d8afa9dd40415fdf632d6ff0799db64316a44bbcc57b2d3542c4b2bbb',
+    tolerances_sha256: 'sha256:dcb359057734b5b36e08c6e9a80405bd84ed2774689bff950886ffbbc4e8edb9'}
+- type_id: self-collision
+  case_id: posture-transition
+  display_name: 팔을 반대편으로 넘기며 손 뒤집기
+  description: 장애물 없이, 한쪽으로 낮게 누운 팔을 들어 반대편으로 넘기면서 손의 방향을 뒤집는다
+  motion_intent: 누운 팔을 위로 들어 반대편으로 넘기면서 손을 아래팔에서 떼어 놓고, 넘어간 뒤 손을 돌려 목표 자세로 맞춤
+  representative: false
+  scene: {ref: scenes/self-collision-posture-transition.yaml, scene_id: 'self-collision-posture-transition@sha256:e8e1267574c8',
+    sha256: 'sha256:b4ddc07d26f68c6d14d79ffa7314e23c58845f8230336873b67cef7113ef95d5'}
+  start_q: [-1.1345, -2.9468, 0.82, 2.2187, -1.9686, 0.0]
+  goal_tcp_pose:
+    position: [-0.6614339761260456, 0.07672863363880839, 0.4940719103333355]
+    quaternion: [0.28179659898086135, 0.3226427102182819, -0.6557816882325506, -0.6216451847514682]
+  constraints: {}
+  reference_goal_q: [-0.2542, -1.111, 0.9657, 0.2206, -4.2797, 0.0]
+  expected_direct: BLOCKED
+  direct: {ref: cases/self-collision/posture-transition/direct.yaml, sha256: 'sha256:43d1a75d7a00f1cec323a6b72e3eda312a330830c237b74a5f86c9ab277db155'}
+  reference: {ref: cases/self-collision/posture-transition/reference.yaml, sha256: 'sha256:edc88c0d4ee68714f24e7c67f86a9031480a32e8ca55ebff471655b9e346f032'}
+  validation: {ref: cases/self-collision/posture-transition/validation.yaml, sha256: 'sha256:53224c624b219283c27b96b643d58c183563dff00d24d93a6cf19eaa62b23fb4'}
+  approval: {ref: cases/self-collision/posture-transition/approval.yaml, sha256: 'sha256:270d1d212b6c23ebee2830cb6406f614b3a5d5c0a8486f39a7d91dde8a90a5f1'}
+  approval_status: approved
+  appearance: {}
+  identity: {model_id: 'menagerie/universal_robots_ur5e@8161bba264d7fa7c99ca301e91e7fb44737676ad+sha256:ffd0a7b336d3', collision_policy_sha256: 'sha256:7815bf1d8afa9dd40415fdf632d6ff0799db64316a44bbcc57b2d3542c4b2bbb',
+    tolerances_sha256: 'sha256:dcb359057734b5b36e08c6e9a80405bd84ed2774689bff950886ffbbc4e8edb9'}
+- type_id: self-collision
+  case_id: different-link-interaction
+  display_name: 접힌 채로 손을 위팔 너머로 옮기기
+  description: 장애물 없이, 뒤로 접힌 팔에서 베이스 위에 있던 손을 위팔을 피해 아래쪽으로 옮긴다
+  motion_intent: 팔꿈치를 조금 열어 손과 위팔 사이를 벌리고, 손목을 돌려 위팔을 지나보낸 뒤 다시 접으며 손을 아래로 내림
+  representative: false
+  scene: {ref: scenes/self-collision-different-link-interaction.yaml, scene_id: 'self-collision-different-link-interaction@sha256:a9cbbf9902e9',
+    sha256: 'sha256:b5d155e09bf1e0de57e8a6b990f009aad54eb73befe2c63c10037d554cd9a3a5'}
+  start_q: [-0.6981, -2.7434, 2.7812, -1.7653, 0.1448, 0.0]
+  goal_tcp_pose:
+    position: [0.1037990733222297, 0.32085458990850646, 0.22576660716794192]
+    quaternion: [0.2845536555955994, -0.7225927872258122, 0.38477043716039117, -0.49883924426994963]
+  constraints: {}
+  reference_goal_q: [-2.0362, -1.2265, 2.5798, 2.4399, -2.5457, 0.0]
+  expected_direct: BLOCKED
+  direct: {ref: cases/self-collision/different-link-interaction/direct.yaml, sha256: 'sha256:1030ee55d8371825400e8ff9663fcd2ad28e64c55b5887cb04ed96c6309362a6'}
+  reference: {ref: cases/self-collision/different-link-interaction/reference.yaml, sha256: 'sha256:86a731e268e0c255d9e3050909df8f822f49a6bd3111c56a91f14ac24e54e9a3'}
+  validation: {ref: cases/self-collision/different-link-interaction/validation.yaml, sha256: 'sha256:5eebe22bb37c16c363e7ab44aeef93fdf597ee2890c5aa69f62513e7a710798c'}
+  approval: {ref: cases/self-collision/different-link-interaction/approval.yaml, sha256: 'sha256:477147e79d893c6f095960bb6188a81e65c2ecc352ac8b8836a2f2285e50c7f4'}
+  approval_status: approved
+  appearance: {}
+  identity: {model_id: 'menagerie/universal_robots_ur5e@8161bba264d7fa7c99ca301e91e7fb44737676ad+sha256:ffd0a7b336d3', collision_policy_sha256: 'sha256:7815bf1d8afa9dd40415fdf632d6ff0799db64316a44bbcc57b2d3542c4b2bbb',
+    tolerances_sha256: 'sha256:dcb359057734b5b36e08c6e9a80405bd84ed2774689bff950886ffbbc4e8edb9'}

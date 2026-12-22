@@ -1,0 +1,17 @@
+path_id: self-collision_fold-to-unfold_ref
+scene: ../../../scenes/self-collision-fold-to-unfold.yaml
+scene_id: self-collision-fold-to-unfold@sha256:1e634f9ecb25
+purpose: normal
+waypoints:
+- [0.6109, -2.3434, 2.5179, -1.496, -3.6098, 0.0]
+- [0.24171696079933008, -3.127510043324241, 1.2092093013808762, 0.707968605854908, -1.8153913574546576, -0.3701518283485266]
+- [-0.0581, -3.14, 1.0533, 1.6614, -2.0919, 0.0]
+times: [0.0, 4.407937211709816, 6.3148]
+provenance:
+  kind: benchmark_generated
+  source_case: self-collision/fold-to-unfold
+  trace_ref: benchmark/cases/self-collision/fold-to-unfold/validation.yaml
+  author: MotionLab
+  created_on: '2026-12-22'
+  basis: user_approval
+  approval: {approved_by: 프로젝트 사용자, approved_on: '2026-12-22', scope: 공식 Benchmark, revalidation_ref: validation.yaml, min_distance_m: 0.02000000139003047}

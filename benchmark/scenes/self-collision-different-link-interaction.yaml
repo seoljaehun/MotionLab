@@ -1,0 +1,5 @@
+# 접힌 채로 손을 위팔 너머로 옮기기: 장애물 없이, 뒤로 접힌 팔에서 베이스 위에 있던 손을 위팔을 피해 아래쪽으로 옮긴다
+name: self-collision-different-link-interaction
+base_proxy: pose_base_proxy
+obstacles: []
+initial_joint_positions: [-0.6981, -2.7434, 2.7812, -1.7653, 0.1448, 0.0]

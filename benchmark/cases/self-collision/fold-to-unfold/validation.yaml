@@ -1,0 +1,204 @@
+# 사례 검증 기록. 형식: specs/005-benchmark-case-generation/data-model.md §CaseValidation
+identity:
+  type_id: self-collision
+  case_id: fold-to-unfold
+  model_id: menagerie/universal_robots_ur5e@8161bba264d7fa7c99ca301e91e7fb44737676ad+sha256:ffd0a7b336d3
+  scene_id: self-collision-fold-to-unfold@sha256:1e634f9ecb25
+  scene_sha256: sha256:167a91ef4f30bdf2f2b4200ad00114e42849e6b65e11726ed868c0ac70cf9afc
+  collision_policy_sha256: sha256:7815bf1d8afa9dd40415fdf632d6ff0799db64316a44bbcc57b2d3542c4b2bbb
+  tolerances_sha256: sha256:dcb359057734b5b36e08c6e9a80405bd84ed2774689bff950886ffbbc4e8edb9
+  direct_sha256: sha256:b6c436e957c76e7110a879aa05e1aa3872f034ec4e07935629d00c767799c8d6
+  reference_sha256: sha256:109252284f29df047f10467f6585416e644f0bf4782a25df4f61b64f71019b29
+  candidate: experiment/benchmark-generation/self-collision/fold-to-unfold/candidate.yaml
+  candidate_sha256: sha256:7c03ae241fd1e56ab2beedcd3c42d34b1f137a23f69bc46c0efd8ee7a2ce7d21
+  versions: {python: 3.14.8, mujoco: 3.17.0, numpy: 2.4.6, ompl: 2.0.2}
+  platform: Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39
+  command: python -m motionlab_casegen validate experiment/benchmark-generation/self-collision/fold-to-unfold/candidate.yaml
+  time_utc: '2026-12-22T13:48:32.103733+00:00'
+  git_commit: a8fb2283feaec76fdf9848f0e61c2956ece4bb20
+  git_dirty: 'true'
+endpoints:
+  start_q: [0.6109, -2.3434, 2.5179, -1.496, -3.6098, 0.0]
+  reference_goal_q: [-0.0581, -3.14, 1.0533, 1.6614, -2.0919, 0.0]
+  start_verdict: VALID
+  goal_verdict: VALID
+  start_tcp_pose:
+    position: [-0.13605274712040366, -0.14991800565997315, 0.4183447313964307]
+    quaternion: [0.7196738173153668, -0.1460339810116894, -0.5099077559314354, -0.4480376697350049]
+  goal_tcp_pose:
+    position: [0.6501255691123555, -0.12217343294718552, 0.3777824533214197]
+    quaternion: [0.23229759127894403, 0.49482984095967086, 0.6588313238898845, 0.5168389925724738]
+  fk_check: {position_error_m: 0.0, orientation_error_rad: 0.0, within_tolerance: true}
+  start_tcp_mm: [-136.05274712040367, -149.91800565997315, 418.3447313964307]
+  goal_tcp_mm: [650.1255691123555, -122.17343294718552, 377.78245332141967]
+  position_diff_mm: 787.7127678489323
+  orientation_change_deg: 123.59489616527665
+  joint_delta_deg: [38.330876494252074, 45.64181796012139, 83.91539867486038, 180.90569423460613, 86.96926372290766, 0.0]
+  expected_direct: BLOCKED
+  expected_reason: 팔꿈치와 손목이 동시에 돌면 팔이 펴지는 도중에 손끝 링크가 아래팔 안쪽을 지나간다
+direct:
+  verdict: BLOCKED
+  expected: BLOCKED
+  intended_violation: self
+  intent: MATCH
+  intent_reason: blocked only by 'self' as intended
+  action: search
+  core_samples: {planned: 633, checked: 446}
+  first_invalid:
+    t: 0.7041139240506329
+    index: 445
+    joint_positions: [0.13984778481012655, -2.904297151898734, 1.486654746835443, 0.7271693037974685, -2.5410254746835443,
+      0.0]
+    category: self
+    pairs:
+    - [forearm_link/1, wrist_3_link/0, self, 0.0018903065138915834]
+  incomplete_reason: null
+  error: null
+  categories: [self]
+  category_first_t: {self: 0.7038796516231196}
+  dense: {h_rad: 0.0025, sample_count: 1264, incomplete: 0}
+  min_distance:
+    criterion_m: -0.009516957814706954
+    criterion_pair: [forearm_link/1, wrist_3_link/0]
+    all_pairs_m: -0.009516957814706954
+    all_pairs_pair: [forearm_link/1, wrist_3_link/0]
+search:
+  used: true
+  status: FOUND
+  budget_s: 330.0
+  range_rad: 0.5
+  attempts:
+  - index: 1
+    method: rrt_connect
+    seed: 101
+    time_limit_s: 30.0
+    result: EXACT
+    accepted: true
+    reason: exact solution
+    wall_time_s: 6.093428297997889
+    exit_code: 0
+    signal: null
+    planner_status: Exact solution
+    waypoint_count: 13
+    callbacks: {state: 10, motion: 15}
+    verification: ok
+    folder: /home/seolj/Workspace/projects/MotionLab/experiment/benchmark-generation/self-collision/fold-to-unfold/plan/attempt-1-rrt_connect-101
+  adopted_attempt: 1
+  shortcut_used: true
+  shortcut_failure: null
+  raw_waypoint_count: 13
+  shortcut_waypoint_count: 3
+  raw_waypoints:
+  - [0.6109, -2.3434, 2.5179, -1.496, -3.6098, 0.0]
+  - [0.34054540573680425, -2.4917408312677822, 2.492224917009618, -1.4164169240457365, -3.2347098179415896, -0.0849592290339877]
+  - [0.3486483696992675, -2.1482354395811876, 2.467087236770365, -1.2743000222490288, -2.9069192948485654, -0.14547901161421245]
+  - [0.3247607786419663, -2.3161633106024917, 2.240343659256721, -0.887275424594786, -2.7657417105250244, -0.15536909145142264]
+  - [0.3008731875846651, -2.484091181623796, 2.013600081743077, -0.5002508269405432, -2.6245641262014834, -0.16525917128863282]
+  - [0.2769855965273639, -2.6520190526451, 1.7868565042294329, -0.11322622928630055, -2.4833865418779424, -0.175149251125843]
+  - [0.25309800547006267, -2.8199469236664045, 1.5601129267157887, 0.2737983683679422, -2.3422089575544014, -0.18503933096305317]
+  - [0.5193177322649947, -2.9024239883443537, 1.4726320200530296, 0.28046585233520643, -1.9990303947886603, -0.4015011071555011]
+  - [0.4572855033558336, -2.9527213618460673, 1.4137679963751788, 0.3759949408374364, -1.957994706233415, -0.39449584694378054]
+  - [0.24171696079933008, -3.127510043324241, 1.2092093013808762, 0.707968605854908, -1.8153913574546576, -0.3701518283485266]
+  - [0.026148418242826654, -3.302298724802415, 1.0046506063865737, 1.0399422708723796, -1.6727880086759002, -0.34580780975327274]
+  - [0.1835539383143313, -3.3088362014345414, 0.8999931790227712, 1.4005450773861363, -1.931197927537652, -0.2138323714469016]
+  - [-0.0581, -3.14, 1.0533, 1.6614, -2.0919, 0.0]
+  record: /home/seolj/Workspace/projects/MotionLab/experiment/benchmark-generation/self-collision/fold-to-unfold/plan-result.yaml
+clearance:
+  threshold_m: 0.02
+  min_distance_m: 0.02000000139003047
+  min_distance_pair: [wrist_1_link/0, wrist_3_link/0]
+  min_distance_all_pairs_m: 0.002999999999999989
+  min_distance_all_pairs_pair: [floor, shoulder_link/0]
+  excluded_fixed_pairs:
+  - [floor, shoulder_link/0]
+  - [pose_base_proxy, upper_arm_link/0]
+  meets_threshold: true
+path: {waypoint_count: 3, max_joint_interval_rad: 2.203968605854908, joint_path_length_rad: 4.379889460023413, tcp_path_length_m: 0.9871757118373333,
+  detour_m: 0.19946294398840103, joint_limit_margin_deg: 35.72964810435815, joint_limit_margin_joint: 3}
+checks:
+  summary: ok
+  core:
+    policy: {margin_m: 0.002, max_joint_step_rad: 0.005, max_samples: 10000}
+    planned_samples: 634
+    checked_samples: 634
+    violations: 0
+    incomplete: 0
+    segments:
+    - {segment: 0, verdict: VALID, samples: 442}
+    - {segment: 1, verdict: VALID, samples: 192}
+    min_distance_m: 0.02000000139003047
+    min_distance_pair: [wrist_1_link/0, wrist_3_link/0]
+    min_distance_all_pairs_m: 0.002999999999999989
+    min_distance_all_pairs_pair: [floor, shoulder_link/0]
+    passed: true
+  dense:
+    h_rad: 0.0025
+    sample_count: 1265
+    violations: 0
+    incomplete: 0
+    errors: 0
+    first_violation: null
+    first_incomplete: null
+    error_messages: []
+    min_distance_m: 0.02000000139003047
+    min_distance_pair: [wrist_1_link/0, wrist_3_link/0]
+    min_distance_all_pairs_m: 0.002999999999999989
+    min_distance_all_pairs_pair: [floor, shoulder_link/0]
+    passed: true
+  reload: {passed: true, bit_exact: true, checks: ok, same_numbers: true}
+timing:
+  rule: constant_joint_speed
+  max_joint_speed_rad_s: 0.5
+  min_segment_s: 0.1
+  total_s: 6.3148
+  times: [0.0, 4.407937211709816, 6.3148]
+kinematic:
+  mode: kinematic
+  ran: true
+  result: PASS
+  status: completed
+  reasons: []
+  verdict: VALID
+  core_acceptance: null
+  final_error_max_rad: null
+  final_reach_tolerance_rad: null
+  forbidden_contact_count: null
+  tracking: {}
+  start_matches: true
+  end_matches: true
+  sample_count: 633
+  invalid_count: 0
+  run_id: 20261222T134828Z-a2fc69
+  run_dir: /home/seolj/Workspace/projects/MotionLab/runs/casegen/20261222T134828Z-a2fc69
+physics:
+  mode: physics
+  ran: true
+  result: PASS
+  status: completed
+  reasons: []
+  verdict: null
+  core_acceptance: NOT_EVALUATED
+  final_error_max_rad: 0.022450648561601838
+  final_reach_tolerance_rad: 0.03
+  forbidden_contact_count: 0
+  tracking: {max_joint_error_rad: 0.09762156376950859, max_tcp_pos_err_m: 0.03865013518004587, max_tcp_rot_err_rad: 0.10743708763159524}
+  start_matches: null
+  end_matches: null
+  sample_count: null
+  invalid_count: null
+  run_id: 20261222T134828Z-8bc2dd
+  run_dir: /home/seolj/Workspace/projects/MotionLab/runs/casegen/20261222T134828Z-8bc2dd
+  acceptance: PASS
+resources:
+  wall_time_s: 10.19380264099891
+  cpu_user_s: 10.370000000000001
+  cpu_system_s: 0.45
+  rss_peak_mib: 243.25
+  rss_end_mib: 243.25
+  stages_s: {load: 3.1e-05, endpoints_direct: 2.449489, path_checks: 1.590425, write_reload: 1.764632, metrics: 0.153841,
+    kinematic: 0.723761, physics: 3.474479}
+external_refs: []
+auto_result:
+  result: PASS
+  failed_checks: []
+  checks: {endpoints: true, direct_intent: true, core: true, dense: true, clearance: true, reload: true, kinematic: true}

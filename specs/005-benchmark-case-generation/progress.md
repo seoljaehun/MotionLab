@@ -319,3 +319,16 @@
 ## 2026-12-22 22:27 · Claude Code · 실행 C Phase 5 (T050 완료, T051 시작)
 - 상태: T050 `[X]`. `container` 세 사례 approved, 공식 카탈로그 23개. 유형 커밋 후 T051 `self-collision` 후보 제작 시작.
 - 다음: T051 후보 3개 → T052에서 사용자 결정 대기.
+
+## 2026-12-22 22:57 · Claude Code · 실행 C Phase 5 (T051), T052 사용자 결정 대기
+- 상태: T051 `[X]`, 마지막 커밋 `a8fb2283f`(`container`). `self-collision` 후보 `fold-to-unfold`(대표)·`posture-transition`·`different-link-interaction` 검증·물리 PASS, 검토 목록 등록, 미커밋. 장애물 없는 장면, 기대 판정은 모두 BLOCKED(self)로 `direct` 실행 전에 고정, 실제와 일치. 실제 Windows 앱 미실행.
+- 사실: 직접 연결에서 부딪히는 링크는 fold·posture가 아래팔–손목3, different-link가 위팔–손목2·3. 최소 여유 0.0200 / 0.0200 / 0.0223 m(앞 두 개는 손목1–손목3 사이). 모두 seed 101에서 채택. 경유점 하나 성공 30 / 20 / 108 (각 600번).
+- 사실: 자기 충돌은 접힌 자세나 손목이 뒤집히는 경우에만 드물게 생김(무작위 3,260쌍 중 26쌍).
+- 시험: Ubuntu 전체 1,712개 중 1,711 통과·1 실패(`test_service_server.py::test_responses_keep_the_received_order`). 실패한 묶음 172개 재실행 결과는 84 passed + 88 passed.
+- 원인: 위 시험의 클라이언트가 명령을 보낸 뒤 아무 바이트도 보내지 않아, 부하로 처리가 2초(`timeout_s`)를 넘으면 서버가 `TIMEOUT`으로 끊음. 5개 동시 실행 40번 중 1번 재현하고 서버 기록으로 확인. 서비스 코드·시험은 바꾸지 않음.
+- 대기: T052 세 후보의 결정(결정 전 T053 착수 금지). 위 시험 보완 여부, `test_silent_connection_gives_way_to_another_app` 간헐 실패 조사 여부.
+- 다음: 결정 기록 → 유형 커밋 → T053 `ground`.
+
+## 2026-12-22 23:10 · Claude Code · 실행 C Phase 5 (T052 완료, T053 시작)
+- 상태: T052 `[X]`. `self-collision` 세 사례 approved, 공식 카탈로그 26개. 유형 커밋 후 T053 `ground` 후보 제작 시작.
+- 다음: T053 후보 3개 → T054에서 사용자 결정 대기.

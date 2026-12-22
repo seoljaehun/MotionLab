@@ -1,0 +1,9 @@
+path_id: self-collision_fold-to-unfold_direct
+scene: ../../../scenes/self-collision-fold-to-unfold.yaml
+scene_id: self-collision-fold-to-unfold@sha256:1e634f9ecb25
+purpose: expected_collision
+waypoints:
+- [0.6109, -2.3434, 2.5179, -1.496, -3.6098, 0.0]
+- [-0.0581, -3.14, 1.0533, 1.6614, -2.0919, 0.0]
+provenance: {kind: benchmark_generated, source_case: self-collision/fold-to-unfold, trace_ref: benchmark/cases/self-collision/fold-to-unfold/validation.yaml,
+  author: MotionLab, created_on: '2026-12-22', basis: analytic}

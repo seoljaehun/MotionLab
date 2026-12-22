@@ -1,0 +1,5 @@
+# 접힌 팔 펴기: 장애물 없이, 베이스 위로 접혀 있던 팔이 바깥으로 펴진다
+name: self-collision-fold-to-unfold
+base_proxy: pose_base_proxy
+obstacles: []
+initial_joint_positions: [0.6109, -2.3434, 2.5179, -1.496, -3.6098, 0.0]

@@ -1,0 +1,9 @@
+path_id: self-collision_different-link-interaction_direct
+scene: ../../../scenes/self-collision-different-link-interaction.yaml
+scene_id: self-collision-different-link-interaction@sha256:a9cbbf9902e9
+purpose: expected_collision
+waypoints:
+- [-0.6981, -2.7434, 2.7812, -1.7653, 0.1448, 0.0]
+- [-2.0362, -1.2265, 2.5798, 2.4399, -2.5457, 0.0]
+provenance: {kind: benchmark_generated, source_case: self-collision/different-link-interaction, trace_ref: benchmark/cases/self-collision/different-link-interaction/validation.yaml,
+  author: MotionLab, created_on: '2026-12-22', basis: analytic}
