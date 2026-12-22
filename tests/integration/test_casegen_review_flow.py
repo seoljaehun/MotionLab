@@ -251,6 +251,32 @@ def test_revised_case_can_be_validated_listed_and_approved_again(capsys, ws):
     assert code == 2 and "approval record (approved)" in out["error"]
 
 
+@pytest.mark.parametrize("decision", ["revise", "replace", "exclude"])
+def test_an_approved_case_leaves_the_catalog_by_a_later_decision(capsys, ws, decision):
+    """data-model §상태 전이: 승인 뒤 사용자가 수정·교체·제외를 정하면 공식 목록에서 빠지고 승인 기록은 보존된다."""
+    _approve(capsys, ws)
+    assets = {name: (ws.case / name).read_bytes() for name in ("direct.yaml", "reference.yaml", "validation.yaml")}
+    first = (ws.case / "approval.yaml").read_bytes()
+    code, out = _run(capsys, "record-approval", ws.case, "--decision", decision, "--quote", "다시 봐 주세요",
+                     "--decided-on", "2026-12-21T12:00")
+    assert code == 0, out
+    assert _listed(ws.catalog) == [] and _listed(ws.review) == []
+    assert _yaml(ws.case / "approval.yaml")["decision"] == decision
+    history = list(ws.case.glob("approval-*-approved.yaml"))
+    assert len(history) == 1 and history[0].read_bytes() == first
+    assert all((ws.case / name).read_bytes() == data for name, data in assets.items())
+    assert not load_benchmark_catalog(ws.catalog, ws.review).errors
+
+
+def test_an_approved_case_cannot_be_approved_again_without_a_review(capsys, ws):
+    _approve(capsys, ws)
+    before = _snapshot(ws)
+    code, out = _run(capsys, "record-approval", ws.case, "--decision", "approved", "--quote", "승인",
+                     "--decided-on", DECIDED)
+    assert code == 2 and "not in" in out["error"]
+    assert _snapshot(ws) == before
+
+
 # ---------------------------------------------------------------------------
 # 승인 뒤 자산 변경
 # ---------------------------------------------------------------------------

@@ -1,0 +1,4 @@
+# 사용자 결정 기록. 형식: specs/005-benchmark-case-generation/data-model.md §CaseApproval
+{decision: revise, decided_on: '2026-12-22T15:47', recorded_on: '2026-12-22T15:47', quote: 'barrier로 넘어가기 전에 open space의 큰
+    자세 변화에서 매니퓰레이터의 시작점이 좀더 바닥과 가까웠으면 좋겠어. 큰 자세변화인데, 시작점과 도착점 사이가 너무 가까워서 큰 자세 변화가 잘 안보이는 것 같아. 나머지는 다 이대로 유지하고 open에서 3번째
+    큰 자세 변화만 수정해줘.', scope: 공식 Benchmark, validation_sha256: 'sha256:34d40ce47b7803dd10f2f5947356c3c5445bc61aa85d96d5deacbb90aa389143'}

@@ -287,8 +287,13 @@ def cmd_record_approval(
         when = _decided_on(decided_on)
         review = read_list(fc.review, catalog=False)
         index = _index(review, fc.type_id, fc.case_id)
+        catalog = None
+        if index is None and decision not in APPROVED_DECISIONS:  # 승인된 사례를 나중에 수정·교체·제외(data-model §상태 전이)
+            catalog = read_list(fc.catalog, catalog=True)
+            index = _index(catalog, fc.type_id, fc.case_id)
         if index is None:
-            raise InputError(f"{fc.key} is not in {fc.review}; only review candidates take a decision")
+            raise InputError(f"{fc.key} is not in {fc.review}; approval needs a review candidate, and other decisions "
+                             "need a review candidate or an approved case")
         validation = fc.read_validation()
         doc: dict[str, Any] = {
             "decision": decision, "decided_on": when, "recorded_on": _now_minutes(), "quote": quote,
@@ -300,7 +305,7 @@ def cmd_record_approval(
             if decision in APPROVED_DECISIONS:
                 _promote(fc, review, index, validation, doc, reference_change or with_approval)
             else:
-                _withdraw(fc, review, index, doc)
+                _withdraw(fc, review if catalog is None else catalog, index, doc, official=catalog is not None)
         except PromotionError as exc:
             _say(record_approval="REJECTED", case=fc.key, decision=decision, reason=exc)
             return EXIT_FAIL
@@ -312,7 +317,7 @@ def cmd_record_approval(
 
 
 def _archive_previous(fc: CaseFolder) -> Path | None:
-    """이전 결정 기록(수정·교체·제외)을 이름을 바꿔 남긴다. 승인 기록은 여기 오지 않는다(검토 목록에 없으므로)."""
+    """이전 결정 기록을 이름을 바꿔 남긴다(승인된 사례를 되돌리면 그 승인 기록도)."""
     if not fc.approval.exists():
         return None
     old = _read_yaml(fc.approval) or {}
@@ -331,14 +336,15 @@ def _write_approval(fc: CaseFolder, doc: Mapping[str, Any]) -> None:
                header="사용자 결정 기록. 형식: specs/005-benchmark-case-generation/data-model.md §CaseApproval")
 
 
-def _withdraw(fc: CaseFolder, review: dict[str, Any], index: int, doc: Mapping[str, Any]) -> None:
-    """수정·교체·제외: 검토 목록에서 빼고 결정만 기록(data-model §사용자 결정별 처리)."""
-    snap = _Snapshot([fc.review, fc.approval])
+def _withdraw(fc: CaseFolder, listing: dict[str, Any], index: int, doc: Mapping[str, Any], *, official: bool) -> None:
+    """수정·교체·제외: 올라 있는 목록(검토 또는 ``official``이면 공식)에서 빼고 결정만 기록(data-model §사용자 결정별 처리)."""
+    target = fc.catalog if official else fc.review
+    snap = _Snapshot([target, fc.approval])
     archived = _archive_previous(fc)
     try:
         _write_approval(fc, doc)
-        review["cases"].pop(index)
-        write_list(fc.review, review, catalog=False)
+        listing["cases"].pop(index)
+        write_list(target, listing, catalog=official)
         errors = _catalog_errors(fc)
         if errors:
             raise PromotionError("catalog check failed: " + "; ".join(errors))

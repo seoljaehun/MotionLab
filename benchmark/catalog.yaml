@@ -47,28 +47,6 @@ cases:
   appearance: {}
   identity: {model_id: 'menagerie/universal_robots_ur5e@8161bba264d7fa7c99ca301e91e7fb44737676ad+sha256:ffd0a7b336d3', collision_policy_sha256: 'sha256:7815bf1d8afa9dd40415fdf632d6ff0799db64316a44bbcc57b2d3542c4b2bbb',
     tolerances_sha256: 'sha256:dcb359057734b5b36e08c6e9a80405bd84ed2774689bff950886ffbbc4e8edb9'}
-- type_id: open-space
-  case_id: large-pose-change
-  display_name: 큰 자세 변화
-  description: 아래를 향한 공구를 정면 바깥쪽으로 세우면서 공구축 둘레로도 돌린다
-  motion_intent: TCP 이동은 약 0.32 m로 작고 공구 방향이 약 120° 바뀜(아래 → 정면, 공구축 90° 회전)
-  representative: false
-  scene: {ref: scenes/open-space-large-pose-change.yaml, scene_id: 'open-space-large-pose-change@sha256:39c7365139aa', sha256: 'sha256:305b3dc9c82410c5f7f30fa174cd8cfe16542d05d2ebea30111907ff726cacc5'}
-  start_q: [-1.5797, -1.6137, 1.9724, -1.9295, -1.5708, -0.0089]
-  goal_tcp_pose:
-    position: [-0.12996982632370063, 0.6499912325637077, 0.6000186168231026]
-    quaternion: [0.503093130706871, -0.4999954084860313, 0.50000091828694, 0.49689131109394813]
-  constraints: {}
-  reference_goal_q: [-1.577, -1.1817, 1.3256, -3.2855, -1.5708, 1.5646]
-  expected_direct: VALID
-  direct: {ref: cases/open-space/large-pose-change/direct.yaml, sha256: 'sha256:5124958ed00b3121b3a625a35fdbdef8bf4454acdd66b267a36cfbaf665bab68'}
-  reference: {ref: cases/open-space/large-pose-change/reference.yaml, sha256: 'sha256:87d074d35f778cd248630a3e607ae6898d97a1bc4e45c57806bc9b2bf15373cc'}
-  validation: {ref: cases/open-space/large-pose-change/validation.yaml, sha256: 'sha256:34d40ce47b7803dd10f2f5947356c3c5445bc61aa85d96d5deacbb90aa389143'}
-  approval: {ref: cases/open-space/large-pose-change/approval.yaml, sha256: 'sha256:d54fc0cf894846098582923bceffd3059de1bee9547d437bccb6dfd7614002f8'}
-  approval_status: approved
-  appearance: {}
-  identity: {model_id: 'menagerie/universal_robots_ur5e@8161bba264d7fa7c99ca301e91e7fb44737676ad+sha256:ffd0a7b336d3', collision_policy_sha256: 'sha256:7815bf1d8afa9dd40415fdf632d6ff0799db64316a44bbcc57b2d3542c4b2bbb',
-    tolerances_sha256: 'sha256:dcb359057734b5b36e08c6e9a80405bd84ed2774689bff950886ffbbc4e8edb9'}
 - type_id: single-obstacle
   case_id: box-side-detour
   display_name: 상자 옆으로 우회
@@ -135,5 +113,27 @@ cases:
   approval: {ref: cases/single-obstacle/box-overpass/approval.yaml, sha256: 'sha256:2bbe14ab8c940a7595c812999911c6703b581d8a0a9ce78084f67a2ca042ba84'}
   approval_status: approved
   appearance: {parcel: brown}
+  identity: {model_id: 'menagerie/universal_robots_ur5e@8161bba264d7fa7c99ca301e91e7fb44737676ad+sha256:ffd0a7b336d3', collision_policy_sha256: 'sha256:7815bf1d8afa9dd40415fdf632d6ff0799db64316a44bbcc57b2d3542c4b2bbb',
+    tolerances_sha256: 'sha256:dcb359057734b5b36e08c6e9a80405bd84ed2774689bff950886ffbbc4e8edb9'}
+- type_id: open-space
+  case_id: large-pose-change
+  display_name: 큰 자세 변화
+  description: 접힌 자세에서 아래를 보던 공구가, 팔 전체가 돌며 펴진 뒤 옆을 수평으로 바라본다
+  motion_intent: 여섯 관절이 모두 약 39~75° 움직이며 공구가 바라보는 방향이 아래에서 옆(수평)으로 90° 바뀜
+  representative: false
+  scene: {ref: scenes/open-space-large-pose-change.yaml, scene_id: 'open-space-large-pose-change@sha256:c099c9e947d2', sha256: 'sha256:68edafc297acd618277870aa894fa6b587ac8d3a3554a5a5e2faa9031f49fc05'}
+  start_q: [-2.4856, -1.2869, 2.1234, -2.4073, -1.5708, -0.9148]
+  goal_tcp_pose:
+    position: [-0.12105971454289391, 0.7630819511629251, 0.35410454081074033]
+    quaternion: [0.6499946206921399, -0.0022794154982748887, -0.7077653871742855, -0.276712764530842]
+  constraints: {}
+  reference_goal_q: [-1.7166, -0.6065, 1.0018, -3.5296, -0.2599, -1.9771]
+  expected_direct: VALID
+  direct: {ref: cases/open-space/large-pose-change/direct.yaml, sha256: 'sha256:373c5cc64c35adcbc3da5273f901f4a3c6314e4bd97b5d2aa6194be39347bffc'}
+  reference: {ref: cases/open-space/large-pose-change/reference.yaml, sha256: 'sha256:093b3480eab819b26c4a2c66b15d4d060bdc7a05058f490729a4911d7526690a'}
+  validation: {ref: cases/open-space/large-pose-change/validation.yaml, sha256: 'sha256:347ea45b2dd452753a313693002ac3c82fdfe0a64e94dea3bff2d6db1ab33611'}
+  approval: {ref: cases/open-space/large-pose-change/approval.yaml, sha256: 'sha256:9ca4042d50827d105d6ddfd7d767da73e1d10f210cfc49fcb73cc865767ce16a'}
+  approval_status: approved
+  appearance: {}
   identity: {model_id: 'menagerie/universal_robots_ur5e@8161bba264d7fa7c99ca301e91e7fb44737676ad+sha256:ffd0a7b336d3', collision_policy_sha256: 'sha256:7815bf1d8afa9dd40415fdf632d6ff0799db64316a44bbcc57b2d3542c4b2bbb',
     tolerances_sha256: 'sha256:dcb359057734b5b36e08c6e9a80405bd84ed2774689bff950886ffbbc4e8edb9'}

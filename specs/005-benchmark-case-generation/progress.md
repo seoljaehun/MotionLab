@@ -193,3 +193,21 @@
 ## 2026-12-22 15:46 · Claude Code · 실행 C Phase 5 (T038 완료)
 - 결정(위 대기의 답): 사용자 원문 "세 사례 모두 승인." → `single-obstacle` 세 사례 approved. T038 `[X]`.
 - 결정: 같은 메시지에서 이미 승인된 `open-space/large-pose-change`만 수정 요청(시작점을 바닥에 더 가깝게, 시작·도착을 더 멀리). `barrier`(T039)는 그 재승인 뒤 시작.
+
+## 2026-12-22 15:51 · Claude Code · 실행 C Phase 5 (open-space/large-pose-change 수정), 사용자 재승인 대기
+- 상태: 마지막 커밋 `16f7d43b4`(single-obstacle). `large-pose-change`를 공식 목록에서 빼고(revise) 시작 높이 0.35→0.10 m, 도착 0.60→0.85 m로 다시 제작, 검증·물리 PASS, 검토 목록 등록. 미커밋. `open-space`의 다른 두 사례는 그대로 승인 상태.
+- 결정: `record-approval`이 승인된 사례의 수정·교체·제외도 처리하게 함(data-model §상태 전이의 카탈로그→되돌림이 구현에 빠져 있었음). 승인 기록은 `approval-<시각>-approved.yaml`로 보존. 다시 승인하려면 검토 목록을 거쳐야 함. 시험 4개 추가.
+- 사실: Ubuntu 전체를 4묶음 동시에 돌려 1,695 통과·1 실패(`test_silent_connection_gives_way_to_another_app`, 0.6 s 제한 시간 시험). 부하 없이 10/10, 파일 전체 18/18 통과 → 동시 실행 부하 영향으로 판단. 이후 이 파일은 따로, 나머지는 3묶음까지만 동시 실행.
+- 대기: `large-pose-change` 수정안 결정. 결정 전 T039 착수 금지.
+- 다음: 승인 기록 → 커밋 → T039 `barrier`.
+
+## 2026-12-22 16:00 · Claude Code · 실행 C Phase 5 (open-space/large-pose-change 2차 수정안), 사용자 재승인 대기
+- 결정(위 대기의 답): 1차 수정안 반려(팔꿈치만 크게 움직여 긴 이동과 구분 안 됨). 큰 자세 변화의 기준은 여섯 관절이 모두 적절히 변하고 도착점에서 공구가 바라보는 방향이 달라지는 것.
+- 상태: 여섯 관절 39~75° 변화, 공구가 아래 → 옆(수평) 90°, TCP 이동 0.58 m로 다시 제작. 검증·물리 PASS, 검토 목록 등록, 미커밋. Ubuntu 전체(3묶음 + 시간 측정 파일 별도) 실패 0. 실제 Windows 앱 미실행.
+- 실패: 시작·도착 높이만 벌린 안(팔꿈치 98°, 베이스·어깨 거의 0°).
+- 대기: `large-pose-change` 2차 수정안 결정. 결정 전 T039 착수 금지.
+- 다음: 승인 기록 → 도구 수정과 함께 커밋 → T039 `barrier`.
+
+## 2026-12-22 16:03 · Claude Code · 실행 C Phase 5 (open-space/large-pose-change 재승인)
+- 결정(위 대기의 답): 사용자 원문 "승인. barrier로 넘어가줘" → approved, 공식 목록 재등록.
+- 다음: T039 `barrier` 후보 설계.
