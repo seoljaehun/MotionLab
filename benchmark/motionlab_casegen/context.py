@@ -91,6 +91,13 @@ class CaseContext:
     def check_interval(self, start: Any, end: Any) -> IntervalCheckResult:
         return self.checker.check_interval(start, end)
 
+    def pair_distances(self, q: Any) -> tuple[PairDistance, ...]:
+        """판정 대상 쌍 가운데 거리가 보고 상한 이하인 모든 쌍의 거리."""
+        result = self._meter.check_state(q)
+        if result.verdict is Verdict.INCOMPLETE:
+            raise ClearanceIncomplete(f"distance is not finite for some pair ({result.incomplete_reason})")
+        return tuple(result.violations)
+
     def clearance(self, q: Any) -> Clearance:
         result = self._meter.check_state(q)
         if result.verdict is Verdict.INCOMPLETE or result.min_distance is None:

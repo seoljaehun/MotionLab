@@ -20,13 +20,16 @@ from motionlab_core.errors import CoreError
 from motionlab_core.yaml_io import load_yaml
 from motionlab_core.errors import ErrorCode
 
+from .passage import PASSAGE_AXES
+
 __all__ = ["DIRECT_EXPECTATIONS", "Candidate", "CandidateError", "check_expectation_unchanged", "load_candidate"]
 
 DIRECT_EXPECTATIONS = ("VALID", "BLOCKED")
 _ID_RE = re.compile(r"[a-z0-9-]{1,40}")  # data-model §식별자 case_id
 _REQUIRED = ("type_id", "case_id", "display_name", "description", "motion_intent", "representative", "scene",
              "start_q", "reference_goal_q", "expected_direct")
-_KEYS = (*_REQUIRED, "appearance", "external_refs")
+_KEYS = (*_REQUIRED, "appearance", "external_refs", "passage")
+_PASSAGE_TYPE = "narrow-passage"  # data-model §BenchmarkType: 통로 치수·링크 여유 기록
 _EXTERNAL_KEYS = ("name", "url", "concept")
 
 
@@ -58,6 +61,7 @@ class Candidate:
     expected_reason: str
     appearance: Mapping[str, str] = field(default_factory=dict)
     external_refs: tuple[Mapping[str, str], ...] = ()
+    passage: Mapping[str, Any] | None = None  # 통로를 이루는 장애물(``passage.py``)
 
     @property
     def type_id(self) -> str:
@@ -133,6 +137,12 @@ def load_candidate(path: str | Path, *, types_path: str | Path | None = None) ->
         for key in _EXTERNAL_KEYS:
             _text(ref[key], f"external_refs[{i}].{key}")
 
+    passage = data.get("passage")
+    if passage is not None:
+        passage = _passage(passage)
+    elif type_id == _PASSAGE_TYPE:
+        raise CandidateError(f"every {type_id} case names the obstacles that form its passage", "passage")
+
     return Candidate(
         path=file,
         sha256="sha256:" + hashlib.sha256(raw).hexdigest(),
@@ -146,6 +156,7 @@ def load_candidate(path: str | Path, *, types_path: str | Path | None = None) ->
         expected_reason=reason,
         appearance=dict(appearance),
         external_refs=tuple(dict(r) for r in refs),
+        passage=passage,
         **texts,
     )
 
@@ -162,6 +173,25 @@ def check_expectation_unchanged(candidate: Candidate, record: Mapping[str, Any])
             "redesign the scene or endpoints instead",
             "expected_direct.verdict",
         )
+
+
+def _passage(value: Any) -> dict[str, Any]:
+    """``{width: [장애물, 장애물], height?: [장애물, 장애물], length?: {obstacle, axis}}``"""
+    if not isinstance(value, Mapping) or "width" not in value or not set(value) <= {"width", "height", "length"}:
+        raise CandidateError("expected {width, height?, length?}", "passage")
+    out: dict[str, Any] = {}
+    for key in ("width", "height"):
+        if key in value:
+            pair = value[key]
+            if not isinstance(pair, list) or len(pair) != 2 or pair[0] == pair[1]:
+                raise CandidateError("expected two different obstacle names", f"passage.{key}")
+            out[key] = [_text(name, f"passage.{key}") for name in pair]
+    if "length" in value:
+        length = value["length"]
+        if not isinstance(length, Mapping) or set(length) != {"obstacle", "axis"} or length["axis"] not in PASSAGE_AXES:
+            raise CandidateError(f"expected {{obstacle, axis}} with axis in {PASSAGE_AXES}", "passage.length")
+        out["length"] = {"obstacle": _text(length["obstacle"], "passage.length.obstacle"), "axis": length["axis"]}
+    return out
 
 
 def _text(value: Any, where: str) -> str:

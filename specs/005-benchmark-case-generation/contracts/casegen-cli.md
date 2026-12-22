@@ -22,7 +22,8 @@ PYTHONPATH=core:benchmark $PY -m motionlab_casegen <명령> [인자]
 ## 후보 파일
 
 `experiment/benchmark-generation/<type_id>/<case_id>/candidate.yaml`: `type_id`, `case_id`, 표시 정보, `representative`, 장면 파일,
-`start_q`, `reference_goal_q`, `expected_direct`(근거 포함), `appearance`, (선택) 참고한 외부 Benchmark 링크와 개념. 외부 참고는
+`start_q`, `reference_goal_q`, `expected_direct`(근거 포함), `appearance`, `passage`(통로를 이루는 장애물
+`{width: [a, b], height?: [a, b], length?: {obstacle, axis}}`, `narrow-passage`는 필수), (선택) 참고한 외부 Benchmark 링크와 개념. 외부 참고는
 `validation.yaml`의 `external_refs`로 옮긴다.
 
 ## 공통 규칙

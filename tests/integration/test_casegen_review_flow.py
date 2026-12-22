@@ -407,3 +407,37 @@ def test_type_report_shows_the_review_state_and_measurements(capsys, ws):
     assert _run(capsys, "type-report", TYPE, "--assets-root", ws.assets)[0] == 0
     report = (ws.assets / "validation" / f"{TYPE}-review.md").read_text(encoding="utf-8")
     assert "| `pan-left` | 공식 |" in report and "보고 확인 후 승인" in report and "승인된 사례 1개" in report
+
+
+def test_passage_record_reaches_the_report_and_is_revalidated(capsys, tmp_path):
+    """T047: 후보의 통로 정의가 검증 기록·보고서에 남고, 재검증이 저장된 정의로 같은 값을 다시 잰다."""
+    root = copy_workspace(tmp_path)
+    assets = root / "assets"
+    assets.mkdir()
+    catalog = assets / "catalog.yaml"
+    catalog.write_text(f"format: motionlab-benchmark-catalog/1\ntypes: {REPO_ROOT / 'benchmark' / 'types.yaml'}\ncases: []\n",
+                       encoding="utf-8")
+    scene = root / "scenes" / "open-space-pan-left.yaml"
+    data = _yaml(scene)
+    # 로봇 뒤쪽 두 벽: 중심 간격 0.60 m, 반변 0.05 m이므로 폭 0.50 m
+    data["obstacles"] = [{"name": name, "shape": "box", "position": [x, -0.7, 0.3], "orientation": [1.0, 0.0, 0.0, 0.0],
+                          "size": [0.05, 0.1, 0.3]} for name, x in (("left", -0.3), ("right", 0.3))]
+    write_yaml(scene, data)
+    cand = root / "candidates" / TYPE / CASE / "candidate.yaml"
+    write_yaml(cand, {**_yaml(cand), "passage": {"width": ["left", "right"]},
+                      "appearance": {"left": "brown", "right": "brown"}})
+    assert _run(capsys, "direct", cand)[0] == 0
+    code, out = _run(capsys, "validate", cand, "--assets-root", assets, "--runs-dir", root / "runs")
+    assert code == 0, out
+    case = assets / "cases" / TYPE / CASE
+    record = _yaml(case / "validation.yaml")["clearance"]["passage"]
+    assert record["width_m"] == pytest.approx(0.50, abs=1e-6) and record["height_m"] is None
+    assert record["definition"] == {"width": ["left", "right"]}
+
+    assert _run(capsys, "promote-review", case)[0] == 0
+    assert _run(capsys, "record-approval", case, "--decision", "approved", "--quote", "승인", "--decided-on", DECIDED)[0] == 0
+    code, out = _run(capsys, "revalidate-catalog", catalog, "--runs-dir", root / "runs")
+    assert code == 0 and out["revalidate_catalog"] == "MATCH", out
+    assert _run(capsys, "type-report", TYPE, "--assets-root", assets)[0] == 0
+    report = (assets / "validation" / f"{TYPE}-review.md").read_text(encoding="utf-8")
+    assert "## 통로 치수와 링크 여유" in report and f"| `{CASE}` | 0.500 | — | — | left " in report

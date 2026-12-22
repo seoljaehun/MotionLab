@@ -1,0 +1,18 @@
+path_id: narrow-passage_directional-passage_ref
+scene: ../../../scenes/narrow-passage-directional-passage.yaml
+scene_id: narrow-passage-directional-passage@sha256:bf434f910d70
+purpose: normal
+waypoints:
+- [-2.1817, -0.1645, 0.0, -2.0001, -2.7446, 0.0]
+- [-2.180332354444497, -1.3738421022279312, 1.7437122944708294, -3.607162169685394, -2.4208012679931414, 0.24017141593501934]
+- [-2.623745724506461, -1.2984803252988013, 1.69287301297342, -3.625043775624736, -2.2546989350773177, 0.37136141728479327]
+- [-2.6806, -1.1155, 1.7074, -3.7335, -2.0029, 0.0]
+times: [0.0, 3.487424588941659, 4.374251329065587, 5.116974163635174]
+provenance:
+  kind: benchmark_generated
+  source_case: narrow-passage/directional-passage
+  trace_ref: benchmark/cases/narrow-passage/directional-passage/validation.yaml
+  author: MotionLab
+  created_on: '2026-12-22'
+  basis: user_approval
+  approval: {approved_by: 프로젝트 사용자, approved_on: '2026-12-22', scope: 공식 Benchmark, revalidation_ref: validation.yaml, min_distance_m: 0.022817624541109006}

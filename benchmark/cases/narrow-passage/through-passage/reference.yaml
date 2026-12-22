@@ -1,0 +1,17 @@
+path_id: narrow-passage_through-passage_ref
+scene: ../../../scenes/narrow-passage-through-passage.yaml
+scene_id: narrow-passage-through-passage@sha256:f3d484906fd2
+purpose: normal
+waypoints:
+- [1.5901, -1.4423, 2.4533, -3.5101, -1.9657, 0.0]
+- [0.9589094478403957, -1.7268674624379585, 1.9339969721777568, -3.3774880231729885, -1.8236967702146603, 0.01793792375140229]
+- [0.8918, -1.1608, 1.3579, -3.3387, -1.2808, 0.0]
+times: [0.0, 1.2623811043192088, 2.414575048674722]
+provenance:
+  kind: benchmark_generated
+  source_case: narrow-passage/through-passage
+  trace_ref: benchmark/cases/narrow-passage/through-passage/validation.yaml
+  author: MotionLab
+  created_on: '2026-12-22'
+  basis: user_approval
+  approval: {approved_by: 프로젝트 사용자, approved_on: '2026-12-22', scope: 공식 Benchmark, revalidation_ref: validation.yaml, min_distance_m: 0.024801296882989845}

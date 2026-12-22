@@ -293,3 +293,17 @@
 - 상태: T046 `[X]`. `shelf` 세 사례 approved, 공식 카탈로그 17개. 유형 커밋 후 T047 `narrow-passage` 후보 제작 시작.
 - 사실: 승인 뒤 `revalidate-catalog` 17개 MATCH, 카탈로그 관련 시험 통과.
 - 다음: T047 후보 3개(통로 치수·양옆 여유 기록) → T048에서 사용자 결정 대기.
+
+## 2026-12-22 21:25 · Claude Code · 실행 C Phase 5 (T047), T048 사용자 결정 대기
+- 상태: T047 `[X]`, 마지막 커밋 `c8931d6bd`(`shelf`). `narrow-passage` 후보 `through-passage`(대표)·`enter-passage`·`directional-passage` 검증·물리 PASS, 검토 목록 등록, 미커밋. 기대 판정은 모두 BLOCKED로 `direct` 실행 전에 고정, 실제와 일치. 실제 Windows 앱 미실행.
+- 변경: 통로 치수·링크 여유 기록 추가(`passage.py`, 후보 파일 `passage` 항목은 `narrow-passage`에서 필수, `validation.yaml` `clearance.passage`, 보고서 절, 재검증 대조). 판정 기준·Core는 바꾸지 않음. 단위 시험 파일 1개와 통합 시험 1개 추가, data-model·casegen-cli 계약 갱신.
+- 사실: 통로 폭 0.309 / 0.328 / 0.299 m, 최소 여유 0.0248 / 0.0254 / 0.0228 m, 모두 seed 101에서 채택. directional의 최소 여유는 손목 링크끼리의 거리이고 벽까지는 0.0233 m. 경유점 하나 성공 1 / 1 / 0 (각 600번).
+- 사실: 부재 제거 시험(경유점을 흔든 150번 중 통과 수): through 2 → wall_left 제거 23, enter 7 → wall_left 24·roof 22·wall_right 18, directional 6 → wall_left 57·wall_right 22.
+- 실패: directional 첫 배치는 벽 위를 넘어 들어가 제외. enter 첫 배치는 바닥판 때문에 선반과 비슷해 보여 바닥판을 뺌.
+- 대기: T048 세 후보의 결정(결정 전 T049 착수 금지). `test_silent_connection_gives_way_to_another_app` 간헐 실패 조사 여부(이번 전체 시험에서는 통과).
+- 다음: 결정 기록 → 유형 커밋 → T049 `container`.
+
+## 2026-12-22 21:49 · Claude Code · 실행 C Phase 5 (T048 완료, T049 시작)
+- 상태: T048 `[X]`. `narrow-passage` 세 사례 approved, 공식 카탈로그 20개. 유형 커밋 후 T049 `container` 후보 제작 시작.
+- 사실: 승인 뒤 `revalidate-catalog` 20개 MATCH, 관련 시험 54 통과. 직전 Ubuntu 전체 1,712 통과.
+- 다음: T049 후보 3개 → T050에서 사용자 결정 대기.

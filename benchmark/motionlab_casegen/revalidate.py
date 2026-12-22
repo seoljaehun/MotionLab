@@ -97,6 +97,7 @@ def _spec(entry: Any, folder: Path, stored: Mapping[str, Any], intended: str | N
         external_refs=[dict(r) for r in stored.get("external_refs") or []],
         candidate=stored["identity"].get("candidate"), candidate_sha256=stored["identity"].get("candidate_sha256"),
         created_on=str(approved_ref["provenance"]["created_on"]),
+        passage=(stored["clearance"].get("passage") or {}).get("definition"),
     )
 
 

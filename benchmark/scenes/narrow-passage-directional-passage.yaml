@@ -1,0 +1,15 @@
+# 비스듬한 틈으로 방향 맞춰 들어가기: 비스듬히 선 두 벽의 왼쪽 바깥 낮은 곳에서 두 벽 사이 틈으로 들어간다
+name: narrow-passage-directional-passage
+base_proxy: pose_base_proxy
+obstacles:
+  - name: wall_left
+    shape: box
+    position: [0.5642, 0.4315, 0.455]
+    orientation: [0.6819983601, 0.0, 0.0, -0.7313537016]
+    size: [0.015, 0.152, 0.455]
+  - name: wall_right
+    shape: box
+    position: [0.5413, 0.1033, 0.455]
+    orientation: [0.6819983601, 0.0, 0.0, -0.7313537016]
+    size: [0.015, 0.152, 0.455]
+initial_joint_positions: [-2.1817, -0.1645, 0.0, -2.0001, -2.7446, 0.0]

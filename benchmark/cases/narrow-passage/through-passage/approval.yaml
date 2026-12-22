@@ -1,0 +1,3 @@
+# 사용자 결정 기록. 형식: specs/005-benchmark-case-generation/data-model.md §CaseApproval
+{decision: approved, decided_on: '2026-12-22T21:46', recorded_on: '2026-12-22T21:46', quote: 승인하고 다음 container 제작 진행해줘., scope: 공식
+    Benchmark, validation_sha256: 'sha256:5206f164966e879939604b202c6db8b5b8b061e7ec8517da10fac751e4a51100'}

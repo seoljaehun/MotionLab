@@ -132,7 +132,7 @@
 | `endpoints` | `start_q`·`reference_goal_q` 유효성, FK 목표 Pose 일치(위치·방향 오차), 시작·목표 TCP 위치(mm), 위치 차이(mm), 방향 변화(°), 관절별 변화량(°) |
 | `direct` | 판정(`VALID`·`BLOCKED`·`INCOMPLETE`·`ERROR`), 위반 범주·형상쌍, 첫 위반 t·관절 상태, 최소 거리, 표본 수 |
 | `search` | 시도 목록(방법, seed, 시간 한계, 경과 시간, 결과 `EXACT`·`APPROXIMATE`·`NO_SOLUTION`·`TIMEOUT`·`ERROR`, waypoint 수), 채택 시도, 정리 여부와 전후 waypoint 수. 직접 연결 채택이면 빈 목록. 예산 소진이면 `UNRESOLVED` |
-| `clearance` | 최종 경로 최소 거리(고정 쌍 2개 제외)와 형상쌍, 제외 쌍 포함 최소 거리와 형상쌍, 기준 0.02 m 충족 여부(미충족이면 `auto_result: FAIL`, 예외 없음) |
+| `clearance` | 최종 경로 최소 거리(고정 쌍 2개 제외)와 형상쌍, 제외 쌍 포함 최소 거리와 형상쌍, 기준 0.02 m 충족 여부(미충족이면 `auto_result: FAIL`, 예외 없음). `narrow-passage`는 `passage`에 통로 정의, 폭·높이·길이(m), 링크별·통로 장애물별 최소 거리(기록용, 판정은 위 최소 거리) |
 | `path` | waypoint 수, 최대 관절 간격(rad), 관절 경로 길이(rad, 인접 L2 합), TCP 경로 길이(m), 우회량(TCP 경로 길이 − 직선 거리), 관절 한계까지 최소 여유(°)와 관절 번호 |
 | `checks` | Core 구간 검사(정책·표본 수·위반·미완료·최소 거리·형상쌍), 조밀 검증(h, 표본 수, 위반·미완료·최소 거리·형상쌍), 재로딩 후 재검증 결과 |
 | `timing` | 규칙 이름·값, 총시간(s) |

@@ -42,6 +42,7 @@ from .direct import run_direct
 from .endpoints import EndpointError, check_endpoints, pose_record
 from .execute import execute_path
 from .gates import edge_valid
+from .passage import check_passage, passage_record
 from .records import auto_result, meets_clearance, ompl_version, run_info, write_path_file, write_validation, write_yaml
 from .shortcut import choose_reference, shortcut
 from .timing import reference_times
@@ -317,6 +318,7 @@ class CaseSpec:
     candidate: str | None
     candidate_sha256: str | None
     created_on: str
+    passage: dict[str, Any] | None = None  # 통로 정의(후보 파일 또는 저장된 검증 기록)
 
 
 def candidate_ref(path: Path) -> str:
@@ -361,6 +363,12 @@ def _validate(candidate_path: Path, argv: Sequence[str] | None, assets: Path, ru
     if initial is None or tuple(float(v) for v in initial) != cand.start_q:
         raise InputError("the scene's initial_joint_positions must equal start_q")
 
+    if cand.passage is not None:
+        try:
+            check_passage(cand.passage, scene_def)
+        except ValueError as exc:
+            raise InputError(str(exc)) from None
+
     search_doc: dict[str, Any] = {"used": False, "attempts": [], "status": None}
     if direct_rec["action"] == "use_direct":
         reference = np.array([cand.start_q, cand.goal_q], dtype=np.float64)
@@ -388,6 +396,7 @@ def _validate(candidate_path: Path, argv: Sequence[str] | None, assets: Path, ru
         direct_verdict=direct_rec["verdict"], reference=reference, search_doc=search_doc,
         external_refs=[dict(r) for r in cand.external_refs], candidate=candidate_ref(cand.path),
         candidate_sha256=cand.sha256, created_on=dt.date.today().isoformat(),
+        passage=None if cand.passage is None else dict(cand.passage),
     )
     doc = measure_case(spec, argv, assets, runs)
     validation_file = case_dir / "validation.yaml"
@@ -472,6 +481,7 @@ def measure_case(spec: CaseSpec, argv: Sequence[str] | None, assets: Path, runs:
         stage("write_reload")
 
         # 실측치(조밀 표본 기준)
+        passage_doc = None
         path_doc: dict[str, Any] = {
             "waypoint_count": int(len(reference)),
             "max_joint_interval_rad": metrics.max_joint_interval_rad(reference),
@@ -483,6 +493,8 @@ def measure_case(spec: CaseSpec, argv: Sequence[str] | None, assets: Path, runs:
             margin, joint = metrics.joint_limit_margin_deg(qs, ctx.joint_ranges)
             path_doc.update(tcp_path_length_m=metrics.tcp_path_length_m(tcp), detour_m=metrics.detour_m(tcp),
                             joint_limit_margin_deg=margin, joint_limit_margin_joint=joint)
+            if spec.passage is not None and dense.passed:
+                passage_doc = passage_record(ctx, spec.passage, qs)
         stage("metrics")
 
     kinematic = execute_path(reference_file, "kinematic", output_dir=runs)
@@ -529,6 +541,7 @@ def measure_case(spec: CaseSpec, argv: Sequence[str] | None, assets: Path, runs:
             else [dense.overall.geom1, dense.overall.geom2],
             "excluded_fixed_pairs": [["floor", "shoulder_link/0"], ["pose_base_proxy", "upper_arm_link/0"]],
             "meets_threshold": bool(clearance_ok),
+            **({} if passage_doc is None else {"passage": passage_doc}),
         },
         "path": path_doc,
         "checks": {"summary": summary, "core": core, "dense": None if dense is None else dense.record(),

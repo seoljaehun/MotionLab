@@ -560,6 +560,18 @@ def type_report(kind: Any, assets: Path, catalog_file: Path, review_file: Path |
             f"{_fmt(clr['min_distance_m'], 4)} | {pair} | {margin} | {_fmt(v['timing']['total_s'], 2)} | "
             f"{_fmt(v['physics'].get('final_error_max_rad'), 5)} | {_search(v['search'])} |")
     add("")
+    passages = [(e, v["clearance"]["passage"]) for e, _f, v, _a in rows if v and v["clearance"].get("passage")]
+    if passages:
+        add("## 통로 치수와 링크 여유")
+        add("")
+        add("| 사례 | 폭 (m) | 높이 (m) | 길이 (m) | 통로 장애물까지 최소 거리 (m, 링크) | 링크별 최소 거리 (m) |")
+        add("| --- | --- | --- | --- | --- | --- |")
+        for e, p in passages:
+            sides = ", ".join(f"{name} {_fmt(s['distance_m'], 4)} ({s['link'] or '—'})"
+                              for name, s in p["obstacle_clearance_m"].items())
+            links = ", ".join(f"{name} {_fmt(s['distance_m'], 4)}" for name, s in p["link_clearance_m"].items())
+            add(f"| `{e.case_id}` | {_fmt(p['width_m'])} | {_fmt(p['height_m'])} | {_fmt(p['length_m'])} | {sides} | {links} |")
+        add("")
     add("## 사례 사이 차이 (spec FR-002)")
     add("")
     valid = [(e, v) for e, _f, v, _a in rows if v is not None]

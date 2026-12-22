@@ -1,0 +1,219 @@
+# 사례 검증 기록. 형식: specs/005-benchmark-case-generation/data-model.md §CaseValidation
+identity:
+  type_id: narrow-passage
+  case_id: through-passage
+  model_id: menagerie/universal_robots_ur5e@8161bba264d7fa7c99ca301e91e7fb44737676ad+sha256:ffd0a7b336d3
+  scene_id: narrow-passage-through-passage@sha256:f3d484906fd2
+  scene_sha256: sha256:35541a94f45a2ce28bf54ed19aa1f50c9b7e39071a64d98c7bd6462524bd8714
+  collision_policy_sha256: sha256:7815bf1d8afa9dd40415fdf632d6ff0799db64316a44bbcc57b2d3542c4b2bbb
+  tolerances_sha256: sha256:dcb359057734b5b36e08c6e9a80405bd84ed2774689bff950886ffbbc4e8edb9
+  direct_sha256: sha256:5a3e9cbc232d59d64044070207d5dd56d2965c3797bfff899ff074130a16f546
+  reference_sha256: sha256:2f8e0975414bfa73ee824fdb78b27dd1c127c620f1cc5a8e857ce5cdda7a7c07
+  candidate: experiment/benchmark-generation/narrow-passage/through-passage/candidate.yaml
+  candidate_sha256: sha256:5004b99e0d2d4b0194ea2c69f6f7ae2e35d5bb95e9e1a6b7be96e6596538cf8d
+  versions: {python: 3.14.8, mujoco: 3.17.0, numpy: 2.4.6, ompl: 2.0.2}
+  platform: Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39
+  command: python -m motionlab_casegen validate experiment/benchmark-generation/narrow-passage/through-passage/candidate.yaml
+  time_utc: '2026-12-22T12:21:21.597234+00:00'
+  git_commit: c8931d6bd51470aad99a334359199db8f4d05d17
+  git_dirty: 'true'
+endpoints:
+  start_q: [1.5901, -1.4423, 2.4533, -3.5101, -1.9657, 0.0]
+  reference_goal_q: [0.8918, -1.1608, 1.3579, -3.3387, -1.2808, 0.0]
+  start_verdict: VALID
+  goal_verdict: VALID
+  start_tcp_pose:
+    position: [0.10316246849687236, -0.39451812824794497, 0.2770827102137215]
+    quaternion: [0.17117176773094983, -0.07935199264805005, -0.8776336784330427, 0.44063886990905854]
+  goal_tcp_pose:
+    position: [-0.2814510284863056, -0.6076649123480946, 0.5760137638623547]
+    quaternion: [0.1366679707438349, -0.13666555124791038, -0.6937715814819404, 0.6937761783189983]
+  fk_check: {position_error_m: 0.0, orientation_error_rad: 2.7755575615628914e-17, within_tolerance: true}
+  start_tcp_mm: [103.16246849687235, -394.51812824794496, 277.0827102137215]
+  goal_tcp_mm: [-281.4510284863056, -607.6649123480946, 576.0137638623547]
+  position_diff_mm: 531.713144909308
+  orientation_change_deg: 36.82016975559359
+  joint_delta_deg: [40.00964283398539, 16.128761932932665, 62.76179687863037, 9.820496608542323, 39.241879388510085, 0.0]
+  expected_direct: BLOCKED
+  expected_reason: 시작점은 창 왼쪽 아래의 벽 앞, 목표점은 벽 뒤라서 두 끝점을 잇는 움직임이 창 옆의 벽을 가로지른다
+direct:
+  verdict: BLOCKED
+  expected: BLOCKED
+  intended_violation: obstacle
+  intent: MATCH
+  intent_reason: blocked only by 'obstacle' as intended
+  action: search
+  core_samples: {planned: 221, checked: 69}
+  first_invalid:
+    t: 0.3090909090909091
+    index: 68
+    joint_positions: [1.3742618181818183, -1.355290909090909, 2.114721818181818, -3.457121818181818, -1.7540036363636364,
+      0.0]
+    category: obstacle
+    pairs:
+    - [wall_left, wrist_3_link/0, obstacle, 0.0007241232625721538]
+  incomplete_reason: null
+  error: null
+  categories: [obstacle]
+  category_first_t: {obstacle: 0.30751708428246016}
+  dense: {h_rad: 0.0025, sample_count: 440, incomplete: 0}
+  min_distance:
+    criterion_m: -0.05976947314717966
+    criterion_pair: [wall_left, wrist_2_link/0]
+    all_pairs_m: -0.05976947314717966
+    all_pairs_pair: [wall_left, wrist_2_link/0]
+search:
+  used: true
+  status: FOUND
+  budget_s: 330.0
+  range_rad: 0.5
+  attempts:
+  - index: 1
+    method: rrt_connect
+    seed: 101
+    time_limit_s: 30.0
+    result: EXACT
+    accepted: true
+    reason: exact solution
+    wall_time_s: 2.8832161470018036
+    exit_code: 0
+    signal: null
+    planner_status: Exact solution
+    waypoint_count: 8
+    callbacks: {state: 24, motion: 16}
+    verification: ok
+    folder: /home/seolj/Workspace/projects/MotionLab/experiment/benchmark-generation/narrow-passage/through-passage/plan/attempt-1-rrt_connect-101
+  adopted_attempt: 1
+  shortcut_used: true
+  shortcut_failure: null
+  raw_waypoint_count: 8
+  shortcut_waypoint_count: 3
+  raw_waypoints:
+  - [1.5901, -1.4423, 2.4533, -3.5101, -1.9657, 0.0]
+  - [1.2861177458833069, -1.6232937486797878, 2.4305829678013358, -3.353249569505021, -1.6611624041283735, -0.08351517061783638]
+  - [1.080718481861382, -1.8599334423237222, 2.3678274704289937, -3.33397572456864, -1.9448927788996906, 0.17532867924999956]
+  - [0.9596706099309369, -2.1425294289673755, 2.2204833282494785, -3.430051677106412, -2.225283586276458, -0.03897724993059401]
+  - [0.9594952177606555, -2.0467497582257588, 2.154469184387285, -3.4179396007748784, -2.1327472078877197, -0.025862466682611322]
+  - [0.9589094478403957, -1.7268674624379585, 1.9339969721777568, -3.3774880231729885, -1.8236967702146603, 0.01793792375140229]
+  - [0.958323677920136, -1.4069851666501585, 1.7135247599682282, -3.3370364455710986, -1.5146463325416006, 0.06173831418541591]
+  - [0.8918, -1.1608, 1.3579, -3.3387, -1.2808, 0.0]
+  record: /home/seolj/Workspace/projects/MotionLab/experiment/benchmark-generation/narrow-passage/through-passage/plan-result.yaml
+clearance:
+  threshold_m: 0.02
+  min_distance_m: 0.024801296882989845
+  min_distance_pair: [wall_left, wrist_3_link/0]
+  min_distance_all_pairs_m: 0.002999999999999989
+  min_distance_all_pairs_pair: [floor, shoulder_link/0]
+  excluded_fixed_pairs:
+  - [floor, shoulder_link/0]
+  - [pose_base_proxy, upper_arm_link/0]
+  meets_threshold: true
+  passage:
+    definition:
+      width: [wall_left, wall_right]
+      height: [sill, lintel]
+      length: {obstacle: wall_left, axis: y}
+    width_m: 0.30893795037861915
+    height_m: 0.31699999999999995
+    length_m: 0.04
+    link_clearance_m:
+      wrist_3_link: {distance_m: 0.024801296882989845, obstacle: wall_left}
+      wrist_1_link: {distance_m: 0.026754317926124767, obstacle: wall_right}
+      wrist_2_link: {distance_m: 0.03331209235427405, obstacle: wall_left}
+      forearm_link: {distance_m: 0.04404296067739643, obstacle: wall_right}
+      upper_arm_link: {distance_m: 0.2354063195017994, obstacle: wall_left}
+      shoulder_link: {distance_m: 0.4010361832165977, obstacle: sill}
+    obstacle_clearance_m:
+      wall_left: {distance_m: 0.024801296882989845, link: wrist_3_link}
+      wall_right: {distance_m: 0.026754317926124767, link: wrist_1_link}
+      sill: {distance_m: 0.06758560511955328, link: wrist_2_link}
+      lintel: {distance_m: 0.032507146840791264, link: wrist_3_link}
+path: {waypoint_count: 3, max_joint_interval_rad: 0.6311905521596044, joint_path_length_rad: 1.8636179357779512, tcp_path_length_m: 0.6826276447385573,
+  detour_m: 0.15091449982924932, joint_limit_margin_deg: 39.43095546090326, joint_limit_margin_joint: 3}
+checks:
+  summary: ok
+  core:
+    policy: {margin_m: 0.002, max_joint_step_rad: 0.005, max_samples: 10000}
+    planned_samples: 245
+    checked_samples: 245
+    violations: 0
+    incomplete: 0
+    segments:
+    - {segment: 0, verdict: VALID, samples: 128}
+    - {segment: 1, verdict: VALID, samples: 117}
+    min_distance_m: 0.02480295018871243
+    min_distance_pair: [wall_left, wrist_3_link/0]
+    min_distance_all_pairs_m: 0.002999999999999989
+    min_distance_all_pairs_pair: [floor, shoulder_link/0]
+    passed: true
+  dense:
+    h_rad: 0.0025
+    sample_count: 485
+    violations: 0
+    incomplete: 0
+    errors: 0
+    first_violation: null
+    first_incomplete: null
+    error_messages: []
+    min_distance_m: 0.024801296882989845
+    min_distance_pair: [wall_left, wrist_3_link/0]
+    min_distance_all_pairs_m: 0.002999999999999989
+    min_distance_all_pairs_pair: [floor, shoulder_link/0]
+    passed: true
+  reload: {passed: true, bit_exact: true, checks: ok, same_numbers: true}
+timing:
+  rule: constant_joint_speed
+  max_joint_speed_rad_s: 0.5
+  min_segment_s: 0.1
+  total_s: 2.414575048674722
+  times: [0.0, 1.2623811043192088, 2.414575048674722]
+kinematic:
+  mode: kinematic
+  ran: true
+  result: PASS
+  status: completed
+  reasons: []
+  verdict: VALID
+  core_acceptance: null
+  final_error_max_rad: null
+  final_reach_tolerance_rad: null
+  forbidden_contact_count: null
+  tracking: {}
+  start_matches: true
+  end_matches: true
+  sample_count: 244
+  invalid_count: 0
+  run_id: 20261222T122119Z-940eec
+  run_dir: /home/seolj/Workspace/projects/MotionLab/runs/casegen/20261222T122119Z-940eec
+physics:
+  mode: physics
+  ran: true
+  result: PASS
+  status: completed
+  reasons: []
+  verdict: null
+  core_acceptance: NOT_EVALUATED
+  final_error_max_rad: 0.014964470970944221
+  final_reach_tolerance_rad: 0.03
+  forbidden_contact_count: 0
+  tracking: {max_joint_error_rad: 0.10599857812948343, max_tcp_pos_err_m: 0.0729019138674185, max_tcp_rot_err_rad: 0.14169573098054689}
+  start_matches: null
+  end_matches: null
+  sample_count: null
+  invalid_count: null
+  run_id: 20261222T122119Z-337145
+  run_dir: /home/seolj/Workspace/projects/MotionLab/runs/casegen/20261222T122119Z-337145
+  acceptance: PASS
+resources:
+  wall_time_s: 6.844465058999049
+  cpu_user_s: 7.25
+  cpu_system_s: 0.36
+  rss_peak_mib: 245.4765625
+  rss_end_mib: 245.4765625
+  stages_s: {load: 3.0e-05, endpoints_direct: 1.724465, path_checks: 0.905052, write_reload: 1.119259, metrics: 0.788658,
+    kinematic: 0.448239, physics: 1.834641}
+external_refs: []
+auto_result:
+  result: PASS
+  failed_checks: []
+  checks: {endpoints: true, direct_intent: true, core: true, dense: true, clearance: true, reload: true, kinematic: true}

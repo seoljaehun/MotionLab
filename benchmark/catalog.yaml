@@ -383,3 +383,71 @@ cases:
     shelf_leg_d: brown}
   identity: {model_id: 'menagerie/universal_robots_ur5e@8161bba264d7fa7c99ca301e91e7fb44737676ad+sha256:ffd0a7b336d3', collision_policy_sha256: 'sha256:7815bf1d8afa9dd40415fdf632d6ff0799db64316a44bbcc57b2d3542c4b2bbb',
     tolerances_sha256: 'sha256:dcb359057734b5b36e08c6e9a80405bd84ed2774689bff950886ffbbc4e8edb9'}
+- type_id: narrow-passage
+  case_id: through-passage
+  display_name: 벽의 창을 지나 뒤쪽으로
+  description: 벽 앞 왼쪽 아래에서 벽의 좁은 창을 지나 벽 뒤쪽으로 손을 뻗는다
+  motion_intent: 벽 앞에서 손을 창 높이까지 올리며 창 정면에 맞춘 뒤, 창을 곧게 지나 벽 뒤로 뻗음
+  representative: true
+  scene: {ref: scenes/narrow-passage-through-passage.yaml, scene_id: 'narrow-passage-through-passage@sha256:f3d484906fd2',
+    sha256: 'sha256:35541a94f45a2ce28bf54ed19aa1f50c9b7e39071a64d98c7bd6462524bd8714'}
+  start_q: [1.5901, -1.4423, 2.4533, -3.5101, -1.9657, 0.0]
+  goal_tcp_pose:
+    position: [-0.2814510284863056, -0.6076649123480946, 0.5760137638623547]
+    quaternion: [0.1366679707438349, -0.13666555124791038, -0.6937715814819404, 0.6937761783189983]
+  constraints: {}
+  reference_goal_q: [0.8918, -1.1608, 1.3579, -3.3387, -1.2808, 0.0]
+  expected_direct: BLOCKED
+  direct: {ref: cases/narrow-passage/through-passage/direct.yaml, sha256: 'sha256:5a3e9cbc232d59d64044070207d5dd56d2965c3797bfff899ff074130a16f546'}
+  reference: {ref: cases/narrow-passage/through-passage/reference.yaml, sha256: 'sha256:200070ea506099df3a46c425bb21b1bbda867ac477f5d4cf25c1a616f398e320'}
+  validation: {ref: cases/narrow-passage/through-passage/validation.yaml, sha256: 'sha256:5206f164966e879939604b202c6db8b5b8b061e7ec8517da10fac751e4a51100'}
+  approval: {ref: cases/narrow-passage/through-passage/approval.yaml, sha256: 'sha256:3685bb5084b4e0b44586e3837002ff297400e76d988b26417237f5c5b020677e'}
+  approval_status: approved
+  appearance: {lintel: warm-gray, sill: warm-gray, wall_left: warm-gray, wall_right: warm-gray}
+  identity: {model_id: 'menagerie/universal_robots_ur5e@8161bba264d7fa7c99ca301e91e7fb44737676ad+sha256:ffd0a7b336d3', collision_policy_sha256: 'sha256:7815bf1d8afa9dd40415fdf632d6ff0799db64316a44bbcc57b2d3542c4b2bbb',
+    tolerances_sha256: 'sha256:dcb359057734b5b36e08c6e9a80405bd84ed2774689bff950886ffbbc4e8edb9'}
+- type_id: narrow-passage
+  case_id: enter-passage
+  display_name: 지붕 위에서 통로 안으로
+  description: 지붕이 있는 통로의 왼쪽 위에서 통로 안으로 들어간다
+  motion_intent: 지붕 위에서 팔을 당겨 통로 앞으로 빠져나오고, 입구 높이로 내려온 뒤 통로 안으로 뻗어 들어감
+  representative: false
+  scene: {ref: scenes/narrow-passage-enter-passage.yaml, scene_id: 'narrow-passage-enter-passage@sha256:111d4b2f46dd', sha256: 'sha256:9cca2591180b953e5fd985210a2cdfc6ee96123e68e3bbbccb3c8a4342e7d7fc'}
+  start_q: [-4.4311, -0.97, 0.0, -1.3548, -1.7877, 0.0]
+  goal_tcp_pose:
+    position: [0.016772562348233287, -0.6117723336650212, 0.6450160230406708]
+    quaternion: [0.0409594836341569, -0.04095870245035657, -0.7059169408369207, 0.7059220764598949]
+  constraints: {}
+  reference_goal_q: [-4.9213, -1.3222, 1.3986, -3.218, -1.4778, 0.0]
+  expected_direct: BLOCKED
+  direct: {ref: cases/narrow-passage/enter-passage/direct.yaml, sha256: 'sha256:7d899e19bb6c53c59d2b954a74c79b5b3482ba878c812d33ab43a6dfbb652a13'}
+  reference: {ref: cases/narrow-passage/enter-passage/reference.yaml, sha256: 'sha256:14d8ce84db88615bf7b326657951df901b6b161e864397c900cb1526c915a5e3'}
+  validation: {ref: cases/narrow-passage/enter-passage/validation.yaml, sha256: 'sha256:25495317e7b45b05b1b5b7778bee1d004eca2a0733fcc0356d7cd35cfbcd48ae'}
+  approval: {ref: cases/narrow-passage/enter-passage/approval.yaml, sha256: 'sha256:63a28d405882bab0be2491fd5ca0f8faf8f6ecfcfa7cc10bb28ad23ee57b3f96'}
+  approval_status: approved
+  appearance: {roof: beige, wall_left: brown, wall_right: brown}
+  identity: {model_id: 'menagerie/universal_robots_ur5e@8161bba264d7fa7c99ca301e91e7fb44737676ad+sha256:ffd0a7b336d3', collision_policy_sha256: 'sha256:7815bf1d8afa9dd40415fdf632d6ff0799db64316a44bbcc57b2d3542c4b2bbb',
+    tolerances_sha256: 'sha256:dcb359057734b5b36e08c6e9a80405bd84ed2774689bff950886ffbbc4e8edb9'}
+- type_id: narrow-passage
+  case_id: directional-passage
+  display_name: 비스듬한 틈으로 방향 맞춰 들어가기
+  description: 비스듬히 선 두 벽의 왼쪽 바깥 낮은 곳에서 두 벽 사이 틈으로 들어간다
+  motion_intent: 벽을 따라 팔을 당겨 앞으로 빠져나오고, 벽 끝을 돌아 틈이 기운 방향에 손을 맞춘 뒤 비스듬히 들어감
+  representative: false
+  scene: {ref: scenes/narrow-passage-directional-passage.yaml, scene_id: 'narrow-passage-directional-passage@sha256:bf434f910d70',
+    sha256: 'sha256:53f132dd946be8b2f7c2c987443b1b7660068cdbc2ccbf798ed5922a15347412'}
+  start_q: [-2.1817, -0.1645, 0.0, -2.0001, -2.7446, 0.0]
+  goal_tcp_pose:
+    position: [0.49908010465989966, 0.3507450678560479, 0.425994230367066]
+    quaternion: [0.5071722836892067, -0.5071673843758895, 0.49272498276049265, -0.492726709491647]
+  constraints: {}
+  reference_goal_q: [-2.6806, -1.1155, 1.7074, -3.7335, -2.0029, 0.0]
+  expected_direct: BLOCKED
+  direct: {ref: cases/narrow-passage/directional-passage/direct.yaml, sha256: 'sha256:bc959ebd383e7e02098c7de708965c69fe3a7e194ad5f92006fdfad715c9d1ff'}
+  reference: {ref: cases/narrow-passage/directional-passage/reference.yaml, sha256: 'sha256:10d3b1d1d6b8ffaf432830ae6e101a50cb69e00914e1628b1e5c57542e7376f5'}
+  validation: {ref: cases/narrow-passage/directional-passage/validation.yaml, sha256: 'sha256:28f997fe857d96495649a07a185ed72ce7366e0b2e167cf5b0cc5ab953ecebc7'}
+  approval: {ref: cases/narrow-passage/directional-passage/approval.yaml, sha256: 'sha256:8f814455804140efde12d6f81a4de26f31f0a8cd79be6aa8bb208b9cdc6299b8'}
+  approval_status: approved
+  appearance: {wall_left: slate-blue, wall_right: slate-blue}
+  identity: {model_id: 'menagerie/universal_robots_ur5e@8161bba264d7fa7c99ca301e91e7fb44737676ad+sha256:ffd0a7b336d3', collision_policy_sha256: 'sha256:7815bf1d8afa9dd40415fdf632d6ff0799db64316a44bbcc57b2d3542c4b2bbb',
+    tolerances_sha256: 'sha256:dcb359057734b5b36e08c6e9a80405bd84ed2774689bff950886ffbbc4e8edb9'}

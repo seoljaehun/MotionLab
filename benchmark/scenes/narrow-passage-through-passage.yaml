@@ -1,0 +1,25 @@
+# 벽의 창을 지나 뒤쪽으로: 벽 앞 왼쪽 아래에서 벽의 좁은 창을 지나 벽 뒤쪽으로 손을 뻗는다
+name: narrow-passage-through-passage
+base_proxy: pose_base_proxy
+obstacles:
+  - name: wall_left
+    shape: box
+    position: [0.0262, -0.5706, 0.446]
+    orientation: [0.2588190451, 0.0, 0.0, 0.9659258263]
+    size: [0.1535, 0.02, 0.446]
+  - name: wall_right
+    shape: box
+    position: [-0.5072, -0.2626, 0.446]
+    orientation: [0.2588190451, 0.0, 0.0, 0.9659258263]
+    size: [0.1535, 0.02, 0.446]
+  - name: sill
+    shape: box
+    position: [-0.2405, -0.4166, 0.183]
+    orientation: [0.2588190451, 0.0, 0.0, 0.9659258263]
+    size: [0.1545, 0.02, 0.183]
+  - name: lintel
+    shape: box
+    position: [-0.2405, -0.4166, 0.7875]
+    orientation: [0.2588190451, 0.0, 0.0, 0.9659258263]
+    size: [0.1545, 0.02, 0.1045]
+initial_joint_positions: [1.5901, -1.4423, 2.4533, -3.5101, -1.9657, 0.0]
