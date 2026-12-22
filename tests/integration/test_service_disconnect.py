@@ -59,6 +59,13 @@ def start_running(app, mode="PHYSICS"):
     until(app, lambda m: m["type"] == "snapshot" and m["execution"]["tick"] > 0)
 
 
+def go_silent(app):
+    """Return once Core has read every byte sent so far, because one read later would count as a sign of life."""
+    command(app, "unknown")
+    while app.receive()[0]["type"] != "response":  # commands are answered in order; unlike until(), send no ping
+        pass
+
+
 def leave(app, reason):
     """End the connection in the way that Core reports as ``reason``."""
     if reason == "TCP_CLOSED":
@@ -174,6 +181,7 @@ def test_new_connection_of_the_same_app_replaces_the_old_one(server):
 def test_silent_connection_gives_way_to_another_app(server):
     with connected(server) as silent:
         start_running(silent)
+        go_silent(silent)
         started = time.monotonic()
         with connected(server, "app-2") as other:  # a BUSY rejection would fail the handshake
             assert time.monotonic() - started < 3 * server.config.timeout_s

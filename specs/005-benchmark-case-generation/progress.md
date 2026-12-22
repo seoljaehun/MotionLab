@@ -361,3 +361,10 @@
 - 시험: 경로 형식·출처 시험 111 통과. Ubuntu 전체 1,712 중 1,711 통과·1 실패(`test_silent_connection_gives_way_to_another_app`, 새 앱이 `BUSY`로 거부됨). 교체한 fixture를 쓰지 않는 시험이고 전에도 간헐 실패함. 해당 묶음 18개 재실행 통과, 단독 12회 반복 모두 통과. 원인 미확인.
 - 대기: `test_responses_keep_the_received_order` 시험 보완 여부, `test_silent_connection_gives_way_to_another_app` 간헐 실패 조사 여부.
 - 다음: 사용자가 요청하면 실행 C Phase 6(T055–T060).
+
+## 2026-12-23 00:39 · Claude Code · 간헐 실패 시험 보완 (Phase 6 미착수)
+- 원인: `test_silent_connection_gives_way_to_another_app`은 시험 도우미 `until()`이 마지막에 보낸 `ping`을 서버가 늦게 읽으면, 새 앱 접속 뒤 온 신호로 세어 `BUSY`로 거부됨. 서버는 003 `contracts/protocol.md` 규칙대로 동작했으므로 시험 문제.
+- 변경: `tests/integration/test_service_disconnect.py`에 `go_silent()` 추가(서버가 보낸 바이트를 모두 읽은 뒤 침묵 시작). 서비스 코드 변경 없음.
+- 시험: 연결된 앱의 읽기만 0.05초 늦춘 조건에서 수정 전 5/5 실패, 수정 뒤 5/5 통과. Ubuntu 전체 1,712 통과.
+- 대기: `test_responses_keep_the_received_order` 시험 보완 여부(원인 확인됨).
+- 다음: 사용자가 요청하면 실행 C Phase 6(T055–T060).
