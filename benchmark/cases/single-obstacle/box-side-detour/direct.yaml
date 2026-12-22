@@ -1,0 +1,9 @@
+path_id: single-obstacle_box-side-detour_direct
+scene: ../../../scenes/single-obstacle-box-side-detour.yaml
+scene_id: single-obstacle-box-side-detour@sha256:fc2ed17bff80
+purpose: expected_collision
+waypoints:
+- [-2.5243, -1.3104, 1.5834, -1.8438, -1.5708, -0.9535]
+- [-0.9577, -1.3437, 1.5887, -1.8158, -1.5708, 0.613]
+provenance: {kind: benchmark_generated, source_case: single-obstacle/box-side-detour, trace_ref: benchmark/cases/single-obstacle/box-side-detour/validation.yaml,
+  author: MotionLab, created_on: '2026-12-22', basis: analytic}

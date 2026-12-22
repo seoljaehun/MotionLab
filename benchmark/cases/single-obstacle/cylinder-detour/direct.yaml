@@ -1,0 +1,9 @@
+path_id: single-obstacle_cylinder-detour_direct
+scene: ../../../scenes/single-obstacle-cylinder-detour.yaml
+scene_id: single-obstacle-cylinder-detour@sha256:506bcab31eed
+purpose: expected_collision
+waypoints:
+- [-2.3032, -1.3651, 1.5681, -1.7738, -1.5708, -0.7324]
+- [-3.9234, -1.5647, 1.6644, -1.6704, -1.5708, -2.3526]
+provenance: {kind: benchmark_generated, source_case: single-obstacle/cylinder-detour, trace_ref: benchmark/cases/single-obstacle/cylinder-detour/validation.yaml,
+  author: MotionLab, created_on: '2026-12-22', basis: analytic}

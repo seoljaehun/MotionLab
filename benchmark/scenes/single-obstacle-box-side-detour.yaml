@@ -1,0 +1,10 @@
+# 상자 옆으로 우회: 바닥에 세운 긴 상자(0.22×0.22×0.90 m)의 양옆을 오간다
+name: single-obstacle-box-side-detour
+base_proxy: pose_base_proxy
+obstacles:
+  - name: parcel
+    shape: box
+    position: [-0.042, 0.66, 0.45]
+    orientation: [1.0, 0.0, 0.0, 0.0]
+    size: [0.11, 0.11, 0.45]
+initial_joint_positions: [-2.5243, -1.3104, 1.5834, -1.8438, -1.5708, -0.9535]

@@ -1,0 +1,10 @@
+# 원기둥 우회: 로봇 오른쪽에 세운 원기둥(반지름 0.10 m, 높이 0.80 m)을 돌아 앞쪽에서 뒤쪽으로 간다
+name: single-obstacle-cylinder-detour
+base_proxy: pose_base_proxy
+obstacles:
+  - name: drum
+    shape: cylinder
+    position: [0.513, 0.188, 0.4]
+    orientation: [1.0, 0.0, 0.0, 0.0]
+    size: [0.1, 0.4]
+initial_joint_positions: [-2.3032, -1.3651, 1.5681, -1.7738, -1.5708, -0.7324]

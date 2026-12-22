@@ -69,3 +69,71 @@ cases:
   appearance: {}
   identity: {model_id: 'menagerie/universal_robots_ur5e@8161bba264d7fa7c99ca301e91e7fb44737676ad+sha256:ffd0a7b336d3', collision_policy_sha256: 'sha256:7815bf1d8afa9dd40415fdf632d6ff0799db64316a44bbcc57b2d3542c4b2bbb',
     tolerances_sha256: 'sha256:dcb359057734b5b36e08c6e9a80405bd84ed2774689bff950886ffbbc4e8edb9'}
+- type_id: single-obstacle
+  case_id: box-side-detour
+  display_name: 상자 옆으로 우회
+  description: 바닥에 세운 긴 상자(0.22×0.22×0.90 m)의 양옆을 오간다
+  motion_intent: 팔을 몸쪽으로 당겨 상자와 베이스 사이로 지나 반대쪽으로 이동
+  representative: true
+  scene: {ref: scenes/single-obstacle-box-side-detour.yaml, scene_id: 'single-obstacle-box-side-detour@sha256:fc2ed17bff80',
+    sha256: 'sha256:0ee40e3c0347d6a2094ef6af76c22678c1b98101086be70c468674373f357fc1'}
+  start_q: [-2.5243, -1.3104, 1.5834, -1.8438, -1.5708, -0.9535]
+  goal_tcp_pose:
+    position: [-0.44101625442397363, 0.39397538945179755, 0.38200609920979567]
+    quaternion: [2.5588671394571895e-06, -0.9999999988367707, -4.816339405650878e-05, -4.4544003848534223e-07]
+  constraints: {}
+  reference_goal_q: [-0.9577, -1.3437, 1.5887, -1.8158, -1.5708, 0.613]
+  expected_direct: BLOCKED
+  direct: {ref: cases/single-obstacle/box-side-detour/direct.yaml, sha256: 'sha256:43e03f7902e85923bde0fa0ca9d28f4980f86bd3c83f10d8f8d79dfc84aed1de'}
+  reference: {ref: cases/single-obstacle/box-side-detour/reference.yaml, sha256: 'sha256:00a807840b4353dd31dafeda844556125e3420b8b0b84cb4f40c31f9cad1905b'}
+  validation: {ref: cases/single-obstacle/box-side-detour/validation.yaml, sha256: 'sha256:f20c2d2c4049991d66de513678aa2e6c4f5e452f82cd1162611e7f7202c30d85'}
+  approval: {ref: cases/single-obstacle/box-side-detour/approval.yaml, sha256: 'sha256:45c698eaa0dcd1194006a3dd7953e12c1f356b1c62c5b0518d5da4ddf026e116'}
+  approval_status: approved
+  appearance: {parcel: brown}
+  identity: {model_id: 'menagerie/universal_robots_ur5e@8161bba264d7fa7c99ca301e91e7fb44737676ad+sha256:ffd0a7b336d3', collision_policy_sha256: 'sha256:7815bf1d8afa9dd40415fdf632d6ff0799db64316a44bbcc57b2d3542c4b2bbb',
+    tolerances_sha256: 'sha256:dcb359057734b5b36e08c6e9a80405bd84ed2774689bff950886ffbbc4e8edb9'}
+- type_id: single-obstacle
+  case_id: cylinder-detour
+  display_name: 원기둥 우회
+  description: 로봇 오른쪽에 세운 원기둥(반지름 0.10 m, 높이 0.80 m)을 돌아 앞쪽에서 뒤쪽으로 간다
+  motion_intent: 팔을 접으며 들어 올려 원기둥 안쪽을 지난 뒤 다시 뻗음
+  representative: false
+  scene: {ref: scenes/single-obstacle-cylinder-detour.yaml, scene_id: 'single-obstacle-cylinder-detour@sha256:506bcab31eed',
+    sha256: 'sha256:a17b26b2e64c913864496b1449c4b1cb27c01b9669961bc0b8331c144d81f66d'}
+  start_q: [-2.3032, -1.3651, 1.5681, -1.7738, -1.5708, -0.7324]
+  goal_tcp_pose:
+    position: [0.444005095666063, -0.2520005364526533, 0.44896478512810556]
+    quaternion: [3.263076019177637e-05, -0.9999999988367707, 1.836514092624934e-06, 3.547279873648032e-05]
+  constraints: {}
+  reference_goal_q: [-3.9234, -1.5647, 1.6644, -1.6704, -1.5708, -2.3526]
+  expected_direct: BLOCKED
+  direct: {ref: cases/single-obstacle/cylinder-detour/direct.yaml, sha256: 'sha256:c780d97be5eeeec579afa6d4a49f3915d9941ac101eb571173e15f7b3e092cea'}
+  reference: {ref: cases/single-obstacle/cylinder-detour/reference.yaml, sha256: 'sha256:9985dcc001d88f867961129d256a5d2ea5796edb3489da8d6960e0958f25e3b1'}
+  validation: {ref: cases/single-obstacle/cylinder-detour/validation.yaml, sha256: 'sha256:0d3f7d777afa5ed05102b784fff9813851ad6bad02e43876d6ef40301dc16822'}
+  approval: {ref: cases/single-obstacle/cylinder-detour/approval.yaml, sha256: 'sha256:1b96447cd54c6d41e0f27dfb9f7ab4bb60b854f4661b9d7f6dbeb92b5c74c9dd'}
+  approval_status: approved
+  appearance: {drum: slate-blue}
+  identity: {model_id: 'menagerie/universal_robots_ur5e@8161bba264d7fa7c99ca301e91e7fb44737676ad+sha256:ffd0a7b336d3', collision_policy_sha256: 'sha256:7815bf1d8afa9dd40415fdf632d6ff0799db64316a44bbcc57b2d3542c4b2bbb',
+    tolerances_sha256: 'sha256:dcb359057734b5b36e08c6e9a80405bd84ed2774689bff950886ffbbc4e8edb9'}
+- type_id: single-obstacle
+  case_id: box-overpass
+  display_name: 상자 위로 넘기
+  description: 바닥에 놓인 넓고 높은 상자(0.30×0.45×0.37 m)를 넘어 반대쪽 낮은 위치로 간다
+  motion_intent: 공구를 상자 윗면보다 높이 들어 넘긴 뒤 다시 내림
+  representative: false
+  scene: {ref: scenes/single-obstacle-box-overpass.yaml, scene_id: 'single-obstacle-box-overpass@sha256:bfc5dc8a0ade', sha256: 'sha256:c37118c36157498f4a56f30138cabae52c67d69ed0225c38f1ba54876ad32204'}
+  start_q: [-2.5363, -1.1384, 1.5252, -1.9576, -1.5708, -0.9655]
+  goal_tcp_pose:
+    position: [-0.44500089385083336, 0.5160091374256676, 0.279997347371692]
+    quaternion: [2.5020672717035457e-06, -0.9999999999949404, 1.8366059249188273e-06, -6.970489464351311e-07]
+  constraints: {}
+  reference_goal_q: [-1.0571, -1.0606, 1.464, -1.9742, -1.5708, 0.5137]
+  expected_direct: BLOCKED
+  direct: {ref: cases/single-obstacle/box-overpass/direct.yaml, sha256: 'sha256:b754c419cf5b127544106ce8335976e6b0415280d7638e23c0153f5a4bccb972'}
+  reference: {ref: cases/single-obstacle/box-overpass/reference.yaml, sha256: 'sha256:50f159d52fa7e94dd6b9a64e5b7b1a66884abbb56830df12e848d42263272716'}
+  validation: {ref: cases/single-obstacle/box-overpass/validation.yaml, sha256: 'sha256:ce2705103533a152979c22fb80636d6e6429b9f8132e1d1734650c36d1660995'}
+  approval: {ref: cases/single-obstacle/box-overpass/approval.yaml, sha256: 'sha256:2bbe14ab8c940a7595c812999911c6703b581d8a0a9ce78084f67a2ca042ba84'}
+  approval_status: approved
+  appearance: {parcel: brown}
+  identity: {model_id: 'menagerie/universal_robots_ur5e@8161bba264d7fa7c99ca301e91e7fb44737676ad+sha256:ffd0a7b336d3', collision_policy_sha256: 'sha256:7815bf1d8afa9dd40415fdf632d6ff0799db64316a44bbcc57b2d3542c4b2bbb',
+    tolerances_sha256: 'sha256:dcb359057734b5b36e08c6e9a80405bd84ed2774689bff950886ffbbc4e8edb9'}

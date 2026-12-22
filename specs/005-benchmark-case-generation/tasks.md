@@ -106,7 +106,7 @@ description: "Task list for benchmark-case-generation"
 - [X] T035 [US3] 01 `open-space`: Short Move, Long Move, Large Pose Change 후보로 절차 (a)–(d). 모든 사례 직접 연결 `VALID`
 - [X] T036 [US3] 01 `open-space` 사용자 결정 (e)–(f). 결정 기록 후에만 T037 시작
 - [X] T037 [US3] 02 `single-obstacle`: Box Side Detour, Cylinder Detour, Box Overpass 후보로 (a)–(d). 대표 사례 직접 연결 `BLOCKED`(obstacle)
-- [ ] T038 [US3] 02 `single-obstacle` 사용자 결정 (e)–(f)
+- [X] T038 [US3] 02 `single-obstacle` 사용자 결정 (e)–(f)
 - [ ] T039 [US3] 03 `barrier`: Around Edge, Over Barrier, Alternative Side 후보로 (a)–(d)
 - [ ] T040 [US3] 03 `barrier` 사용자 결정 (e)–(f)
 - [ ] T041 [US3] 04 `cluttered-space`: Multi-Obstacle Detour, Clutter-to-Clutter, Different Route 후보로 (a)–(d). 장애물 3~5개 내외
