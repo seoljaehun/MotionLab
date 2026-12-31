@@ -150,9 +150,9 @@ description: "Task list for benchmark-case-generation"
 
 ## Phase 8: Polish & 완료
 
-- [ ] T065 [P] `benchmark/README.md` 사용 안내(공식 사례 목록 보기, 공통 입력 읽기, 서비스 설정, 검토 목록 켜기)를 quickstart와 맞춘다
-- [ ] T066 [P] 완료 보고 `validation/completion-report.md`: B01–B09 관문별 증거(착수 문서 §완료 판정), 성공·실패·미실행·제한·예외 승인 목록, 유형별 승인 일시
-- [ ] T067 docflow 반영 안내를 `progress.md`에 적는다: 로드맵 5단계 진행 상태, `docs/architecture.md §위험과 미결정`의 공유 계약 상태, 저장소 구조(`benchmark/` 새 구성, `experiment/benchmark-generation/` 미추적)
+- [X] T065 [P] `benchmark/README.md` 사용 안내(공식 사례 목록 보기, 공통 입력 읽기, 서비스 설정, 검토 목록 켜기)를 quickstart와 맞춘다
+- [X] T066 [P] 완료 보고 `validation/completion-report.md`: B01–B09 관문별 증거(착수 문서 §완료 판정), 성공·실패·미실행·제한·예외 승인 목록, 유형별 승인 일시
+- [X] T067 docflow 반영 안내를 `progress.md`에 적는다: 로드맵 5단계 진행 상태, `docs/architecture.md §위험과 미결정`의 공유 계약 상태, 저장소 구조(`benchmark/` 새 구성, `experiment/benchmark-generation/` 미추적)
 
 ---
 

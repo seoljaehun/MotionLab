@@ -36,6 +36,9 @@ Viewer가 `ompl`·`motionlab_casegen`을 import하지 않고 `ompl` 없이 서�
 
 ## 3. 한 사례 제작 (spec US1)
 
+제작 중인 후보에 쓰는 절차다. 예시의 `short-move`는 이미 승인됐으므로 그대로 실행하면 `validate`가 덮어쓰기를 거부한다. 새 후보의
+파일로 바꿔 실행한다.
+
 ```bash
 C=experiment/benchmark-generation/open-space/short-move/candidate.yaml
 PYTHONPATH=core:benchmark $PY -m motionlab_casegen direct $C
@@ -60,7 +63,7 @@ PYTHONPATH=core $PY -m motionlab_core.service --config configs/service/review.ya
 ```
 
 기대: [유형]에서 유형을 고르면 사례 목록에 "승인 대기" 후보가 보이고, [적용] → 장면·시작 자세·목표 마커 표시, `reference`·`direct`
-경로를 두 모드로 실행할 수 있다. 사용자 결정은 다음으로 기록한다.
+경로를 두 모드로 실행할 수 있다. 검토 목록이 비어 있으면(현재 상태) 공식 사례만 보인다. 사용자 결정은 다음으로 기록한다.
 
 ```bash
 PYTHONPATH=core:benchmark $PY -m motionlab_casegen record-approval benchmark/cases/open-space/short-move \

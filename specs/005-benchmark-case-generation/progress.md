@@ -399,3 +399,59 @@
 - 상태: T063 `[X]`. 사용자가 A10·B3을 재확인해 성공으로 답했고 실행 기록 7건과 맞음. Phase 7 전체를 한 번에 커밋(사용자 승인).
 - 대기: 없음.
 - 다음: 사용자가 요청하면 실행 C Phase 8(T065–T067).
+
+## 2026-12-31 18:37 · Claude Code · 실행 C Phase 8 완료 (T065–T067)
+- 상태: T065–T067 `[X]`, 67개 task 모두 완료. 마지막 커밋 `cfd88ee52`, Phase 8은 문서만 바꿨고 미커밋. 완료 보고의 최종 판정은 `PASS`.
+- 결정: quickstart §3·§4에 현재 상태 설명을 더함(승인된 예시 사례는 `validate`가 거부, 검토 목록은 비어 있음). 절차와 기준은 그대로.
+- 대기: 없음.
+- 다음: 커밋 → converge → 아래 안내로 docflow Update(사용자).
+
+### T067 docflow 반영 안내 (impact.md 형식)
+
+`docs/`는 2026-12-21 이후 바뀌지 않아 T018 안내도 아직 반영되지 않았다. 아래가 T018 내용까지 합친 최종안이므로 이것만 반영하면 된다.
+모두 DEC는 필요 없고, 반영 뒤 헌법 갱신이나 단계 재실행도 필요 없다.
+
+## docflow 수정 필요
+- 위치: `docs/roadmap.md §단계` 5단계 행, 진행 상태 열
+- 현재: "착수 전"
+- 제안: "완료". 문서 머리의 근거에 "[5단계 완료 보고](../specs/005-benchmark-case-generation/validation/completion-report.md)" 추가
+- 이유: B01–B09 관문을 모두 통과함
+- 분류: 3
+
+## docflow 수정 필요
+- 위치: `docs/roadmap.md §의존성과 위험`의 "5단계 제작 및 승인"·"E01 교체", `§미결정`
+- 현재: 앞으로 할 일로 적혀 있음("전환 범위를 5단계 설계에서 확인한다", "유형별 제작·검증에서 확정한다")
+- 제안: 결과로 바꿈. 10개 유형 29개 사례 승인, 활성 E01 참조 0건, `benchmark/e01_v6/`와 `benchmark/motionlab_benchmark/`는 과거 증거로 보존. `§미결정`에서는 5단계 문장 삭제
+- 이유: 두 항목 모두 끝남
+- 분류: 3
+
+## docflow 수정 필요
+- 위치: `docs/architecture.md §위험과 미결정`의 첫 문단과 공유 계약 표 "공식 Benchmark 카탈로그 및 선택·로드" 행
+- 현재: "1~4단계 공유 계약은 확정이다. 5단계의 … 세부 정의는 해당 기능 설계에서 확정한다." / "세부 미결정 · 5단계 기능 설계에서 정의"
+- 제안: 첫 문단은 "1~5단계 공유 계약은 확정이다." 표는 "확정 · [카탈로그 형식](../specs/005-benchmark-case-generation/contracts/catalog-format.md), [통신·화면](../specs/005-benchmark-case-generation/contracts/catalog-protocol.md), [데이터 모델](../specs/005-benchmark-case-generation/data-model.md), [코드](../core/motionlab_core/benchmark_catalog.py)"
+- 이유: 형식·로더·서비스·화면이 구현됐고 회귀 시험과 사용자 확인을 통과함
+- 분류: 2
+
+## docflow 수정 필요
+- 위치: 같은 표의 "Ubuntu–Windows 통신"·"재생 입력과 결과" 행, 정의 위치
+- 현재: 3단계와 2단계 계약만 가리킴
+- 제안: 통신 행에 "프로토콜 2 확장(5단계) [catalog-protocol.md](../specs/005-benchmark-case-generation/contracts/catalog-protocol.md)", 재생 행에 "경로 출처 `benchmark_generated`(5단계) [catalog-format.md](../specs/005-benchmark-case-generation/contracts/catalog-format.md)" 추가
+- 이유: 두 계약이 5단계에서 확장됨. `specs/002`·`003` 문서는 고치지 않았음
+- 분류: 2
+
+## docflow 수정 필요
+- 위치: `docs/architecture.md §외부 의존성과 저장소 구조`
+- 현재: `benchmark/`는 상위 위치로만, `experiment/`는 독립 실험 보관 위치로만 적혀 있음. OMPL은 "실행 확인은 5단계에서 수행한다"
+- 제안: 다음 세 가지를 반영
+  - "`benchmark/`에는 공식 자산(`catalog.yaml`, `review.yaml`, `types.yaml`, `scenes/`, `cases/`, `validation/`), 오프라인 제작 도구 `motionlab_casegen/`, 과거 증거(`e01_v6/`, `motionlab_benchmark/`)가 있다."
+  - "사례 제작의 후보와 탐색 기록은 `experiment/benchmark-generation/`에 두며 Git이 추적하지 않는다."
+  - OMPL 문장은 "5단계에서 실행을 확인했다([착수 전 확인](../specs/005-benchmark-case-generation/validation/preflight.md))"로 바꿈
+- 이유: 저장소 구성이 바뀌었고 OMPL 확인이 끝남
+- 분류: 3
+
+## docflow 수정 필요
+- 위치: `docs/requirements.md §미결정`
+- 현재: "5단계 사례별 구체 수치·장면·경로 및 검증 절차는 해당 기능 설계와 제작·승인 과정에서 확정한다. 정량 수용 기준은 1~4단계 모두 확정이다."
+- 제안: "정량 수용 기준은 1~5단계 모두 확정이다."로 줄이고 [5단계 기준](../specs/005-benchmark-case-generation/spec.md)(§Success Criteria) 링크 추가
+- 이유: 5단계 사례와 기준이 확정됨
+- 분류: 1
