@@ -475,3 +475,12 @@
 - 시험: 기능 관련 Ubuntu 시험 495개 통과. 전체 Ubuntu·Windows 시험은 다시 실행하지 않음(`dff11f87d` 이후 `benchmark/README.md`와 기능 문서만 바뀜).
 - 대기: 없음.
 - 다음: 사용자가 T067 안내로 docflow Update → 브랜치를 `main`에 반영할지 결정.
+
+## 2026-12-31 21:32 · Claude Code · E01 자산 제거 준비 (docflow·헌법·5단계 문서)
+- 상태: docflow 반영 커밋 `ad5379132`(T067 안내와 DEC-006), 헌법 v2.0.0 커밋 `b0ac2e912`. 이 기능의 spec·plan·research·data-model·quickstart를 맞추고 `tasks.md`에 Phase 10(T070–T078)을 더함. 이 변경은 미커밋. E01 파일·코드·시험은 아직 그대로.
+- 결정(사용자): E01 변환 자산과 전용 도구·시험은 현재 파일에서 제거하고 Git 이력으로 보관. 이전 단계 `specs/`·`kickoff/`와 Git 이력은 유지. T067 안내의 "과거 증거로 보존" 문구는 DEC-006으로 대체.
+- 결정: `validation/e01-preserved.sha256`은 복원한 파일을 대조할 수 있게 남김. `tests/perf/`는 공식 사례 입력으로 바꿔 유지.
+- 시험: 실행하지 않음(문서만 변경).
+- 영향 분석: docflow(`ad5379132`)와 헌법(`b0ac2e912`) 변경을 이 기능 문서에 반영함.
+- 대기: 없음.
+- 다음: 커밋 → 사용자가 요청하면 실행 C Phase 10(T070–T078).

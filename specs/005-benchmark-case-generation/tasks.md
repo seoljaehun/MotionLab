@@ -176,15 +176,15 @@ spec 요구와 성공 기준을 맡는 task다(analyze L1 보완). 한 task가 �
 | FR-012 | T001, T030 | FR-032 | T034–T054 |
 | FR-013 | T020, T024 | FR-033 | T032, T035–T054 |
 | FR-014 | T021, T023, T026, T028 | FR-034 | T003 |
-| FR-015 | T023, T028 | FR-035 | T055, T057–T059 |
-| FR-016 | T029 | FR-036 | T057, T058 |
-| FR-017 | T029, T032 | FR-037 | T060 |
-| FR-018 | T019, T056 | FR-038 | T061, T062 |
+| FR-015 | T023, T028 | FR-035 | T055, T057–T059, T070–T074 |
+| FR-016 | T029 | FR-036 | T057, T058, T071 |
+| FR-017 | T029, T032 | FR-037 | T060, T070, T075 |
+| FR-018 | T019, T056 | FR-038 | T061, T062, T076, T077 |
 | FR-019 | T023, T028 | FR-039 | T064, T065 |
 | FR-020 | T032 | | |
-| SC-001 | T055, T056 | SC-006 | T060 |
-| SC-002 | T023, T055, T056 | SC-007 | T002, T061 |
-| SC-003 | T029, T056 | SC-008 | T062, T063 |
+| SC-001 | T055, T056 | SC-006 | T060, T070, T075 |
+| SC-002 | T023, T055, T056 | SC-007 | T002, T061, T076 |
+| SC-003 | T029, T056 | SC-008 | T062, T063, T077 |
 | SC-004 | T056 | SC-009 | T014 |
 | SC-005 | T016, T017, T063 | SC-010 | T064 |
 
@@ -192,8 +192,8 @@ spec 요구와 성공 기준을 맡는 task다(analyze L1 보완). 한 task가 �
 
 | 방법 | 성공 기준 |
 | --- | --- |
-| 자동 시험 | SC-002(카탈로그·공식 사례 회귀 시험), SC-004(공식 카탈로그 구성 시험), SC-006(활성 참조 검색 시험), SC-007(전체 Ubuntu 시험), SC-009(의존 분리 시험) |
-| 기록 대조 | SC-001(카탈로그와 `approval.yaml`), SC-003(`validation.yaml` 물리 결과와 승인 예외), SC-007(T002 기준선 대조), SC-010(`revalidate-catalog` 결과와 저장 기록) |
+| 자동 시험 | SC-002(카탈로그·공식 사례 회귀 시험), SC-004(공식 카탈로그 구성 시험), SC-006(제거 전 활성 참조 검색 시험), SC-007(전체 Ubuntu 시험), SC-009(의존 분리 시험) |
+| 기록 대조 | SC-001(카탈로그와 `approval.yaml`), SC-006(제거 후 전체 검색과 복원 커밋 대조), SC-003(`validation.yaml` 물리 결과와 승인 예외), SC-007(T002 기준선 대조), SC-010(`revalidate-catalog` 결과와 저장 기록) |
 | 사용자 확인 | SC-001(유형별 실화면 승인), SC-005(Windows 실화면, 자동 Windows 시험과 함께), SC-008(최종 사용자 확인) |
 
 ---
@@ -232,3 +232,20 @@ T023 tests/unit/test_casegen_records.py
 
 - [X] T068 `quickstart.md` §2와 `plan.md` §Source Code에 적힌 없는 파일 `tests/integration/test_benchmark_catalog.py`를 실제로 카탈로그 연동을 확인하는 `tests/integration/test_service_benchmark.py`로 바꾸고, quickstart §2 명령을 적힌 그대로 실행해 통과를 확인한다 per FR-039 (partial)
 - [X] T069 research R9를 실제 저장 방식에 맞춘다: 정리 전 경로는 `reference-raw.yaml` 대신 `validation.yaml`의 `search.raw_waypoints`에 있고, 작업 폴더에는 `<run-id>` 단계가 없어 다시 탐색하면 이전 시도 기록을 덮어쓴다. 수정·교체 전 탐색 기록이 남지 않는다는 한계를 `validation/completion-report.md` §4에 적는다 per plan: research R9 (contradicts)
+
+---
+
+## Phase 10: E01 자산 제거 (2026-12-31 사용자 결정, `docs/decisions.md DEC-006`, 헌법 II)
+
+이전 단계 `specs/`·`kickoff/`, Git 이력, 로컬 `runs/`·`experiment/`는 지우지 않는다. `experiment/core-optimization/e01-collision-checking/`은
+이름만 같은 다른 실험이다. 저장소 밖의 E01 원본도 건드리지 않는다.
+
+- [ ] T070 제거 전 확인: `tests/unit/test_e01_active_refs.py`를 실행해 활성 참조 0건을 확인하고, 커밋 `deb9bfbef`의 `benchmark/e01_v6/`·`benchmark/motionlab_benchmark/` 파일 59개가 `validation/e01-preserved.sha256`과 같은지 대조해 `validation/e01-inventory.md`에 적는다(spec FR-037, SC-006)
+- [ ] T071 T073에서 지울 시험을 하나씩 살펴 Core 동작을 독립 기준값으로 확인하는 시험을 남긴다. `tests/unit/test_benchmark_clearance.py`의 `test_fixed_pair_distance_at_multiple_joint_states`는 기대값·허용차·seed를 바꾸지 않고 `tests/unit/test_collision_fixed_pairs.py`로 옮긴다. 제거·이전 목록과 이유를 `validation/e01-inventory.md`에 적는다(spec FR-036)
+- [ ] T072 `tests/perf/`의 고정 입력을 공식 사례로 바꾼다: `common.py`의 조건별 경로, `bench.py`의 기대 작업량, `prepare.py`의 경로 위치, `compare.py`의 진단 장면과 `--benchmark` 비교(`motionlab_benchmark` 재검증 대신 공식 카탈로그 재검증), `README.md`. 자유·상자 우회·원기둥 우회·기대 충돌의 네 갈래를 유지한다. 바꾼 도구로 같은 커밋끼리 비교해 차이 0을 확인한다. 4단계 측정값과 직접 비교하지 않음을 README에 적는다
+- [ ] T073 `benchmark/e01_v6/`, `benchmark/motionlab_benchmark/`, 전용 시험(`tests/unit/test_benchmark_clearance.py`, `test_benchmark_convert.py`, `test_benchmark_source.py`, `test_e01_active_refs.py`, `tests/integration/test_benchmark_artifacts.py`, `test_benchmark_revalidate.py`, `test_benchmark_source_real.py`), `tests/_benchmark_fixture.py`, `tests/fixtures/benchmark/`를 제거한다. T070–T072가 끝나야 시작한다(spec FR-035)
+- [ ] T074 남은 언급을 정리한다: `tests/unit/test_dependency_direction.py`(제거한 패키지의 import와 검사. Core·통신·Viewer의 제작 도구·OMPL 분리 검사는 유지), `benchmark/README.md`, `core/motionlab_core/service/config.py` 주석, `tests/unit/test_service_config.py`, `test_service_catalog.py`, `tests/integration/test_service_benchmark.py`, `test_service_commands.py`의 설명, 옮긴 시험을 가리키는 `tests/fixtures/benchmark-gen/README.md`·`tests/unit/test_casegen_records.py`. 이전 설정 키 거부 시험은 유지한다
+- [ ] T075 quickstart §5의 `git grep`을 실행해 출력 0건을 확인하고, 제거한 파일 수·시험 수·옮긴 시험·복원 커밋을 `validation/e01-inventory.md`에 적는다(spec FR-037, SC-006)
+- [ ] T076 전체 Ubuntu 시험과 공식 사례 29개 재검증(quickstart §5, §6)을 실행하고, T061 기준에서 줄어든 시험을 T071 목록으로 설명해 `validation/regression.md`에 적는다. 설명할 수 없는 차이가 있으면 멈춘다(spec SC-007, SC-010)
+- [ ] T077 Windows 전체 시험을 실행해 `validation/regression.md`에 적는다(spec SC-008)
+- [ ] T078 `validation/completion-report.md`에 제거 결과와 재검증 결과를 더하고, `docs/roadmap.md §의존성과 위험`의 "E01 자산 제거" 항목을 끝난 상태로 바꾸는 docflow 안내를 `progress.md`에 적는다

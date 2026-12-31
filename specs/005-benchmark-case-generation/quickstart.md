@@ -71,14 +71,15 @@ PYTHONPATH=core:benchmark $PY -m motionlab_casegen record-approval benchmark/cas
   --decision approved --quote "<사용자 결정 원문>" --decided-on <YYYY-MM-DDTHH:MM>
 ```
 
-## 5. 공식 카탈로그 재검증과 E01 활성 참조 검사 (spec US4, US5, FR-037, FR-039)
+## 5. 공식 카탈로그 재검증과 E01 참조 검사 (spec US4, US5, FR-037, FR-039)
 
 ```bash
 PYTHONPATH=core:benchmark $PY -m motionlab_casegen revalidate-catalog benchmark/catalog.yaml
-$PY -m pytest -rs tests/integration/test_benchmark_official.py tests/unit/test_e01_active_refs.py
+$PY -m pytest -rs tests/integration/test_benchmark_official.py
+git grep -nP 'E01|e01_v6|motionlab_benchmark|\b(DEV|EDGE|NEAR|INVALID)-[A-Za-z0-9]|\b(dev|edge-hit)-(free|obs)' -- benchmark configs core visualization tests
 ```
 
-기대: 10개 유형 × 2~3개 승인 사례, 저장된 검증 기록과 일치, 활성 참조의 E01 ID·경로 0건, 보존 대상 변경 0건.
+기대: 10개 유형 × 2~3개 승인 사례, 저장된 검증 기록과 일치. `git grep`은 E01 제거(tasks Phase 10) 뒤 출력이 없어야 한다.
 
 ## 6. 전체 회귀 (spec SC-007, SC-008)
 
@@ -91,5 +92,5 @@ $repo = '\\wsl.localhost\Ubuntu-24.04\home\seolj\Workspace\projects\MotionLab'
 & 'C:\Workspace\Environments\robot-control-playground-viewer\.venv\Scripts\python.exe' "$repo\tests\windows\run.py"
 ```
 
-기대: Ubuntu 실패 0, skip 목록이 §1과 같음. Windows 전체 통과, 공식 사례 선택·로드·실행·전환·오류 확인 통과. 최종 사용자 확인을
+기대: Ubuntu 실패 0, skip 목록이 §1과 같음. E01 제거로 줄어든 시험은 `validation/e01-inventory.md`의 목록으로 설명된다. Windows 전체 통과, 공식 사례 선택·로드·실행·전환·오류 확인 통과. 최종 사용자 확인을
 `specs/005-benchmark-case-generation/validation/windows-checklist.md`에 기록한다.

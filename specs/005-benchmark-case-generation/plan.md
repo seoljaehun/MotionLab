@@ -33,7 +33,7 @@ Core 구간 검사와 독립된 절반 간격 조밀 검증, 저장 후 재로�
 **Performance Goals**: 사례당 탐색 상한 330 s(spec FR-009). Windows 표시 기준은 기존(`configs/validation/tolerances.yaml` `windows`)
 
 **Constraints**: 기존 Core 계약·충돌 정책·허용차·물리 설정 변경 0(`docs/requirements.md CON-006`, 헌법 II·IX), OMPL은 제작 도구에서만,
-배속·seek 범위 밖(spec Clarifications), E01 자산·도구 보존(활성 참조만 제거)
+배속·seek 범위 밖(spec Clarifications), E01 변환 자산·전용 도구는 활성 참조 0건을 확인한 뒤 제거(`docs/decisions.md DEC-006`)
 
 **Scale/Scope**: 공식 사례 20~30개(장면·경로 파일 각 사례 2~3개), 새 패키지 1개, Core 새 모듈 1개, 서비스·통신·Viewer 수정, 프로토콜
 버전 2, E01 활성 참조 약 10개 파일 교체
@@ -45,7 +45,7 @@ Core 구간 검사와 독립된 절반 간격 조밀 검증, 저장 후 재로�
 | # | 관문 | 설계 전 | 설계 후 | 근거 |
 | --- | --- | --- | --- | --- |
 | 1 | docflow 항목을 경로+ID로 참조, `미결정` 임의 결정 없음(I) | PASS | PASS | spec·plan이 경로+ID로 참조. 이 기능 몫의 미결정(카탈로그·선택·로드 계약)은 R9–R12와 contracts에서 정함. 수용 기준 두 개는 2026-12-21 사용자 결정(R14) |
-| 2 | 원본 Menagerie·Benchmark 자산 무변경(II) | PASS | PASS | 새 자산은 `benchmark/` 새 위치. `benchmark/e01_v6/`·`motionlab_benchmark/` 내용 변경 0, 비활성 표시는 새 README로(R13). 시험 세션 자산 해시 검사 유지 |
+| 2 | 원본 Menagerie·Benchmark 자산 무변경(II) | PASS | PASS | 새 자산은 `benchmark/` 새 위치. 외부 원본은 저장소 밖에 있고 고치지 않음. E01 변환 자산·전용 도구의 제거는 헌법 II의 조건(활성 참조 0건, 복원 커밋, 제거 후 전체 회귀)을 따름(R13). 시험 세션 자산 해시 검사 유지 |
 | 3 | 독립 기준값, 정상·경계·오류, 사전 확정 허용차(III) | PASS | PASS | 도구 시험 기대값은 해석 장면에서 손으로 구함(R15). 공식 사례 기록은 회귀 자료로만 씀. 기존 허용차 그대로. 새 수용 기준(R14: 최소 여유 0.02 m 예외 없음, 대표 회피 사례 범위)은 사례 제작 전에 사용자가 확정 |
 | 4 | Core GUI 비의존, headless(IV) | PASS | PASS | 카탈로그 모듈·도구 모두 headless. 물리 step·시간표 규칙 불변(R7) |
 | 5 | 공통 계약 한 곳 정의, 공유 계약 확정(V) | PASS | PASS | 카탈로그 형식·검증은 `benchmark_catalog.py` 한 곳(R11), 통신은 `motionlab_protocol` 한 곳(R12). 공유 계약(카탈로그·선택·로드)은 사례 제작 전 Phase에서 확정 |
@@ -83,11 +83,9 @@ benchmark/
 ├── scenes/                                               # 새 사례 장면
 ├── cases/<type_id>/<case_id>/                            # 사례별 경로·검증·승인
 ├── validation/                                           # 유형별 검토 보고
-├── motionlab_casegen/                                    # 새 오프라인 제작 도구(OMPL은 planning.py에서만)
-│   ├── __main__.py, candidate.py, endpoints.py, direct.py, planning.py, attempt.py,
-│   ├── dense.py, shortcut.py, timing.py, execute.py, metrics.py, records.py, review.py
-├── e01_v6/                                               # 과거 증거(내용 그대로, README.md 추가)
-└── motionlab_benchmark/                                  # 과거 도구(그대로)
+└── motionlab_casegen/                                    # 새 오프라인 제작 도구(OMPL은 planning.py에서만)
+    ├── __main__.py, candidate.py, endpoints.py, direct.py, planning.py, attempt.py,
+    └── dense.py, shortcut.py, timing.py, execute.py, metrics.py, records.py, review.py
 
 core/motionlab_core/
 ├── benchmark_catalog.py         # 새: 카탈로그 읽기·검증, 공통 입력/참조 분리
@@ -100,7 +98,7 @@ configs/service/{default.yaml, review.yaml}
 
 tests/
 ├── fixtures/benchmark-gen/      # 해석 기준 장면·후보, 시험 카탈로그
-├── unit/test_casegen_*.py, test_benchmark_catalog.py, test_e01_active_refs.py, test_dependency_direction.py(확장)
+├── unit/test_casegen_*.py, test_benchmark_catalog.py, test_dependency_direction.py(확장)
 ├── integration/test_casegen_*.py, test_benchmark_official.py, test_service_benchmark.py
 ├── integration/test_replay_*.py # E01 경로 입력을 새 공식 자산·독립 최소 입력으로 교체
 └── windows/win_benchmark.py     # 사례 선택·로드·실행·전환·오류
@@ -118,6 +116,7 @@ tests/
    멈춤** → 기록·재검증 → 다음 유형.
 4. **전환**: 공식 카탈로그 확정, E01 활성 참조 교체, 서비스 기본 설정 전환, 폐기 참조 검사.
 5. **회귀·완료**: 전체 Ubuntu·Windows 회귀, 공식 사례 재검증, 최종 사용자 확인, 완료 보고.
+6. **E01 제거**(2026-12-31 사용자 결정): Core 검증 시험 이전, 측정 도구 입력 교체, E01 변환 자산·전용 도구·시험 제거, 전체 회귀 재확인.
 
 ## 이전 단계 계약 변경과 docflow 반영
 

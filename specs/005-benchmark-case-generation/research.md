@@ -122,8 +122,7 @@
   │   ├── direct.yaml               # 직접 연결 경로(기존 경로 형식)
   │   ├── validation.yaml           # 검증 기록(정리 전 경로는 search.raw_waypoints)
   │   └── approval.yaml             # 승인 기록(사용자 결정 후)
-  ├── validation/<type-id>-review.md # 유형별 검토 보고
-  └── e01_v6/, motionlab_benchmark/ # 과거 증거(비활성, 그대로)
+  └── validation/<type-id>-review.md # 유형별 검토 보고
   ```
 
   임시 후보·시도 원시 출력은 Git 미추적 `experiment/benchmark-generation/<type-id>/<case-id>/`에 두고, 공식 사례로 채택한 경로의
@@ -183,15 +182,16 @@
   | 갈래 | 대상 | 처리 |
   | --- | --- | --- |
   | 활성 실행 참조(교체) | `configs/service/default.yaml`의 `benchmark` 절, `core/motionlab_core/service/catalog.py`의 E01 사례 읽기(`_benchmark_entries`, `_revalidation`), Viewer의 E01 필드 표시(`presenter.py` 비교 상태·사유·용도), 공식 경로를 입력으로 쓰는 시험(`tests/integration/test_replay_benchmark_paths.py`, `test_replay_benchmark_collision.py`, `test_replay_physics.py`·`test_replay_records.py`의 E01 경로 사용 부분, `tests/windows/win_execution.py`), 이전 `benchmark` 설정 키를 쓰는 서비스 시험(`tests/unit/test_service_config.py`, `test_service_catalog.py`), 프로토콜 1을 고정한 Viewer 시험(`tests/unit/test_viewer_connection.py`), 경로 형식 시험 자료 `tests/fixtures/paths/invalid_trace_ref_missing.yaml`·`invalid_trace_ref_case_mismatch.yaml`(2026-12-22 사용자 결정으로 활성 분류), 경로 형식 계약 예시의 Benchmark 위치 | 새 공식 자산 또는 `tests/fixtures/` 독립 최소 입력으로 바꾸고 검증 의도·기준 유지 |
-  | 과거 증거(보존, 비활성 표시) | `benchmark/e01_v6/` 전체, `benchmark/motionlab_benchmark/`, 그 도구의 시험(`tests/unit/test_benchmark_*.py`, `tests/integration/test_benchmark_artifacts.py`, `test_benchmark_revalidate.py`, `test_benchmark_source_real.py`), 1~4단계 `specs/`·`kickoff/` | 내용 변경 없음. `benchmark/e01_v6/README.md`(신규)와 `benchmark/README.md`에 "과거 증거, 공식 실행에 쓰지 않음" 표시 |
-  | 측정 재현 도구(보존) | `tests/perf/compare.py`, `tests/perf/prepare.py`(4단계 성능 측정 재현용) | 내용 변경 없음. `tests/perf/README.md`에 E01 고정 입력임을 표시. 공식 실행 참조 아님 |
+  | E01 변환 자산·전용 도구(제거) | `benchmark/e01_v6/`, `benchmark/motionlab_benchmark/`, 전용 시험(`tests/unit/test_benchmark_clearance.py`, `test_benchmark_convert.py`, `test_benchmark_source.py`, `test_e01_active_refs.py`, `tests/integration/test_benchmark_artifacts.py`, `test_benchmark_revalidate.py`, `test_benchmark_source_real.py`)과 시험 입력(`tests/_benchmark_fixture.py`, `tests/fixtures/benchmark/`) | 활성 참조 0건을 확인한 뒤 제거. 복원 커밋은 `docs/decisions.md DEC-006`. Core를 독립 기준값으로 확인하는 시험(`test_benchmark_clearance.py`의 고정 형상쌍 거리)은 다른 시험 파일로 옮겨 유지 |
+  | 이전 단계 기록(보존) | 1~4단계 `specs/`·`kickoff/`, Git 이력 | 내용 변경 없음. 제거한 파일을 가리키는 링크가 끊어지는 것은 허용 |
+  | 측정 도구(입력 교체) | `tests/perf/`의 `common.py`, `bench.py`, `prepare.py`, `compare.py`, `README.md` | 고정 입력을 공식 사례로 바꿈. 4단계 측정값과는 입력이 달라 직접 비교하지 않으며, 4단계 측정은 복원 커밋에서 재현 |
 
   "활성 실행 참조"는 `configs/`, `core/`, `visualization/`, `benchmark/catalog.yaml`·`review.yaml`·`cases/`·`scenes/`,
-  `benchmark/README.md`의 사용 절차, 과거 증거·측정 재현 갈래에 들지 않는 `tests/` 파일이다. 폐기 ID·경로 검사(spec FR-037)는
-  이 범위에서 `e01_v6`, E01 사례 ID 형식(`DEV-`, `EDGE-`, `NEAR-`, `INVALID-` 접두어)을 찾는 자동 시험으로 한다.
-- **Rationale**: clarify 결정(자산·도구 보존, 활성 참조만 제거)과 헌법 II를 따른다. 과거 도구의 시험은 보존 도구의 동작을 지키는
-  시험이라 남긴다.
-- **Alternatives**: 과거 도구 시험 삭제 — 보존 도구의 정상 동작을 확인할 수단이 사라져 기각.
+  `benchmark/README.md`의 사용 절차, 전용 도구·측정 도구 갈래에 들지 않는 `tests/` 파일이다. 폐기 ID·경로 검사(spec FR-037)는 제거
+  전에 이 범위에서 `e01_v6`, E01 사례 ID 형식(`DEV-`, `EDGE-`, `NEAR-`, `INVALID-` 접두어)을 찾는 자동 시험으로 한다. 제거 뒤에는 이 시험도 함께
+  제거하고, 같은 검색을 코드·설정·시험 전체에 실행한 결과를 `validation/e01-inventory.md`에 남긴다.
+- **Rationale**: 2026-12-31 clarify 결정, `docs/decisions.md DEC-006`, 헌법 II를 따른다.
+- **Alternatives**: 과거 증거로 저장소에 계속 보존, Git 이력까지 제거 — 비교와 이유는 `docs/decisions.md DEC-006`.
 
 ## R14. 사용자가 정한 수용 기준 (2026-12-21)
 

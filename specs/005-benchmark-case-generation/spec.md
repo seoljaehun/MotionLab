@@ -12,12 +12,12 @@ Windows Visualization에서 유형·사례를 선택·로드·실행할 수 있�
 
 **따르는 프로젝트 항목** (값은 다시 쓰지 않고 아래 위치를 따른다):
 `docs/project-overview.md §공식 공통 Benchmark의 추가 성공 기준`과 `§범위와 비범위`,
-`docs/roadmap.md §단계` 5단계와 `§의존성과 위험`(5단계 제작 및 승인, E01 교체),
+`docs/roadmap.md §단계` 5단계와 `§의존성과 위험`(5단계 제작 및 승인, E01 자산 제거),
 `docs/requirements.md FR-001`–`FR-009`, `NFR-001`–`NFR-004`, `CON-001`–`CON-006`, `§미결정`,
 `docs/architecture.md §구성요소`(`B01`, `C01`–`C12`, `V01`), `§데이터·제어 흐름`,
 `§구성요소 간 약속`(공식 Benchmark 입력과 참조 자산 포함), `§외부 의존성과 저장소 구조`,
 `docs/architecture.md §위험과 미결정`(공식 Benchmark 카탈로그 및 선택·로드 — 이 기능 몫),
-`docs/decisions.md DEC-001`–`DEC-005`, `.specify/memory/constitution.md` I–IX.
+`docs/decisions.md DEC-001`–`DEC-006`, `.specify/memory/constitution.md` I–IX.
 
 **이어받는 앞 단계 결과** (다시 정의하지 않고 그대로 쓴다):
 모델·상태·장면 `specs/001-core-foundation/contracts/core-api.md`, `contracts/scene-schema.md`,
@@ -27,7 +27,7 @@ Windows Visualization에서 유형·사례를 선택·로드·실행할 수 있�
 서비스·통신·표시 `specs/003-windows-integration/contracts/service.md`, `contracts/protocol.md`, `contracts/viewer.md`,
 `configs/service/default.yaml`, Core 최적화 결과 `specs/004-core-optimization/validation/completion-report.md`.
 
-**전환 대상** (교체 범위 조사 대상, 원본과 과거 기록은 보존):
+**전환 대상** (교체·제거 범위 조사 대상. 외부 원본, 이전 단계 기록 문서와 Git 이력은 보존):
 `benchmark/e01_v6/`, `benchmark/motionlab_benchmark/`, `specs/002-benchmark-path-execution/contracts/benchmark-trace.md`,
 E01 자산을 직접 참조하는 서비스 설정·로더·Viewer·시험.
 
@@ -40,6 +40,7 @@ E01 자산을 직접 참조하는 서비스 설정·로더·Viewer·시험.
 
 - Q: E01 교체 후 `benchmark/e01_v6/`와 변환·재검증 도구(`benchmark/motionlab_benchmark/`)를 어떻게 처리하는가? → A: 저장소에
   그대로 두고 과거 증거(비활성)로 표시한다. 서비스 설정·카탈로그·시험·사용 안내의 활성 참조만 제거한다
+  (Session 2026-12-31의 결정으로 대체)
 - Q: 유형별 실화면 검토를 요청할 때 물리 기반 실행 검증이 끝나 있어야 하는가? → A: 그렇다. 검토 요청 전에 모든 후보의 물리 결과를
   PASS 또는 FAIL로 확정하고(PENDING 후보는 검토에 내지 않음), FAIL 후보는 재작성하거나 예외 승인 대상으로 보고한다. 사용자 승인이
   최종 승인이다
@@ -53,6 +54,12 @@ E01 자산을 직접 참조하는 서비스 설정·로더·Viewer·시험.
 - Q: 직접 연결이 의도한 위반으로 막혀야 하는 대표 회피 사례의 범위는? → A: `open-space`를 뺀 8개 유형(`single-obstacle`, `barrier`,
   `cluttered-space`, `shelf`, `narrow-passage`, `container`, `self-collision`, `ground`)에서 각 1개 이상. `open-space`는 모든 사례가
   직접 연결 `VALID`, `tabletop`은 사례마다 정한다(실행 B 중 2026-12-21 사용자 결정, research R14 추천안)
+
+### Session 2026-12-31
+
+- Q: 공식 Benchmark로 교체가 끝난 뒤 E01 변환 자산과 전용 도구·시험을 저장소에 계속 두는가? → A: 현재 파일에서 제거하고 Git
+  이력으로 보관한다. 이전 단계 `specs/`·`kickoff/`와 Git 이력은 남기고, E01과 무관한 Core 검증 시험은 유지한다
+  (`docs/decisions.md DEC-006`, 헌법 II)
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -148,13 +155,13 @@ Benchmark 제작자가 지정된 순서(01 `open-space`부터 10 `ground`까지)
 ### User Story 4 - 공식 카탈로그로 전환하고 E01 공식 사례를 교체한다 (Priority: P4)
 
 10개 유형이 모두 승인되면 승인 사례로 공식 카탈로그를 확정하고, E01 전용 공식 사례·장면·경로·메타데이터와 실행·선택 매핑,
-전용 코드를 새 공식 Benchmark로 교체한다. E01 의존 시험은 신규 자산 또는 독립 최소 시험 입력으로 바꾸고, 원본과 이전 단계의
-검증 증거는 보존한다.
+전용 코드를 새 공식 Benchmark로 교체한다. E01 의존 시험은 신규 자산 또는 독립 최소 시험 입력으로 바꾼다. 교체가 끝나면 E01 변환
+자산과 전용 도구·시험을 현재 파일에서 제거하고, 외부 원본과 이전 단계의 검증 기록 문서, Git 이력은 보존한다.
 
 **Why this priority**: 전체 승인이 끝나야 교체할 대상이 확정된다. 교체가 끝나야 Core·Windows가 하나의 공식 Benchmark를 쓴다.
 
-**Independent Test**: 교체 후 활성 코드·설정·시험·사용 문서에서 폐기된 E01 사례 ID·경로 참조를 검색해 0건인지, 보존 대상(원본,
-이전 검증 기록, 실험·측정 기록)이 그대로인지 확인한다.
+**Independent Test**: 교체·제거 후 코드·설정·시험·사용 문서에서 폐기된 E01 사례 ID·경로 참조를 검색해 0건인지, 보존 대상(외부
+원본, 이전 단계 기록 문서, 실험·측정 기록)이 그대로이고 제거한 자산을 Git 이력에서 꺼낼 수 있는지 확인한다.
 
 **Acceptance Scenarios**:
 
@@ -164,6 +171,8 @@ Benchmark 제작자가 지정된 순서(01 `open-space`부터 10 `ground`까지)
    기록) 중 하나로 처리되고 처리 결과가 기록된다.
 3. **Given** E01에 기대던 기존 시험, **When** 교체 후 실행하면, **Then** 원래 검증 의도와 수용 기준을 유지한 채 통과한다.
 4. **Given** 교체 완료, **When** 활성 참조를 검색하면, **Then** 폐기된 E01 사례 ID·경로가 공식 카탈로그와 활성 실행 참조에 없다.
+5. **Given** 활성 참조 0건, **When** E01 변환 자산과 전용 도구·시험을 제거하면, **Then** 전체 Ubuntu·Windows 회귀와 공식 사례
+   재검증이 통과하고, 제거한 파일은 기록된 커밋에서 복원할 수 있다.
 
 ---
 
@@ -343,15 +352,16 @@ Benchmark 제작자가 지정된 순서(01 `open-space`부터 10 `ground`까지)
 - **FR-034**: 착수 시 E01 사례·경로·재검증 목록에 기대는 로더·서비스·설정·화면·시험·문서 참조를 조사해 목록으로 남기고, 각
   참조를 공식 실행용 활성 참조와 과거 검증 증거로 구분해야 한다.
 - **FR-035**: 전체 유형 승인 뒤 E01 전용 공식 사례·장면·경로·메타데이터·카탈로그와 실행·선택 매핑·전용 코드를 새 공식
-  Benchmark로 교체해야 한다. 외부 원본, 이전 단계의 검증 증거, 실험·측정 기록, Git 이력은 지우거나 고치지 않는다
-  (`docs/decisions.md DEC-005`, `.specify/memory/constitution.md` II). `benchmark/e01_v6/`의 변환 자산·재검증 기록과
-  `benchmark/motionlab_benchmark/`의 변환·재검증 도구는 저장소에 그대로 두고 과거 증거(비활성)로 표시하며, 교체는 활성 참조
-  제거로만 한다.
+  Benchmark로 교체해야 한다. 교체가 끝나고 활성 참조가 0건이면 `benchmark/e01_v6/`의 변환 자산·재검증 기록,
+  `benchmark/motionlab_benchmark/`의 변환·재검증 도구와 그 전용 시험·시험 입력을 현재 파일에서 제거하고 Git 이력으로 보관한다
+  (`docs/decisions.md DEC-006`, `.specify/memory/constitution.md` II). 외부 원본, 이전 단계의 `specs/`·`kickoff/` 기록,
+  실험·측정 기록, Git 이력은 지우거나 고치지 않는다.
 - **FR-036**: E01에 기대는 시험은 신규 자산 또는 독립 최소 시험 입력으로 바꾸되, 기존 검증 의도와 수용 기준을 유지해야 한다.
-  시험 삭제·임의 skip·허용차 완화·입력 축소로 통과시키지 않는다.
-- **FR-037**: 교체 후 공식 카탈로그와 활성 실행 참조에서 폐기된 E01 사례 ID·경로가 0건임을 자동으로 확인해야 한다. 활성 실행
-  참조는 설정, Core·서비스, Viewer, 공식 Benchmark 자산과 사용 안내, 그리고 과거 증거 도구의 시험·측정 재현 도구를 뺀 시험이다
-  (FR-035의 보존 대상은 들지 않는다).
+  시험 삭제·임의 skip·허용차 완화·입력 축소로 통과시키지 않는다. 제거하는 도구의 동작만 확인하는 시험은 도구와 함께 제거하되,
+  그 안에 Core 동작을 독립 기준값으로 확인하는 시험이 있으면 다른 시험 파일로 옮겨 유지하고 제거·이전 목록을 기록한다.
+- **FR-037**: 교체 후 공식 카탈로그와 활성 실행 참조에서 폐기된 E01 사례 ID·경로가 0건임을 제거 전에 자동으로 확인해야 한다. 활성
+  실행 참조는 설정, Core·서비스, Viewer, 공식 Benchmark 자산과 사용 안내, 그리고 전용 도구의 시험·측정 도구를 뺀 시험이다. 제거
+  뒤에는 측정 도구를 포함한 `benchmark/`, `configs/`, `core/`, `visualization/`, `tests/` 전체를 검색해 0건임을 기록한다.
 - **FR-038**: 전체 Ubuntu headless 시험, 공식 사례 전체 재검증, 실제 Windows 시험을 실행해 기존 Core·통신·Windows 기능의 수치·
   오류·성능·자원 계약과 이 기능의 기준을 모두 충족해야 한다. Windows 화면·통신 확인은 실제 Windows에서 한다
   (`docs/requirements.md FR-005`).
@@ -372,7 +382,8 @@ Benchmark 제작자가 지정된 순서(01 `open-space`부터 10 `ground`까지)
 - **카탈로그(Catalog)**: 유형과 승인 사례를 모든 참조 자산·식별자·해시와 연결하는 단일 정본. 승인 사례만 담는다.
 - **검토 목록(Review List)**: 승인 대기 후보를 카탈로그와 같은 논리 항목으로 연결하는 별도 목록. 서비스 설정으로 표시 여부를 정하고,
   승인된 사례는 카탈로그로 옮겨진다.
-- **E01 전환 목록(E01 Transition Inventory)**: E01 활성 참조와 과거 증거의 목록, 참조별 처리 방법과 결과.
+- **E01 전환 목록(E01 Transition Inventory)**: E01 활성 참조와 과거 증거의 목록, 참조별 처리 방법과 결과, 제거한 파일·시험과 복원
+  커밋.
 
 ## Success Criteria *(mandatory)*
 
@@ -389,9 +400,9 @@ Benchmark 제작자가 지정된 순서(01 `open-space`부터 10 `ground`까지)
 - **SC-005**: 실제 Windows에서 모든 공식 사례를 유형·사례 선택으로 로드·실행·전환할 수 있고, 로드된 장면·시작 상태·참조 경로·실행
   모드가 카탈로그와 일치하며, 오류 입력 사례(누락·잘못된 ID·불일치·통신 오류) 전부에서 원인이 표시되고 이전 사례로 대체되지
   않는다.
-- **SC-006**: 공식 카탈로그와 활성 실행 참조에서 폐기된 E01 사례 ID·경로가 0건이고, 보존 대상(외부 원본, 이전 단계 검증 증거,
-  실험·측정 기록, `benchmark/e01_v6/`와 `benchmark/motionlab_benchmark/`)의 내용 변경·삭제가 0건이다(과거 증거 표시 추가는
-  제외).
+- **SC-006**: `benchmark/`, `configs/`, `core/`, `visualization/`, `tests/`에 E01 변환 자산·전용 도구와 폐기된 E01 사례 ID·경로 참조가
+  0건이고, 제거한 자산을 기록된 커밋에서 복원할 수 있으며, 보존 대상(외부 원본, 이전 단계 기록 문서, 실험·측정 기록)의 내용 변경·
+  삭제가 0건이다.
 - **SC-007**: 전체 Ubuntu headless 시험이 실패 0개로 통과하고, 교체된 시험은 원래 검증 의도와 수용 기준을 유지한다. skip은 기존
   시험이 정한 환경 조건에 의한 것만 사유와 함께 허용한다.
 - **SC-008**: 기존 실제 Windows 시험 전체가 통과하고 최종 사용자 확인이 기록된다.
