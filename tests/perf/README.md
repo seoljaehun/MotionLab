@@ -13,5 +13,8 @@
 
 ## 고정 입력
 
-측정 경로와 장면은 `benchmark/e01_v6/`의 E01 변환 자산으로 고정돼 있다. 4단계 측정을 같은 입력으로 재현하기 위한 것이며 공식 실행
-참조가 아니다. 공식 Benchmark는 `benchmark/catalog.yaml`이다.
+측정 경로와 장면은 공식 Benchmark 사례다(`common.py`의 `PATHS`, `CONDITIONS`): 장애물 없는 이동, 상자 우회, 원기둥 우회, 기대 충돌.
+`--benchmark`는 비교군마다 공식 카탈로그 전체를 다시 검증하고 새 기록끼리 대조한다. 비교하는 두 커밋에 모두 공식 카탈로그가 있어야 한다.
+
+4단계 최적화의 측정값([완료 보고](../../specs/004-core-optimization/validation/completion-report.md))은 다른 입력으로 잰 값이라 직접
+비교하지 않는다. 그 측정을 그대로 재현하려면 커밋 `deb9bfbef`를 따로 체크아웃해 그 안의 도구를 쓴다.

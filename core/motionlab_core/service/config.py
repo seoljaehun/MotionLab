@@ -91,7 +91,7 @@ def load_service_config(path: str | Path = DEFAULT_SERVICE_CONFIG_PATH) -> Servi
 
     benchmark = None
     if "benchmark" in raw:
-        # 이전 키(cases, revalidation, paths)는 알 수 없는 키로 거부된다(E01 활성 참조 제거).
+        # 이전 키(cases, revalidation, paths)는 알 수 없는 키로 거부된다.
         fields = check_keys(raw["benchmark"], allowed=_BENCHMARK_KEYS, required=("catalog",),
                             path="benchmark", error_code=_CODE)
         benchmark = BenchmarkConfig(

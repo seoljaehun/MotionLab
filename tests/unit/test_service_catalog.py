@@ -1,7 +1,7 @@
 """T012: 장면·경로 목록 (specs/003-windows-integration/data-model.md §CatalogScene, §CatalogPath).
 
-Benchmark 사례는 005 공식 카탈로그 형식이다(specs/005-benchmark-case-generation contracts/catalog-protocol.md). E01 자산 대신
-시험 카탈로그(``tests/fixtures/benchmark-gen/catalogs/``)로 같은 의도(목록 구성, 원본 값 일치, 경로 묶음, 오류 표시)를 확인한다.
+Benchmark 사례는 005 공식 카탈로그 형식이다(specs/005-benchmark-case-generation contracts/catalog-protocol.md).
+시험 카탈로그(``tests/fixtures/benchmark-gen/catalogs/``)로 목록 구성, 원본 값 일치, 경로 묶음, 오류 표시를 확인한다.
 """
 
 import shutil

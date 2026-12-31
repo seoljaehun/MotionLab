@@ -88,6 +88,45 @@
 - **base 범주**: 공식 유형의 의도에는 베이스 충돌이 없어 독립 입력을 추가했다. 기대 근거는 `tests/fixtures/paths/README.md`에 있다.
 - **자동 확인**: `tests/unit/test_e01_active_refs.py`가 활성 범위의 E01 이름·경로 0건과 보존 파일 해시를 확인한다.
 
+## 7. E01 자산 제거 (T070–T075, 2026-12-31, `docs/decisions.md DEC-006`)
+
+위 §2·§3의 "보존"은 제거 결정 전의 처리다. 지금 상태는 이 절이 정본이다.
+
+**제거 전 확인 (T070)** — 기준 커밋 `0988696e1`
+- `tests/unit/test_e01_active_refs.py` 9개 통과. 활성 참조 0건.
+- 커밋 `deb9bfbef`의 `benchmark/e01_v6/`·`benchmark/motionlab_benchmark/` 파일 59개가 `e01-preserved.sha256`과 모두 같다. 이 커밋은
+  `origin/main`에 있다. 제거한 시험과 시험 입력은 `0988696e1`에 있다.
+- 복원 예: `git restore --source=deb9bfbef -- benchmark/e01_v6 benchmark/motionlab_benchmark`
+
+**제거한 파일 (T073)** — 78개. 모두 Git이 추적하던 파일이고 미커밋 변경은 없었다.
+
+**제거·이전한 시험 (T071)** — 1,833개 → 1,741개. 94개가 없어지고 2개가 새로 생겼다.
+
+| 파일 | 없어진 수 | 처리와 이유 |
+| --- | --- | --- |
+| `tests/integration/test_benchmark_artifacts.py` | 9 | 제거. E01 변환 기록의 형식·완전성 시험 |
+| `tests/integration/test_benchmark_revalidate.py` | 30 | 제거. E01 비교 규칙 시험. 거쳐 가는 Core 동작(표본 한도, 관절 한계, 충돌 판정)은 `test_collision_interval.py`, `test_collision_state.py`, `test_kinematics.py`가 확인한다 |
+| `tests/integration/test_benchmark_source_real.py` | 2 | 제거. E01 원본 대조 |
+| `tests/unit/test_benchmark_convert.py`, `test_benchmark_source.py` | 36 | 제거. E01 판독·변환 도구 시험 |
+| `tests/unit/test_benchmark_clearance.py` | 6 | 고정 형상쌍 거리 2개는 `tests/unit/test_collision_fixed_pairs.py`로 이전(기대값·허용차·seed 같음). 나머지 4개는 제거한 여유 거리 함수의 시험. 지금 쓰는 제작 도구의 같은 계산은 `test_casegen_records.py`가 확인한다 |
+| `tests/unit/test_e01_active_refs.py` | 9 | 제거. 보존 해시와 활성 참조 시험. 아래 검색으로 대신한다 |
+| `tests/unit/test_dependency_direction.py` | 2 | 제거한 패키지의 import 검사. 제작 도구·OMPL 분리 검사는 유지 |
+
+**측정 도구 (T072)** — `tests/perf/`의 입력을 공식 사례로 바꿨다.
+
+| 갈래 | 새 입력 | 표본 수 / 물리 step 수 |
+| --- | --- | --- |
+| 장애물 없음 | `open-space/long-move` 참조 경로 | 423 / 3,107 |
+| 상자 우회 | `single-obstacle/box-side-detour` 참조 경로 | 405 / 3,014 |
+| 원기둥 우회 | `single-obstacle/cylinder-detour` 참조 경로 | 357 / 2,775 |
+| 기대 충돌 | `single-obstacle/box-side-detour` 직접 경로 | 315 / 없음 |
+
+- 작업량은 경로 파일에서 계산했다(식은 `bench.py`). 같은 식이 이전 입력의 값도 재현한다. 실제 실행 11개 조건과 모두 같다.
+- `0988696e1`과 작업 트리의 비교(`runs/perf/20261231T123437Z-official-inputs/`): 진단 차이 0, 재생 11개 조건 차이 0. 공식 사례 재검증
+  비교는 양쪽 모두 29개 `MATCH`, 차이 0.
+
+**전체 검색 (T075)** — quickstart §5의 `git grep`을 `benchmark/`, `configs/`, `core/`, `visualization/`, `tests/`에 실행해 0건. 새 파일도 포함했다.
+
 ## 확인 필요 (해당 task에서 처리)
 
 1. `tests/unit/test_paths.py`의 `invalid_trace_ref_*` 시험은 활성 경로 형식 시험이지만 fixture에 E01 ID와 `benchmark/e01_v6/...` 출처

@@ -24,7 +24,7 @@ BROKEN = CatalogScene("scene/broken", "broken", "scenes", error=dict(code="INVAL
 
 @pytest.fixture(scope="module")
 def parts(fixtures_dir):
-    # Benchmark 사례는 시험 카탈로그(005 T012: E01 사례 교체, 검증 의도는 같음)
+    # Benchmark 사례는 시험 카탈로그(005 T012)
     benchmark = BenchmarkConfig(fixtures_dir / "benchmark-gen" / "catalogs" / "catalog.yaml")
     config = replace(load_service_config(), benchmark=benchmark)
     catalog = load_catalog(config)

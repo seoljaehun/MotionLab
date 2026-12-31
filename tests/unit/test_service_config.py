@@ -1,6 +1,6 @@
 """Windows 연동 T009: 서비스 설정 계약.
 
-``benchmark`` 절은 specs/005-benchmark-case-generation/contracts/catalog-format.md §서비스 설정의 형식이다(E01 형식 교체, 005 T012).
+``benchmark`` 절은 specs/005-benchmark-case-generation/contracts/catalog-format.md §서비스 설정의 형식이다(005 T012).
 """
 
 from pathlib import Path
@@ -97,7 +97,7 @@ def test_rejects_missing_required_keys(tmp_path, missing):
         {"publish_hz": True}, {"host": "127.0.0.1"},
         {"publish_hz": 10**400},
         {"benchmark": {"cases": "cases.yaml"}}, {"benchmark": {**BENCHMARK, "extra": "bad"}},
-        {"benchmark": {"cases": "c.yaml", "revalidation": "r.csv", "paths": "p"}},  # 이전(E01) 형식
+        {"benchmark": {"cases": "c.yaml", "revalidation": "r.csv", "paths": "p"}},  # 이전 형식
         {"benchmark": {**BENCHMARK, "paths": "benchmark/paths"}}, {"benchmark": {"review": "r.yaml"}},
         {"benchmark": {**BENCHMARK, "show_review": 1}},
         {"timetable": {**SETTINGS["timetable"], "min_segment_s": -1.0}},

@@ -86,7 +86,7 @@ def test_benchmark_section(tmp_path, root):
 
 
 @pytest.mark.parametrize("section", [
-    dict(cases="cases.yaml", revalidation="r.csv", paths="paths"),  # 이전 형식(E01)
+    dict(cases="cases.yaml", revalidation="r.csv", paths="paths"),  # 이전 형식
     dict(catalog="c.yaml", paths="paths"),
     dict(review="r.yaml"),
     dict(catalog="c.yaml", show_review="yes"),

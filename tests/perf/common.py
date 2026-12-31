@@ -11,18 +11,25 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 VARIANTS = ("base", "candidate")
 SEED = 20261218
+# Official Benchmark paths by path_id.
+PATHS = {
+    "open-space_long-move_ref": "benchmark/cases/open-space/long-move/reference.yaml",
+    "single-obstacle_box-side-detour_ref": "benchmark/cases/single-obstacle/box-side-detour/reference.yaml",
+    "single-obstacle_cylinder-detour_ref": "benchmark/cases/single-obstacle/cylinder-detour/reference.yaml",
+    "single-obstacle_box-side-detour_direct": "benchmark/cases/single-obstacle/box-side-detour/direct.yaml",
+}
 CONDITIONS = {
-    "W-K-FREE": ("kinematic", "dev-free-long-simple-direct"),
-    "W-K-BOX": ("kinematic", "dev-obs-box-simple-via-1"),
-    "W-K-CYL": ("kinematic", "dev-obs-cyl-simple-via-1"),
-    "W-K-EDGE": ("kinematic", "edge-hit-obs-simple-direct"),
-    "W-P-FREE": ("physics", "dev-free-long-simple-direct"),
-    "W-P-BOX": ("physics", "dev-obs-box-simple-via-1"),
-    "W-P-CYL": ("physics", "dev-obs-cyl-simple-via-1"),
-    "C-K-FREE": ("kinematic", "dev-free-long-simple-direct"),
-    "C-K-CYL": ("kinematic", "dev-obs-cyl-simple-via-1"),
-    "C-P-FREE": ("physics", "dev-free-long-simple-direct"),
-    "C-P-CYL": ("physics", "dev-obs-cyl-simple-via-1"),
+    "W-K-FREE": ("kinematic", "open-space_long-move_ref"),
+    "W-K-BOX": ("kinematic", "single-obstacle_box-side-detour_ref"),
+    "W-K-CYL": ("kinematic", "single-obstacle_cylinder-detour_ref"),
+    "W-K-EDGE": ("kinematic", "single-obstacle_box-side-detour_direct"),
+    "W-P-FREE": ("physics", "open-space_long-move_ref"),
+    "W-P-BOX": ("physics", "single-obstacle_box-side-detour_ref"),
+    "W-P-CYL": ("physics", "single-obstacle_cylinder-detour_ref"),
+    "C-K-FREE": ("kinematic", "open-space_long-move_ref"),
+    "C-K-CYL": ("kinematic", "single-obstacle_cylinder-detour_ref"),
+    "C-P-FREE": ("physics", "open-space_long-move_ref"),
+    "C-P-CYL": ("physics", "single-obstacle_cylinder-detour_ref"),
 }
 
 

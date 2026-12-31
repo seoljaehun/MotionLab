@@ -1,8 +1,7 @@
 """Compare isolated Core diagnostics, replay records and approved Benchmark cases."""
 import argparse
-import csv
+import contextlib
 import json
-import shutil
 import subprocess
 import sys
 from collections import Counter
@@ -10,8 +9,10 @@ from pathlib import Path
 
 import yaml
 
-from common import ROOT, CONDITIONS, VARIANTS, SEED, batch_dir, sha, variant_env, write_json
+from common import CONDITIONS, VARIANTS, SEED, batch_dir, sha, tree_hashes, variant_env, write_json
 from records import compare_exact, summary
+
+RUN_FIELDS = ("command", "time_utc", "git_commit", "git_dirty")
 
 
 def diagnostics(src):
@@ -53,8 +54,8 @@ def diagnostics(src):
     rng = np.random.default_rng(SEED)
     collision, fk = {}, {}
     measured_poses = []
-    scenes = ("configs/scenes/default.yaml", "benchmark/e01_v6/scenes/dev-obs-box-simple.yaml",
-              "benchmark/e01_v6/scenes/dev-obs-multi-simple.yaml")
+    scenes = ("configs/scenes/default.yaml", "benchmark/scenes/single-obstacle-box-side-detour.yaml",
+              "benchmark/scenes/cluttered-space-under-board-over-box.yaml")
     for scene in scenes:
         with Simulation(load_scene(src / scene)) as sim:
             ranges = np.asarray(sim._info.joint_ranges)
@@ -146,9 +147,13 @@ def child(batch, variant, operation, condition=None):
         result = execute_replay(load_replay_config(batch / "config" / variant / f"{condition}.yaml"))
         return {"record": str(result.run_dir), "exit_code": int(result.status != "completed"),
                 "error_code": result.error_code}
-    from motionlab_benchmark.revalidate import revalidate
-    run = revalidate(src / "benchmark/e01_v6/cases.yaml", batch / "raw" / variant / "benchmark")
-    return {"record": str(run.run_dir)}
+    from motionlab_casegen.revalidate import cmd_revalidate_catalog
+    runs = batch / "raw" / variant / "benchmark"
+    runs.mkdir()  # one revalidation per batch, so the record folder is unambiguous
+    with contextlib.redirect_stdout(sys.stderr):
+        code = cmd_revalidate_catalog(src / "benchmark/catalog.yaml", sys.argv, runs_dir=runs)
+    record, = runs.glob("revalidate-*")
+    return {"record": str(record), "exit_code": code}
 
 
 def run_child(batch, variant, operation, condition=None):
@@ -203,35 +208,30 @@ def compare_replays(batch):
 
 
 def compare_benchmark(batch):
-    # Copy only the approved source files and verify their original hashes before and after.
-    source = yaml.safe_load((batch / "src/base/benchmark/e01_v6/cases.yaml").read_text())
-    files = source["source_integrity"]["files"]
-    expected = {item["path"]: item["sha256_before"] for item in files}
-    before = {name: sha(ROOT / name) for name in expected}
-    if before != expected:
-        raise ValueError("Benchmark source hash differs from approved input")
-    for name in expected:
-        target = (batch / "src/base" / name).resolve()
-        if not target.is_relative_to(batch / "src"):
-            raise ValueError(f"Source file outside batch: {name}")
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(ROOT / name, target)
-    def rows(variant):
-        result = run_child(batch, variant, "benchmark")
-        with (Path(result["record"]) / "revalidation.csv").open(encoding="utf-8", newline="") as stream:
-            return [{k: v for k, v in row.items() if k != "run_id"} for row in csv.DictReader(stream)]
-    a, b = (rows(variant) for variant in VARIANTS)
-    after = {name: sha(ROOT / name) for name in expected}
-    copied = {name: sha(batch / "src/base" / name) for name in expected}
-    counts = {variant: dict(Counter(row["comparison"] for row in data))
-              for variant, data in zip(VARIANTS, (a, b))}
-    diff = differences(a, b)
-    if before != after or before != copied:
-        diff.append("source integrity")
-    if len(a) != 36 or len(b) != 36 or any(c != {"MATCH": 28, "MISMATCH": 8} for c in counts.values()):
-        diff.append("unexpected Benchmark classification")
-    return {"rows": len(a), "counts": counts, "differences": diff,
-            "source_before": before, "source_after": after, "source_copy_after": copied}
+    """Revalidate the official catalog with each variant and compare the fresh records."""
+    inputs = {variant: tree_hashes(batch / "src" / variant / "benchmark", ("scenes", "cases"))
+              | {"catalog.yaml": sha(batch / "src" / variant / "benchmark/catalog.yaml")} for variant in VARIANTS}
+    diff = [] if inputs["base"] == inputs["candidate"] else ["Benchmark input differs between variants"]
+
+    def records(variant):
+        folder = Path(run_child(batch, variant, "benchmark")["record"])
+        report = yaml.safe_load((folder / "report.yaml").read_text(encoding="utf-8"))
+        rows = {}
+        for case in report["cases"]:
+            fresh = yaml.safe_load(Path(case["fresh_record"]).read_text(encoding="utf-8")) if "fresh_record" in case else {}
+            row = {key: value for key, value in fresh.items() if key not in ("resources", "search")}
+            row["identity"] = {k: v for k, v in row.get("identity", {}).items() if k not in RUN_FIELDS}
+            for mode in ("kinematic", "physics"):
+                row[mode] = {k: v for k, v in row.get(mode, {}).items() if k not in ("run_id", "run_dir")}
+            rows[case["case"]] = {"result": case["result"], "differences": case["differences"], "record": row}
+        return rows
+
+    a, b = (records(variant) for variant in VARIANTS)
+    counts = {variant: dict(Counter(row["result"] for row in rows.values())) for variant, rows in zip(VARIANTS, (a, b))}
+    diff += differences(a, b)
+    if not a or any(set(count) != {"MATCH"} for count in counts.values()):
+        diff.append("official case differs from its stored validation record")
+    return {"rows": len(a), "counts": counts, "differences": diff, "inputs": inputs["base"]}
 
 
 def main():

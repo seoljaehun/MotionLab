@@ -56,8 +56,3 @@ PYTHONPATH=core:benchmark $PY -m motionlab_casegen revalidate-catalog benchmark/
 
 형식은 [카탈로그 형식](../specs/005-benchmark-case-generation/contracts/catalog-format.md), 사례 제작과 전체 검증 절차는
 [quickstart](../specs/005-benchmark-case-generation/quickstart.md)를 따른다.
-
-## 과거 증거
-
-`e01_v6/`(변환 자산)와 `motionlab_benchmark/`(변환·재검증 도구)는 이전 단계의 과거 증거이며 공식 실행에 쓰지 않는다. 설명은
-[`e01_v6/README.md`](e01_v6/README.md)에 있다.

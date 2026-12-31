@@ -1,6 +1,6 @@
 # Benchmark 제작 및 실행 통합 완료 보고 (T066)
 
-- 작성: 2026-12-31 (KST). 검증한 코드·자산: `dff11f87d`. 그 뒤에는 문서와 시험 기록만 바뀌었다.
+- 작성: 2026-12-31 (KST). §1–§4가 검증한 코드·자산: `dff11f87d`. 그 뒤의 E01 자산 제거와 재검증은 §6에 있다.
 - 관문 정의: [착수 문서 §완료 판정](../../../kickoff/benchmark-case-generation.md#완료-판정), 기준: [spec.md](../spec.md) SC-001–SC-010
 
 ## 최종 판정: `PASS`
@@ -82,4 +82,24 @@ B01–B09를 모두 통과했다. 공식 사례는 10개 유형, 29개다. 예�
 
 ## 5. 남은 일
 
-docflow 문서(로드맵 상태, 공유 계약, 저장소 구조) 갱신이 남아 있다. 바꿀 문구는 [progress.md](../progress.md)의 T067 항목에 있다.
+로드맵의 "E01 자산 제거" 항목을 끝난 상태로 바꾸는 일이 남아 있다. 바꿀 문구는 [progress.md](../progress.md)의 T078 항목에 있다.
+
+## 6. E01 자산 제거 (T070–T078)
+
+`docs/decisions.md DEC-006`에 따라 E01 변환 자산과 전용 도구·시험을 현재 파일에서 제거했다. §1의 B07에 적힌 "보존 파일 59개"와
+`test_e01_active_refs.py`는 이때 함께 제거됐다. 제거 뒤 최종 판정은 `PASS`로 같다.
+
+| 확인 | 결과 | 증거 |
+| --- | --- | --- |
+| 제거 | 파일 78개. `benchmark/`, `configs/`, `core/`, `visualization/`, `tests/`의 E01 언급 0건 | [e01-inventory.md](e01-inventory.md) §7 |
+| 복원 | 자산·도구 59개가 커밋 `deb9bfbef`에 해시까지 같게 있음 | 같은 §7 |
+| Ubuntu 전체 시험 | 1,741개 통과, 실패·skip 0. 줄어든 시험은 모두 설명됨 | [regression.md](regression.md) T076 |
+| 공식 사례 재검증 | 29개 MATCH, 차이 0 | 같은 T076 |
+| Windows 전체 시험 | 30개 모두 통과. 1개는 다른 창이 화면을 가려 두 번 실패했고, 화면을 비운 뒤 통과 | [regression.md](regression.md) T077 |
+
+**제한**
+
+- `tests/perf/`의 입력이 공식 사례로 바뀌어 4단계 측정값과 직접 비교할 수 없다. 같은 입력의 재측정은 커밋 `deb9bfbef`에서 한다.
+- 바꾼 측정 도구는 기능 비교와 작업량만 확인했다. 시간·메모리 측정(`bench.py`, `memory.py`, `memdiag.py`)은 실행하지 않았다.
+- 2~4단계 `specs/`와 `kickoff/`에서 제거한 파일을 가리키는 링크는 끊어진다.
+- 화면을 비운 상태의 재실행은 `win_display.py`만 했다.

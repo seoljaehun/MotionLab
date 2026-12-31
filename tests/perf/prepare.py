@@ -8,7 +8,7 @@ from pathlib import Path
 
 import yaml
 
-from common import ROOT, CONDITIONS, batch_dir, environment_info, sha, tree_hashes, write_json
+from common import ROOT, CONDITIONS, PATHS, batch_dir, environment_info, sha, tree_hashes, write_json
 
 
 def git(*args):
@@ -52,11 +52,11 @@ def prepare_source(batch, variant, ref):
     config_dir.mkdir(parents=True)
     for condition, (mode, path_id) in CONDITIONS.items():
         data = yaml.safe_load((src / f"configs/replay/{mode}-example.yaml").read_text())
-        path = src / f"benchmark/e01_v6/paths/{path_id}.yaml"
+        path = src / PATHS[path_id]
         data.update(path=str(path), collision_policy=str(src / "configs/collision/default.yaml"),
                     tolerances=str(src / "configs/validation/tolerances.yaml"),
                     output_dir=str(batch / "raw" / variant / condition))
-        # Approved E11 timetable for untimed paths (research R7).
+        # Same rule as the official reference paths, for the untimed direct path.
         if "times" not in yaml.safe_load(path.read_text()) and "timetable" not in data:
             data["timetable"] = dict(rule="constant_joint_speed", max_joint_speed_rad_s=0.5, min_segment_s=0.1)
         (config_dir / f"{condition}.yaml").write_text(yaml.safe_dump(data), encoding="utf-8")

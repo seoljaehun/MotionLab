@@ -59,7 +59,7 @@ def test_clearance_excludes_only_the_two_fixed_pairs():
         distances = {frozenset((p[0], p[1])): ctx.checker.distance(p[0], p[1], HOME).distance
                      for p in ((q.geom1, q.geom2) for q in ctx.checker.pairs.checked)}
     assert FIXED_PAIRS <= all_pairs
-    # 바닥–shoulder_link는 원본 MJCF 치수로 어느 자세에서나 3 mm다(tests/unit/test_benchmark_clearance.py)
+    # 바닥–shoulder_link는 원본 MJCF 치수로 어느 자세에서나 3 mm다(tests/unit/test_collision_fixed_pairs.py)
     assert {c.overall.geom1, c.overall.geom2} == {"floor", "shoulder_link/0"}
     assert c.overall.distance == pytest.approx(0.003, abs=1e-9)
     assert frozenset((c.criterion.geom1, c.criterion.geom2)) not in FIXED_PAIRS
