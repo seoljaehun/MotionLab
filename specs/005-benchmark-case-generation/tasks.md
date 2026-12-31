@@ -225,3 +225,10 @@ T023 tests/unit/test_casegen_records.py
 - **검토 가능 상태**: + Phase 4(US2). 첫 유형 제작 전 Windows 검토 경로 확보.
 - **증분**: Phase 5에서 유형 하나씩 승인. 각 유형 승인 시 커밋을 제안한다.
 - **완료**: Phase 6–8. 전환·회귀·완료 보고를 모두 통과하면 최종 PASS(착수 문서 §완료 판정).
+
+---
+
+## Phase 9: Convergence
+
+- [ ] T068 `quickstart.md` §2와 `plan.md` §Source Code에 적힌 없는 파일 `tests/integration/test_benchmark_catalog.py`를 실제로 카탈로그 연동을 확인하는 `tests/integration/test_service_benchmark.py`로 바꾸고, quickstart §2 명령을 적힌 그대로 실행해 통과를 확인한다 per FR-039 (partial)
+- [ ] T069 research R9를 실제 저장 방식에 맞춘다: 정리 전 경로는 `reference-raw.yaml` 대신 `validation.yaml`의 `search.raw_waypoints`에 있고, 작업 폴더에는 `<run-id>` 단계가 없어 다시 탐색하면 이전 시도 기록을 덮어쓴다. 수정·교체 전 탐색 기록이 남지 않는다는 한계를 `validation/completion-report.md` §4에 적는다 per plan: research R9 (contradicts)
