@@ -32,7 +32,7 @@
 | 충돌·거리·구간 | [충돌 정책](../specs/001-core-foundation/contracts/collision-policy.md), [공식 설정](../configs/collision/default.yaml). 현행 margin 0.002 m, 최대 관절 표본 간격 0.005 rad를 실제 설정에서 읽어 적용한다. 자기·베이스·바닥·장애물 검사, 허용 접촉 및 미완료 의미 유지. |
 | 경로·시간표·실행 | [경로 형식](../specs/002-benchmark-path-execution/contracts/path-format.md), [재생 API](../specs/002-benchmark-path-execution/contracts/replay-api.md), [실행 설정과 기록](../specs/002-benchmark-path-execution/contracts/replay-config-and-records.md), [수치 허용차](../configs/validation/tolerances.yaml). |
 | 서비스·통신·화면 | [서비스 계약](../specs/003-windows-integration/contracts/service.md), [통신 계약](../specs/003-windows-integration/contracts/protocol.md), [Viewer 계약](../specs/003-windows-integration/contracts/viewer.md), [서비스 설정](../configs/service/default.yaml), [카탈로그 로더](../core/motionlab_core/service/catalog.py). |
-| E01 전환 조사 | [현행 사례](../benchmark/e01_v6/cases.yaml), [재검증 보고](../benchmark/e01_v6/revalidation-report.md), [기존 추적 계약](../specs/002-benchmark-path-execution/contracts/benchmark-trace.md). 기존 `benchmark/motionlab_benchmark/`, `tests/`, 서비스·CLI·Viewer의 전용 활성 참조도 조사한다. |
+| E01 전환 조사 | 현행 사례, 재검증 보고, [기존 추적 계약](../specs/002-benchmark-path-execution/contracts/benchmark-trace.md). 기존 `benchmark/motionlab_benchmark/`, `tests/`, 서비스·CLI·Viewer의 전용 활성 참조도 조사한다. |
 
 ### 유형별 제작 후보 (첨부 §2–3)
 

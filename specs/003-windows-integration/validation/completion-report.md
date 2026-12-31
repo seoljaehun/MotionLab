@@ -25,9 +25,9 @@
 
 ### 2. Benchmark 출처·버전·변환 근거와 재검증 추적 — 충족
 
-- 출처와 버전: [source.yaml](../../../benchmark/e01_v6/source.yaml)(`E1-fixture-v6.0`, manifest SHA-256)
-- 사례별 변환 근거와 결과: [revalidation.csv](../../../benchmark/e01_v6/revalidation.csv) 36개, [재검증 보고](../../../benchmark/e01_v6/revalidation-report.md). `MATCH` 28개, `MISMATCH` 8개이며 불일치도 사례별로 기록돼 있다. 이 기준은 추적 가능성을 요구하고 전부 일치할 것을 요구하지는 않는다.
-- 기록의 완전성과 원본 보존: [산출물 시험](../../../tests/integration/test_benchmark_artifacts.py), [원본 판독 시험](../../../tests/integration/test_benchmark_source_real.py)
+- 출처와 버전: `source.yaml`(`E1-fixture-v6.0`, manifest SHA-256)
+- 사례별 변환 근거와 결과: `revalidation.csv` 36개, 재검증 보고. `MATCH` 28개, `MISMATCH` 8개이며 불일치도 사례별로 기록돼 있다. 이 기준은 추적 가능성을 요구하고 전부 일치할 것을 요구하지는 않는다.
+- 기록의 완전성과 원본 보존: 산출물 시험, 원본 판독 시험
 
 ### 3. 두 실행 모드를 각각 검증 — 충족
 

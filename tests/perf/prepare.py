@@ -8,7 +8,7 @@ from pathlib import Path
 
 import yaml
 
-from common import ROOT, CONDITIONS, PATHS, batch_dir, environment_info, sha, tree_hashes, write_json
+from common import ROOT, CONDITIONS, PATHS, batch_dir, environment_info, tree_hashes, write_json
 
 
 def git(*args):

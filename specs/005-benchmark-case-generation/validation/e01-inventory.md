@@ -127,6 +127,25 @@
 
 **전체 검색 (T075)** — quickstart §5의 `git grep`을 `benchmark/`, `configs/`, `core/`, `visualization/`, `tests/`에 실행해 0건. 새 파일도 포함했다.
 
+## 8. 로컬 E01 기록 정리 (2026-12-31, 사용자 결정)
+
+E01은 과거 문서의 언급과 제거 사실만 남기고 데이터는 지운다.
+
+| 삭제한 것 | 양 |
+| --- | --- |
+| 1~3단계 실행 기록 `runs/service/` | 604개 |
+| 1~3단계 Windows 시험 기록 `runs/windows/` | 41개 |
+| `runs/phase-8-kinematic/`, `runs/phase-8-t047.SipbTG/`, `runs/20261214T103044Z-858d8f/`, `runs/replay/`, `runs/phase-6-tests/`, `runs/phase-7-tests/` | 전부 |
+| `runs/perf/`의 E01 원본 JSON 사본 | 폴더 3개, 75개 파일 |
+| `runs/perf/20261231T123437Z-official-inputs/`(§7 T072의 비교 기록) | 전부 |
+| `validation/e01-preserved.sha256` | 해시 목록. 파일은 커밋 `deb9bfbef`에 그대로 있다 |
+
+- 모두 Git이 추적하지 않는 로컬 기록이다(해시 목록 제외). 이전 단계 문서에 적힌 위 경로는 더 열 수 없고, 결과는 그 문서에 남아 있다.
+  지운 파일로 가던 링크는 일반 글자로 바꿨다.
+- 저장소 밖 E01 원본은 바꾸지 않았다(`docs/requirements.md CON-004`).
+- 4단계 측정 기록(`runs/perf/`의 나머지, `experiment/core-optimization/`)에는 E01 사본이 남아 있다. 공식 사례로 4단계를 다시 측정한 뒤
+  함께 지운다.
+
 ## 확인 필요 (해당 task에서 처리)
 
 1. `tests/unit/test_paths.py`의 `invalid_trace_ref_*` 시험은 활성 경로 형식 시험이지만 fixture에 E01 ID와 `benchmark/e01_v6/...` 출처

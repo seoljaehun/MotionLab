@@ -89,7 +89,7 @@
 | 수학 및 충돌 공개 API | [Core API](../specs/001-core-foundation/contracts/core-api.md), [충돌 정책](../specs/001-core-foundation/contracts/collision-policy.md), [기본 충돌 설정](../configs/collision/default.yaml), [수치 검증 설정](../configs/validation/tolerances.yaml)과 `transforms.py`·`validation.py`의 수학 검증 정의. |
 | 경로 및 물리 실행 | [2단계 데이터 모델](../specs/002-benchmark-path-execution/data-model.md), [경로 형식](../specs/002-benchmark-path-execution/contracts/path-format.md), [재생 API](../specs/002-benchmark-path-execution/contracts/replay-api.md), [실행 설정과 기록](../specs/002-benchmark-path-execution/contracts/replay-config-and-records.md). |
 | 통신 및 표시 | [통신 계약](../specs/003-windows-integration/contracts/protocol.md), [Core 서비스 계약](../specs/003-windows-integration/contracts/service.md), [Viewer 계약](../specs/003-windows-integration/contracts/viewer.md). |
-| 원본·변환 데이터 추적 | [Benchmark 추적 계약](../specs/002-benchmark-path-execution/contracts/benchmark-trace.md), [최종 승인 데이터소스](../benchmark/e01_v6/source.yaml) 및 [사례 목록](../benchmark/e01_v6/cases.yaml). |
+| 원본·변환 데이터 추적 | [Benchmark 추적 계약](../specs/002-benchmark-path-execution/contracts/benchmark-trace.md), 최종 승인 데이터소스 및 사례 목록. |
 
 일반적으로 적용되는 수치 값·정책·데이터 형식의 정본을 중복 작성하지 않는다. 단위·프레임·회전 표현은 DocFlow의 공유 약속과 기존 코드/설정을 함께 참조하고, 내부 설계는 새로운 공개 필드나 설정을 요구하지 않는 범위에서 기술한다.
 

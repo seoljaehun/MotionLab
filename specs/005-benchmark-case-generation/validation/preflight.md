@@ -37,7 +37,8 @@ Ubuntu는 venv Python으로 직접 import했다. Windows는 Windows PowerShell�
 ### 보존 대상 SHA-256 (T060 보충, 2026-12-31)
 
 착수 때 보존 대상의 해시를 적지 않아 T060에서 보충했다. 착수 커밋 `a929465a3`의 `benchmark/e01_v6/`·`benchmark/motionlab_benchmark/`
-파일 59개를 Git에서 읽어 만든 목록이 [`e01-preserved.sha256`](e01-preserved.sha256)이고, 현재 파일과 모두 같다.
+파일 59개를 Git에서 읽어 만든 목록이 `e01-preserved.sha256`이고, 당시 파일과 모두 같았다. E01 자산을
+제거한 뒤 이 목록도 삭제했다([e01-inventory.md](e01-inventory.md) §8).
 
 ## T002 — 착수 기준선 Ubuntu 전체 시험
 

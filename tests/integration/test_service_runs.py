@@ -9,7 +9,7 @@ import numpy as np
 import pytest
 import yaml
 
-from motionlab_core.contracts import ExecutionStatus, JointState, ReplayMode, StopReason
+from motionlab_core.contracts import JointState, StopReason
 from motionlab_core.errors import CoreError, ErrorCode
 from motionlab_core.replay import PathExecution
 from motionlab_core.replay_run import execute_replay, load_replay_config

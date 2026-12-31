@@ -40,16 +40,6 @@ def fake_app(port: int, timeout: float = 5.0) -> Iterator[socket.socket]:
         yield conn
 
 
-def receive_exact(conn: socket.socket, size: int) -> bytes:
-    data = bytearray()
-    while len(data) < size:
-        chunk = conn.recv(size - len(data))
-        if not chunk:
-            raise EOFError(f"received {len(data)} of {size} bytes")
-        data.extend(chunk)
-    return bytes(data)
-
-
 class AppClient:
     """Scripted viewer speaking the shared framing over a blocking socket."""
 

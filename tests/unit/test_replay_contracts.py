@@ -45,7 +45,6 @@ from motionlab_core.contracts import (
     TimetableRule,
     TimetableSource,
     TrackingSummary,
-    Verdict,
 )
 from motionlab_core.errors import CoreError, ErrorCode
 

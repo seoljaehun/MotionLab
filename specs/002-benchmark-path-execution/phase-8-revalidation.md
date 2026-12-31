@@ -5,17 +5,18 @@ FREE 경로 4개는 모두 장애물이 없는 같은 배치다.
 모든 거리는 기존 충돌 정책의 기구학 재생 표본에서 측정했다.
 기준 거리는 R13의 고정 형상 쌍 두 개를 제외한 거리이며 승인 하한은 20 mm다. 전체 최소 거리는 그 두 쌍을 포함한다.
 [2026-12-14 사용자 승인과 측정 범위](research.md#r13-정량-값-확정--2026-12-14-사용자-승인)
+표에 적힌 E01 자산과 `runs/` 원본 기록은 이후 삭제했다([정리 기록](../005-benchmark-case-generation/validation/e01-inventory.md)). 결과는 이 문서에 남긴다.
 
 ## 경로별 재검증
 
 | 경로 ID | Core 판정 | 표본 수 | 기준 거리 (mm) | 기준 형상 쌍 | 전체 최소 거리 (mm) | 전체 최소 형상 쌍 | 20 mm 충족 | 실행 기록 |
 | --- | --- | ---: | ---: | --- | ---: | --- | --- | --- |
-| [dev-free-long-complex-direct](../../benchmark/e01_v6/paths/dev-free-long-complex-direct.yaml) | `VALID` | 300 | 37.345718 | `floor / wrist_3_link/0` | 3.000000 | `floor / shoulder_link/0` | 충족 | [기록 폴더](../../runs/phase-8-kinematic/candidates/20261214T123347Z-36404d/) |
-| [dev-free-long-simple-direct](../../benchmark/e01_v6/paths/dev-free-long-simple-direct.yaml) | `VALID` | 172 | 39.364886 | `pose_base_proxy / upper_arm_link/1` | 3.000000 | `floor / shoulder_link/0` | 충족 | [기록 폴더](../../runs/phase-8-kinematic/candidates/20261214T123348Z-d3172a/) |
-| [dev-free-short-complex-direct](../../benchmark/e01_v6/paths/dev-free-short-complex-direct.yaml) | `VALID` | 143 | 39.364886 | `pose_base_proxy / upper_arm_link/1` | 3.000000 | `floor / shoulder_link/0` | 충족 | [기록 폴더](../../runs/phase-8-kinematic/candidates/20261214T123349Z-2f52ba/) |
-| [dev-free-short-simple-direct](../../benchmark/e01_v6/paths/dev-free-short-simple-direct.yaml) | `VALID` | 157 | 39.364886 | `pose_base_proxy / upper_arm_link/1` | 3.000000 | `floor / shoulder_link/0` | 충족 | [기록 폴더](../../runs/phase-8-kinematic/candidates/20261214T123349Z-c1e11a/) |
-| [dev-obs-box-simple-via-1](../../benchmark/e01_v6/paths/dev-obs-box-simple-via-1.yaml) | `VALID` | 331 | 29.498479 | `pose_obstacle_1 / wrist_2_link/1` | 3.000000 | `floor / shoulder_link/0` | 충족 | [기록 폴더](../../runs/phase-8-kinematic/candidates/20261214T124347Z-7359f9/) |
-| [dev-obs-cyl-simple-via-1](../../benchmark/e01_v6/paths/dev-obs-cyl-simple-via-1.yaml) | `VALID` | 593 | 39.364886 | `pose_base_proxy / upper_arm_link/1` | 3.000000 | `floor / shoulder_link/0` | 충족 | [기록 폴더](../../runs/phase-8-kinematic/candidates/20261214T124433Z-fe4b8d/) |
+| `dev-free-long-complex-direct` | `VALID` | 300 | 37.345718 | `floor / wrist_3_link/0` | 3.000000 | `floor / shoulder_link/0` | 충족 | 기록 폴더 `runs/phase-8-kinematic/candidates/20261214T123347Z-36404d` |
+| `dev-free-long-simple-direct` | `VALID` | 172 | 39.364886 | `pose_base_proxy / upper_arm_link/1` | 3.000000 | `floor / shoulder_link/0` | 충족 | 기록 폴더 `runs/phase-8-kinematic/candidates/20261214T123348Z-d3172a` |
+| `dev-free-short-complex-direct` | `VALID` | 143 | 39.364886 | `pose_base_proxy / upper_arm_link/1` | 3.000000 | `floor / shoulder_link/0` | 충족 | 기록 폴더 `runs/phase-8-kinematic/candidates/20261214T123349Z-2f52ba` |
+| `dev-free-short-simple-direct` | `VALID` | 157 | 39.364886 | `pose_base_proxy / upper_arm_link/1` | 3.000000 | `floor / shoulder_link/0` | 충족 | 기록 폴더 `runs/phase-8-kinematic/candidates/20261214T123349Z-c1e11a` |
+| `dev-obs-box-simple-via-1` | `VALID` | 331 | 29.498479 | `pose_obstacle_1 / wrist_2_link/1` | 3.000000 | `floor / shoulder_link/0` | 충족 | 기록 폴더 `runs/phase-8-kinematic/candidates/20261214T124347Z-7359f9` |
+| `dev-obs-cyl-simple-via-1` | `VALID` | 593 | 39.364886 | `pose_base_proxy / upper_arm_link/1` | 3.000000 | `floor / shoulder_link/0` | 충족 | 기록 폴더 `runs/phase-8-kinematic/candidates/20261214T124433Z-fe4b8d` |
 
 ## 장면의 장애물
 
@@ -24,8 +25,8 @@ FREE 경로 4개는 모두 장애물이 없는 같은 배치다.
 | 장면 | 장애물 | 형상 | 위치 (x, y, z) | 장면 파일의 크기 |
 | --- | --- | --- | --- | --- |
 | FREE 4종 | 없음 | | | |
-| [dev-obs-box-simple](../../benchmark/e01_v6/scenes/dev-obs-box-simple.yaml) | `pose_obstacle_1` | box | `[0.09061203496450887, 0.09598848976419883, 1.00842788032176]` | `[0.04, 0.04, 0.04]` |
-| [dev-obs-cyl-simple](../../benchmark/e01_v6/scenes/dev-obs-cyl-simple.yaml) | `pose_obstacle_1` | cylinder | `[-0.33277316785830324, 0.19174418068538726, 0.8044818998681671]` | `[0.04, 0.05]` |
+| `dev-obs-box-simple` | `pose_obstacle_1` | box | `[0.09061203496450887, 0.09598848976419883, 1.00842788032176]` | `[0.04, 0.04, 0.04]` |
+| `dev-obs-cyl-simple` | `pose_obstacle_1` | cylinder | `[-0.33277316785830324, 0.19174418068538726, 0.8044818998681671]` | `[0.04, 0.05]` |
 
 ## Waypoint와 TCP 좌표
 
@@ -60,9 +61,9 @@ BOX는 경유점에서 팔꿈치를 더 굽혔고, CYL은 경유점까지 어깨
 
 | 장면 | 시작 최소 거리 (m) | 목표 최소 거리 (m) | 진단 기록 |
 | --- | ---: | ---: | --- |
-| [dev-obs-box-simple](../../benchmark/e01_v6/scenes/dev-obs-box-simple.yaml) | 0.0030000000000000304 | 0.0030000000000000027 | [samples.csv](../../runs/phase-8-kinematic/diagnostics/20261214T123351Z-ae1fe4/samples.csv) |
-| [dev-obs-cyl-simple](../../benchmark/e01_v6/scenes/dev-obs-cyl-simple.yaml) | 0.002999999999999989 | 0.0030000000000000027 | [samples.csv](../../runs/phase-8-kinematic/diagnostics/20261214T123352Z-fe6d27/samples.csv) |
-| [dev-obs-multi-simple](../../benchmark/e01_v6/scenes/dev-obs-multi-simple.yaml) | 0.0030000000000000304 | 0.0030000000000000027 | [samples.csv](../../runs/phase-8-kinematic/diagnostics/20261214T123353Z-73d433/samples.csv) |
+| `dev-obs-box-simple` | 0.0030000000000000304 | 0.0030000000000000027 | samples.csv `runs/phase-8-kinematic/diagnostics/20261214T123351Z-ae1fe4/samples.csv` |
+| `dev-obs-cyl-simple` | 0.002999999999999989 | 0.0030000000000000027 | samples.csv `runs/phase-8-kinematic/diagnostics/20261214T123352Z-fe6d27/samples.csv` |
+| `dev-obs-multi-simple` | 0.0030000000000000304 | 0.0030000000000000027 | samples.csv `runs/phase-8-kinematic/diagnostics/20261214T123353Z-73d433/samples.csv` |
 
 UR5e의 shoulder 캡슐은 World Z축을 중심으로 회전하며 바닥에서 3 mm 위에 있다.
 원본 모델의 치수로도 하단 높이는 `0.163 - 0.04 - 0.06 - 0.06 = 0.003 m`이다.
@@ -79,11 +80,11 @@ UR5e의 shoulder 캡슐은 World Z축을 중심으로 회전하며 바닥에서 
 
 | 경로 ID | 기구학 판정 | 물리 판정 | 금지 접촉 | 최종 관절 오차 (rad) | 실행 기록 |
 | --- | --- | --- | ---: | ---: | --- |
-| `dev-free-long-complex-direct` | `VALID` | `PASS` | 0 | 0.016715809 | [기구학](../../runs/phase-8-t047.SipbTG/pytest/test_approved_benchmark_path_r0/records/20261214T125650Z-9915eb/summary.csv) · [물리](../../runs/phase-8-t047.SipbTG/pytest/test_approved_benchmark_path_r0/records/20261214T125651Z-493d59/summary.csv) |
-| `dev-free-long-simple-direct` | `VALID` | `PASS` | 0 | 0.009164543 | [기구학](../../runs/phase-8-t047.SipbTG/pytest/test_approved_benchmark_path_r1/records/20261214T125654Z-953966/summary.csv) · [물리](../../runs/phase-8-t047.SipbTG/pytest/test_approved_benchmark_path_r1/records/20261214T125654Z-34be72/summary.csv) |
-| `dev-free-short-complex-direct` | `VALID` | `PASS` | 0 | 0.007391277 | [기구학](../../runs/phase-8-t047.SipbTG/pytest/test_approved_benchmark_path_r2/records/20261214T125656Z-edac3b/summary.csv) · [물리](../../runs/phase-8-t047.SipbTG/pytest/test_approved_benchmark_path_r2/records/20261214T125656Z-8dd5f0/summary.csv) |
-| `dev-free-short-simple-direct` | `VALID` | `PASS` | 0 | 0.009761546 | [기구학](../../runs/phase-8-t047.SipbTG/pytest/test_approved_benchmark_path_r3/records/20261214T125657Z-1f2e79/summary.csv) · [물리](../../runs/phase-8-t047.SipbTG/pytest/test_approved_benchmark_path_r3/records/20261214T125657Z-4f0d50/summary.csv) |
-| `dev-obs-box-simple-via-1` | `VALID` | `PASS` | 0 | 0.011459788 | [기구학](../../runs/phase-8-t047.SipbTG/pytest/test_approved_benchmark_path_r4/records/20261214T125659Z-0f0a0c/summary.csv) · [물리](../../runs/phase-8-t047.SipbTG/pytest/test_approved_benchmark_path_r4/records/20261214T125700Z-73c680/summary.csv) |
-| `dev-obs-cyl-simple-via-1` | `VALID` | `PASS` | 0 | 0.012225897 | [기구학](../../runs/phase-8-t047.SipbTG/pytest/test_approved_benchmark_path_r5/records/20261214T125702Z-004784/summary.csv) · [물리](../../runs/phase-8-t047.SipbTG/pytest/test_approved_benchmark_path_r5/records/20261214T125703Z-c86e31/summary.csv) |
+| `dev-free-long-complex-direct` | `VALID` | `PASS` | 0 | 0.016715809 | 기구학 `runs/phase-8-t047.SipbTG/pytest/test_approved_benchmark_path_r0/records/20261214T125650Z-9915eb/summary.csv` · 물리 `runs/phase-8-t047.SipbTG/pytest/test_approved_benchmark_path_r0/records/20261214T125651Z-493d59/summary.csv` |
+| `dev-free-long-simple-direct` | `VALID` | `PASS` | 0 | 0.009164543 | 기구학 `runs/phase-8-t047.SipbTG/pytest/test_approved_benchmark_path_r1/records/20261214T125654Z-953966/summary.csv` · 물리 `runs/phase-8-t047.SipbTG/pytest/test_approved_benchmark_path_r1/records/20261214T125654Z-34be72/summary.csv` |
+| `dev-free-short-complex-direct` | `VALID` | `PASS` | 0 | 0.007391277 | 기구학 `runs/phase-8-t047.SipbTG/pytest/test_approved_benchmark_path_r2/records/20261214T125656Z-edac3b/summary.csv` · 물리 `runs/phase-8-t047.SipbTG/pytest/test_approved_benchmark_path_r2/records/20261214T125656Z-8dd5f0/summary.csv` |
+| `dev-free-short-simple-direct` | `VALID` | `PASS` | 0 | 0.009761546 | 기구학 `runs/phase-8-t047.SipbTG/pytest/test_approved_benchmark_path_r3/records/20261214T125657Z-1f2e79/summary.csv` · 물리 `runs/phase-8-t047.SipbTG/pytest/test_approved_benchmark_path_r3/records/20261214T125657Z-4f0d50/summary.csv` |
+| `dev-obs-box-simple-via-1` | `VALID` | `PASS` | 0 | 0.011459788 | 기구학 `runs/phase-8-t047.SipbTG/pytest/test_approved_benchmark_path_r4/records/20261214T125659Z-0f0a0c/summary.csv` · 물리 `runs/phase-8-t047.SipbTG/pytest/test_approved_benchmark_path_r4/records/20261214T125700Z-73c680/summary.csv` |
+| `dev-obs-cyl-simple-via-1` | `VALID` | `PASS` | 0 | 0.012225897 | 기구학 `runs/phase-8-t047.SipbTG/pytest/test_approved_benchmark_path_r5/records/20261214T125702Z-004784/summary.csv` · 물리 `runs/phase-8-t047.SipbTG/pytest/test_approved_benchmark_path_r5/records/20261214T125703Z-c86e31/summary.csv` |
 
-[T047 시험 세션 요약](../../runs/phase-8-t047.SipbTG/session/20261214T125647Z-cd5827/summary.csv)
+T047 시험 세션 요약 `runs/phase-8-t047.SipbTG/session/20261214T125647Z-cd5827/summary.csv`

@@ -505,3 +505,9 @@
 - 제안: 제목을 "E01 자산 제거 — 해소"로, 내용을 "공식 카탈로그와 활성 실행 참조를 교체하고 DEC-006에 따라 변환 자산과 전용 도구·시험을 제거했다. 제거 뒤 회귀 시험을 통과했다([5단계 완료 보고 §6](../specs/005-benchmark-case-generation/validation/completion-report.md))."로 바꿈
 - 이유: 제거와 회귀 확인이 끝남
 - 분류: 3
+
+## 2026-12-31 23:03 · Claude Code · 프로젝트 폴더 정리
+- 상태: 마지막 커밋 `adada882c`, 정리 변경은 미커밋. 로컬 E01 기록과 인용되지 않은 5단계 임시 기록 1,121개 폴더 삭제(`validation/e01-inventory.md` §8). 5단계 임시 기록은 `runs/service/` 403개, `runs/windows/` 2개, `runs/casegen/` 53개, `experiment/benchmark-generation/`의 `review-trial/`·`cluttered-space-redesign/`.
+- 결정(사용자): E01은 과거 문서의 언급과 삭제 사실만 남긴다. 4단계 기록은 공식 사례로 다시 측정한 뒤 이전 결과와 함께 지운다. `e01-preserved.sha256`도 삭제(2026-12-31 앞 항목의 "남김" 결정을 대체).
+- 대기: 없음.
+- 다음: 커밋 → `main` 병합 결정(사용자).

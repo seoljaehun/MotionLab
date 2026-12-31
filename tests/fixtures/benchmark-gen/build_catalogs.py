@@ -14,7 +14,6 @@ import math
 import shutil
 from pathlib import Path
 
-import numpy as np
 import yaml
 
 from motionlab_core.benchmark_catalog import CATALOG_FORMAT, file_sha256
