@@ -141,10 +141,10 @@ description: "Task list for benchmark-case-generation"
 
 ## Phase 7: User Story 5 — 전체 회귀와 재현 (P5)
 
-- [ ] T061 [US5] 전체 Ubuntu 시험을 실행하고(quickstart §6) T002 기준과 수집·통과·skip 목록을 대조해 `validation/regression.md`에 적는다. 줄어든 시험이 있으면 T057 대응표로 설명하고, 설명할 수 없으면 멈춘다(spec SC-007)
-- [ ] T062 [US5] Windows 전체 시험을 실행하고 결과를 `validation/regression.md`에 적는다(spec SC-008)
-- [ ] T063 [US5] 사용자 최종 확인 목록 `validation/windows-checklist.md`를 만들고(유형별 사례 선택·로드·실행·전환, 기구학 전용 표시, 오류 표시, 검토 목록 끔 상태) 사용자 확인 결과를 원문·일시와 함께 기록한다
-- [ ] T064 [US5] 재현 확인: 깨끗한 작업 트리에서 quickstart §5를 다시 실행해 결과가 저장된 증거와 같은지 확인하고(spec SC-010) `validation/regression.md`에 적는다
+- [X] T061 [US5] 전체 Ubuntu 시험을 실행하고(quickstart §6) T002 기준과 수집·통과·skip 목록을 대조해 `validation/regression.md`에 적는다. 줄어든 시험이 있으면 T057 대응표로 설명하고, 설명할 수 없으면 멈춘다(spec SC-007)
+- [X] T062 [US5] Windows 전체 시험을 실행하고 결과를 `validation/regression.md`에 적는다(spec SC-008)
+- [X] T063 [US5] 사용자 최종 확인 목록 `validation/windows-checklist.md`를 만들고(유형별 사례 선택·로드·실행·전환, 기구학 전용 표시, 오류 표시, 검토 목록 끔 상태) 사용자 확인 결과를 원문·일시와 함께 기록한다
+- [X] T064 [US5] 재현 확인: 깨끗한 작업 트리에서 quickstart §5를 다시 실행해 결과가 저장된 증거와 같은지 확인하고(spec SC-010) `validation/regression.md`에 적는다
 
 ---
 
