@@ -28,7 +28,8 @@ $PY -m pytest -rs --motionlab-record-dir=baseline/benchmark-case-generation/pyte
 
 ```bash
 $PY -m pytest -rs tests/unit/test_casegen_*.py tests/integration/test_casegen_*.py \
-  tests/unit/test_benchmark_catalog.py tests/integration/test_benchmark_catalog.py tests/unit/test_dependency_direction.py
+  tests/unit/test_benchmark_catalog.py tests/integration/test_service_benchmark.py tests/unit/test_dependency_direction.py \
+  tests/integration/test_runtime_without_ompl.py
 ```
 
 기대: 해석 기준 장면에서 직접 연결·조밀 검증·탐색 분류·정확해 거부가 기대와 같고, 카탈로그 오류 사례가 모두 거부되며, Core·통신·

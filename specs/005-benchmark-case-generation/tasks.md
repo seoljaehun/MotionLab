@@ -230,5 +230,5 @@ T023 tests/unit/test_casegen_records.py
 
 ## Phase 9: Convergence
 
-- [ ] T068 `quickstart.md` §2와 `plan.md` §Source Code에 적힌 없는 파일 `tests/integration/test_benchmark_catalog.py`를 실제로 카탈로그 연동을 확인하는 `tests/integration/test_service_benchmark.py`로 바꾸고, quickstart §2 명령을 적힌 그대로 실행해 통과를 확인한다 per FR-039 (partial)
-- [ ] T069 research R9를 실제 저장 방식에 맞춘다: 정리 전 경로는 `reference-raw.yaml` 대신 `validation.yaml`의 `search.raw_waypoints`에 있고, 작업 폴더에는 `<run-id>` 단계가 없어 다시 탐색하면 이전 시도 기록을 덮어쓴다. 수정·교체 전 탐색 기록이 남지 않는다는 한계를 `validation/completion-report.md` §4에 적는다 per plan: research R9 (contradicts)
+- [X] T068 `quickstart.md` §2와 `plan.md` §Source Code에 적힌 없는 파일 `tests/integration/test_benchmark_catalog.py`를 실제로 카탈로그 연동을 확인하는 `tests/integration/test_service_benchmark.py`로 바꾸고, quickstart §2 명령을 적힌 그대로 실행해 통과를 확인한다 per FR-039 (partial)
+- [X] T069 research R9를 실제 저장 방식에 맞춘다: 정리 전 경로는 `reference-raw.yaml` 대신 `validation.yaml`의 `search.raw_waypoints`에 있고, 작업 폴더에는 `<run-id>` 단계가 없어 다시 탐색하면 이전 시도 기록을 덮어쓴다. 수정·교체 전 탐색 기록이 남지 않는다는 한계를 `validation/completion-report.md` §4에 적는다 per plan: research R9 (contradicts)

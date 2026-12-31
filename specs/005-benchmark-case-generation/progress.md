@@ -461,3 +461,11 @@
 - 시험: 기능 관련 Ubuntu 시험 495개 통과. 전체 Ubuntu·Windows 시험은 다시 실행하지 않음(`dff11f87d` 이후 코드·자산 변경 없음).
 - 대기: T069 처리 방식. 추천: 문서를 실제 방식에 맞춤. 대안: 제작 도구에 `<run-id>` 폴더를 넣음(이미 덮어쓴 기록은 되살릴 수 없음).
 - 다음: 커밋 → 실행 C: phase 9 → converge 재확인.
+
+## 2026-12-31 18:52 · Claude Code · 실행 C Phase 9 완료 (T068, T069)
+- 상태: T068·T069 `[X]`, 69개 task 모두 완료. 마지막 커밋 `585788250`, Phase 9는 문서만 바꿨고 미커밋.
+- 결정(사용자): T069는 A안(문서를 실제 저장 방식에 맞춤). 제작 도구는 바꾸지 않음.
+- 결정: quickstart §2에 빠져 있던 `test_runtime_without_ompl.py`를 더하고, 완료 보고의 SC-009 근거 시험 이름을 바로잡음.
+- 시험: quickstart §2의 기존 명령 209개 통과, 뒤에 더한 `test_runtime_without_ompl.py`는 따로 실행해 통과.
+- 대기: 없음.
+- 다음: 커밋 → converge 재확인 → docflow Update(T067 안내, 사용자).

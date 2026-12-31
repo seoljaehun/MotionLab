@@ -21,7 +21,8 @@ B01–B09를 모두 통과했다. 공식 사례는 10개 유형, 29개다. 예�
 | B08 회귀 | 통과 | Ubuntu 1,833/1,833, skip 0(착수 때 1,461/1,461). 이름이 없어진 시험 17개는 모두 대신하는 시험이 있음 | [regression.md](regression.md) T061, [e01-inventory.md](e01-inventory.md) §6 |
 | B09 재현 | 통과 | 깨끗한 작업 트리에서 공식 사례 29개를 다시 검증해 저장 기록과 차이 0 | [regression.md](regression.md) T064 |
 
-오프라인 제작 도구와 OMPL 없이 Core와 공식 사례 실행이 동작함은 `test_dependency_direction.py`가 확인한다(SC-009).
+오프라인 제작 도구와 OMPL 없이 Core와 공식 사례 실행이 동작함은 `test_dependency_direction.py`(import 검사)와
+`test_runtime_without_ompl.py`(OMPL을 막고 실행)가 확인한다(SC-009).
 충돌 정책과 허용차 파일의 해시는 착수 때([preflight.md](preflight.md))와 같다.
 
 ## 2. 유형별 승인
@@ -75,6 +76,8 @@ B01–B09를 모두 통과했다. 공식 사례는 10개 유형, 29개다. 예�
 - 로봇 모델, 충돌 정책, 허용차 파일이 바뀌면 29개 모두 로드가 거부된다. 다시 검증하고 승인해야 한다.
 - 제작 중간 기록(`experiment/`)과 실행 기록(`runs/`)은 Git에 없다. 저장소만 받으면 승인 자산과 검증 기록은 있지만 탐색 시도의 원본
   로그는 없다.
+- 같은 후보를 다시 탐색하면 작업 폴더의 이전 기록을 덮어쓴다. 그래서 수정 전 후보의 탐색 시도 기록은 남아 있지 않다. 채택된 경로의
+  탐색 기록은 사례별 `validation.yaml`에 모두 있다.
 - 사례별 `validation.yaml`은 커밋 전 작업 트리에서 만들어 `git_dirty: true`다. 깨끗한 트리에서 다시 검증한 결과는 이 기록과 같다.
 
 ## 5. 남은 일

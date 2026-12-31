@@ -120,15 +120,15 @@
   ├── cases/<type-id>/<case-id>/
   │   ├── reference.yaml            # 참조 경로(기존 경로 형식, times 포함)
   │   ├── direct.yaml               # 직접 연결 경로(기존 경로 형식)
-  │   ├── reference-raw.yaml        # 정리 전 경로(정리했을 때만)
-  │   ├── validation.yaml           # 검증 기록
+  │   ├── validation.yaml           # 검증 기록(정리 전 경로는 search.raw_waypoints)
   │   └── approval.yaml             # 승인 기록(사용자 결정 후)
   ├── validation/<type-id>-review.md # 유형별 검토 보고
   └── e01_v6/, motionlab_benchmark/ # 과거 증거(비활성, 그대로)
   ```
 
-  임시 후보·시도 원시 출력은 Git 미추적 `experiment/benchmark-generation/<type-id>/<case-id>/<run-id>/`에 두고, 공식 사례로 채택한
-  시도의 요약은 `validation.yaml`로 옮긴다.
+  임시 후보·시도 원시 출력은 Git 미추적 `experiment/benchmark-generation/<type-id>/<case-id>/`에 두고, 공식 사례로 채택한 경로의
+  탐색 기록(시도 목록과 정리 전 경로)은 `validation.yaml`의 `search`로 옮긴다. 같은 후보를 다시 탐색하면 작업 폴더의 이전 기록을
+  덮어쓴다(2026-12-31 사용자 결정으로 실제 방식에 맞춤, tasks T069).
 - **Rationale**: 착수 문서 §8의 논리 구성을 따르고, 기존 장면·경로 로더를 그대로 쓴다. 경로와 시간표는 같은 파일(`times`)에 둔다.
 - **Alternatives**: 사례별 `case.yaml` — 카탈로그와 중복돼 단일 정본이 깨져 기각.
 

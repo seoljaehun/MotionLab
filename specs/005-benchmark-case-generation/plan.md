@@ -101,7 +101,7 @@ configs/service/{default.yaml, review.yaml}
 tests/
 ├── fixtures/benchmark-gen/      # 해석 기준 장면·후보, 시험 카탈로그
 ├── unit/test_casegen_*.py, test_benchmark_catalog.py, test_e01_active_refs.py, test_dependency_direction.py(확장)
-├── integration/test_casegen_*.py, test_benchmark_catalog.py, test_benchmark_official.py, test_service_benchmark.py
+├── integration/test_casegen_*.py, test_benchmark_official.py, test_service_benchmark.py
 ├── integration/test_replay_*.py # E01 경로 입력을 새 공식 자산·독립 최소 입력으로 교체
 └── windows/win_benchmark.py     # 사례 선택·로드·실행·전환·오류
 ```
