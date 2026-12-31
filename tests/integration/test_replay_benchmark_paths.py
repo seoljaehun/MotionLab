@@ -1,18 +1,25 @@
-"""T047: 승인된 정상 Benchmark 경로의 기구학 및 물리 실행(SC-004, SC-006)."""
+"""T047: 승인된 정상 Benchmark 경로의 기구학 및 물리 실행(002 SC-004, SC-006).
+
+입력은 공식 카탈로그의 승인된 참조 경로다(005 T057). 최소 여유 거리는 재생 표본에서 직접 재고, 승인된 검증 기록의 Core 구간 검사
+값(같은 표본)과 정확히 같은지 본다. ``approval.min_distance_m``은 더 촘촘한 표본의 값이라 이보다 클 수 없다.
+"""
 
 import csv
 from dataclasses import replace
 from pathlib import Path
 
 import pytest
+import yaml
 
-from motionlab_benchmark.clearance import measure_clearance
 from motionlab_core import Acceptance, CollisionChecker, PathPurpose, Verdict, load_path, load_scene
+from motionlab_core.benchmark_catalog import load_benchmark_catalog
 from motionlab_core.config import load_collision_policy
 from motionlab_core.replay_run import execute_replay, load_replay_config
 from motionlab_core.scene import compose_scene
 
-BENCH = Path(__file__).resolve().parents[2] / "benchmark" / "e01_v6"
+CATALOG = load_benchmark_catalog(Path(__file__).resolve().parents[2] / "benchmark" / "catalog.yaml")
+# 자세와 무관하게 거리가 일정해 기준 거리에서 빼는 두 쌍(002 research R13, 2026-12-14 사용자 승인)
+FIXED_PAIRS = {frozenset(("floor", "shoulder_link/0")), frozenset(("pose_base_proxy", "upper_arm_link/0"))}
 
 
 def _approved_normal(paths):
@@ -20,7 +27,9 @@ def _approved_normal(paths):
             if path.purpose is PathPurpose.NORMAL and path.provenance.approval is not None]
 
 
-APPROVED_PATHS = _approved_normal((file, load_path(file)) for file in sorted((BENCH / "paths").glob("*.yaml")))
+REFERENCES = [entry.case_reference() for entry in CATALOG.entries]
+APPROVED_PATHS = _approved_normal((ref.reference_file, load_path(ref.reference_file)) for ref in REFERENCES)
+VALIDATION = {ref.reference_file: ref.validation_ref for ref in REFERENCES}
 
 
 def _obstacle_layout(scene):
@@ -34,6 +43,11 @@ def _obstacle_layout(scene):
     return tuple(sorted(obstacles))
 
 
+def _min_clearance(checker, samples):
+    pairs = [(p.geom1, p.geom2) for p in checker.pairs.checked if frozenset((p.geom1, p.geom2)) not in FIXED_PAIRS]
+    return min(checker.distance(a, b, q).distance for q in samples for a, b in pairs)
+
+
 def _summary(run_dir):
     with (run_dir / "summary.csv").open(newline="", encoding="utf-8") as stream:
         (row,) = csv.DictReader(stream)
@@ -43,6 +57,10 @@ def _summary(run_dir):
 def test_approved_paths_cover_at_least_three_obstacle_layouts():
     layouts = {_obstacle_layout(load_scene(path.scene_path)) for _, path in APPROVED_PATHS}
     assert len(layouts) >= 3, f"승인 정상 경로의 장애물 배치 {len(layouts)}개. 최소 3개 필요"
+
+
+def test_every_official_case_offers_an_approved_path():
+    assert len(APPROVED_PATHS) == len(CATALOG.entries) >= 20
 
 
 def test_acceptance_selection_excludes_unapproved_and_non_normal_paths():
@@ -73,8 +91,11 @@ def test_approved_benchmark_path_replays_in_both_modes(file, path, replay_config
                                policy=load_collision_policy(kinematic_config.collision_policy))
     with (kinematic.run_dir / "samples.csv").open(newline="", encoding="utf-8") as stream:
         samples = ([float(row[f"q{i}"]) for i in range(1, 7)] for row in csv.DictReader(stream))
-        measured = measure_clearance(checker, samples).criterion.distance
-    assert measured == path.provenance.approval.min_distance_m
+        measured = _min_clearance(checker, samples)
+    recorded = yaml.safe_load(VALIDATION[file].read_text(encoding="utf-8"))["checks"]["core"]["min_distance_m"]
+    assert measured == recorded
+    assert path.provenance.approval.min_distance_m <= measured
+    assert path.provenance.approval.min_distance_m >= tolerances.replay_min_clearance_m
     assert measured >= tolerances.replay_min_clearance_m
 
     details = (f"{physics.run_dir / 'summary.csv'} | status={physics_row['status']}, "

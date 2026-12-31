@@ -10,3 +10,8 @@
   재현은 `memory.py`. 명령은 quickstart §6에 있다.
 
 기존 배치를 덮어쓰지 않는다. 결과는 `runs/perf/<batch-id>/`에 저장한다.
+
+## 고정 입력
+
+측정 경로와 장면은 `benchmark/e01_v6/`의 E01 변환 자산으로 고정돼 있다. 4단계 측정을 같은 입력으로 재현하기 위한 것이며 공식 실행
+참조가 아니다. 공식 Benchmark는 `benchmark/catalog.yaml`이다.

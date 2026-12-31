@@ -375,3 +375,10 @@
 - 시험: 서버 송신을 0.1·0.2초씩 늦춘 조건에서 수정 전 4/4 실패, 수정 뒤 4/4 통과(0.05초는 전후 모두 통과). Ubuntu 전체 1,712 통과.
 - 대기: 없음.
 - 다음: 사용자가 요청하면 실행 C Phase 6(T055–T060).
+
+## 2026-12-31 17:26 · Claude Code · 실행 C Phase 6 완료 (T055–T060)
+- 상태: T055–T060 `[X]`, 마지막 커밋 `6e6a6a746`, Phase 6 변경 전부 미커밋. Core·서비스·Viewer 코드와 판정 기준 변경 없음. Phase 7 미착수.
+- 결정: 재생 최소 거리는 승인 값 대신 같은 표본인 `checks.core.min_distance_m`과 완전 일치로 비교. 공식 유형에 없는 `base` 충돌은 독립 fixture로 유지. T001에 없던 보존 파일 해시는 착수 커밋에서 만들어 보충(근거: `validation/e01-inventory.md` §6, `preflight.md`).
+- 시험: Ubuntu 전체 1,833 통과·실패 0·skip 0(3묶음 동시 + `test_replay_pacing.py` 단독). 공식 사례 29개 MATCH. Windows는 `win_execution.py` 5개만 실행해 통과.
+- 대기: 없음.
+- 다음: 커밋 → 사용자가 요청하면 실행 C Phase 7(T061–T064).

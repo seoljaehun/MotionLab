@@ -34,6 +34,11 @@ Ubuntu는 venv Python으로 직접 import했다. Windows는 Windows PowerShell�
 `configs/collision/default.yaml`·`configs/validation/tolerances.yaml`은 이 기능에서 바꾸지 않는다(spec FR-004). 이후 해시가 다르면
 멈추고 영향 분석을 한다. `configs/service/default.yaml`은 E01 교체(Phase 6)에서 바뀌는 대상이다.
 
+### 보존 대상 SHA-256 (T060 보충, 2026-12-31)
+
+착수 때 보존 대상의 해시를 적지 않아 T060에서 보충했다. 착수 커밋 `a929465a3`의 `benchmark/e01_v6/`·`benchmark/motionlab_benchmark/`
+파일 59개를 Git에서 읽어 만든 목록이 [`e01-preserved.sha256`](e01-preserved.sha256)이고, 현재 파일과 모두 같다.
+
 ## T002 — 착수 기준선 Ubuntu 전체 시험
 
 - 명령: `/home/seolj/miniforge3/envs/motionlab/bin/python -m pytest -rs --motionlab-record-dir=baseline/benchmark-case-generation/pytest`

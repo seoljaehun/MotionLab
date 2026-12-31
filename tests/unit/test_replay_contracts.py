@@ -183,7 +183,7 @@ def test_user_approval_basis_requires_approval():
 @pytest.mark.parametrize("kind", ["benchmark_direct", "hand_authored"])
 def test_benchmark_candidate_can_await_user_approval(kind):
     provenance = _prov(
-        kind=kind, basis="user_approval", source_case="DEV-CASE", trace_ref="revalidation.csv#DEV-CASE"
+        kind=kind, basis="user_approval", source_case="sample-case", trace_ref="revalidation.csv#sample-case"
     )
     assert _path(provenance=provenance, purpose="normal").provenance.awaiting_approval
     err = _error(_path, provenance=provenance, purpose="test")
@@ -191,21 +191,21 @@ def test_benchmark_candidate_can_await_user_approval(kind):
 
 
 def test_source_case_requires_matching_trace_ref():
-    err = _error(_prov, kind="benchmark_direct", basis="benchmark_expectation", source_case="EDGE-HIT-OBS-simple")
+    err = _error(_prov, kind="benchmark_direct", basis="benchmark_expectation", source_case="box-hit")
     assert err.code is ErrorCode.INVALID_PATH and err.field == "provenance.trace_ref"
     err = _error(
         _prov,
         kind="benchmark_direct",
         basis="benchmark_expectation",
-        source_case="EDGE-HIT-OBS-simple",
-        trace_ref="benchmark/e01_v6/revalidation.csv#DEV-OBS-BOX-simple",
+        source_case="box-hit",
+        trace_ref="benchmark/revalidation.csv#box-detour",
     )
     assert err.code is ErrorCode.INVALID_PATH and err.field == "provenance.trace_ref"
     ok = _prov(
         kind="benchmark_direct",
         basis="benchmark_expectation",
-        source_case="EDGE-HIT-OBS-simple",
-        trace_ref="benchmark/e01_v6/revalidation.csv#EDGE-HIT-OBS-simple",
+        source_case="box-hit",
+        trace_ref="benchmark/revalidation.csv#box-hit",
     )
     assert ok.kind is ProvenanceKind.BENCHMARK_DIRECT and ok.basis is EvidenceBasis.BENCHMARK_EXPECTATION
 

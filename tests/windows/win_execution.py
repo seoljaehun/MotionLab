@@ -12,11 +12,15 @@ from _core import core_state, replay, without_identity
 from tests._service_fixture import app_client
 from tests.reference.ref_kinematics import ref_tcp_pose
 
-# Paths of the test Benchmark catalog (tests/windows/service.yaml, tests/fixtures/benchmark-gen/README.md):
-# the reference paths and the free direct connections succeed, the blocked direct connection collides.
-NORMAL = ("open-space_pan-left_ref", "open-space_pan-left_direct", "open-space_wrist-turn_ref",
-          "single-obstacle_arc-detour_ref", "single-obstacle_arc-detour-high_ref")
-COLLISION = "single-obstacle_arc-detour_direct"
+# The official Benchmark (benchmark/catalog.yaml): three free direct connections and three detours succeed,
+# the blocked direct connection collides.
+OFFICIAL_SERVICE = "configs/service/default.yaml"
+OFFICIAL_NORMAL = ("open-space_short-move_direct", "open-space_long-move_direct", "open-space_large-pose-change_direct",
+                   "single-obstacle_box-side-detour_ref", "single-obstacle_cylinder-detour_ref",
+                   "single-obstacle_box-overpass_ref")
+OFFICIAL_COLLISION = "single-obstacle_box-side-detour_direct"
+# The test Benchmark catalog (tests/windows/service.yaml, tests/fixtures/benchmark-gen/README.md) serves the rest.
+FREE = "open-space_pan-left_ref"
 CASE = "case/single-obstacle/arc-detour"
 MODES = ("KINEMATIC", "PHYSICS")
 REPEATS = 20  # research R10
@@ -137,10 +141,10 @@ class ExecutionTest(unittest.TestCase):
     def test_approved_paths_give_the_headless_judgement(self):
         tolerances = self.windows.tolerances()
         results = []
-        with self.windows.start_core("scene/default") as port:
+        with self.windows.start_core("scene/default", OFFICIAL_SERVICE) as port:
             with viewer(port) as window:
                 wait_live(window)
-                for path_id in (*NORMAL, COLLISION):
+                for path_id in (*OFFICIAL_NORMAL, OFFICIAL_COLLISION):
                     self.open_path(window, path_id)
                     for mode in MODES:
                         with self.subTest(path=path_id, mode=mode):
@@ -151,7 +155,7 @@ class ExecutionTest(unittest.TestCase):
                             self.assert_shown(window, result)
                             results.append((result, frames))
                             succeeded = "성공" in window.result_panel.text("outcome")
-                            self.assertEqual(succeeded, path_id != COLLISION)
+                            self.assertEqual(succeeded, path_id != OFFICIAL_COLLISION)
                             self.windows.measure(self.id(), f"update_rate[{path_id},{mode}]", rate, "Hz")
                             self.assertGreaterEqual(rate, tolerances["windows_min_display_updates_hz"])
                 self.save(window, "execution")
@@ -160,7 +164,7 @@ class ExecutionTest(unittest.TestCase):
             scene, result, snapshot = core_result(port)
             self.assertEqual(shown[:2], (scene, result))
             self.assertEqual(without_identity(shown[2]), without_identity(snapshot))
-        self.assertEqual(len(results), (len(NORMAL) + 1) * len(MODES))
+        self.assertEqual(len(results), (len(OFFICIAL_NORMAL) + 1) * len(MODES))
         for result, frames in results:
             with self.subTest(path=result["path_id"], mode=result["mode"]):
                 self.assert_markers(frames, result["mode"])
@@ -172,7 +176,7 @@ class ExecutionTest(unittest.TestCase):
         with self.windows.start_core("scene/default") as port:
             with viewer(port) as window:
                 wait_live(window)
-                self.open_path(window, NORMAL[0])
+                self.open_path(window, FREE)
                 initial = window.connection.snapshot["positions"]
                 for index in range(REPEATS):
                     self.choose_mode(window, MODES[index % 2])
@@ -201,7 +205,7 @@ class ExecutionTest(unittest.TestCase):
             window.resize(window.width(), 500)
             shown = window.identity_panel
             self.assertEqual(shown.text("execution"), "실행 없음")
-            self.open_path(window, NORMAL[0])
+            self.open_path(window, FREE)
             bar = window.findChild(QScrollArea).verticalScrollBar()
             for mode, text in zip(MODES, ("기구학적 재생", "물리 기반 실행"), strict=True):
                 with self.subTest(mode=mode):

@@ -1,0 +1,9 @@
+# 005 T057 베이스 충돌: 기본 장면, shoulder_lift만 -1.0 → -0.5 rad 내려 손목이 베이스 원통에 겹침 → base 범주로만 무효(README §베이스 충돌 fixture)
+path_id: kin-base-hit
+scene: ../../../configs/scenes/default.yaml
+scene_id: default@sha256:39cde05b94d9
+purpose: expected_collision
+waypoints:
+  - [-1.57, -1.0, 2.81, -3.76, 1.23, 0.0]
+  - [-1.57, -0.5, 2.81, -3.76, 1.23, 0.0]
+provenance: {kind: test_fixture, author: tests, created_on: 2026-12-31, basis: analytic}

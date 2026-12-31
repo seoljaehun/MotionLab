@@ -77,11 +77,11 @@ def test_records_and_exact_repeat(mode, replay_config_file):
 
 def test_benchmark_trace(repo_root, replay_config_file):
     config = load_replay_config(replay_config_file(
-        "kinematic", path=repo_root / "benchmark/e01_v6/paths/edge-hit-obs-simple-direct.yaml",
+        "kinematic", path=repo_root / "benchmark/cases/single-obstacle/box-side-detour/direct.yaml",
     ))
     row = read_summary(execute_replay(config).run_dir)
-    assert row["path_source_case"] == "EDGE-HIT-OBS-simple"
-    assert row["benchmark_trace_ref"] == "benchmark/e01_v6/revalidation.csv#EDGE-HIT-OBS-simple"
+    assert row["path_source_case"] == "single-obstacle/box-side-detour"
+    assert row["benchmark_trace_ref"] == "benchmark/cases/single-obstacle/box-side-detour/validation.yaml"
     assert row["verdict"] == "INVALID"
     assert row["first_invalid_index"]
 

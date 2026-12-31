@@ -130,12 +130,12 @@ description: "Task list for benchmark-case-generation"
 
 ## Phase 6: User Story 4 — 공식 카탈로그 전환과 E01 교체 (P4)
 
-- [ ] T055 [US4] `benchmark/catalog.yaml`을 확정한다: 10개 유형 × 승인 2~3개, `review.yaml`은 비움. `revalidate-catalog`로 전체 재검증하고 결과를 `validation/official-revalidation.md`에 적는다(spec SC-001–SC-004)
-- [ ] T056 [P] [US4] `tests/integration/test_benchmark_official.py`: 공식 카탈로그 구성(유형 10개, 유형별 2~3개, 대표 사례 존재, `pending` 0), 모든 참조 존재·해시 일치, 대표 회피 사례의 직접 연결 기록 범주가 유형 의도와 같음, `approved_kinematic_only` 사례에 예외 승인 기록. 이 시험은 회귀 자료 대조이며 Core 정확성 기준이 아니다(헌법 III)
-- [ ] T057 [US4] E01 경로를 입력으로 쓰는 시험을 바꾼다: `tests/integration/test_replay_benchmark_paths.py`, `test_replay_benchmark_collision.py`, `test_replay_physics.py`·`test_replay_records.py`의 E01 부분을 새 공식 사례 또는 `tests/fixtures/paths/` 독립 최소 입력으로 교체한다. 바꾸기 전후의 검증 의도·기준(정상 경로 두 모드 합격, 기대 충돌 검출, 기록 항목)을 `validation/e01-inventory.md`에 대응표로 적는다(spec FR-036)
-- [ ] T058 [US4] `tests/windows/win_execution.py`의 E01 승인 경로 7개 비교를 공식 사례(정상 경로와 기대 충돌 직접 경로 포함)로 바꾸고, 바꾼 대응을 `validation/e01-inventory.md`에 적는다
-- [ ] T059 [P] [US4] 과거 증거 표시: `benchmark/e01_v6/README.md`(새 파일: 과거 증거, 공식 실행에 쓰지 않음, 관련 단계 기록 링크), `benchmark/README.md`(공식 Benchmark 사용 안내와 과거 증거 위치), `tests/perf/README.md`에 E01 고정 입력 표시 추가. 보존 대상 파일 내용은 바꾸지 않는다
-- [ ] T060 [US4] `tests/unit/test_e01_active_refs.py`: research R13의 활성 범위에서 `e01_v6`·E01 사례 ID 0건, 보존 대상(`benchmark/e01_v6/` 기존 파일, `benchmark/motionlab_benchmark/`)의 SHA-256이 T001 기록과 같음(spec FR-037, SC-006). `validation/e01-inventory.md` 처리 결과 칸을 채운다
+- [X] T055 [US4] `benchmark/catalog.yaml`을 확정한다: 10개 유형 × 승인 2~3개, `review.yaml`은 비움. `revalidate-catalog`로 전체 재검증하고 결과를 `validation/official-revalidation.md`에 적는다(spec SC-001–SC-004)
+- [X] T056 [P] [US4] `tests/integration/test_benchmark_official.py`: 공식 카탈로그 구성(유형 10개, 유형별 2~3개, 대표 사례 존재, `pending` 0), 모든 참조 존재·해시 일치, 대표 회피 사례의 직접 연결 기록 범주가 유형 의도와 같음, `approved_kinematic_only` 사례에 예외 승인 기록. 이 시험은 회귀 자료 대조이며 Core 정확성 기준이 아니다(헌법 III)
+- [X] T057 [US4] E01 경로를 입력으로 쓰는 시험을 바꾼다: `tests/integration/test_replay_benchmark_paths.py`, `test_replay_benchmark_collision.py`, `test_replay_physics.py`·`test_replay_records.py`의 E01 부분을 새 공식 사례 또는 `tests/fixtures/paths/` 독립 최소 입력으로 교체한다. 바꾸기 전후의 검증 의도·기준(정상 경로 두 모드 합격, 기대 충돌 검출, 기록 항목)을 `validation/e01-inventory.md`에 대응표로 적는다(spec FR-036)
+- [X] T058 [US4] `tests/windows/win_execution.py`의 E01 승인 경로 7개 비교를 공식 사례(정상 경로와 기대 충돌 직접 경로 포함)로 바꾸고, 바꾼 대응을 `validation/e01-inventory.md`에 적는다
+- [X] T059 [P] [US4] 과거 증거 표시: `benchmark/e01_v6/README.md`(새 파일: 과거 증거, 공식 실행에 쓰지 않음, 관련 단계 기록 링크), `benchmark/README.md`(공식 Benchmark 사용 안내와 과거 증거 위치), `tests/perf/README.md`에 E01 고정 입력 표시 추가. 보존 대상 파일 내용은 바꾸지 않는다
+- [X] T060 [US4] `tests/unit/test_e01_active_refs.py`: research R13의 활성 범위에서 `e01_v6`·E01 사례 ID 0건, 보존 대상(`benchmark/e01_v6/` 기존 파일, `benchmark/motionlab_benchmark/`)의 SHA-256이 T001 기록과 같음(spec FR-037, SC-006). `validation/e01-inventory.md` 처리 결과 칸을 채운다
 
 ---
 
