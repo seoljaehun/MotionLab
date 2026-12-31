@@ -23,7 +23,7 @@ DocFlow 문서와 Spec Kit 헌법을 1단계 착수 조건으로 둔다. 3단계
 - **Windows 실환경 — 해소**. WSL2 Ubuntu와 Windows 11에서 로컬 TCP 연결, 기본 모델 로딩, OpenGL 창 렌더링을 확인했다. 최종 Windows 자동 시험 23개와 사용자 확인 11개가 모두 통과했다. 사용자 확인에는 실제 화면 조작, 두 실행 모드, 단절·재연결이 포함된다. [실환경 확인](../specs/003-windows-integration/validation/windows-environment.md), [Windows 사용자 확인](../specs/003-windows-integration/validation/windows-checklist.md), [최종 검증 기록](../specs/003-windows-integration/progress.md).
 - **Core 최적화** — E11 통합 실험에서 충돌 결과 처리, 회전 행렬 검증, 내부 Pose 오차 계산의 개선 효과와 기존 기능의 동등성을 확인했다. 4단계에서 세 기술을 공식 Core에 반영하고 공개 계약 보존 제약 [CON-005](requirements.md) 아래 회귀·성능 검증을 통과했다([4단계 완료 보고](../specs/004-core-optimization/validation/completion-report.md)). E11 근거와 적용 절차는 [4단계 research](../specs/004-core-optimization/research.md)에 요약돼 있고, E11 원본 결과는 Git이 추적하지 않는 로컬 `experiment/`에만 있다.
 - **5단계 제작 및 승인 — 해소**. 10개 유형의 29개 사례를 유형별 실화면 검토로 승인하고, 전체 회귀 시험과 최종 사용자 확인을 통과했다. [5단계 완료 보고](../specs/005-benchmark-case-generation/validation/completion-report.md).
-- **E01 자산 제거** — 공식 카탈로그와 활성 실행 참조의 교체는 끝났다([전환 기록](../specs/005-benchmark-case-generation/validation/e01-inventory.md)). 남은 변환 자산과 전용 도구·시험은 [DEC-006](decisions.md#dec-006--폐기한-benchmark-자산은-git-이력으로만-보관)에 따라 제거한다. 제거 뒤 Ubuntu·Windows 전체 회귀 시험을 통과해야 한다.
+- **E01 자산 제거 — 해소**. 공식 카탈로그와 활성 실행 참조를 교체하고 [DEC-006](decisions.md#dec-006--폐기한-benchmark-자산은-git-이력으로만-보관)에 따라 변환 자산과 전용 도구·시험을 제거했다. 제거 뒤 Ubuntu·Windows 회귀 시험을 통과했다([5단계 완료 보고 §6](../specs/005-benchmark-case-generation/validation/completion-report.md)).
 
 ## 미결정
 
