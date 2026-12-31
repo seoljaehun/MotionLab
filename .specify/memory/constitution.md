@@ -24,12 +24,14 @@ docflow 문서(`docs/`)가 정본이며, 이 헌법은 그 값을 복사하지 �
   보조 설정은 별도 파일로 추가한다(`docs/requirements.md CON-002`, `docs/decisions.md DEC-001`).
 - Home·관절 제한·구동 설정은 원본 MJCF에서 읽는다. 코드에 같은 값을 따로 두지 않는다
   (`docs/architecture.md §구성요소 간 약속` 로봇 모델 정본).
-- 외부 Benchmark 원본(기존 E01 v6 포함)은 읽기 전용으로 보존한다. 변환 결과는 별도 위치에 두고
+- 외부 Benchmark 원본은 읽기 전용으로 보존한다. 변환 결과는 별도 위치에 두고
   원본 식별자·버전과 변환 근거를 함께 남긴다(`docs/requirements.md CON-004`, `FR-006`,
   `docs/decisions.md DEC-004`).
-- 공식 사례에서 교체·폐기한 자산도 원본과 이전 단계의 검증 기록은 지우거나 고치지 않는다.
-  교체는 공식 카탈로그와 활성 실행 참조에서만 한다(`docs/decisions.md DEC-005`,
-  `docs/requirements.md FR-009`).
+- 공식 카탈로그에서 교체되어 실행에 쓰이지 않는 변환 자산과 그 전용 도구·시험은 현재 파일에서
+  제거하고 Git 이력으로 보관한다(`docs/decisions.md DEC-006`). 제거 전에 활성 실행 참조가 없는지와
+  복원할 커밋이 있는지 확인하고, 제거 후 전체 회귀 시험을 통과해야 한다.
+- 자산을 제거해도 이전 단계의 검증 기록 문서와 Git 이력은 지우거나 다시 쓰지 않는다. 제거하는
+  자산과 무관한 Core 검증 시험은 유지한다(`docs/decisions.md DEC-006`).
 - 기존 기대 결과에 맞추거나 새 Benchmark 사례를 통과시키려고 Core의 공통 판정 기준을 조정하지
   않는다(`docs/decisions.md DEC-004`, `DEC-005`).
 
@@ -162,7 +164,8 @@ docflow 문서(`docs/`)가 정본이며, 이 헌법은 그 값을 복사하지 �
 - plan의 Constitution Check는 최소한 다음 관문을 확인한다. 위반이 있으면 plan의
   Complexity Tracking에 이유와 기각한 단순한 대안을 적는다.
   1. docflow 항목을 경로+ID로 참조했고 `미결정`을 임의로 채우지 않았다(I).
-  2. 원본 Menagerie·Benchmark 자산을 수정하지 않는다(II).
+  2. 원본 Menagerie 자산과 외부 Benchmark 원본을 수정하지 않고, 폐기 자산의 제거는 원칙 II의
+     조건을 따른다(II).
   3. 독립 기준값, 정상·경계·오류 사례, 시험 전에 확정한 허용차가 있다(III).
   4. Core가 GUI·Visualization에 의존하지 않고 headless로 시험할 수 있다(IV).
   5. 공통 계약을 한 곳에서 정의하고, 필요한 공유 계약이 확정돼 있다(V).
@@ -190,4 +193,4 @@ docflow 문서(`docs/`)가 정본이며, 이 헌법은 그 값을 복사하지 �
   확인한다.
 - 에이전트의 실행 환경·작업 운영 지침은 `AGENTS.md`를 따른다.
 
-**Version**: 1.2.0 | **Ratified**: 2026-12-13 | **Last Amended**: 2026-12-21
+**Version**: 2.0.0 | **Ratified**: 2026-12-13 | **Last Amended**: 2026-12-31
