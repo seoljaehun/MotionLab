@@ -1,8 +1,8 @@
 # MotionLab Core — 공통 요구사항
 
 > **문서 상태** — 확정  
-> **갱신일** — 2026-12-21\
-> **근거** — `MOTIONLAB-PROJECT-BRIEF.md` §1–4, §6, `DEVELOPMENT-ENVIRONMENT.md` §2–5, 2026-12-13 사용자 승인, 2026-12-14 2단계·2026-12-15 3단계 정량 수용 기준 승인, `MotionLab-Core-Computation-and-Validation-Specification.md`(계산·검증 명세) §1, §2.2, 2026-12-18 갱신안 승인, 2026-12-19 4단계 완료 반영 승인, 2026-12-21 첨부 `MotionLab-Benchmark-Case-Generation-Specification.md` 및 사용자 승인
+> **갱신일** — 2026-12-31\
+> **근거** — `MOTIONLAB-PROJECT-BRIEF.md` §1–4, §6, `DEVELOPMENT-ENVIRONMENT.md` §2–5, 2026-12-13 사용자 승인, 2026-12-14 2단계·2026-12-15 3단계 정량 수용 기준 승인, `MotionLab-Core-Computation-and-Validation-Specification.md`(계산·검증 명세) §1, §2.2, 2026-12-18 갱신안 승인, 2026-12-19 4단계 완료 반영 승인, 2026-12-21 첨부 `MotionLab-Benchmark-Case-Generation-Specification.md` 및 사용자 승인, [5단계 완료 보고](../specs/005-benchmark-case-generation/validation/completion-report.md), 2026-12-31 사용자 결정
 
 이 요구사항은 [프로젝트 성공 기준](project-overview.md#프로젝트-성공-기준)을 구체화한다.
 
@@ -18,7 +18,7 @@
 | FR-006 | 검증에 사용하는 Benchmark 자산의 출처·생성 또는 변환 근거와 검증 결과를 추적할 수 있어야 한다. | 사례별 자산 식별자·버전, 생성 또는 변환 근거, 적용한 Core 모델·설정 및 검증 결과를 확인한다. 외부 원본을 변환한 자산은 원본 식별자·버전과 재검증 결과도 확인한다. | 확정 | 프로젝트 인계 §3.3, §6, Benchmark 제작 명세 §7–8 |
 | FR-007 | 공식 공통 Benchmark는 Core와 Classical Baseline의 공통 성능 검증·비교 입력으로 사용할 수 있는 대표 사례 집합이어야 한다. | Open Space, Single Obstacle, Barrier, Cluttered Space, Tabletop, Shelf, Narrow Passage, Container, Self-Collision, Ground의 10개 유형에 각각 실화면으로 사용자 승인한 서로 의미 있게 구별되는 사례가 2~3개씩 존재한다(총 20~30개). | 확정 | Benchmark 제작 명세 §1–3, §10, §12, 2026-12-21 사용자 승인 |
 | FR-008 | 공식 사례는 독립적으로 재현 가능한 장면·시작 관절 상태·목표 TCP Pose 및 검증된 참조 실행 자산을 제공해야 한다. | 끝점·FK·장면·직접 연결 기대 판정의 정합성을 확인하고, 참조 경로 전체가 Core 구간 검사와 추가 조밀 검증에서 위반·미완료 0건을 충족한다. 기구학적 재생과 물리 기반 실행 각각에서 기존 수용 기준을 충족한다. 물리 실행 제한 사례는 사용자 예외 승인과 제한 표시가 있어야 한다. | 확정 | Benchmark 제작 명세 §4–8, §12 |
-| FR-009 | 공식 Benchmark는 단일 승인 카탈로그를 통해 Core와 Windows Visualization에서 일관되게 선택·로드·실행할 수 있어야 한다. | Windows 실환경에서 지정 유형·사례에 대응하는 장면·시작 상태·참조 경로와 실행 모드가 일치한다. 사례 전환·재생 제어·오류 처리가 동작하며, 공식 카탈로그 및 활성 실행 참조에서 폐기된 E01 사례가 제거된다. 기존 Core·통신·Visualization 기능과 수용 기준의 회귀 검증을 통과한다. | 확정 | Benchmark 제작 명세 §9–10, §12 |
+| FR-009 | 공식 Benchmark는 단일 승인 카탈로그를 통해 Core와 Windows Visualization에서 일관되게 선택·로드·실행할 수 있어야 한다. | Windows 실환경에서 지정 유형·사례에 대응하는 장면·시작 상태·참조 경로와 실행 모드가 일치한다. 사례 전환·재생 제어·오류 처리가 동작하며, 공식 카탈로그 및 활성 실행 참조는 폐기된 사례를 가리키지 않는다. 기존 Core·통신·Visualization 기능과 수용 기준의 회귀 검증을 통과한다. | 확정 | Benchmark 제작 명세 §9–10, §12 |
 
 ## 품질 요구사항
 
@@ -46,4 +46,4 @@
 
 ## 미결정
 
-- 공통 요구 및 제약에 관한 미결정은 없다. 5단계 사례별 구체 수치·장면·경로 및 검증 절차는 해당 기능 설계와 제작·승인 과정에서 확정한다. 정량 수용 기준은 1~4단계 모두 확정이다. [1단계 정량 기준](../specs/001-core-foundation/research.md#r14-정량-기준-확정), [2·3단계 정량 수용 기준](#품질-요구사항), [4단계 성능 수용 기준](../specs/004-core-optimization/spec.md)(§Requirements의 성능 관문, §Success Criteria)을 참조한다. 4단계 메모리 기준의 판정 경위는 [4단계 완료 보고 §4.3](../specs/004-core-optimization/validation/completion-report.md#43-메모리-기준의-경위)에 있다.
+- 공통 요구 및 제약에 관한 미결정은 없다. 정량 수용 기준은 1~5단계 모두 확정이다. [1단계 정량 기준](../specs/001-core-foundation/research.md#r14-정량-기준-확정), [2·3단계 정량 수용 기준](#품질-요구사항), [4단계 성능 수용 기준](../specs/004-core-optimization/spec.md)(§Requirements의 성능 관문, §Success Criteria), [5단계 수용 기준](../specs/005-benchmark-case-generation/spec.md)(§Success Criteria)을 참조한다. 4단계 메모리 기준의 판정 경위는 [4단계 완료 보고 §4.3](../specs/004-core-optimization/validation/completion-report.md#43-메모리-기준의-경위)에 있다.

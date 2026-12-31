@@ -1,8 +1,8 @@
 # MotionLab Core — 아키텍처
 
 > **문서 상태** — 확정  
-> **갱신일** — 2026-12-21\
-> **근거** — `MOTIONLAB-PROJECT-BRIEF.md` §3–5, `MOTIONLAB-FEATURE-NOTES.md` §3–4, §14–16, 로컬 자산 확인, 2026-12-13 공유 계약 담당·결정 시점 승인, [1단계 공유 계약 반영 안내](../specs/001-core-foundation/plan.md#docflow-반영-안내-구현-전에는-고치지-않음), [2단계 공유 계약 반영 안내](../specs/002-benchmark-path-execution/plan.md#docflow-반영-안내-구현-전에는-고치지-않음), `MotionLab-Core-Computation-and-Validation-Specification.md`(계산·검증 명세) §2.3, 2026-12-18 갱신안 승인, 2026-12-19 4단계 완료 반영 승인, 2026-12-21 첨부 `MotionLab-Benchmark-Case-Generation-Specification.md` 및 사용자 승인
+> **갱신일** — 2026-12-31\
+> **근거** — `MOTIONLAB-PROJECT-BRIEF.md` §3–5, `MOTIONLAB-FEATURE-NOTES.md` §3–4, §14–16, 로컬 자산 확인, 2026-12-13 공유 계약 담당·결정 시점 승인, [1단계 공유 계약 반영 안내](../specs/001-core-foundation/plan.md#docflow-반영-안내-구현-전에는-고치지-않음), [2단계 공유 계약 반영 안내](../specs/002-benchmark-path-execution/plan.md#docflow-반영-안내-구현-전에는-고치지-않음), `MotionLab-Core-Computation-and-Validation-Specification.md`(계산·검증 명세) §2.3, 2026-12-18 갱신안 승인, 2026-12-19 4단계 완료 반영 승인, 2026-12-21 첨부 `MotionLab-Benchmark-Case-Generation-Specification.md` 및 사용자 승인, [5단계 완료 보고](../specs/005-benchmark-case-generation/validation/completion-report.md), 2026-12-31 사용자 결정
 
 ## 구성요소
 
@@ -38,21 +38,22 @@ Windows의 장면·관절·실행 명령을 Core가 검증하고 처리한다. C
 ## 외부 의존성과 저장소 구조
 
 - 시뮬레이션에는 **MuJoCo**, 수학에는 **NumPy·SciPy**, Windows 화면에는 **PySide6·MuJoCo/OpenGL**을 사용한다.
-- 공식 Benchmark 제작용 임시 경로 탐색은 Ubuntu WSL2의 `motionlab` conda 환경에서 **OMPL 2.0.2**를 사용한다. 적용 범위는 [CON-006](requirements.md)에 따르며, 환경·바인딩의 실행 확인은 5단계에서 수행한다.
+- 공식 Benchmark 제작용 임시 경로 탐색은 Ubuntu WSL2의 `motionlab` conda 환경에서 **OMPL 2.0.2**를 사용한다. 적용 범위는 [CON-006](requirements.md)에 따르며, 환경·바인딩의 실행은 5단계에서 확인했다([착수 전 확인](../specs/005-benchmark-case-generation/validation/preflight.md)).
 - 환경 구성과 설치 정보의 출처는 2026-12-13 사용자 제공 첨부 `DEVELOPMENT-ENVIRONMENT.md` §2–5, §7이다. 실행 환경 확인의 근거는 같은 날 MotionLab 대화에 기록한 Ubuntu·Windows 읽기 전용 환경 점검이다.
 - `core/`, `visualization/`, `benchmark/`, `third_party/menagerie/`가 각 책임의 상위 위치다. `tests/`와 `configs/`는 지원 구조다.
-- `baseline/`은 성능 기준선 기록을 보관한다. 1단계 `core-foundation`의 기준선은 [`baseline/core-foundation/`](../baseline/core-foundation/)에, 4단계 `core-optimization`의 성능·메모리 측정 요약은 [`baseline/core-optimization/`](../baseline/core-optimization/)에 있다. `experiment/`는 Core 최적화 등 독립 실험의 설계, 실행 기록, 검증 결과 및 재현 자료를 로컬에만 보관하며 Git이 추적하지 않는다.
+- `benchmark/`에는 공식 자산(`catalog.yaml`, `review.yaml`, `types.yaml`, `scenes/`, `cases/`, `validation/`)과 오프라인 제작 도구 `motionlab_casegen/`을 둔다. 사용 방법은 [Benchmark 안내](../benchmark/README.md)에 있다.
+- `baseline/`은 성능 기준선 기록을 보관한다. 1단계 `core-foundation`의 기준선은 [`baseline/core-foundation/`](../baseline/core-foundation/)에, 4단계 `core-optimization`의 성능·메모리 측정 요약은 [`baseline/core-optimization/`](../baseline/core-optimization/)에 있다. `experiment/`는 Core 최적화 등 독립 실험의 설계, 실행 기록, 검증 결과 및 재현 자료와 Benchmark 사례 제작의 후보·탐색 기록(`experiment/benchmark-generation/`)을 로컬에만 보관하며 Git이 추적하지 않는다.
 
 ## 위험과 미결정
 
-1~4단계 공유 계약은 확정이다. 5단계의 공식 Benchmark 카탈로그 및 선택·로드 계약의 세부 정의는 해당 기능 설계에서 확정한다. 담당 Spec Kit 기능과 구성요소, 결정 시점, 정의 위치는 아래 표에 적는다. 조정 가능한 값은 해당 설정이나 기능 설계 한 곳에서 관리한다.
+1~5단계 공유 계약은 확정이다. 담당 Spec Kit 기능과 구성요소, 결정 시점, 정의 위치는 아래 표에 적는다. 조정 가능한 값은 해당 설정이나 기능 설계 한 곳에서 관리한다.
 
 | 공유 계약 | Spec Kit 기능 | 담당 구성요소 | 결정 시점 | 계약 세부 상태·정의 위치 |
 | --- | --- | --- | --- | --- |
 | 상태·장면 데이터 형식 — 모델·장면 ID, 관절 상태, 검증 결과 | [core-foundation](roadmap.md#단계) | 공통 데이터 인터페이스 `C09` | **1단계**, Core가 상태·장면 데이터를 사용하는 범위를 설계할 때 | 확정 · [데이터 모델](../specs/001-core-foundation/data-model.md), [코드 계약](../core/motionlab_core/contracts.py) |
 | 충돌·유효 판정 — 허용 접촉, 거리 기준, 구간 표본, 검사 미완료 판정 | [core-foundation](roadmap.md#단계) | 충돌·검증 `C08`, `C10` | **1단계**, 충돌 검사 구현 전. 2단계의 Benchmark 재검증에 적용 | 확정 · [충돌 정책](../specs/001-core-foundation/contracts/collision-policy.md), [기본 설정](../configs/collision/default.yaml) |
-| 재생 입력과 결과 — waypoint·시간 정보, 참조 관절각과 실제 관절각, 모드별 판정 | [benchmark-path-execution](roadmap.md#단계) | 기구학적 재생·물리 기반 실행 담당과 공통 데이터 인터페이스 `C09` | **2단계**, 두 실행 모드 구현·시험 전 | 확정 · [데이터 모델](../specs/002-benchmark-path-execution/data-model.md), [코드 계약](../core/motionlab_core/contracts.py), [경로 파일 형식](../specs/002-benchmark-path-execution/contracts/path-format.md) |
-| Ubuntu–Windows 통신 — 로컬 TCP, 명령·응답, 상태 갱신, 타임아웃, 단절 시 동작 | [windows-integration](roadmap.md#단계) | 시각화 인터페이스 `C11` 주관, Windows Visualization `V01` 공동 확인 | **3단계 초반**, 양쪽 통신 코드 구현 전 | 확정 · [통신 계약](../specs/003-windows-integration/contracts/protocol.md), [공유 코드](../core/motionlab_protocol/) |
-| 공식 Benchmark 카탈로그 및 선택·로드 — 유형·사례 ID, 입력·참조 자산, 검증·승인 상태 및 실행 연결 | [benchmark-case-generation](roadmap.md#단계) | Benchmark `B01`, Core `C09`, `C11`, Windows Visualization `V01` | **5단계 초반**, 사례 제작 및 선택 기능 구현 전 | 세부 미결정 · 5단계 기능 설계에서 정의 |
+| 재생 입력과 결과 — waypoint·시간 정보, 참조 관절각과 실제 관절각, 모드별 판정 | [benchmark-path-execution](roadmap.md#단계) | 기구학적 재생·물리 기반 실행 담당과 공통 데이터 인터페이스 `C09` | **2단계**, 두 실행 모드 구현·시험 전 | 확정 · [데이터 모델](../specs/002-benchmark-path-execution/data-model.md), [코드 계약](../core/motionlab_core/contracts.py), [경로 파일 형식](../specs/002-benchmark-path-execution/contracts/path-format.md), 공식 사례 경로의 출처 `benchmark_generated`는 [카탈로그 형식](../specs/005-benchmark-case-generation/contracts/catalog-format.md) |
+| Ubuntu–Windows 통신 — 로컬 TCP, 명령·응답, 상태 갱신, 타임아웃, 단절 시 동작 | [windows-integration](roadmap.md#단계) | 시각화 인터페이스 `C11` 주관, Windows Visualization `V01` 공동 확인 | **3단계 초반**, 양쪽 통신 코드 구현 전 | 확정 · [통신 계약](../specs/003-windows-integration/contracts/protocol.md), [프로토콜 2 확장](../specs/005-benchmark-case-generation/contracts/catalog-protocol.md), [공유 코드](../core/motionlab_protocol/) |
+| 공식 Benchmark 카탈로그 및 선택·로드 — 유형·사례 ID, 입력·참조 자산, 검증·승인 상태 및 실행 연결 | [benchmark-case-generation](roadmap.md#단계) | Benchmark `B01`, Core `C09`, `C11`, Windows Visualization `V01` | **5단계 초반**, 사례 제작 및 선택 기능 구현 전 | 확정 · [카탈로그 형식](../specs/005-benchmark-case-generation/contracts/catalog-format.md), [통신·화면](../specs/005-benchmark-case-generation/contracts/catalog-protocol.md), [데이터 모델](../specs/005-benchmark-case-generation/data-model.md), [코드](../core/motionlab_core/benchmark_catalog.py) |
 
 Core는 로봇·바닥·베이스 원통을 컴파일한 기본 모델(MJB)을 전송한다. Windows 앱은 같은 MuJoCo 버전으로 MJB를 메모리에서 읽고 Core의 장면 정의에 따라 장애물을 별도로 그린다. Windows의 3D 화면은 PySide6 `QOpenGLWindow`에서 MuJoCo/OpenGL로 렌더링하며 새 상태나 카메라 변경에 맞춰 갱신한다. [모델 로딩 설계](../specs/003-windows-integration/research.md#r4-windows-모델-로딩과-장면-표시), [렌더링 설계](../specs/003-windows-integration/research.md#r7-windows-앱-구조와-렌더링), [Windows 실환경 확인](../specs/003-windows-integration/validation/windows-environment.md).

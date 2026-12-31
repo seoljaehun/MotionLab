@@ -1,8 +1,8 @@
 # MotionLab Core — 결정 기록
 
 > **문서 상태** — 확정  
-> **갱신일** — 2026-12-21\
-> **근거** — `MOTIONLAB-PROJECT-BRIEF.md` §1–4, 2026-12-13 사용자 승인, 2026-12-21 첨부 `MotionLab-Benchmark-Case-Generation-Specification.md` 및 사용자 승인
+> **갱신일** — 2026-12-31\
+> **근거** — `MOTIONLAB-PROJECT-BRIEF.md` §1–4, 2026-12-13 사용자 승인, 2026-12-21 첨부 `MotionLab-Benchmark-Case-Generation-Specification.md` 및 사용자 승인, 2026-12-31 사용자 결정
 
 ## DEC-001 — 단일 Menagerie UR5e와 원본 MuJoCo 모델을 기준으로 사용
 
@@ -38,8 +38,17 @@
 
 ## DEC-005 — MotionLab 공식 공통 Benchmark 구축
 
-- **상태** — 확정(2026-12-21 사용자 승인, Benchmark 제작 명세 §1–3, §8–10)
+- **상태** — 확정(2026-12-21 사용자 승인, Benchmark 제작 명세 §1–3, §8–10). 교체한 E01 변환 자산의 보관 방식은 [DEC-006](#dec-006--폐기한-benchmark-자산은-git-이력으로만-보관)을 따른다.
 - **맥락** — Core와 향후 Classical Baseline의 성능을 일관된 조건에서 검증·비교하기 위해 대표적인 UR5e 이동과 작업 공간 접근을 폭넓게 다루는 공식 사례 집합이 필요하다.
 - **대안** — 기존 E01 기반 공식 사례의 지속 사용, 외부 Benchmark 자산 도입, MotionLab 자체 공식 사례 제작.
 - **결정과 이유** — MotionLab의 기존 모델·장면·충돌 계약에 맞는 공식 공통 Benchmark를 독립 제작하고 기존 E01 공식 사례 및 전용 활성 참조를 교체한다. 유형별로 실제 실행 가능성과 시각적 대표성을 검증하여 사용자 승인된 사례를 공식 자산으로 관리한다. 참조 경로는 오프라인 제작 과정에서 확보한다. 이를 통해 공통 입력의 대표성·재현성과 실행 가능성을 확보한다.
 - **영향** — [FR-006](requirements.md)–[FR-009](requirements.md), [CON-006](requirements.md), [Benchmark 책임](architecture.md#구성요소), [5단계 로드맵](roadmap.md#단계). 1~4단계의 검증 기록 및 DEC-004의 원본 보존과 Core 판정 기준 보존 원칙은 유효하다.
+
+## DEC-006 — 폐기한 Benchmark 자산은 Git 이력으로만 보관
+
+- **상태** — 확정(2026-12-31 사용자 결정)
+- **맥락** — 공식 Benchmark가 E01 기반 사례를 교체했다. Core·Windows 앱과 공식 사례는 E01 변환 자산을 사용하지 않지만, 변환 자산과 전용 도구·시험이 저장소에 남아 있다.
+- **대안** — 과거 증거로 저장소에 계속 보존, 현재 파일에서만 제거하고 Git 이력으로 보관, 과거 단계 문서와 Git 이력에서도 제거.
+- **결정과 이유** — 공식 카탈로그에서 교체되어 실행에 쓰이지 않는 변환 자산과 그 전용 도구·시험은 현재 파일에서 제거하고 Git 이력으로 보관한다. 저장소에는 현재 쓰는 자산만 두면서, 필요하면 과거 자산을 복원할 수 있다. 과거 단계 문서와 Git 이력은 당시의 검증 근거이므로 유지한다. E01과 무관한 Core 검증 시험도 유지한다.
+- **복원 위치** — E01 변환 자산(`benchmark/e01_v6/`)과 도구(`benchmark/motionlab_benchmark/`)는 커밋 `deb9bfbef`에 있다.
+- **영향** — [FR-009](requirements.md), [저장소 구조](architecture.md#외부-의존성과-저장소-구조), [E01 자산 제거](roadmap.md#의존성과-위험). 저장소 밖 외부 원본의 읽기 전용 보존([CON-004](requirements.md))과 Core 판정 기준 보존([DEC-004](#dec-004--benchmark를-독립-검증-자산으로-관리))은 유효하다.
