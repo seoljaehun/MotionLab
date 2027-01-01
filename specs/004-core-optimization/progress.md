@@ -122,3 +122,10 @@
 ## 2026-12-19 · Claude Code · 최종 점검과 문서 정리
 - 상태: 최종 점검에서 전체 Ubuntu 시험 1,461개 통과, task 37개 체크, 세 최적화가 계약대로 적용됨을 확인. T037을 반영하지 못한 문서 4곳(quickstart §6, performance.md 판정 정리, plan 구조, tests/perf/README)을 고침. 미커밋.
 - 다음: 커밋 승인 → PR #5에 push.
+
+## 2027-01-01 04:25 · Claude Code · 공식 Benchmark 재측정
+- 상태: 사용자 결정으로 4단계 성능을 공식 Benchmark로 다시 측정했다. 기준은 측정 전에 [official-benchmark.md](validation/official-benchmark.md) §1–§3에 확정했다. 최종 판정 `PASS`. 미커밋(마지막 커밋 `402faff00`).
+- 결과: 진단·재생 13조건·공식 사례 29개 차이 0. 대표 p50 개선 W-K-CYL 48.6%/49.2%, W-P-CYL 26.1%/27.5%(본/재확인). 추가한 W-K-CLUT 63.2%/63.9%. 메모리 Warm 9조건 통과.
+- 도구: `prepare.py --base-core-from`, 장애물 많은 조건 2개 추가. `compare.py --benchmark`가 상위 폴더 없이 멈추던 문제를 고침.
+- 대기: 이전(E01 입력) 4단계 측정 자료의 삭제 범위는 사용자 확인 필요.
+- 다음: 커밋 승인 → 이전 자료 정리 → main 병합 결정.

@@ -1,6 +1,7 @@
 # Core 최적화 완료 보고 (core-optimization)
 
 - 작성일: 2026-12-18 (KST). 2026-12-19 메모리 재판정(T037)으로 최종 판정 갱신.
+- 2027-01-01 공식 Benchmark로 성능을 다시 측정했고 판정은 `PASS`다([official-benchmark.md](official-benchmark.md)). 아래 수치는 E01 입력으로 잰 값이다.
 - 기준: `3dc47cc7176bed7199d2fe15bbf565b30f7e3571` (E11 기준 `fccf01c`와 공식 소스 동일, [preflight.md](preflight.md) T001).
 - 승인 후보: `dacc22eeb5989906ae62769765935280f72ba46c` (E05 + E06 + E08-A, Phase 6 통합 회귀 승인 커밋).
 - Phase 8 확인 시점 HEAD: `974aa3302`. `git diff dacc22eeb HEAD -- core configs visualization benchmark`는 비어 있다. 이후

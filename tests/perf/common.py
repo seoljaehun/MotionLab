@@ -17,15 +17,20 @@ PATHS = {
     "single-obstacle_box-side-detour_ref": "benchmark/cases/single-obstacle/box-side-detour/reference.yaml",
     "single-obstacle_cylinder-detour_ref": "benchmark/cases/single-obstacle/cylinder-detour/reference.yaml",
     "single-obstacle_box-side-detour_direct": "benchmark/cases/single-obstacle/box-side-detour/direct.yaml",
+    "cluttered-space_under-board-over-box_ref": "benchmark/cases/cluttered-space/under-board-over-box/reference.yaml",
 }
+# The three files the Core optimization changed. ``prepare.py --base-core-from`` restores them to an earlier commit.
+OPTIMIZED_FILES = ("core/motionlab_core/collision.py", "core/motionlab_core/replay.py", "core/motionlab_core/transforms.py")
 CONDITIONS = {
     "W-K-FREE": ("kinematic", "open-space_long-move_ref"),
     "W-K-BOX": ("kinematic", "single-obstacle_box-side-detour_ref"),
     "W-K-CYL": ("kinematic", "single-obstacle_cylinder-detour_ref"),
     "W-K-EDGE": ("kinematic", "single-obstacle_box-side-detour_direct"),
+    "W-K-CLUT": ("kinematic", "cluttered-space_under-board-over-box_ref"),
     "W-P-FREE": ("physics", "open-space_long-move_ref"),
     "W-P-BOX": ("physics", "single-obstacle_box-side-detour_ref"),
     "W-P-CYL": ("physics", "single-obstacle_cylinder-detour_ref"),
+    "W-P-CLUT": ("physics", "cluttered-space_under-board-over-box_ref"),
     "C-K-FREE": ("kinematic", "open-space_long-move_ref"),
     "C-K-CYL": ("kinematic", "single-obstacle_cylinder-detour_ref"),
     "C-P-FREE": ("physics", "open-space_long-move_ref"),

@@ -149,7 +149,7 @@ def child(batch, variant, operation, condition=None):
                 "error_code": result.error_code}
     from motionlab_casegen.revalidate import cmd_revalidate_catalog
     runs = batch / "raw" / variant / "benchmark"
-    runs.mkdir()  # one revalidation per batch, so the record folder is unambiguous
+    runs.mkdir(parents=True)  # one revalidation per batch, so the record folder is unambiguous
     with contextlib.redirect_stdout(sys.stderr):
         code = cmd_revalidate_catalog(src / "benchmark/catalog.yaml", sys.argv, runs_dir=runs)
     record, = runs.glob("revalidate-*")
