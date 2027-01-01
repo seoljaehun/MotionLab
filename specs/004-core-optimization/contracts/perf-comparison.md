@@ -1,5 +1,9 @@
 # Contract: 변경 전후 비교와 성능 측정
 
+> 비교군과 §조건의 표는 E01 입력으로 잰 2026-12 측정의 것이다. 지금 쓰는 비교군과 공식 Benchmark 조건 13개는
+> [official-benchmark.md](../validation/official-benchmark.md) §1–§2에 있다. 측정 경계, 반복, 통계, 기록 형식은 그대로 쓴다. E11 원본과 `memory.py`는
+> 2027-01-01에 지웠다.
+
 측정 방식은 E11(`experiment/core-optimization/e11-integration-validation/README.md` §3–8, 로컬 근거)과 같다. 수용 기준은
 spec FR-022다. 도구는 `tests/perf/`에 있다.
 

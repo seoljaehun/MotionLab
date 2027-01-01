@@ -402,7 +402,8 @@ Benchmark 제작자가 지정된 순서(01 `open-space`부터 10 `ground`까지)
   않는다.
 - **SC-006**: `benchmark/`, `configs/`, `core/`, `visualization/`, `tests/`에 E01 변환 자산·전용 도구와 폐기된 E01 사례 ID·경로 참조가
   0건이고, 제거한 자산을 기록된 커밋에서 복원할 수 있으며, 보존 대상(외부 원본, 이전 단계 기록 문서, 실험·측정 기록)의 내용 변경·
-  삭제가 0건이다.
+  삭제가 0건이다. (5단계 완료 시점의 기준이다. 그 뒤 로컬 실행 기록 일부와 4단계의 이전 실험·측정 기록은 사용자 승인으로 따로 지웠다:
+  [e01-inventory.md](validation/e01-inventory.md) §8, [4단계 완료 보고](../004-core-optimization/validation/completion-report.md) 머리말)
 - **SC-007**: 전체 Ubuntu headless 시험이 실패 0개로 통과하고, 교체된 시험은 원래 검증 의도와 수용 기준을 유지한다. skip은 기존
   시험이 정한 환경 조건에 의한 것만 사유와 함께 허용한다.
 - **SC-008**: 기존 실제 Windows 시험 전체가 통과하고 최종 사용자 확인이 기록된다.

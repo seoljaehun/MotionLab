@@ -1,5 +1,7 @@
 # Core 최적화 반영 전 확인
 
+> 이 문서가 가리키는 `experiment/core-optimization/` 자료와 `runs/perf/` 기록은 2027-01-01에 지웠다. 결론은 [preliminary-experiments.md](preliminary-experiments.md)에 있다.
+
 ## T001 — 기준 소스 및 패치
 
 - 확인일: 2026-12-18 (KST).

@@ -139,3 +139,7 @@
 ## 2027-01-01 14:44 · Claude Code · 결과 요약 폴더 이름 변경
 - 상태: 사용자 승인으로 `baseline/`을 `records/`로 바꿨다. 이후 만들 Classical Baseline과 이름이 겹치지 않게 하기 위해서다. 전 단계 문서와 `tests/perf/summarize.py`의 경로를 함께 고쳤다. 미커밋.
 - 예외: 삭제한 이전 요약(`phase7-*`, `memdiag-*`)을 가리키는 옛 경로는 그대로 뒀다. 그 파일은 Git 이력의 `baseline/` 아래에만 있다.
+
+## 2027-01-01 15:01 · Claude Code · 문서 모순 정리
+- 상태: 이전 자료 삭제와 재측정 뒤 설명이 어긋난 문서에 안내를 더했다(4단계 quickstart·spec·research·perf-comparison·preflight, 5단계 spec·tasks·완료 보고, `tests/perf/README.md`). 과거 수치, 판정, 기준은 바꾸지 않았다.
+- 남김: Classical Baseline 범위(`docs/project-overview.md`)와 헌법 IX의 제작 순서 참조는 다음 단계의 docflow·헌법 갱신에서 다룬다.

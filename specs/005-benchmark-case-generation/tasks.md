@@ -238,7 +238,8 @@ T023 tests/unit/test_casegen_records.py
 ## Phase 10: E01 자산 제거 (2026-12-31 사용자 결정, `docs/decisions.md DEC-006`, 헌법 II)
 
 이전 단계 `specs/`·`kickoff/`, Git 이력, 로컬 `runs/`·`experiment/`는 지우지 않는다. `experiment/core-optimization/e01-collision-checking/`은
-이름만 같은 다른 실험이다. 저장소 밖의 E01 원본도 건드리지 않는다.
+이름만 같은 다른 실험이다. 저장소 밖의 E01 원본도 건드리지 않는다. (이 Phase의 범위다. 로컬 기록 일부와 `experiment/core-optimization/`은
+이 Phase가 끝난 뒤 사용자 승인으로 따로 지웠다: [e01-inventory.md](validation/e01-inventory.md) §8)
 
 - [X] T070 제거 전 확인: `tests/unit/test_e01_active_refs.py`를 실행해 활성 참조 0건을 확인하고, 커밋 `deb9bfbef`의 `benchmark/e01_v6/`·`benchmark/motionlab_benchmark/` 파일 59개가 `validation/e01-preserved.sha256`과 같은지 대조해 `validation/e01-inventory.md`에 적는다(spec FR-037, SC-006)
 - [X] T071 T073에서 지울 시험을 하나씩 살펴 Core 동작을 독립 기준값으로 확인하는 시험을 남긴다. `tests/unit/test_benchmark_clearance.py`의 `test_fixed_pair_distance_at_multiple_joint_states`는 기대값·허용차·seed를 바꾸지 않고 `tests/unit/test_collision_fixed_pairs.py`로 옮긴다. 제거·이전 목록과 이유를 `validation/e01-inventory.md`에 적는다(spec FR-036)

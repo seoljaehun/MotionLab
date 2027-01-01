@@ -1,5 +1,7 @@
 # Research — 004-core-optimization
 
+> 이 문서가 가리키는 로컬 `experiment/core-optimization/` 자료는 2027-01-01에 지웠다. 결론은 [preliminary-experiments.md](validation/preliminary-experiments.md)에 있다.
+
 각 항목은 Decision / Rationale / Alternatives considered 형식이다. 근거 자료는 `kickoff/core-optimization.md`와 로컬 E11 자료
 (`experiment/core-optimization/e11-integration-validation/`, Git 미추적)다. E11 값은 근거일 뿐 이 기능의 합격 증거가 아니다
 (`.specify/memory/constitution.md` VIII).

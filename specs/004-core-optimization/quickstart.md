@@ -1,5 +1,9 @@
 # Quickstart: Core 최적화 검증 절차
 
+> **지금 도구로 다시 실행할 때**: §4와 §6의 `--base 3dc47cc`는 E01 입력을 쓰던 당시의 명령이다. 그 커밋에는 공식 Benchmark가 없어 지금 도구로는
+> 동작하지 않는다. `--base HEAD --base-core-from 3dc47cc --candidate HEAD`를 쓴다([tests/perf/README.md](../../tests/perf/README.md)). 조건과 기대값은
+> [official-benchmark.md](validation/official-benchmark.md)를 따른다. §1의 패치 원본은 2027-01-01에 지웠다.
+
 구현(실행 C)이 끝난 뒤 기능을 끝까지 확인하는 실행 안내다. 내부 계약은
 [contracts/internal-equivalence.md](contracts/internal-equivalence.md), 비교·측정 규칙은
 [contracts/perf-comparison.md](contracts/perf-comparison.md)를 본다.
@@ -105,9 +109,6 @@ $PY tests/perf/prepare.py --batch <diag-id> --base 3dc47cc --candidate HEAD
 $PY tests/perf/memdiag.py --batch <diag-id> --requests 150
 $PY tests/perf/memdiag.py --batch <diag-id> --summarize
 ```
-
-현재 공식 Benchmark 입력으로 다시 잴 때는 `prepare.py`의 `--base 3dc47cc` 대신 [tests/perf/README.md](../../tests/perf/README.md)의 되돌린 base 방식을 쓴다.
-§1의 E05·E06 패치 확인은 착수 시점의 절차이며, 패치 원본은 2027-01-01에 지웠다.
 
 기대: 지연 배치마다 `records/core-optimization/<batch-id>/summary.json`·`summary.md`·`commands.txt`, 메모리 관문 배치는
 `judge.json`·`judge.md`가 생긴다. 본 배치와 독립 재확인 모두 W-K-CYL·W-P-CYL p50 개선율 ≥10%, 11조건 p95 악화율 ≤5%, 11조건
