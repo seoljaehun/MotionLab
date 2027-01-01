@@ -19,7 +19,7 @@ REPRESENTATIVE = ("W-K-CYL", "W-P-CYL")
 P50_MIN_IMPROVEMENT_PCT = 10.0  # spec FR-022
 P95_MAX_REGRESSION_PCT = 5.0
 CPU_MAX_INCREASE_PCT = 5.0
-RSS_MAX_EXTRA_GROWTH_PP = 5.0  # latency-batch RSS diagnostic only (memory gate moved to memory.py, 2026-12-18)
+RSS_MAX_EXTRA_GROWTH_PP = 5.0  # latency-batch RSS diagnostic only (the memory gate is memdiag.py --judge)
 RSS_MAX_LATE_RATIO = 1.05
 TRIM_MAX_EXTRA_GROWTH_KB = 5 * 1024  # spec FR-022 memory gate (1): 5 MB, MB = 1,024 KiB (2026-12-18)
 TRIM_MAX_RATIO = 1.05  # spec FR-022 memory gate (2)

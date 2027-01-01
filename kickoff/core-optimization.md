@@ -1,9 +1,11 @@
 # 착수 문서 — core-optimization
 
+> E11 등 사전 실험 원본은 2027-01-01에 지웠다. 결론은 [사전 실험 결론](../specs/004-core-optimization/validation/preliminary-experiments.md)에 있다.
+
 > **작성일** — 2026-12-18\
 > **문서 상태** — 확정\
 > **검토일** — 2026-12-18\
-> **근거** — 사용자 제공 `MotionLab-Core-Computation-and-Validation-Specification.md` §1–7, 2026-12-18 4단계 구성 및 DocFlow 갱신 승인, [E11 실험 설계](../experiment/core-optimization/e11-integration-validation/README.md)와 [실험 결과](../experiment/core-optimization/e11-integration-validation/RESULTS.md), [DocFlow 정본](#따를-프로젝트-항목).\
+> **근거** — 사용자 제공 `MotionLab-Core-Computation-and-Validation-Specification.md` §1–7, 2026-12-18 4단계 구성 및 DocFlow 갱신 승인, E11 실험 설계와 실험 결과, [DocFlow 정본](#따를-프로젝트-항목).\
 > **용도** — 기능 착수용 보조 문서. 프로젝트 기준은 DocFlow, 기능 명세와 설계는 Spec Kit에서 관리한다.
 
 ## 목표와 범위
@@ -30,13 +32,13 @@
 - 기존 1~3단계는 완료됐다. [Windows 통합 완료 보고서](../specs/003-windows-integration/validation/completion-report.md)와 이후 수렴 기록이 기존 기능의 완료 근거다. 4단계는 예정 상태다.
 - E11은 2026-12-18에 기존 공식 Core의 독립 사본과 세 패치의 통합 사본을 비교했고, 최종 판정은 **통합 채택 권고**다. 현재 공식 `core/`에는 세 패치가 아직 반영되지 않았으며 E11 결과는 실험 사본의 결과다.
 - E11 기준 HEAD는 `fccf01ca8bd1e0ab9d0bf72133acbd2fda336af7`(`main`)이다. 착수 시 실제 HEAD, 변경 대상 코드, 모델·입력·설정 및 기존 변경 상태를 다시 확인한다. 작성 시점의 공식 HEAD는 같은 값이며 DocFlow 갱신과 `experiment/`는 작업 트리에 있다.
-- 선정 기술의 패치와 검증 출처는 [E11 manifest](../experiment/core-optimization/e11-integration-validation/patches/manifest.json), [통합 패치](../experiment/core-optimization/e11-integration-validation/patches/e11-integrated.patch), [E11 결과](../experiment/core-optimization/e11-integration-validation/RESULTS.md)를 사용한다. 실험 자료는 읽기 전용 근거로 사용하며 최종 선정 후보와 관련 증거의 범위로 열람한다.
+- 선정 기술의 패치와 검증 출처는 E11 manifest, 통합 패치, E11 결과를 사용한다. 실험 자료는 읽기 전용 근거로 사용하며 최종 선정 후보와 관련 증거의 범위로 열람한다.
 
 | 선정 기술 | 패치 | 변경 대상 |
 | --- | --- | --- |
-| E05 | [e05-results-only.patch](../experiment/core-optimization/e11-integration-validation/patches/e05-results-only.patch) | `core/motionlab_core/collision.py` |
-| E06 | [e06-rotation-check.patch](../experiment/core-optimization/e11-integration-validation/patches/e06-rotation-check.patch) | `core/motionlab_core/transforms.py` |
-| E08-A | [e08-a-pose-validation.patch](../experiment/core-optimization/e11-integration-validation/patches/e08-a-pose-validation.patch) | `core/motionlab_core/transforms.py`, `core/motionlab_core/replay.py` |
+| E05 | e05-results-only.patch | `core/motionlab_core/collision.py` |
+| E06 | e06-rotation-check.patch | `core/motionlab_core/transforms.py` |
+| E08-A | e08-a-pose-validation.patch | `core/motionlab_core/transforms.py`, `core/motionlab_core/replay.py` |
 
 통합 패치 SHA-256은 `789270edacd8c0b7adf980d77eb0e4be58aa38e5062a30cfb6d37752b65a7243`이다. 실험의 적용 순서는 E05 → E06 → E08-A이며, E08-A의 `transforms.py` 부분에서 E06으로 인한 줄 이동만 발생했다. 공식 반영 전에 해시·패치 범위·현행 소스 문맥을 대조하고 건식 적용을 확인한다. 세 패치의 개별 적용과 통합 패치 적용은 같은 내용을 만들므로 하나의 방식으로 반영한다. 공식 구현은 이 세 소스 파일을 중심으로 한 최소 변경과 필요한 공식 회귀 시험으로 구성한다.
 
@@ -132,11 +134,11 @@
 - E11의 headless 1배속 첫 시도 12회는 계측 스크립트의 import 조건 오류로 무효였다. 직렬화 함수 분리 후 같은 조건의 재실행이 통과했으며, 최초 무효 기록과 사유도 보존돼 있다. 출처는 E11 `RESULTS.md` §2.7, §4.6이다.
 - 공식 시험에는 공개·내부 Pose 오차의 직접 동등성 자동 시험이 아직 없다. E11 진단이 제공한 입력과 결과는 공식 시험 구성의 근거다. 해당 시험 추가와 실제 공식 소스에 대한 전체 재검증은 이번 기능의 완료 전 조건이다.
 
-주요 결과를 재확인할 때 [본 배치 집계](../experiment/core-optimization/e11-integration-validation/runs/20261218T031112Z-YIok0O/raw/summary.json), [독립 재확인 집계](../experiment/core-optimization/e11-integration-validation/runs/20261218T041746Z-7v5t4c/raw/summary.json), [대상 재확인 집계](../experiment/core-optimization/e11-integration-validation/runs/20261218T043950Z-xCj3g0/raw/summary.json), [진단 비교 결과](../experiment/core-optimization/e11-integration-validation/runs/20261218T031112Z-YIok0O/logs/compare-diag.txt), [무결성 감사](../experiment/core-optimization/e11-integration-validation/runs/20261218T031112Z-YIok0O/logs/audit.txt)를 참조한다. 원시 기록·시험 로그·재현 스크립트는 E11 `RESULTS.md` §6.2–6.3에 정리돼 있다.
+주요 결과를 재확인할 때 본 배치 집계, 독립 재확인 집계, 대상 재확인 집계, 진단 비교 결과, 무결성 감사를 참조한다. 원시 기록·시험 로그·재현 스크립트는 E11 `RESULTS.md` §6.2–6.3에 정리돼 있다.
 
 ### 성능 확인과 측정 설계에 넘길 메모
 
-E11의 측정 조건·경계·통계·판정 방식은 [실험 설계](../experiment/core-optimization/e11-integration-validation/README.md) §3–8에 있다. 공식 최적화에서도 동일한 입력·업무량·설정에서 기존 공식 코드와 변경 코드를 쌍별로 비교하는 방식을 추천한다. 실제 기준 버전과 반복 조건, 수용 기준은 공식 시험 전에 명세·계획에서 확정한다.
+E11의 측정 조건·경계·통계·판정 방식은 실험 설계 §3–8에 있다. 공식 최적화에서도 동일한 입력·업무량·설정에서 기존 공식 코드와 변경 코드를 쌍별로 비교하는 방식을 추천한다. 실제 기준 버전과 반복 조건, 수용 기준은 공식 시험 전에 명세·계획에서 확정한다.
 
 | 승인된 경로( `benchmark/e01_v6/paths/` 기준 ) | E11 작업량 | 적용 조건 |
 | --- | --- | --- |

@@ -1,7 +1,7 @@
 # MotionLab Core — 로드맵
 
 > **문서 상태** — 확정  
-> **갱신일** — 2026-12-31\
+> **갱신일** — 2027-01-01\
 > **근거** — `MOTIONLAB-PROJECT-BRIEF.md` §6–7, 2026-12-13 3단계 로드맵 및 단계당 단일 기능 구성 승인, [1단계 검증·수렴 기록](../specs/001-core-foundation/progress.md), 최종 E01 v6 발행 기록, [2단계 두 모드 통합 시험](../specs/002-benchmark-path-execution/phase-8-revalidation.md#t047-두-모드-통합-시험), [2단계 검증·수렴 기록](../specs/002-benchmark-path-execution/progress.md), [3단계 완료 검증 보고서](../specs/003-windows-integration/validation/completion-report.md), 2026-12-18 4단계 `core-optimization` 구성 승인, [4단계 완료 보고](../specs/004-core-optimization/validation/completion-report.md), 2026-12-19 4단계 완료 반영 승인, 2026-12-21 첨부 `MotionLab-Benchmark-Case-Generation-Specification.md` 및 사용자 승인, [5단계 완료 보고](../specs/005-benchmark-case-generation/validation/completion-report.md), 2026-12-31 사용자 결정
 
 ## 단계
@@ -21,7 +21,7 @@ DocFlow 문서와 Spec Kit 헌법을 1단계 착수 조건으로 둔다. 3단계
 - **공유 계약** — 단계별 선행 결정의 담당·시점과 확정된 계약의 정의 위치는 [아키텍처의 공유 계약 표](architecture.md#위험과-미결정)를 따른다.
 - **2단계 재생용 관절 경로 — 해소**. 원본 E01 v6 발행본에 공개 재생 경로가 없어, 시작–목표 직접 구간과 사용자가 승인한 수작업 경로로 두 실행 모드를 검증했다. 결과는 [2단계 재검증 기록](../specs/002-benchmark-path-execution/phase-8-revalidation.md)에 있다.
 - **Windows 실환경 — 해소**. WSL2 Ubuntu와 Windows 11에서 로컬 TCP 연결, 기본 모델 로딩, OpenGL 창 렌더링을 확인했다. 최종 Windows 자동 시험 23개와 사용자 확인 11개가 모두 통과했다. 사용자 확인에는 실제 화면 조작, 두 실행 모드, 단절·재연결이 포함된다. [실환경 확인](../specs/003-windows-integration/validation/windows-environment.md), [Windows 사용자 확인](../specs/003-windows-integration/validation/windows-checklist.md), [최종 검증 기록](../specs/003-windows-integration/progress.md).
-- **Core 최적화** — E11 통합 실험에서 충돌 결과 처리, 회전 행렬 검증, 내부 Pose 오차 계산의 개선 효과와 기존 기능의 동등성을 확인했다. 4단계에서 세 기술을 공식 Core에 반영하고 공개 계약 보존 제약 [CON-005](requirements.md) 아래 회귀·성능 검증을 통과했다([4단계 완료 보고](../specs/004-core-optimization/validation/completion-report.md)). E11 근거와 적용 절차는 [4단계 research](../specs/004-core-optimization/research.md)에 요약돼 있고, E11 원본 결과는 Git이 추적하지 않는 로컬 `experiment/`에만 있다.
+- **Core 최적화** — E11 통합 실험에서 충돌 결과 처리, 회전 행렬 검증, 내부 Pose 오차 계산의 개선 효과와 기존 기능의 동등성을 확인했다. 4단계에서 세 기술을 공식 Core에 반영하고 공개 계약 보존 제약 [CON-005](requirements.md) 아래 회귀·성능 검증을 통과했다([4단계 완료 보고](../specs/004-core-optimization/validation/completion-report.md)). 공식 Benchmark로 다시 측정해도 성능 수용 기준을 충족했다([재측정 기록](../specs/004-core-optimization/validation/official-benchmark.md)). 사전 실험의 결론은 [사전 실험 결론](../specs/004-core-optimization/validation/preliminary-experiments.md)에 있다.
 - **5단계 제작 및 승인 — 해소**. 10개 유형의 29개 사례를 유형별 실화면 검토로 승인하고, 전체 회귀 시험과 최종 사용자 확인을 통과했다. [5단계 완료 보고](../specs/005-benchmark-case-generation/validation/completion-report.md).
 - **E01 자산 제거 — 해소**. 공식 카탈로그와 활성 실행 참조를 교체하고 [DEC-006](decisions.md#dec-006--폐기한-benchmark-자산은-git-이력으로만-보관)에 따라 변환 자산과 전용 도구·시험을 제거했다. 제거 뒤 Ubuntu·Windows 회귀 시험을 통과했다([5단계 완료 보고 §6](../specs/005-benchmark-case-generation/validation/completion-report.md)).
 

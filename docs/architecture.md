@@ -1,7 +1,7 @@
 # MotionLab Core — 아키텍처
 
 > **문서 상태** — 확정  
-> **갱신일** — 2026-12-31\
+> **갱신일** — 2027-01-01\
 > **근거** — `MOTIONLAB-PROJECT-BRIEF.md` §3–5, `MOTIONLAB-FEATURE-NOTES.md` §3–4, §14–16, 로컬 자산 확인, 2026-12-13 공유 계약 담당·결정 시점 승인, [1단계 공유 계약 반영 안내](../specs/001-core-foundation/plan.md#docflow-반영-안내-구현-전에는-고치지-않음), [2단계 공유 계약 반영 안내](../specs/002-benchmark-path-execution/plan.md#docflow-반영-안내-구현-전에는-고치지-않음), `MotionLab-Core-Computation-and-Validation-Specification.md`(계산·검증 명세) §2.3, 2026-12-18 갱신안 승인, 2026-12-19 4단계 완료 반영 승인, 2026-12-21 첨부 `MotionLab-Benchmark-Case-Generation-Specification.md` 및 사용자 승인, [5단계 완료 보고](../specs/005-benchmark-case-generation/validation/completion-report.md), 2026-12-31 사용자 결정
 
 ## 구성요소
@@ -42,7 +42,7 @@ Windows의 장면·관절·실행 명령을 Core가 검증하고 처리한다. C
 - 환경 구성과 설치 정보의 출처는 2026-12-13 사용자 제공 첨부 `DEVELOPMENT-ENVIRONMENT.md` §2–5, §7이다. 실행 환경 확인의 근거는 같은 날 MotionLab 대화에 기록한 Ubuntu·Windows 읽기 전용 환경 점검이다.
 - `core/`, `visualization/`, `benchmark/`, `third_party/menagerie/`가 각 책임의 상위 위치다. `tests/`와 `configs/`는 지원 구조다.
 - `benchmark/`에는 공식 자산(`catalog.yaml`, `review.yaml`, `types.yaml`, `scenes/`, `cases/`, `validation/`)과 오프라인 제작 도구 `motionlab_casegen/`을 둔다. 사용 방법은 [Benchmark 안내](../benchmark/README.md)에 있다.
-- `baseline/`은 성능 기준선 기록을 보관한다. 1단계 `core-foundation`의 기준선은 [`baseline/core-foundation/`](../baseline/core-foundation/)에, 4단계 `core-optimization`의 성능·메모리 측정 요약은 [`baseline/core-optimization/`](../baseline/core-optimization/)에 있다. `experiment/`는 Core 최적화 등 독립 실험의 설계, 실행 기록, 검증 결과 및 재현 자료와 Benchmark 사례 제작의 후보·탐색 기록(`experiment/benchmark-generation/`)을 로컬에만 보관하며 Git이 추적하지 않는다.
+- `baseline/`은 성능 기준선 기록을 보관한다. 1단계 `core-foundation`의 기준선은 [`baseline/core-foundation/`](../baseline/core-foundation/)에, 4단계 `core-optimization`의 성능·메모리 측정 요약은 [`baseline/core-optimization/`](../baseline/core-optimization/)에 있다. `experiment/`는 독립 실험 자료와 Benchmark 사례 제작의 후보·탐색 기록(`experiment/benchmark-generation/`)을 로컬에만 보관하며 Git이 추적하지 않는다.
 
 ## 위험과 미결정
 

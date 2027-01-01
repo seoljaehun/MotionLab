@@ -106,7 +106,8 @@ $PY tests/perf/memdiag.py --batch <diag-id> --requests 150
 $PY tests/perf/memdiag.py --batch <diag-id> --summarize
 ```
 
-`tests/perf/memory.py`는 대체된 메모리 기준(trim 뒤 RSS, 워커 1개)의 배치 `phase7-memory-20261218`을 재현할 때만 쓴다.
+현재 공식 Benchmark 입력으로 다시 잴 때는 `prepare.py`의 `--base 3dc47cc` 대신 [tests/perf/README.md](../../tests/perf/README.md)의 되돌린 base 방식을 쓴다.
+§1의 E05·E06 패치 확인은 착수 시점의 절차이며, 패치 원본은 2027-01-01에 지웠다.
 
 기대: 지연 배치마다 `baseline/core-optimization/<batch-id>/summary.json`·`summary.md`·`commands.txt`, 메모리 관문 배치는
 `judge.json`·`judge.md`가 생긴다. 본 배치와 독립 재확인 모두 W-K-CYL·W-P-CYL p50 개선율 ≥10%, 11조건 p95 악화율 ≤5%, 11조건

@@ -143,8 +143,8 @@ E01은 과거 문서의 언급과 제거 사실만 남기고 데이터는 지운
 - 모두 Git이 추적하지 않는 로컬 기록이다(해시 목록 제외). 이전 단계 문서에 적힌 위 경로는 더 열 수 없고, 결과는 그 문서에 남아 있다.
   지운 파일로 가던 링크는 일반 글자로 바꿨다.
 - 저장소 밖 E01 원본은 바꾸지 않았다(`docs/requirements.md CON-004`).
-- 4단계 측정 기록(`runs/perf/`의 나머지, `experiment/core-optimization/`)에는 E01 사본이 남아 있다. 공식 사례로 4단계를 다시 측정한 뒤
-  함께 지운다.
+- 4단계 측정 기록(`runs/perf/`의 나머지, `experiment/core-optimization/`)에는 E01 사본이 남아 있었다. 공식 사례로 4단계를 다시 측정한 뒤
+  2027-01-01에 함께 지웠다([4단계 완료 보고](../../004-core-optimization/validation/completion-report.md) 머리말).
 
 ## 확인 필요 (해당 task에서 처리)
 

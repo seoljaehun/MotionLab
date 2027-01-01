@@ -129,3 +129,9 @@
 - 도구: `prepare.py --base-core-from`, 장애물 많은 조건 2개 추가. `compare.py --benchmark`가 상위 폴더 없이 멈추던 문제를 고침.
 - 대기: 이전(E01 입력) 4단계 측정 자료의 삭제 범위는 사용자 확인 필요.
 - 다음: 커밋 승인 → 이전 자료 정리 → main 병합 결정.
+
+## 2027-01-01 14:07 · Claude Code · 이전 4단계 자료 삭제
+- 상태: 공식 Benchmark 재측정을 `cdc9df561`로 커밋한 뒤, 사용자 승인으로 이전 자료를 지웠다. 미커밋.
+- 지운 것: `experiment/core-optimization/` 전체, `runs/perf/`의 이전 배치 22개, `runs/service/`의 2026-12-17~18 기록 103개, `runs/windows/`의 2026-12-18 기록 2개, `baseline/core-optimization/`의 이전 요약 7개, `tests/perf/memory.py`.
+- 남긴 것: 사전 실험의 결론([preliminary-experiments.md](validation/preliminary-experiments.md)), 이 폴더의 문서, `baseline/core-optimization/pytest/`, `official-*` 측정 자료. 저장소 밖 E01 원본은 삭제 전후가 같음을 확인했다.
+- 다음: 커밋 승인 → main 병합 결정.
