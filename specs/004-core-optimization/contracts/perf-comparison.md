@@ -1,5 +1,9 @@
 # Contract: 변경 전후 비교와 성능 측정
 
+> 비교군과 §조건의 표는 E01 입력으로 잰 2026-12 측정의 것이다. 지금 쓰는 비교군과 공식 Benchmark 조건 13개는
+> [official-benchmark.md](../validation/official-benchmark.md) §1–§2에 있다. 측정 경계, 반복, 통계, 기록 형식은 그대로 쓴다. E11 원본과 `memory.py`는
+> 2027-01-01에 지웠다.
+
 측정 방식은 E11(`experiment/core-optimization/e11-integration-validation/README.md` §3–8, 로컬 근거)과 같다. 수용 기준은
 spec FR-022다. 도구는 `tests/perf/`에 있다.
 
@@ -127,5 +131,5 @@ Edge 315표본.
 `runs/perf/<batch-id>/` (Git 무시): `src/`, `config/`, `raw/<variant>/<condition>/`, `pairs.jsonl`(쌍별 값,
 [data-model §3.3](../data-model.md#33-pair)), `env-before.json`, `env-after.json`, `logs/`.
 
-`baseline/core-optimization/<batch-id>/` (커밋): `summary.json`(조건별 지표·CI·관문 판정, 무효·보충 기록, seed, 비교군 커밋·
+`records/core-optimization/<batch-id>/` (커밋): `summary.json`(조건별 지표·CI·관문 판정, 무효·보충 기록, seed, 비교군 커밋·
 해시, 환경), `summary.md`(사람이 읽는 표), `commands.txt`(재현 명령).

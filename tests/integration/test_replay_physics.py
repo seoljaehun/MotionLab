@@ -232,7 +232,7 @@ def test_shared_pose_error_every_step_and_record(monkeypatch, repo_root, replay_
 
     monkeypatch.setattr(replay, "_pose_error_poses", record)
     config = load_replay_config(replay_config_file(
-        "physics", path=repo_root / "benchmark/e01_v6/paths/dev-free-long-simple-direct.yaml",
+        "physics", path=repo_root / "benchmark/cases/open-space/long-move/direct.yaml",
         timetable=f"{{rule: constant_joint_speed, max_joint_speed_rad_s: {RULE.max_joint_speed_rad_s}, "
                   f"min_segment_s: {RULE.min_segment_s}}}",
     ))

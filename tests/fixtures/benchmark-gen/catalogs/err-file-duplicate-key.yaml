@@ -1,0 +1,5 @@
+# 파일 오류: 최상위 중복 키
+format: motionlab-benchmark-catalog/1
+types: ../../../../benchmark/types.yaml
+cases: []
+cases: []

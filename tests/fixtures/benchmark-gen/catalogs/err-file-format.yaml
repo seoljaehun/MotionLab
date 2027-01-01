@@ -1,0 +1,4 @@
+# 파일 오류: 형식 이름
+format: motionlab-benchmark-catalog/9
+types: ../../../../benchmark/types.yaml
+cases: []

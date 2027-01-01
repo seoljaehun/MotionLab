@@ -1,0 +1,9 @@
+path_id: ground_ground-avoidance_direct
+scene: ../../../scenes/ground-ground-avoidance.yaml
+scene_id: ground-ground-avoidance@sha256:7c1f8ca26177
+purpose: expected_collision
+waypoints:
+- [1.7453, -0.1468, 0.2291, -0.3919, -1.9463, 0.0]
+- [4.1318, -0.8162, 2.3522, -3.4253, -0.5283, 0.0]
+provenance: {kind: benchmark_generated, source_case: ground/ground-avoidance, trace_ref: benchmark/cases/ground/ground-avoidance/validation.yaml,
+  author: MotionLab, created_on: '2026-12-22', basis: analytic}

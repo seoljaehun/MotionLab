@@ -560,6 +560,8 @@ class IntervalCheckResult(_ArrayEq):
 # paths.validate_path의 몫이다. 결과 타입의 불변식 위반은 1단계 타입과 같이 INVALID_INPUT이다.
 
 _PATH_ID_RE = re.compile(_NAME_RE)
+# 출처: specs/005-benchmark-case-generation/data-model.md §식별자 — "<type_id>/<case_id>"
+_GENERATED_CASE_RE = re.compile(r"([a-z0-9-]{1,40})/([a-z0-9-]{1,40})")
 
 
 class ReplayMode(str, Enum):
@@ -592,6 +594,7 @@ class PathPurpose(str, Enum):
 
 class ProvenanceKind(str, Enum):
     BENCHMARK_DIRECT = "benchmark_direct"
+    BENCHMARK_GENERATED = "benchmark_generated"  # 5단계 제작 도구가 만든 공식 사례 경로(005 research R10)
     HAND_AUTHORED = "hand_authored"
     TEST_FIXTURE = "test_fixture"
     USER_PROVIDED = "user_provided"
@@ -782,11 +785,13 @@ class PathProvenance:
         if self.approval is not None and not isinstance(self.approval, PathApproval):
             raise _path_err(f"expected PathApproval, got {type(self.approval).__name__}", "provenance.approval")
         benchmark_candidate = self.source_case is not None and self.kind in (
-            ProvenanceKind.BENCHMARK_DIRECT, ProvenanceKind.HAND_AUTHORED
+            ProvenanceKind.BENCHMARK_DIRECT, ProvenanceKind.HAND_AUTHORED, ProvenanceKind.BENCHMARK_GENERATED
         )
         if self.awaiting_approval and not benchmark_candidate:
             raise _path_err("basis 'user_approval' requires an approval record", "provenance.approval")
-        if self.source_case is not None:
+        if self.kind is ProvenanceKind.BENCHMARK_GENERATED:
+            self._check_generated_trace()
+        elif self.source_case is not None:
             if self.trace_ref is None:
                 raise _path_err("source_case requires trace_ref '<file>#<case_id>'", "provenance.trace_ref")
             _, sep, case = self.trace_ref.partition("#")
@@ -794,6 +799,27 @@ class PathProvenance:
                 raise _path_err(
                     f"trace_ref case {case!r} does not match source_case {self.source_case!r}", "provenance.trace_ref"
                 )
+
+    def _check_generated_trace(self) -> None:
+        """``source_case: <type_id>/<case_id>``. ``trace_ref``는 ``#<type_id>/<case_id>``가 있으면 그것으로,
+        없으면 경로 안 연속한 두 폴더 ``<type_id>/<case_id>``로 사례를 가리킨다(005 contracts/catalog-format.md §참조 경로)."""
+        if self.source_case is None or not _GENERATED_CASE_RE.fullmatch(self.source_case):
+            raise _path_err(
+                f"benchmark_generated needs source_case '<type_id>/<case_id>', got {self.source_case!r}",
+                "provenance.source_case",
+            )
+        if self.trace_ref is None:
+            raise _path_err("source_case requires trace_ref", "provenance.trace_ref")
+        file, sep, case = self.trace_ref.partition("#")
+        if sep:
+            matched = case == self.source_case
+        else:
+            parts = file.split("/")
+            matched = any("/".join(parts[i:i + 2]) == self.source_case for i in range(len(parts) - 2))
+        if not matched:
+            raise _path_err(
+                f"trace_ref {self.trace_ref!r} does not point to source_case {self.source_case!r}", "provenance.trace_ref"
+            )
 
 
 @_frozen

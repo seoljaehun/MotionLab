@@ -1,0 +1,9 @@
+path_id: shelf_outside-to-compartment_direct
+scene: ../../../scenes/shelf-outside-to-compartment.yaml
+scene_id: shelf-outside-to-compartment@sha256:a4c8c93568f9
+purpose: expected_collision
+waypoints:
+- [-1.3804, -0.3785, 0.7906, -3.5538, -1.7888, 0.0]
+- [-2.1557, -1.1808, 1.2295, -3.1903, -1.3849, 0.0]
+provenance: {kind: benchmark_generated, source_case: shelf/outside-to-compartment, trace_ref: benchmark/cases/shelf/outside-to-compartment/validation.yaml,
+  author: MotionLab, created_on: '2026-12-22', basis: analytic}

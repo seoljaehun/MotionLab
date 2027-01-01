@@ -7,15 +7,21 @@ from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QScrollArea
 
-from _app import spin, viewer, wait_live, wait_until
+from _app import choose_case, spin, viewer, wait_live, wait_until
 from _core import core_state, replay, without_identity
 from tests._service_fixture import app_client
 from tests.reference.ref_kinematics import ref_tcp_pose
 
-# Scope approved in benchmark/e01_v6/paths/*.yaml approval.scope (tasks T006)
-NORMAL = ("dev-free-long-complex-direct", "dev-free-long-simple-direct", "dev-free-short-complex-direct",
-          "dev-free-short-simple-direct", "dev-obs-box-simple-via-1", "dev-obs-cyl-simple-via-1")
-COLLISION = "edge-hit-obs-simple-direct"
+# The official Benchmark (benchmark/catalog.yaml): three free direct connections and three detours succeed,
+# the blocked direct connection collides.
+OFFICIAL_SERVICE = "configs/service/default.yaml"
+OFFICIAL_NORMAL = ("open-space_short-move_direct", "open-space_long-move_direct", "open-space_large-pose-change_direct",
+                   "single-obstacle_box-side-detour_ref", "single-obstacle_cylinder-detour_ref",
+                   "single-obstacle_box-overpass_ref")
+OFFICIAL_COLLISION = "single-obstacle_box-side-detour_direct"
+# The test Benchmark catalog (tests/windows/service.yaml, tests/fixtures/benchmark-gen/README.md) serves the rest.
+FREE = "open-space_pan-left_ref"
+CASE = "case/single-obstacle/arc-detour"
 MODES = ("KINEMATIC", "PHYSICS")
 REPEATS = 20  # research R10
 STATUS = {"start": "실행 중", "pause": "일시정지", "resume": "실행 중", "stop": "중단됨 (USER_STOP)",
@@ -51,7 +57,7 @@ class ExecutionTest(unittest.TestCase):
         scene = next(item for item in window.connection.welcome["catalog"]["scenes"] if path_id in item["path_ids"])
         panel = window.scene_panel
         if window.connection.scene["scene_key"] != scene["key"]:
-            panel.choices.setCurrentIndex(panel.choices.findData(scene["key"]))
+            choose_case(window, scene["key"])
             click(panel.apply_button)
             wait_until(lambda: window.connection.scene["scene_key"] == scene["key"])
             wait_live(window)
@@ -135,10 +141,10 @@ class ExecutionTest(unittest.TestCase):
     def test_approved_paths_give_the_headless_judgement(self):
         tolerances = self.windows.tolerances()
         results = []
-        with self.windows.start_core("scene/default") as port:
+        with self.windows.start_core("scene/default", OFFICIAL_SERVICE) as port:
             with viewer(port) as window:
                 wait_live(window)
-                for path_id in (*NORMAL, COLLISION):
+                for path_id in (*OFFICIAL_NORMAL, OFFICIAL_COLLISION):
                     self.open_path(window, path_id)
                     for mode in MODES:
                         with self.subTest(path=path_id, mode=mode):
@@ -149,7 +155,7 @@ class ExecutionTest(unittest.TestCase):
                             self.assert_shown(window, result)
                             results.append((result, frames))
                             succeeded = "성공" in window.result_panel.text("outcome")
-                            self.assertEqual(succeeded, path_id != COLLISION)
+                            self.assertEqual(succeeded, path_id != OFFICIAL_COLLISION)
                             self.windows.measure(self.id(), f"update_rate[{path_id},{mode}]", rate, "Hz")
                             self.assertGreaterEqual(rate, tolerances["windows_min_display_updates_hz"])
                 self.save(window, "execution")
@@ -158,7 +164,7 @@ class ExecutionTest(unittest.TestCase):
             scene, result, snapshot = core_result(port)
             self.assertEqual(shown[:2], (scene, result))
             self.assertEqual(without_identity(shown[2]), without_identity(snapshot))
-        self.assertEqual(len(results), (len(NORMAL) + 1) * len(MODES))
+        self.assertEqual(len(results), (len(OFFICIAL_NORMAL) + 1) * len(MODES))
         for result, frames in results:
             with self.subTest(path=result["path_id"], mode=result["mode"]):
                 self.assert_markers(frames, result["mode"])
@@ -170,7 +176,7 @@ class ExecutionTest(unittest.TestCase):
         with self.windows.start_core("scene/default") as port:
             with viewer(port) as window:
                 wait_live(window)
-                self.open_path(window, NORMAL[0])
+                self.open_path(window, FREE)
                 initial = window.connection.snapshot["positions"]
                 for index in range(REPEATS):
                     self.choose_mode(window, MODES[index % 2])
@@ -199,7 +205,7 @@ class ExecutionTest(unittest.TestCase):
             window.resize(window.width(), 500)
             shown = window.identity_panel
             self.assertEqual(shown.text("execution"), "실행 없음")
-            self.open_path(window, NORMAL[0])
+            self.open_path(window, FREE)
             bar = window.findChild(QScrollArea).verticalScrollBar()
             for mode, text in zip(MODES, ("기구학적 재생", "물리 기반 실행"), strict=True):
                 with self.subTest(mode=mode):
@@ -219,7 +225,7 @@ class ExecutionTest(unittest.TestCase):
 
     def test_unreadable_path_is_shown_without_blocking_the_others(self):
         message = "cannot read YAML file /home/user/motionlab/configs/paths/a-rather-long-file-name.yaml: not found"
-        with self.windows.start_core("case/DEV-OBS-BOX-simple") as port:
+        with self.windows.start_core(CASE) as port:
             recorded = core_state(port)
         unreadable = dict(path_id="file/a-rather-long-file-name.yaml", scene_id=None, purpose=None, kind=None,
                           approved=False, source_case=None, waypoint_count=None,
@@ -239,7 +245,7 @@ class ExecutionTest(unittest.TestCase):
             window.grab().save(str(self.windows.run_dir / "unreadable-path.png"))
 
     def test_start_is_blocked_for_an_edited_scene(self):
-        with self.windows.start_core("case/DEV-OBS-BOX-simple") as port, viewer(port) as window:
+        with self.windows.start_core(CASE) as port, viewer(port) as window:
             wait_live(window)
             panel, start = window.execution_panel, window.execution_panel.buttons["start"]
             self.assertTrue(start.isEnabled())

@@ -1,5 +1,7 @@
 # Core 최적화 성능 비교
 
+> 이 문서가 가리키는 이전 측정 자료는 2027-01-01에 지웠다([완료 보고](completion-report.md) 머리말).
+
 - 기준: `3dc47cc7176bed7199d2fe15bbf565b30f7e3571`.
 - 승인 후보: `dacc22eeb5989906ae62769765935280f72ba46c` (Phase 6 통합 회귀 승인 커밋).
 - 규칙: [contracts/perf-comparison.md](../contracts/perf-comparison.md), 관문은 spec FR-022.
@@ -62,7 +64,7 @@ $PY tests/perf/bench.py --batch phase7-main-20261218 --stage main --pairs 40
 $PY tests/perf/summarize.py --batch phase7-main-20261218 --publish baseline/core-optimization/
 ```
 
-요약: [baseline/core-optimization/phase7-main-20261218/summary.md](../../../baseline/core-optimization/phase7-main-20261218/summary.md).
+요약: baseline/core-optimization/phase7-main-20261218/summary.md.
 측정 18:43–19:02(KST), 측정 중 다른 작업 없음. 도구는 미커밋 상태로 실행했고 파일 해시는 `bench.json`의 `tools_sha256`에 있다.
 
 | 관문 | 결과 |
@@ -85,7 +87,7 @@ $PY tests/perf/summarize.py --batch phase7-main-20261218 --publish baseline/core
 
 ## T029 — 본 배치(갱신 기준) `phase7-main-b-20261218`
 
-요약: [baseline/core-optimization/phase7-main-b-20261218/summary.md](../../../baseline/core-optimization/phase7-main-b-20261218/summary.md).
+요약: baseline/core-optimization/phase7-main-b-20261218/summary.md.
 측정은 20:48–21:06(KST)에 했다. `prepare.py`부터 새로 시작했고 측정 중에는 다른 작업을 하지 않았다.
 
 | 관문 | 결과 |
@@ -100,7 +102,7 @@ $PY tests/perf/summarize.py --batch phase7-main-20261218 --publish baseline/core
 
 ## T030 — 독립 재확인 `phase7-recheck-20261218`
 
-요약: [baseline/core-optimization/phase7-recheck-20261218/summary.md](../../../baseline/core-optimization/phase7-recheck-20261218/summary.md).
+요약: baseline/core-optimization/phase7-recheck-20261218/summary.md.
 새 배치·새 사본·새 워커로 21:06–21:24(KST)에 측정했다.
 
 | 관문 | 결과 |
@@ -134,7 +136,7 @@ $PY tests/perf/memory.py --batch phase7-memory-20261218
 $PY tests/perf/memory.py --batch phase7-memory-20261218 --summarize --publish baseline/core-optimization/
 ```
 
-요약: [baseline/core-optimization/phase7-memory-20261218/memory-summary.md](../../../baseline/core-optimization/phase7-memory-20261218/memory-summary.md).
+요약: baseline/core-optimization/phase7-memory-20261218/memory-summary.md.
 도구는 커밋 `bf3f6efa5`에서 미커밋 변경 없이 실행했다. 측정은 21:52–22:47(KST), 약 55분 걸렸고 그동안 다른 작업은 하지 않았다.
 측정 전 짧은 시험 `phase7-memory-probe-20261218`(7조건 × 25회, 387초)은 소요 시간 추정에만 썼다.
 

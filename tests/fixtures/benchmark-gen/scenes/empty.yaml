@@ -1,0 +1,4 @@
+# 장애물 없는 기본 장면(바닥 + 베이스 원통). 근거는 ../README.md §해석 기준 장면.
+name: casegen-empty
+base_proxy: pose_base_proxy
+obstacles: []

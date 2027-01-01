@@ -1,0 +1,10 @@
+# 바닥 근접 손목 회전(../README.md §바닥 근접)의 앞부분에 놓은 반지름 10 mm 구. 직접 연결의 첫 위반은 장애물이고,
+# 뒤에서 바닥 위반이 섞인다.
+name: casegen-mixed-probe
+base_proxy: pose_base_proxy
+obstacles:
+  - name: probe
+    shape: sphere
+    position: [-0.134, 0.711, 0.049]
+    orientation: [1.0, 0.0, 0.0, 0.0]
+    size: [0.01]

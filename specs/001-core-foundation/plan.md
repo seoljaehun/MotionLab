@@ -110,7 +110,7 @@ tests/
 ├── unit/                          # transforms, validation, yaml_io, scene 정의, config
 └── integration/                   # 모델·시뮬레이션·기구학·동역학·충돌·기록·CLI·자산 보존
 
-baseline/core-foundation/          # 성능 기준선 기록(SC-011)
+records/core-foundation/          # 성능 기준선 기록(SC-011)
 ```
 
 **Structure Decision**: 단일 Python 패키지 `core/motionlab_core/`와 저장소 공통 `configs/`·`tests/`를 쓴다.

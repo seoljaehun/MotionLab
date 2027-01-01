@@ -1,0 +1,5 @@
+# 끝까지 제작 시험용 후보 장면(장애물 없음, 시작 = Home). 장면 이름은 <type_id>-<case_id>다.
+name: open-space-pan-left
+base_proxy: pose_base_proxy
+obstacles: []
+initial_joint_positions: [-1.5708, -1.5708, 1.5708, -1.5708, -1.5708, 0.0]

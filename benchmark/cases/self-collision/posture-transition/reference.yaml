@@ -1,0 +1,17 @@
+path_id: self-collision_posture-transition_ref
+scene: ../../../scenes/self-collision-posture-transition.yaml
+scene_id: self-collision-posture-transition@sha256:e8e1267574c8
+purpose: normal
+waypoints:
+- [-1.1345, -2.9468, 0.82, 2.2187, -1.9686, 0.0]
+- [-0.6100132582484671, -1.5064675457119732, 0.7973160410168233, -0.059581419564509686, -1.557668749728021, 0.01083305654999843]
+- [-0.2542, -1.111, 0.9657, 0.2206, -4.2797, 0.0]
+times: [0.0, 4.55656283912902, 10.000625339672979]
+provenance:
+  kind: benchmark_generated
+  source_case: self-collision/posture-transition
+  trace_ref: benchmark/cases/self-collision/posture-transition/validation.yaml
+  author: MotionLab
+  created_on: '2026-12-22'
+  basis: user_approval
+  approval: {approved_by: 프로젝트 사용자, approved_on: '2026-12-22', scope: 공식 Benchmark, revalidation_ref: validation.yaml, min_distance_m: 0.020000007621891892}

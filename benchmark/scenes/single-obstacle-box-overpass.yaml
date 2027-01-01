@@ -1,0 +1,10 @@
+# 상자 위로 넘기: 바닥에 놓인 넓고 높은 상자(0.30×0.45×0.37 m)를 넘어 반대쪽 낮은 위치로 간다
+name: single-obstacle-box-overpass
+base_proxy: pose_base_proxy
+obstacles:
+  - name: parcel
+    shape: box
+    position: [0.02, 0.55, 0.1835]
+    orientation: [1.0, 0.0, 0.0, 0.0]
+    size: [0.15, 0.225, 0.1835]
+initial_joint_positions: [-2.5363, -1.1384, 1.5252, -1.9576, -1.5708, -0.9655]

@@ -1,0 +1,30 @@
+# 작업대 밑에서 위로: 작업대 밑의 낮은 위치에서 같은 작업대의 상판 바로 위로 간다
+name: tabletop-below-to-above
+base_proxy: pose_base_proxy
+obstacles:
+  - name: table
+    shape: box
+    position: [-0.3805, -0.659, 0.487]
+    orientation: [0.2588190451, 0.0, 0.0, 0.9659258263]
+    size: [0.321, 0.18, 0.015]
+  - name: table_leg_a
+    shape: cylinder
+    position: [-0.2053, -0.9276, 0.236]
+    orientation: [1.0, 0.0, 0.0, 0.0]
+    size: [0.02, 0.236]
+  - name: table_leg_b
+    shape: cylinder
+    position: [-0.7007, -0.6416, 0.236]
+    orientation: [1.0, 0.0, 0.0, 0.0]
+    size: [0.02, 0.236]
+  - name: table_leg_c
+    shape: cylinder
+    position: [-0.0603, -0.6765, 0.236]
+    orientation: [1.0, 0.0, 0.0, 0.0]
+    size: [0.02, 0.236]
+  - name: table_leg_d
+    shape: cylinder
+    position: [-0.5557, -0.3905, 0.236]
+    orientation: [1.0, 0.0, 0.0, 0.0]
+    size: [0.02, 0.236]
+initial_joint_positions: [0.9868, -1.0823, 1.6729, -2.1614, -1.5708, 0.0]

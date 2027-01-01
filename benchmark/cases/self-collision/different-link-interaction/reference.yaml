@@ -1,0 +1,17 @@
+path_id: self-collision_different-link-interaction_ref
+scene: ../../../scenes/self-collision-different-link-interaction.yaml
+scene_id: self-collision-different-link-interaction@sha256:a9cbbf9902e9
+purpose: normal
+waypoints:
+- [-0.6981, -2.7434, 2.7812, -1.7653, 0.1448, 0.0]
+- [-1.308923258863511, -2.081541916359843, 2.4989625844815193, 0.35894685367931634, -0.9441857573398709, -0.20198746443782004]
+- [-2.0362, -1.2265, 2.5798, 2.4399, -2.5457, 0.0]
+times: [0.0, 4.248493707358633, 8.4104]
+provenance:
+  kind: benchmark_generated
+  source_case: self-collision/different-link-interaction
+  trace_ref: benchmark/cases/self-collision/different-link-interaction/validation.yaml
+  author: MotionLab
+  created_on: '2026-12-22'
+  basis: user_approval
+  approval: {approved_by: 프로젝트 사용자, approved_on: '2026-12-22', scope: 공식 Benchmark, revalidation_ref: validation.yaml, min_distance_m: 0.02228686669487938}

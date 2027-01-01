@@ -54,8 +54,8 @@
   - 검토(2026-12-18): 충족 — spec §Clarifications·FR-010, research R3, contracts/internal-equivalence.md §E08-A, data-model §2가 모두 계산식 공유와 내부 경로의 검사·복사 감소만을 말함
 - [x] CHK018 E08-A가 E11 패치와 다른 코드라는 점과 E11 수치를 근거로 쓰지 않는다는 점이 spec Assumptions와 research 위험 항목에서 일치하는가? [Consistency, Spec §Assumptions, research R3]
   - 검토(2026-12-18): 충족 — spec Assumptions(E08-A는 E11 코드가 아니며 E11 수치를 근거로 쓰지 않음)와 research R3 위험(공식 측정으로 확인, pilot에서 멈춤 조건)이 일치
-- [x] CHK019 기록 위치(`runs/perf/`, `baseline/core-optimization/`, `validation/`)가 plan·research·계약·quickstart에서 일치하는가? [Consistency, plan §Project Structure, research R8]
-  - 검토(2026-12-18): 충족 — plan §Project Structure, research R8, contracts/perf-comparison.md §기록 형식, quickstart §3·§6·§8이 `runs/perf/`, `baseline/core-optimization/<batch-id>/`, `baseline/core-optimization/pytest/`, `validation/`로 같음
+- [x] CHK019 기록 위치(`runs/perf/`, `records/core-optimization/`, `validation/`)가 plan·research·계약·quickstart에서 일치하는가? [Consistency, plan §Project Structure, research R8]
+  - 검토(2026-12-18): 충족 — plan §Project Structure, research R8, contracts/perf-comparison.md §기록 형식, quickstart §3·§6·§8이 `runs/perf/`, `records/core-optimization/<batch-id>/`, `records/core-optimization/pytest/`, `validation/`로 같음
 - [x] CHK020 헌법 III(변경 전 출력을 기대값으로 저장하지 않음)과 변경 전후 비교 요구가 충돌 없이 나뉘어 있는가? [Consistency, research R5, R6, Constitution III, VIII]
   - 검토(2026-12-18): 충족 — research R5(새 시험은 독립 기준)와 R6(변경 전후 비교는 pytest 밖 도구), T009의 생성자 계약 기대값 문구로 헌법 III·VIII이 나뉨
 

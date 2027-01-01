@@ -1,6 +1,9 @@
 # Core 최적화 완료 보고 (core-optimization)
 
 - 작성일: 2026-12-18 (KST). 2026-12-19 메모리 재판정(T037)으로 최종 판정 갱신.
+- 2027-01-01 공식 Benchmark로 성능을 다시 측정했고 판정은 `PASS`다([official-benchmark.md](official-benchmark.md)). 아래 수치는 E01 입력으로 잰 값이다.
+- 2027-01-01 재측정 뒤 이전 측정 원본(`runs/`), 게시 요약(`baseline/core-optimization/`의 `phase7-*`, `memdiag-*`), 사전 실험 원본(`experiment/core-optimization/`),
+  `tests/perf/memory.py`를 지웠다(사용자 승인). 4단계 문서에 적힌 그 경로는 더 열 수 없다. 게시 요약과 `memory.py`는 커밋 `cdc9df561`에 있고, 사전 실험의 결론은 [preliminary-experiments.md](preliminary-experiments.md)에 있다. 결과 요약 폴더는 그 뒤 `baseline/`에서 `records/`로 바꿨다.
 - 기준: `3dc47cc7176bed7199d2fe15bbf565b30f7e3571` (E11 기준 `fccf01c`와 공식 소스 동일, [preflight.md](preflight.md) T001).
 - 승인 후보: `dacc22eeb5989906ae62769765935280f72ba46c` (E05 + E06 + E08-A, Phase 6 통합 회귀 승인 커밋).
 - Phase 8 확인 시점 HEAD: `974aa3302`. `git diff dacc22eeb HEAD -- core configs visualization benchmark`는 비어 있다. 이후
@@ -41,7 +44,7 @@
 | 실제 Windows 전체(T022) | `dacc22eeb` | 23 | 23 | 0 | 0 | `runs/windows/20261218T091223.885119Z/` |
 | 실제 Windows 전체(quickstart §5) | `974aa3302` | 23 | 23 | 0 | 0 | `runs/windows/20261218T141441.237930Z/`, 396초 |
 
-Phase 8 Ubuntu 기록: `baseline/core-optimization/pytest/20261218T140947Z-b79d05/summary.csv`.
+Phase 8 Ubuntu 기록: `records/core-optimization/pytest/20261218T140947Z-b79d05/summary.csv`.
 
 변경 전 기준(T003)은 단일 전체 세션에서 1,359개가 모두 통과한 결과를 얻지 못했다. 실패 1건은 E11에도 간헐 실패 이력이 있는
 시험이다. 변경 후 두 번의 전체 실행에서는 이 시험도 통과했다. 원인은 확인하지 않았다.
@@ -133,7 +136,7 @@ Warm 7조건 × 비교군별 새 워커 3개 × 준비 3회 + 요청 300회, 50�
 워커 42개 모두 정상 종료했다. 도구 커밋은 `ea43fbabc`이고, 미커밋 변경은 없었다. 모든 조건에서 워커 3개 중앙값 `in_use(300)`은
 base·후보 모두 67.83 MB였고, `in_use(300) − in_use(50)`은 두 비교군 모두 +0.00–+0.03 MB였다. trim 뒤 RSS(진단) 중앙값 차이는
 W-K-BOX의 +4.0 MB(132.4→136.4)가 가장 컸고, 나머지 조건은 ±0.4 MB 안이었다. 게시 요약:
-[`baseline/core-optimization/phase7-memory-rejudge-20261219/judge.md`](../../../baseline/core-optimization/phase7-memory-rejudge-20261219/judge.md).
+`baseline/core-optimization/phase7-memory-rejudge-20261219/judge.md`.
 
 ## 5. E11 대비 차이
 

@@ -1,0 +1,24 @@
+# Windows 시험의 서비스 설정. tests/windows/service.yaml과 같고 오류 사례가 섞인 시험 목록을 쓴다.
+# 시험 카탈로그: tests/fixtures/benchmark-gen/README.md (specs/005-benchmark-case-generation/tasks.md T016)
+port: 47581
+initial_scene: scene/default
+scene_dirs:
+  - ../../configs/scenes
+path_dirs:
+  - ../../configs/paths
+benchmark:
+  catalog: ../fixtures/benchmark-gen/catalogs/windows-errors.yaml
+  review: null
+  show_review: false
+collision_policy: ../../configs/collision/default.yaml
+tolerances: ../../configs/validation/tolerances.yaml
+output_dir: ../../runs/service
+
+timetable:
+  rule: constant_joint_speed
+  max_joint_speed_rad_s: 0.5
+  min_segment_s: 0.1
+
+heartbeat_s: 0.5
+timeout_s: 2.0
+publish_hz: 30

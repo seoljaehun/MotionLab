@@ -1,0 +1,10 @@
+# 벽 위로 넘기: 로봇 옆을 나누는 벽(높이 약 0.42 m)의 한쪽 바닥 가까운 위치에서 반대쪽 바닥 가까운 위치로 간다
+name: barrier-over-barrier
+base_proxy: pose_base_proxy
+obstacles:
+  - name: wall
+    shape: box
+    position: [0.275, -0.4763, 0.211]
+    orientation: [0.8660254038, 0.0, 0.0, -0.5]
+    size: [0.27, 0.02, 0.211]
+initial_joint_positions: [-3.9058, -1.1566, 1.8718, -2.286, -1.5708, -1.2878]

@@ -1,0 +1,4 @@
+# 사용자 결정 기록. 형식: specs/005-benchmark-case-generation/data-model.md §CaseApproval
+{decision: revise, decided_on: '2026-12-22T15:34', recorded_on: '2026-12-22T15:34', quote: 'box-side랑 box-overpass 두 경우에는
+    목표점을 지나쳤다 돌아오는 동작이 있는데, 이걸 좀 수정해줄래? 지나쳤다 돌아오지 말고 바로 목표점으로 가도록 해줘. 전체적으로 물체 위치나 시작, 목표점은 괜찮아보여. 근데 위 사항을 수정하는 과정에서 물체 위치,
+    크기 및 시작, 목표점을 수정해도 괜찮아. 우리의 목표는 사용자가 봤을 때 매끄럽고 불필요한 동작없이 장애물을 우회한다는 걸 보여주는 거니까', scope: 공식 Benchmark, validation_sha256: 'sha256:15ec113b8de018826e77d91eb8dfc5b7890ae807dcfd9b1469fb247f7d39e226'}

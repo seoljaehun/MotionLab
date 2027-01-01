@@ -56,6 +56,19 @@ def viewer(port: int, **settings):
         QApplication.sendPostedEvents(window, QEvent.Type.DeferredDelete)
 
 
+def choose_case(window, key: str) -> None:
+    """Choose the type of ``key``, then ``key`` itself, as the user does in the scene panel."""
+    from motionlab_viewer.presenter import group_of
+
+    panel = window.scene_panel
+    group = group_of(window.connection.welcome, key)
+    panel.types.setCurrentIndex(panel.types.findData(group))
+    index = panel.choices.findData(key)
+    if index < 0:
+        raise AssertionError(f"{key} is not offered in {group}")
+    panel.choices.setCurrentIndex(index)
+
+
 def wait_live(window, timeout: float = 15.0) -> None:
     """Wait until the current state has reached the screen."""
     def drawn():

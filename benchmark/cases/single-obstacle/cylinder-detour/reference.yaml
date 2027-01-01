@@ -1,0 +1,17 @@
+path_id: single-obstacle_cylinder-detour_ref
+scene: ../../../scenes/single-obstacle-cylinder-detour.yaml
+scene_id: single-obstacle-cylinder-detour@sha256:506bcab31eed
+purpose: normal
+waypoints:
+- [-2.3032, -1.3651, 1.5681, -1.7738, -1.5708, -0.7324]
+- [-3.266168912142261, -2.003471537588677, 1.1208280419369876, -1.5129949709661572, -0.759181906760982, -1.6688537780264974]
+- [-3.9234, -1.5647, 1.6644, -1.6704, -1.5708, -2.3526]
+times: [0.0, 1.9259378242845218, 3.549174010762558]
+provenance:
+  kind: benchmark_generated
+  source_case: single-obstacle/cylinder-detour
+  trace_ref: benchmark/cases/single-obstacle/cylinder-detour/validation.yaml
+  author: MotionLab
+  created_on: '2026-12-22'
+  basis: user_approval
+  approval: {approved_by: 프로젝트 사용자, approved_on: '2026-12-22', scope: 공식 Benchmark, revalidation_ref: validation.yaml, min_distance_m: 0.028584811548049142}

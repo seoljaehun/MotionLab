@@ -1,5 +1,7 @@
 # Research — 004-core-optimization
 
+> 이 문서가 가리키는 로컬 `experiment/core-optimization/` 자료는 2027-01-01에 지웠다. 결론은 [preliminary-experiments.md](validation/preliminary-experiments.md)에 있다.
+
 각 항목은 Decision / Rationale / Alternatives considered 형식이다. 근거 자료는 `kickoff/core-optimization.md`와 로컬 E11 자료
 (`experiment/core-optimization/e11-integration-validation/`, Git 미추적)다. E11 값은 근거일 뿐 이 기능의 합격 증거가 아니다
 (`.specify/memory/constitution.md` VIII).
@@ -101,9 +103,9 @@
 ## R8. 기록 위치
 
 - **Decision**: 원시 기록(조건 YAML, 사본, 쌍별 값, 재생 기록)은 `runs/perf/<batch-id>/`(Git 무시)에 둔다. 판정에 쓰는 요약
-  (`summary.json`, `summary.md`, 환경·버전·해시, 무효 사유)은 `baseline/core-optimization/<batch-id>/`에 커밋한다. pytest 세션 기록(`--motionlab-record-dir`)은 섞이지 않게 `baseline/core-optimization/pytest/`에 둔다. 최종 판정과
+  (`summary.json`, `summary.md`, 환경·버전·해시, 무효 사유)은 `records/core-optimization/<batch-id>/`에 커밋한다. pytest 세션 기록(`--motionlab-record-dir`)은 섞이지 않게 `records/core-optimization/pytest/`에 둔다. 최종 판정과
   시험 결과는 `specs/004-core-optimization/validation/`에 쓴다.
-- **Rationale**: `docs/architecture.md §외부 의존성과 저장소 구조`의 `baseline/` 용도(성능 기준선 기록)와 맞고, 원시 자료는
+- **Rationale**: `docs/architecture.md §외부 의존성과 저장소 구조`의 `records/` 용도(성능 기준선 기록)와 맞고, 원시 자료는
   배치당 100–200 MB라 저장소에 넣지 않는다(E11 실측).
 - **Alternatives considered**: 원시 자료 전부 커밋 — 크기가 과하다. `experiment/`에 기록 — Git 미추적이라 근거가 남지 않는다.
 

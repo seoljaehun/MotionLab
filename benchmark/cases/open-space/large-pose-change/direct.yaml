@@ -1,0 +1,9 @@
+path_id: open-space_large-pose-change_direct
+scene: ../../../scenes/open-space-large-pose-change.yaml
+scene_id: open-space-large-pose-change@sha256:c099c9e947d2
+purpose: normal
+waypoints:
+- [-2.4856, -1.2869, 2.1234, -2.4073, -1.5708, -0.9148]
+- [-1.7166, -0.6065, 1.0018, -3.5296, -0.2599, -1.9771]
+provenance: {kind: benchmark_generated, source_case: open-space/large-pose-change, trace_ref: benchmark/cases/open-space/large-pose-change/validation.yaml,
+  author: MotionLab, created_on: '2026-12-22', basis: analytic}

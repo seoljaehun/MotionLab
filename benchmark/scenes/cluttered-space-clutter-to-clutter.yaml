@@ -1,0 +1,25 @@
+# 물체 사이에서 물체 사이로: 상자와 원기둥 사이의 낮은 자리에서 나와 다른 상자와 원기둥 사이의 낮은 자리로 들어간다
+name: cluttered-space-clutter-to-clutter
+base_proxy: pose_base_proxy
+obstacles:
+  - name: box_a
+    shape: box
+    position: [-0.1541, 0.6181, 0.142]
+    orientation: [0.9659258263, 0.0, 0.0, 0.2588190451]
+    size: [0.05, 0.09, 0.142]
+  - name: can_a
+    shape: cylinder
+    position: [0.0839, 0.7654, 0.141]
+    orientation: [0.9659258263, 0.0, 0.0, 0.2588190451]
+    size: [0.05, 0.141]
+  - name: box_b
+    shape: box
+    position: [-0.488, 0.4095, 0.149]
+    orientation: [0.9659258263, 0.0, 0.0, 0.2588190451]
+    size: [0.05, 0.09, 0.149]
+  - name: can_b
+    shape: cylinder
+    position: [-0.7137, 0.2582, 0.1395]
+    orientation: [0.9659258263, 0.0, 0.0, 0.2588190451]
+    size: [0.05, 0.1395]
+initial_joint_positions: [-0.5736, -1.1051, 1.8397, -2.3054, -1.5708, 0.4736]

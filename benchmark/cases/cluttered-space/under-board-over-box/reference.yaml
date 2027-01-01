@@ -1,0 +1,18 @@
+path_id: cluttered-space_under-board-over-box_ref
+scene: ../../../scenes/cluttered-space-under-board-over-box.yaml
+scene_id: cluttered-space-under-board-over-box@sha256:0fa2d51ea300
+purpose: normal
+waypoints:
+- [1.728, -0.9376, 1.3822, -2.0154, -1.5708, 0.0]
+- [1.7930354819059466, -1.3855691299703903, 1.636965205044843, -1.0771199403443703, -2.19315260371233, 0.015871249306095736]
+- [0.41713763380872776, -1.8363937114571385, 1.47193446889513, -1.6218377708722076, -1.096749307608902, 0.3452910164290821]
+- [-0.1398, -1.1248, 1.9901, -2.4361, -1.5708, 0.0]
+times: [0.0, 1.8765601193112595, 4.628355815505698, 6.256880273761283]
+provenance:
+  kind: benchmark_generated
+  source_case: cluttered-space/under-board-over-box
+  trace_ref: benchmark/cases/cluttered-space/under-board-over-box/validation.yaml
+  author: MotionLab
+  created_on: '2026-12-22'
+  basis: user_approval
+  approval: {approved_by: 프로젝트 사용자, approved_on: '2026-12-22', scope: 공식 Benchmark, revalidation_ref: validation.yaml, min_distance_m: 0.026042669548233192}

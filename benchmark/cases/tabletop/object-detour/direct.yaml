@@ -1,0 +1,9 @@
+path_id: tabletop_object-detour_direct
+scene: ../../../scenes/tabletop-object-detour.yaml
+scene_id: tabletop-object-detour@sha256:8d7ad6747fb8
+purpose: expected_collision
+waypoints:
+- [-4.3714, -0.9781, 0.9206, -1.5134, -1.5708, 0.0]
+- [-5.4282, -0.9352, 0.833, -1.4686, -1.5708, 0.0]
+provenance: {kind: benchmark_generated, source_case: tabletop/object-detour, trace_ref: benchmark/cases/tabletop/object-detour/validation.yaml,
+  author: MotionLab, created_on: '2026-12-22', basis: analytic}

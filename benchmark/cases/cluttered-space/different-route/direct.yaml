@@ -1,0 +1,9 @@
+path_id: cluttered-space_different-route_direct
+scene: ../../../scenes/cluttered-space-different-route.yaml
+scene_id: cluttered-space-different-route@sha256:9d008a7b7856
+purpose: expected_collision
+waypoints:
+- [-1.2899, -1.1454, 1.4676, -1.893, -1.5708, 0.5427]
+- [-2.7718, -1.1272, 1.6622, -2.1058, -1.5708, -0.9392]
+provenance: {kind: benchmark_generated, source_case: cluttered-space/different-route, trace_ref: benchmark/cases/cluttered-space/different-route/validation.yaml,
+  author: MotionLab, created_on: '2026-12-22', basis: analytic}

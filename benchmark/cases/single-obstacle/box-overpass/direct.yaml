@@ -1,0 +1,9 @@
+path_id: single-obstacle_box-overpass_direct
+scene: ../../../scenes/single-obstacle-box-overpass.yaml
+scene_id: single-obstacle-box-overpass@sha256:bfc5dc8a0ade
+purpose: expected_collision
+waypoints:
+- [-2.5363, -1.1384, 1.5252, -1.9576, -1.5708, -0.9655]
+- [-1.0571, -1.0606, 1.464, -1.9742, -1.5708, 0.5137]
+provenance: {kind: benchmark_generated, source_case: single-obstacle/box-overpass, trace_ref: benchmark/cases/single-obstacle/box-overpass/validation.yaml,
+  author: MotionLab, created_on: '2026-12-22', basis: analytic}

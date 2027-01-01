@@ -1,8 +1,10 @@
 # 메모리 미달 원인 진단 (T036)
 
+> 이 문서가 가리키는 이전 측정 자료는 2027-01-01에 지웠다([완료 보고](completion-report.md) 머리말).
+
 - 일자: 2026-12-19. 사용자 결정으로 수행한 진단이며 판정에 쓰지 않는다. [완료 보고](completion-report.md)의 최종 판정 `FAIL`은 바꾸지 않는다.
 - 질문: 메모리 배치 `phase7-memory-20261218`에서 미달한 W-K-BOX(사용량 +7.3%)와 W-K-EDGE(증가 +7.2 MB)는 후보가 실제로 메모리를 더 쓰기 때문인가, 아니면 할당기 배치와 워커 간 차이인가.
-- 배치: `memdiag-20261219` (base `3dc47cc`, candidate `dacc22eeb`). 게시 요약: [`baseline/core-optimization/memdiag-20261219/`](../../../baseline/core-optimization/memdiag-20261219/summary.md).
+- 배치: `memdiag-20261219` (base `3dc47cc`, candidate `dacc22eeb`). 게시 요약: `baseline/core-optimization/memdiag-20261219/`.
 
 ## 방법
 

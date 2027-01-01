@@ -23,7 +23,7 @@
 
 ## 2026-12-18 · Claude Code · 실행 B 끝(analyze, 멈춤)
 - 상태: plan → checklist(`checklists/core-optimization.md` 37개, 모두 미검토) → tasks(T001–T034) → analyze를 마쳤다. 요구 32개(FR 23, SC 9) 모두 작업이 있다. 구현·시험 실행 없음. 미커밋(마지막 커밋 `6a1aa57`).
-- 실패(analyze 지적 7건, 고치지 않음): H1 HIGH — SC-007 "CPU 시간이 늘지 않음·메모리가 지속적으로 늘지 않음"의 판정 기준(통계량·허용 폭·반복 수)이 없어 측정 노이즈로 판정이 흔들림. 사용자 결정 필요. M1 — US1–US3 Independent Test는 "이 변경만 반영"인데 tasks는 누적 반영(E05 → +E06 → +E08-A). M2 — T011 등이 `git archive`용 커밋을 요구해 승인 전 커밋이 생김. M3 — spec FR-022 "직접 최적화하지 않은 경로"와 계약의 "대표가 아닌 조건" 용어 불일치. L1 — T009 "base와 같은 CoreError" 표현이 헌법 III와 헷갈림(생성자 계약에서 기대값을 얻어야 함). L2 — pytest 세션 기록과 성능 요약이 같은 `baseline/core-optimization/`에 섞임. L3 — SC-001 "임의 skip 0"과 원본 저장소가 없을 때의 정당한 skip 구분 없음.
+- 실패(analyze 지적 7건, 고치지 않음): H1 HIGH — SC-007 "CPU 시간이 늘지 않음·메모리가 지속적으로 늘지 않음"의 판정 기준(통계량·허용 폭·반복 수)이 없어 측정 노이즈로 판정이 흔들림. 사용자 결정 필요. M1 — US1–US3 Independent Test는 "이 변경만 반영"인데 tasks는 누적 반영(E05 → +E06 → +E08-A). M2 — T011 등이 `git archive`용 커밋을 요구해 승인 전 커밋이 생김. M3 — spec FR-022 "직접 최적화하지 않은 경로"와 계약의 "대표가 아닌 조건" 용어 불일치. L1 — T009 "base와 같은 CoreError" 표현이 헌법 III와 헷갈림(생성자 계약에서 기대값을 얻어야 함). L2 — pytest 세션 기록과 성능 요약이 같은 `records/core-optimization/`에 섞임. L3 — SC-001 "임의 skip 0"과 원본 저장소가 없을 때의 정당한 skip 구분 없음.
 - 대기: (1) H1 기준 결정. 추천: 조건별 CPU(user+system) p50 증가율 ≤5%, RSS는 Warm 워커의 40번째 요청 뒤 RSS가 준비 직후 대비 +5% 이하. (2) M1–L3 처리 방식(추천: 전부 수정). (3) 실행 C 전 `checklists/core-optimization.md` 37개 검토.
 
 ## 2026-12-18 · Claude Code · analyze 지적 7건 반영
@@ -116,9 +116,30 @@
 - 다음: 커밋 승인 → 004 브랜치 반영 여부(사용자 결정)와 docflow Update 안내.
 
 ## 2026-12-19 · Claude Code · docflow Update (4단계 완료 반영)
-- 상태: 사용자 승인으로 docflow Update 실행. requirements §미결정(4단계 기준 확정, 완료 보고 §4.3 링크), roadmap 4단계 `완료`와 E11 링크를 4단계 research로 교체(원본은 로컬 전용 명시), architecture 저장소 구성(`baseline/core-optimization/`, `experiment/` Git 미추적). `validate_documents.py --check-ids` PASS. 미커밋.
+- 상태: 사용자 승인으로 docflow Update 실행. requirements §미결정(4단계 기준 확정, 완료 보고 §4.3 링크), roadmap 4단계 `완료`와 E11 링크를 4단계 research로 교체(원본은 로컬 전용 명시), architecture 저장소 구성(`records/core-optimization/`, `experiment/` Git 미추적). `validate_documents.py --check-ids` PASS. 미커밋.
 - 다음: 커밋 승인 → main 병합 방식(이전 기능은 GitHub PR) 사용자 결정.
 
 ## 2026-12-19 · Claude Code · 최종 점검과 문서 정리
 - 상태: 최종 점검에서 전체 Ubuntu 시험 1,461개 통과, task 37개 체크, 세 최적화가 계약대로 적용됨을 확인. T037을 반영하지 못한 문서 4곳(quickstart §6, performance.md 판정 정리, plan 구조, tests/perf/README)을 고침. 미커밋.
 - 다음: 커밋 승인 → PR #5에 push.
+
+## 2027-01-01 04:25 · Claude Code · 공식 Benchmark 재측정
+- 상태: 사용자 결정으로 4단계 성능을 공식 Benchmark로 다시 측정했다. 기준은 측정 전에 [official-benchmark.md](validation/official-benchmark.md) §1–§3에 확정했다. 최종 판정 `PASS`. 미커밋(마지막 커밋 `402faff00`).
+- 결과: 진단·재생 13조건·공식 사례 29개 차이 0. 대표 p50 개선 W-K-CYL 48.6%/49.2%, W-P-CYL 26.1%/27.5%(본/재확인). 추가한 W-K-CLUT 63.2%/63.9%. 메모리 Warm 9조건 통과.
+- 도구: `prepare.py --base-core-from`, 장애물 많은 조건 2개 추가. `compare.py --benchmark`가 상위 폴더 없이 멈추던 문제를 고침.
+- 대기: 이전(E01 입력) 4단계 측정 자료의 삭제 범위는 사용자 확인 필요.
+- 다음: 커밋 승인 → 이전 자료 정리 → main 병합 결정.
+
+## 2027-01-01 14:07 · Claude Code · 이전 4단계 자료 삭제
+- 상태: 공식 Benchmark 재측정을 `cdc9df561`로 커밋한 뒤, 사용자 승인으로 이전 자료를 지웠다. 미커밋.
+- 지운 것: `experiment/core-optimization/` 전체, `runs/perf/`의 이전 배치 22개, `runs/service/`의 2026-12-17~18 기록 103개, `runs/windows/`의 2026-12-18 기록 2개, `baseline/core-optimization/`의 이전 요약 7개, `tests/perf/memory.py`.
+- 남긴 것: 사전 실험의 결론([preliminary-experiments.md](validation/preliminary-experiments.md)), 이 폴더의 문서, `records/core-optimization/pytest/`, `official-*` 측정 자료. 저장소 밖 E01 원본은 삭제 전후가 같음을 확인했다.
+- 다음: 커밋 승인 → main 병합 결정.
+
+## 2027-01-01 14:44 · Claude Code · 결과 요약 폴더 이름 변경
+- 상태: 사용자 승인으로 `baseline/`을 `records/`로 바꿨다. 이후 만들 Classical Baseline과 이름이 겹치지 않게 하기 위해서다. 전 단계 문서와 `tests/perf/summarize.py`의 경로를 함께 고쳤다. 미커밋.
+- 예외: 삭제한 이전 요약(`phase7-*`, `memdiag-*`)을 가리키는 옛 경로는 그대로 뒀다. 그 파일은 Git 이력의 `baseline/` 아래에만 있다.
+
+## 2027-01-01 15:01 · Claude Code · 문서 모순 정리
+- 상태: 이전 자료 삭제와 재측정 뒤 설명이 어긋난 문서에 안내를 더했다(4단계 quickstart·spec·research·perf-comparison·preflight, 5단계 spec·tasks·완료 보고, `tests/perf/README.md`). 과거 수치, 판정, 기준은 바꾸지 않았다.
+- 남김: Classical Baseline 범위(`docs/project-overview.md`)와 헌법 IX의 제작 순서 참조는 다음 단계의 docflow·헌법 갱신에서 다룬다.

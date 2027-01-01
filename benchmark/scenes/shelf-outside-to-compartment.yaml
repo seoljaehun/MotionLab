@@ -1,0 +1,25 @@
+# 선반 옆에서 칸 안으로: 선반 왼쪽 옆의 낮은 위치에서 선반 칸 안으로 들어간다
+name: shelf-outside-to-compartment
+base_proxy: pose_base_proxy
+obstacles:
+  - name: side_left
+    shape: box
+    position: [0.0065, 0.7489, 0.4025]
+    orientation: [0.984807753, 0.0, 0.0, -0.1736481777]
+    size: [0.01, 0.159, 0.4025]
+  - name: side_right
+    shape: box
+    position: [0.4764, 0.5779, 0.4025]
+    orientation: [0.984807753, 0.0, 0.0, -0.1736481777]
+    size: [0.01, 0.159, 0.4025]
+  - name: board_1
+    shape: box
+    position: [0.2415, 0.6634, 0.38]
+    orientation: [0.984807753, 0.0, 0.0, -0.1736481777]
+    size: [0.24, 0.159, 0.01]
+  - name: board_2
+    shape: box
+    position: [0.2415, 0.6634, 0.795]
+    orientation: [0.984807753, 0.0, 0.0, -0.1736481777]
+    size: [0.24, 0.159, 0.01]
+initial_joint_positions: [-1.3804, -0.3785, 0.7906, -3.5538, -1.7888, 0.0]

@@ -1,4 +1,7 @@
-"""Windows 연동 T009: 서비스 설정 계약."""
+"""Windows 연동 T009: 서비스 설정 계약.
+
+``benchmark`` 절은 specs/005-benchmark-case-generation/contracts/catalog-format.md §서비스 설정의 형식이다(005 T012).
+"""
 
 from pathlib import Path
 
@@ -23,7 +26,7 @@ SETTINGS = dict(
     timeout_s=1.5,
     publish_hz=25,
 )
-BENCHMARK = dict(cases="benchmark/cases.yaml", revalidation="benchmark/revalidation.csv", paths="benchmark/paths")
+BENCHMARK = dict(catalog="benchmark/catalog.yaml", review="benchmark/review.yaml", show_review=True)
 
 
 def write_config(directory: Path, content: dict) -> Path:
@@ -51,10 +54,17 @@ def test_resolves_paths_from_config_and_accepts_no_benchmark(tmp_path):
 def test_resolves_benchmark_paths_and_allows_minimum_timeout(tmp_path):
     path = write_config(tmp_path, {**SETTINGS, "benchmark": BENCHMARK, "timeout_s": 0.5})
     config = load_service_config(path)
-    assert config.benchmark.cases == tmp_path / BENCHMARK["cases"]
-    assert config.benchmark.revalidation == tmp_path / BENCHMARK["revalidation"]
-    assert config.benchmark.paths == tmp_path / BENCHMARK["paths"]
+    assert config.benchmark.catalog == tmp_path / BENCHMARK["catalog"]
+    assert config.benchmark.review == tmp_path / BENCHMARK["review"]
+    assert config.benchmark.show_review is True
     assert config.timeout_s == 2 * config.heartbeat_s
+
+
+def test_review_list_is_optional_and_hidden_by_default(tmp_path):
+    path = write_config(tmp_path, {**SETTINGS, "benchmark": {"catalog": "benchmark/catalog.yaml"}})
+    benchmark = load_service_config(path).benchmark
+    assert (benchmark.catalog, benchmark.review, benchmark.show_review) == (
+        tmp_path / "benchmark/catalog.yaml", None, False)
 
 
 def test_packaged_service_config_matches_approved_values(configs_dir):
@@ -62,9 +72,8 @@ def test_packaged_service_config_matches_approved_values(configs_dir):
     config = load_service_config(configs_dir / "service" / "default.yaml")
     assert (config.heartbeat_s, config.timeout_s, config.publish_hz) == (0.5, 2.0, 30)
     assert config.initial_scene == "scene/default"
-    assert config.benchmark.cases.is_file()
-    assert config.benchmark.revalidation.is_file()
-    assert config.benchmark.paths.is_dir()
+    assert config.benchmark.catalog.is_file() and config.benchmark.review.is_file()
+    assert config.benchmark.show_review is False  # 검토 후보는 configs/service/review.yaml에서만 보인다
     tolerances = load_tolerances(config.tolerances)
     assert config.timetable.max_joint_speed_rad_s == tolerances.replay_max_joint_speed_rad_s
     assert config.timetable.min_segment_s == tolerances.replay_min_segment_s
@@ -88,6 +97,9 @@ def test_rejects_missing_required_keys(tmp_path, missing):
         {"publish_hz": True}, {"host": "127.0.0.1"},
         {"publish_hz": 10**400},
         {"benchmark": {"cases": "cases.yaml"}}, {"benchmark": {**BENCHMARK, "extra": "bad"}},
+        {"benchmark": {"cases": "c.yaml", "revalidation": "r.csv", "paths": "p"}},  # 이전 형식
+        {"benchmark": {**BENCHMARK, "paths": "benchmark/paths"}}, {"benchmark": {"review": "r.yaml"}},
+        {"benchmark": {**BENCHMARK, "show_review": 1}},
         {"timetable": {**SETTINGS["timetable"], "min_segment_s": -1.0}},
         {"timetable": {**SETTINGS["timetable"], "rule": "unknown"}},
     ],

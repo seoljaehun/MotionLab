@@ -1,0 +1,19 @@
+path_id: shelf_retract-and-reach_ref
+scene: ../../../scenes/shelf-retract-and-reach.yaml
+scene_id: shelf-retract-and-reach@sha256:61fb622e45d5
+purpose: normal
+waypoints:
+- [-1.7472, -1.3317, 1.6587, -3.4686, -1.5666, 0.0]
+- [-1.7275153509628232, -1.5752102639748446, 1.6215997002488587, -3.3708336082154178, -0.9553049549185977, -0.07383817655576581]
+- [-2.4892730293984497, -2.02293027849615, 1.7378187290045126, -3.6314179098284005, 0.08292835614480049, 0.6685804609063295]
+- [-2.8944635094379305, -1.8304096529265674, 2.0176242632508794, -3.7085212200629534, 0.04907845859729687, 0.05271959751175309]
+- [-2.8262, -1.462, 1.8782, -3.5578, -0.607, 0.0]
+times: [0.0, 1.2225900901628046, 3.299056712289601, 4.5307784390787536, 5.8429353562733475]
+provenance:
+  kind: benchmark_generated
+  source_case: shelf/retract-and-reach
+  trace_ref: benchmark/cases/shelf/retract-and-reach/validation.yaml
+  author: MotionLab
+  created_on: '2026-12-22'
+  basis: user_approval
+  approval: {approved_by: 프로젝트 사용자, approved_on: '2026-12-22', scope: 공식 Benchmark, revalidation_ref: validation.yaml, min_distance_m: 0.020172728212707724}

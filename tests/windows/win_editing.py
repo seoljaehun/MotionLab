@@ -7,11 +7,11 @@ import numpy as np
 from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
 
-from _app import spin, viewer, wait_live, wait_until
+from _app import choose_case, spin, viewer, wait_live, wait_until
 from _core import core_state, without_identity
 from tests.reference.ref_kinematics import quat_wxyz_to_matrix
 
-SCENE, CASE = "scene/three-obstacles", "case/DEV-OBS-MULTI-simple"
+SCENE, CASE = "scene/three-obstacles", "case/single-obstacle/arc-detour"  # tests/windows/service.yaml
 REPEATS = 20  # research R10
 
 
@@ -37,9 +37,8 @@ class EditingTest(unittest.TestCase):
         return commands.last_reflect_s
 
     def choose_scene(self, window, key):
-        panel = window.scene_panel
-        panel.choices.setCurrentIndex(panel.choices.findData(key))
-        QTest.mouseClick(panel.apply_button, Qt.MouseButton.LeftButton)
+        choose_case(window, key)
+        QTest.mouseClick(window.scene_panel.apply_button, Qt.MouseButton.LeftButton)
 
     def choose_obstacle(self, window, name):
         choices = window.obstacle_panel.choices
@@ -98,13 +97,13 @@ class EditingTest(unittest.TestCase):
 
                 self.reflected(window, lambda: self.choose_scene(window, CASE))
                 self.assertEqual(window.connection.scene["scene_key"], CASE)
-                self.assertIn("일치", window.scene_panel.text("comparison"))
-                self.assertIn("정상 상태", window.scene_panel.text("uses"))
+                self.assertEqual(window.scene_panel.text("status"), "승인됨")
+                self.assertIn("BLOCKED", window.scene_panel.text("expected"))
                 self.assert_drawn(window)
                 benchmark = next(entry["benchmark"] for entry in window.connection.welcome["catalog"]["scenes"]
                                  if entry["key"] == CASE)
-                for button, pose in ((window.scene_panel.start_button, "q_start"),
-                                     (window.scene_panel.goal_button, "q_goal")):
+                for button, pose in ((window.scene_panel.start_button, "start_q"),
+                                     (window.scene_panel.goal_button, "reference_goal_q")):
                     self.reflected(window, lambda: QTest.mouseClick(button, Qt.MouseButton.LeftButton))
                     self.assertEqual(window.connection.snapshot["positions"], benchmark[pose])
                 window.grab().save(str(self.windows.run_dir / "editing.png"))

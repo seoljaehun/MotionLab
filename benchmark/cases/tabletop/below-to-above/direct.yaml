@@ -1,0 +1,9 @@
+path_id: tabletop_below-to-above_direct
+scene: ../../../scenes/tabletop-below-to-above.yaml
+scene_id: tabletop-below-to-above@sha256:cfc0ec912252
+purpose: expected_collision
+waypoints:
+- [0.9868, -1.0823, 1.6729, -2.1614, -1.5708, 0.0]
+- [0.8675, -1.1392, 0.7631, -1.1947, -1.5708, 0.0]
+provenance: {kind: benchmark_generated, source_case: tabletop/below-to-above, trace_ref: benchmark/cases/tabletop/below-to-above/validation.yaml,
+  author: MotionLab, created_on: '2026-12-22', basis: analytic}

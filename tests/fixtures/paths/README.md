@@ -37,3 +37,13 @@ pan을 `Δ`만큼 돌리면 로봇 전체가 강체로 돌고 TCP는 `Rz(Δ) · 
 - `physics_arc_box.yaml`의 상자는 Home TCP를 World z축으로 1.2 rad 돌린 위치에 있다. 같은 높이에서 pan만 +2.4 rad 도는 참조 경로의
   중간을 덮고, Home TCP는 상자 밖에 있다. 팔이 원호를 따라 회전하면 손목과 상자가 접촉한다.
 - 시작 상태 거부에는 기존 `kin_start_in_probe.yaml`을 재사용한다. Home TCP가 장애물 안에 있는 장면이다.
+
+## 베이스 충돌 fixture (005 T057)
+
+`kin_base_hit.yaml`은 공식 Benchmark 유형에 없는 `base` 위반을 재생으로 확인하는 독립 입력이다. 기본 장면에서 shoulder_lift만 움직인다.
+근거는 독립 기준 FK(`tests/reference/ref_kinematics.py`)의 wrist_1 원점과 형상 치수다. 이 자세들에서 wrist_1 캡슐(반지름 0.04 m)의 축은
+World x축과 거의 나란하고, 베이스 원통은 반지름 0.0755 m, 윗면 높이 0.0991 m다.
+
+- 시작(-1.0 rad): 축이 y = 0.137, z = 0.140 m. 원통 옆면까지 수평 여유는 0.137 − 0.0755 − 0.04 = 0.021 m로 떨어져 있다.
+- 끝(-0.5 rad, `tests/integration/_collision_cases.py`의 `BASE_Q`): 축이 y = 0.109, z = 0.077 m로 원통 높이 안에 있고,
+  0.109 − 0.0755 − 0.04 = −0.007 m라 겹친다.

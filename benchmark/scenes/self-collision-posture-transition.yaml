@@ -1,0 +1,5 @@
+# 팔을 반대편으로 넘기며 손 뒤집기: 장애물 없이, 한쪽으로 낮게 누운 팔을 들어 반대편으로 넘기면서 손의 방향을 뒤집는다
+name: self-collision-posture-transition
+base_proxy: pose_base_proxy
+obstacles: []
+initial_joint_positions: [-1.1345, -2.9468, 0.82, 2.2187, -1.9686, 0.0]

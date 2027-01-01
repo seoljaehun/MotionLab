@@ -1,0 +1,24 @@
+# 오류(검토 목록): 공식 목록과 겹치는 사례
+format: motionlab-benchmark-catalog/1
+cases:
+- type_id: open-space
+  case_id: pan-left
+  display_name: 검토 후보
+  description: pan +1.4 rad 사이에 상자
+  motion_intent: 승인 대기 후보
+  representative: true
+  scene: {ref: scenes/single-obstacle-arc-box.yaml, scene_id: 'single-obstacle-arc-box@sha256:3fe486f33268', sha256: 'sha256:ac7c3b23d00a39e47cb68545435ba7c6681a2951bc27dec2177744f969e725a9'}
+  start_q: [-1.5708, -1.5708, 1.5708, -1.5708, -1.5708, 0.0]
+  goal_tcp_pose:
+    position: [-0.5076158033244037, -0.04842440586447678, 0.4880003673189924]
+    quaternion: [2.5878825541392207e-06, -0.7648433704546401, -0.6442162825207386, -2.2154401746465895e-07]
+  constraints: {}
+  reference_goal_q: [-0.1708, -1.5708, 1.5708, -1.5708, -1.5708, 0.0]
+  expected_direct: BLOCKED
+  direct: {ref: cases/single-obstacle/arc-review/direct.yaml, sha256: 'sha256:acbe98af3569ab9533b9cfc80d3fbe9a1ca7e5f950afb092f9be071802a67944'}
+  reference: {ref: cases/single-obstacle/arc-review/reference.yaml, sha256: 'sha256:e347b530e7b1e834c4c77cd0bdf6602816c00a6603086d38cd617a8463434036'}
+  validation: {ref: cases/single-obstacle/arc-review/validation.yaml, sha256: 'sha256:c2e3fcabc3cb59e8992926fdc76097f9e3c8bc29aa4721f06b76d07fd7558859'}
+  approval_status: pending
+  appearance: {box: warm-gray}
+  identity: {model_id: 'menagerie/universal_robots_ur5e@8161bba264d7fa7c99ca301e91e7fb44737676ad+sha256:ffd0a7b336d3', collision_policy_sha256: 'sha256:7815bf1d8afa9dd40415fdf632d6ff0799db64316a44bbcc57b2d3542c4b2bbb',
+    tolerances_sha256: 'sha256:dcb359057734b5b36e08c6e9a80405bd84ed2774689bff950886ffbbc4e8edb9'}

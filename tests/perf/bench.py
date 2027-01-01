@@ -1,4 +1,4 @@
-"""Paired base/candidate timing of the 11 replay conditions (contracts/perf-comparison.md).
+"""Paired base/candidate timing of the 13 replay conditions (contracts/perf-comparison.md).
 
 Run after ``prepare.py`` on a new batch. The controller never imports Core: Warm requests run in one persistent
 worker per variant and condition (``worker.py``), Cold runs start ``python -m motionlab_core.replay_run`` per run.
@@ -19,9 +19,11 @@ from records import result_digest, summary
 
 PREP_RUNS = 3
 STABILIZE_S = 60
-# E11 workload (contracts/perf-comparison.md §조건): kinematic sample_count, physics steps_completed.
-WORKLOAD = {"dev-free-long-simple-direct": (172, 1855), "dev-obs-box-simple-via-1": (331, 2647),
-            "dev-obs-cyl-simple-via-1": (593, 3957), "edge-hit-obs-simple-direct": (315, None)}
+# Kinematic sample_count and physics steps_completed, computed from the path files: samples = sum(ceil(max joint step /
+# 0.005 rad)) + 1, steps = ceil((path duration + 2 s settle) / 0.002 s). None: expected collision, kinematic only.
+WORKLOAD = {"open-space_long-move_ref": (423, 3107), "single-obstacle_box-side-detour_ref": (405, 3014),
+            "single-obstacle_cylinder-detour_ref": (357, 2775), "single-obstacle_box-side-detour_direct": (315, None),
+            "cluttered-space_under-board-over-box_ref": (628, 4129)}
 WORKER = Path(__file__).with_name("worker.py")
 
 
@@ -42,7 +44,7 @@ def expected(condition):
     mode, path_id = CONDITIONS[condition]
     samples, steps = WORKLOAD[path_id]
     if mode == "kinematic":
-        return {"verdict": "INVALID" if path_id.startswith("edge-") else "VALID", "samples": str(samples), "steps": "0"}
+        return {"verdict": "INVALID" if steps is None else "VALID", "samples": str(samples), "steps": "0"}
     return {"verdict": "PASS", "samples": "", "steps": str(steps)}
 
 
@@ -201,7 +203,7 @@ def main():
     parser.add_argument("--batch", required=True)
     parser.add_argument("--stage", required=True, choices=("pilot", "main"))
     parser.add_argument("--pairs", type=int, help="valid pairs per condition (pilot 1, main 40)")
-    parser.add_argument("--conditions", help="comma-separated condition IDs (default all 11)")
+    parser.add_argument("--conditions", help="comma-separated condition IDs (default all 13)")
     args = parser.parse_args()
     batch = batch_dir(args.batch)
     target = args.pairs or (1 if args.stage == "pilot" else 40)

@@ -1,0 +1,4 @@
+# 사용자 결정 기록. 형식: specs/005-benchmark-case-generation/data-model.md §CaseApproval
+{decision: revise, decided_on: '2026-12-22T15:16', recorded_on: '2026-12-22T15:16', quote: 'box-side, cylinder에서는 각각의 박스와
+    실린더가 매니퓰레이터 본체와 좀더 가까웠으면 좋겠어. 즉 매니퓰레이터 본체와 좀더 가까워서 박스랑 실린더를 우회할 때 좀더 매니퓰레이터의 자세가 크게 변하도록 해줬으면 좋겠어. 시작점과 끝점은 좋은 것 같아. 너무
+    과하게 가까이하거나 높이진 말고 적절하게 조절해줘.', scope: 공식 Benchmark, validation_sha256: 'sha256:3205246e7130c72f7759caab00df52be243723fdd08eaece740ed0ef60c4d6c5'}

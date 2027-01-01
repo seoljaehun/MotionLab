@@ -21,7 +21,7 @@ from motionlab_viewer.connection import ConnectionState
 from motionlab_viewer.settings import DEFAULT_SETTINGS_PATH
 
 REPO = Path(__file__).resolve().parents[2]
-PATH = "dev-obs-cyl-simple-via-1"  # in both modes longer than the time Core needs to notice silence
+PATH = "single-obstacle_arc-detour-high_ref"  # 4.5 s: in both modes longer than the time Core needs to notice silence
 REPEATS = 3
 
 

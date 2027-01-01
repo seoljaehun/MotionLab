@@ -1,0 +1,18 @@
+path_id: container_inside-to-outside_ref
+scene: ../../../scenes/container-inside-to-outside.yaml
+scene_id: container-inside-to-outside@sha256:27a2036d064a
+purpose: normal
+waypoints:
+- [1.6546, -1.2516, 1.9259, -2.2451, -1.7282, 0.0]
+- [1.5280082091035634, -1.4179272132780263, 1.833794564120559, -2.2701546259786625, -1.0055040841091605, -0.22995385507987565]
+- [0.9490367465103657, -1.4076624008119643, 1.8648978760813288, -2.588212681110773, -0.25546598424441846, -0.23104262946772325]
+- [0.7363, -1.1011, 2.0939, -2.5636, -0.3213, 0.0]
+times: [0.0, 1.445391831781679, 2.945468031511163, 3.5585928331350916]
+provenance:
+  kind: benchmark_generated
+  source_case: container/inside-to-outside
+  trace_ref: benchmark/cases/container/inside-to-outside/validation.yaml
+  author: MotionLab
+  created_on: '2026-12-22'
+  basis: user_approval
+  approval: {approved_by: 프로젝트 사용자, approved_on: '2026-12-22', scope: 공식 Benchmark, revalidation_ref: validation.yaml, min_distance_m: 0.028326025022985556}

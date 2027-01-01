@@ -19,7 +19,7 @@ from pathlib import Path
 WINDOWS_REPO = Path(__file__).resolve().parents[2]
 DEFAULT_DISTRO = "Ubuntu-24.04"
 DEFAULT_PYTHON = "/home/seolj/miniforge3/envs/motionlab/bin/python"
-DEFAULT_SERVICE_CONFIG = "configs/service/default.yaml"
+DEFAULT_SERVICE_CONFIG = "tests/windows/service.yaml"  # the test Benchmark catalog
 
 
 class WindowsContext:
@@ -108,8 +108,9 @@ def _from_wsl(path: Path, initial_scene: str) -> int:
     for field in ("scene_dirs", "path_dirs"):
         config[field] = [str(item) for item in getattr(resolved, field)]
     if resolved.benchmark is not None:
-        for field in ("cases", "revalidation", "paths"):
-            config["benchmark"][field] = str(getattr(resolved.benchmark, field))
+        for field in ("catalog", "review"):
+            value = getattr(resolved.benchmark, field)
+            config["benchmark"][field] = None if value is None else str(value)
     else:
         del config["benchmark"]
 

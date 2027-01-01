@@ -1,0 +1,17 @@
+path_id: ground_low-reach-transition_ref
+scene: ../../../scenes/ground-low-reach-transition.yaml
+scene_id: ground-low-reach-transition@sha256:78a432c8e1eb
+purpose: normal
+waypoints:
+- [0.0, -0.9575, 2.5481, -3.4407, -1.4568, 0.0]
+- [-0.32608185620514823, -0.8955684726739337, 1.8869286473952185, -2.384277991538096, -0.9325871628367207, -0.06575095209171201]
+- [-0.49, -0.1651, 0.2345, -0.0624, -0.3726, 0.0]
+times: [0.0, 2.112844016923808, 6.756600000000001]
+provenance:
+  kind: benchmark_generated
+  source_case: ground/low-reach-transition
+  trace_ref: benchmark/cases/ground/low-reach-transition/validation.yaml
+  author: MotionLab
+  created_on: '2026-12-22'
+  basis: user_approval
+  approval: {approved_by: 프로젝트 사용자, approved_on: '2026-12-22', scope: 공식 Benchmark, revalidation_ref: validation.yaml, min_distance_m: 0.023381955969882167}

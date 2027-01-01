@@ -19,7 +19,7 @@ spec FR-022의 관문을 판정한다.
 
 **Primary Dependencies**: MuJoCo 3.17.x, NumPy 2.4.x, SciPy (기존 그대로. 새 의존성 없음)
 
-**Storage**: 파일. 원시 측정 기록 `runs/perf/`(Git 무시), 요약 `baseline/core-optimization/`, 판정 `specs/004-core-optimization/validation/`
+**Storage**: 파일. 원시 측정 기록 `runs/perf/`(Git 무시), 요약 `records/core-optimization/`, 판정 `specs/004-core-optimization/validation/`
 
 **Testing**: pytest(Ubuntu headless 전체, `pyproject.toml`), Windows 시험(`tests/windows/run.py`), 비교·측정 도구 `tests/perf/`(pytest 수집 대상 아님)
 
@@ -95,13 +95,13 @@ tests/
     ├── memory.py          # 대체된 메모리 배치(T035, trim 뒤 RSS)
     └── memdiag.py         # 메모리 진단(T036)과 메모리 관문 판정(T037, --judge)
 
-baseline/core-optimization/<batch-id>/   # 커밋하는 측정 요약
-baseline/core-optimization/pytest/<RunId>/  # pytest 세션 기록(--motionlab-record-dir)
+records/core-optimization/<batch-id>/   # 커밋하는 측정 요약
+records/core-optimization/pytest/<RunId>/  # pytest 세션 기록(--motionlab-record-dir)
 runs/perf/<batch-id>/                    # 원시 측정 기록(Git 무시)
 ```
 
 **Structure Decision**: 기존 저장소 구조(`docs/architecture.md §외부 의존성과 저장소 구조`)를 그대로 쓴다. 측정 도구는 시험 지원
-구조인 `tests/` 아래 `perf/`에 두고, 기록은 `baseline/`(요약)과 `runs/`(원시)를 쓴다. 새 최상위 폴더는 만들지 않는다.
+구조인 `tests/` 아래 `perf/`에 두고, 기록은 `records/`(요약)과 `runs/`(원시)를 쓴다. 새 최상위 폴더는 만들지 않는다.
 
 ## Phase 0 결과
 

@@ -1,0 +1,5 @@
+# 큰 자세 변화: 접힌 자세에서 아래를 보던 공구가, 팔 전체가 돌며 펴진 뒤 옆을 수평으로 바라본다
+name: open-space-large-pose-change
+base_proxy: pose_base_proxy
+obstacles: []
+initial_joint_positions: [-2.4856, -1.2869, 2.1234, -2.4073, -1.5708, -0.9148]

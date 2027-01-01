@@ -1,0 +1,3 @@
+# 사용자 결정 기록. 형식: specs/005-benchmark-case-generation/data-model.md §CaseApproval
+{decision: approved, decided_on: '2026-12-22T16:24', recorded_on: '2026-12-22T16:24', quote: 둘 다 승인. cluttered-space로 넘어가줘,
+  scope: 공식 Benchmark, validation_sha256: 'sha256:d9b890da7d4edd3fcaa09f4cd1fbb8ea36a912cd28af6e1c8c78694a8d81aa50'}

@@ -1,0 +1,4 @@
+# 경계: 공식 사례 없음(검토 목록만 쓰는 경우)
+format: motionlab-benchmark-catalog/1
+types: ../../../../benchmark/types.yaml
+cases: []

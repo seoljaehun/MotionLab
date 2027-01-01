@@ -1,0 +1,9 @@
+path_id: barrier_around-edge_direct
+scene: ../../../scenes/barrier-around-edge.yaml
+scene_id: barrier-around-edge@sha256:cb10c33fbbf6
+purpose: expected_collision
+waypoints:
+- [-1.7812, -1.072, 1.3703, -1.8691, -1.5708, -0.8213]
+- [-0.4954, -0.9349, 1.2431, -1.879, -1.5708, 0.4645]
+provenance: {kind: benchmark_generated, source_case: barrier/around-edge, trace_ref: benchmark/cases/barrier/around-edge/validation.yaml,
+  author: MotionLab, created_on: '2026-12-22', basis: analytic}

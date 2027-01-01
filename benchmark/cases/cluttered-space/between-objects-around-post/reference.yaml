@@ -1,0 +1,19 @@
+path_id: cluttered-space_between-objects-around-post_ref
+scene: ../../../scenes/cluttered-space-between-objects-around-post.yaml
+scene_id: cluttered-space-between-objects-around-post@sha256:fbd9b9f8118b
+purpose: normal
+waypoints:
+- [1.7589, -1.2136, 1.8828, -2.24, -1.5708, 0.0]
+- [1.7467572557535402, -1.2961303346713484, 1.6016428770417945, -2.3166709201035034, -1.7632996637641047, -0.2437931101863109]
+- [0.9802562408595556, -1.8925659804716939, 1.6239870207536489, -1.1817203298856187, -1.6385471059771934, -0.29444299583968414]
+- [-0.08070052467024902, -1.4845376843851346, 1.7882725486426563, -1.6304042281376283, -1.0963910188999424, 0.08144626849669903]
+- [-0.1341, -1.1867, 1.8985, -2.2826, -1.5708, 0.0]
+times: [0.0, 0.562314245916411, 2.8322154263521804, 4.95412895741179, 6.258520501136533]
+provenance:
+  kind: benchmark_generated
+  source_case: cluttered-space/between-objects-around-post
+  trace_ref: benchmark/cases/cluttered-space/between-objects-around-post/validation.yaml
+  author: MotionLab
+  created_on: '2026-12-22'
+  basis: user_approval
+  approval: {approved_by: 프로젝트 사용자, approved_on: '2026-12-22', scope: 공식 Benchmark, revalidation_ref: validation.yaml, min_distance_m: 0.026682487112168855}

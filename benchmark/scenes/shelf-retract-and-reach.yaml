@@ -1,0 +1,40 @@
+# 칸막이 옆 칸으로: 같은 층에서 칸막이로 나뉜 왼쪽 칸 안에서 오른쪽 칸 안으로 간다
+name: shelf-retract-and-reach
+base_proxy: pose_base_proxy
+obstacles:
+  - name: shelf_leg_a
+    shape: cylinder
+    position: [-0.1033, 0.7952, 0.3855]
+    orientation: [1.0, 0.0, 0.0, 0.0]
+    size: [0.015, 0.3855]
+  - name: shelf_leg_b
+    shape: cylinder
+    position: [0.7403, 0.3082, 0.3855]
+    orientation: [1.0, 0.0, 0.0, 0.0]
+    size: [0.015, 0.3855]
+  - name: shelf_leg_c
+    shape: cylinder
+    position: [-0.2203, 0.5925, 0.3855]
+    orientation: [1.0, 0.0, 0.0, 0.0]
+    size: [0.015, 0.3855]
+  - name: shelf_leg_d
+    shape: cylinder
+    position: [0.6233, 0.1055, 0.3855]
+    orientation: [1.0, 0.0, 0.0, 0.0]
+    size: [0.015, 0.3855]
+  - name: board_1
+    shape: box
+    position: [0.26, 0.4503, 0.293]
+    orientation: [0.9659258263, 0.0, 0.0, -0.2588190451]
+    size: [0.472, 0.132, 0.01]
+  - name: board_2
+    shape: box
+    position: [0.26, 0.4503, 0.741]
+    orientation: [0.9659258263, 0.0, 0.0, -0.2588190451]
+    size: [0.472, 0.132, 0.01]
+  - name: divider_1
+    shape: box
+    position: [0.26, 0.4503, 0.517]
+    orientation: [0.9659258263, 0.0, 0.0, -0.2588190451]
+    size: [0.01, 0.132, 0.214]
+initial_joint_positions: [-1.7472, -1.3317, 1.6587, -3.4686, -1.5666, 0.0]

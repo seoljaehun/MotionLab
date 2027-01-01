@@ -1,0 +1,10 @@
+# 시험 카탈로그 경로. build_catalogs.py가 만든다.
+path_id: open-space_pan-left_direct
+scene: ../../../scenes/open-space-home.yaml
+scene_id: open-space-home@sha256:eefd76dc8ed6
+purpose: normal
+waypoints:
+- [-1.5708, -1.5708, 1.5708, -1.5708, -1.5708, 0.0]
+- [-1.0708, -1.5708, 1.5708, -1.5708, -1.5708, 0.0]
+provenance: {kind: benchmark_generated, source_case: open-space/pan-left, trace_ref: benchmark/cases/open-space/pan-left/validation.yaml,
+  author: tests, created_on: '2026-12-21', basis: analytic}

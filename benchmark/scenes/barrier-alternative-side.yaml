@@ -1,0 +1,10 @@
+# 벽 옆으로 들어오기: 로봇 앞을 가로막는 벽(폭 약 0.60 m, 높이 0.80 m)의 왼쪽 바깥에서 벽과 로봇 사이 안쪽으로 들어온다
+name: barrier-alternative-side
+base_proxy: pose_base_proxy
+obstacles:
+  - name: wall
+    shape: box
+    position: [0.2015, 0.476, 0.4]
+    orientation: [1.0, 0.0, 0.0, 0.0]
+    size: [0.2985, 0.02, 0.4]
+initial_joint_positions: [-1.0186, -0.8199, 0.7682, -1.519, -1.5708, 0.5522]

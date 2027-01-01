@@ -1,0 +1,9 @@
+path_id: narrow-passage_enter-passage_direct
+scene: ../../../scenes/narrow-passage-enter-passage.yaml
+scene_id: narrow-passage-enter-passage@sha256:111d4b2f46dd
+purpose: expected_collision
+waypoints:
+- [-4.4311, -0.97, 0.0, -1.3548, -1.7877, 0.0]
+- [-4.9213, -1.3222, 1.3986, -3.218, -1.4778, 0.0]
+provenance: {kind: benchmark_generated, source_case: narrow-passage/enter-passage, trace_ref: benchmark/cases/narrow-passage/enter-passage/validation.yaml,
+  author: MotionLab, created_on: '2026-12-22', basis: analytic}

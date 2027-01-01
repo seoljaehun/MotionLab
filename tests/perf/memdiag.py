@@ -30,7 +30,6 @@ from common import ROOT, VARIANTS, batch_dir, sha, variant_env, write_json
 
 PREP = 3
 DEFAULT_CONDITIONS = ("W-K-BOX", "W-K-EDGE", "W-K-FREE")
-WARM = ("W-K-FREE", "W-K-BOX", "W-K-CYL", "W-K-EDGE", "W-P-FREE", "W-P-BOX", "W-P-CYL")
 MB = 1024  # KiB
 GATE_FROM, GATE_TO, GATE_WORKERS = 50, 300, 3
 
@@ -211,8 +210,10 @@ def judge(args):
     root = batch / "memdiag"
     meta = json.loads((root / "meta.json").read_text())
     sources = json.loads((batch / "sources.json").read_text())
+    core_from = sources["base"].get("core_from")
     result, lines = {}, [f"# 메모리 재판정 `{args.batch}`", "",
-                         f"- base `{sources['base']['commit'][:9]}`, candidate `{sources['candidate']['commit'][:9]}`, "
+                         f"- base `{sources['base']['commit'][:9]}`"
+                         + (f"(최적화 파일 3개는 `{core_from[:9]}`)" if core_from else "") + f", candidate `{sources['candidate']['commit'][:9]}`, "
                          f"비교군별 워커 {meta['workers']}개, 요청 {meta['requests']}회, {meta['every']}회마다 gc.collect + malloc_trim(0) 뒤 기록",
                          f"- 도구 커밋 `{meta['tools_commit'][:9]}`" + (" (미커밋 변경 있음)" if meta.get("tools_dirty") else ""),
                          "- 규칙(spec FR-022, 2026-12-19 사용자 결정): 워커 중앙값으로 (1) 후보 in_use(300)−in_use(50) ≤ base + 5 MB, "
@@ -242,7 +243,7 @@ def judge(args):
         target = (args.publish if args.publish.is_absolute() else ROOT / args.publish) / batch.name
         target.mkdir(parents=True, exist_ok=False)
     write_json(target / "judge.json", {"batch_id": batch.name, "meta": meta, "sources": {
-        k: v["commit"] for k, v in sources.items()}, "conditions": result, "memory_gate": gate})
+        k: v["commit"] for k, v in sources.items()}, "base_core_from": core_from, "conditions": result, "memory_gate": gate})
     (target / "judge.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(target / "judge.md")
     print(json.dumps({"memory_gate": gate}))

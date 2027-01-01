@@ -154,13 +154,13 @@
 - 결정: 진행은 실행 스레드 없이 `step(1)` 반복(결정성). `resources_released`는 실행 스레드 없음(`sim._thread is None`)·기록 파일 핸들 모두 closed·Simulation 참조 해제(`weakref` + `gc.collect()`) 모두 참일 때 true. scratch에서 Simulation 참조를 일부러 남기면 false가 되는 것 확인. CPU는 실행 시작 대비 증가분, 최대 RSS는 시작·100 step마다·끝에서 잰 값의 최대(psutil은 Linux 최대값 없음). 부동소수 셀은 `repr`(왕복 가능). integrator·solver는 MuJoCo enum 이름에서 접두어를 뗀 소문자(`implicitfast`, `newton`).
 - 결정: 설정·장면·충돌 정책 오류(`INVALID_CONFIG`·`INVALID_SCENE`)는 폴더 생성 전에 올리고 CLI 2, 그 밖의 `CoreError`·실패·중단은 1. 세션 기록 열은 요약 열 중 세션에 해당하는 항목 + `tests_passed`·`tests_failed`·`tests_errors`(setup·teardown 실패)·`tests_skipped`, 상태는 pytest 종료 코드 OK→completed, INTERRUPTED→interrupted, 나머지 failed(error_code는 ExitCode 이름). 세션 기록 실패는 세션 종료 코드를 1로 바꿈.
 - 결정: example.yaml의 `output_dir`은 저장소 루트 `runs/`(`../../runs`)로 두고 `.gitignore`에 `/runs/`(루트 고정, `configs/runs/`·`tests/fixtures/runs/`는 무시되지 않음) 추가. quickstart §4의 fixture 이름을 실제 이름 `invalid_unknown_key.yaml`로 고침.
-- 다음: Phase 8 체크포인트(전체 user story 통과) 충족. 커밋 후 Phase 9(T057~). 성능 기준선 `baseline/core-foundation/` 기록(quickstart §2)은 Phase 9 task에서 다룸.
+- 다음: Phase 8 체크포인트(전체 user story 통과) 충족. 커밋 후 Phase 9(T057~). 성능 기준선 `records/core-foundation/` 기록(quickstart §2)은 Phase 9 task에서 다룸.
 
 ## 2026-12-14 16:55 · Claude Code · 실행 C T057–T058 멈춤
 - 상태: `tests/integration/test_error_coverage.py`(T057, 8 passed)와 `tests/integration/test_resource_cleanup.py`(T058, 31 passed)를 작성하고, T058이 요구하는 `Simulation.close()` 자원 해제를 구현했다. T057·T058 체크. 전체 `pytest` 672 passed(633 + 39). T058 시험은 구현 전에 25 failed(예상대로)였다. ruff는 환경에 없어 실행하지 않았다. 미커밋(마지막 커밋 `6aca769`).
 - 결정(사용자 선택, 대기 해소): `close()` 뒤 동작. `SimulationStatus.CLOSED`를 추가했다. `close()`는 실행 스레드를 멈추고 `_model`·`_data`·`_contact_data`·`Kinematics`·`Dynamics`·`CollisionChecker` 참조를 놓으며, 여러 번 불러도 된다. 그 뒤 `status`·`close()`를 뺀 모든 메서드·속성(`pause` 포함)은 `INVALID_STATE`다. 밖에서 얻어 둔 진단 객체도 현재 상태를 읽으려 하면 `INVALID_STATE`다(`_copy_qpos`·`_copy_state` 가드). data-model §SimulationStatus 표와 core-api `close` 줄에 반영했다.
 - 결정(시험): T057은 SC-008 6종마다 대표 사례 하나로 코드가 일치하고 서로 다름을 본다. 세부 경우는 기능별 시험이 맡는다. T058의 Simulation 해제 확인은 객체가 살아 있는 채로 MjModel·MjData weakref가 죽는지 보므로, 기존 `execute_run`의 Simulation 전체 weakref 판정보다 강하다. 기록 파일은 `psutil.open_files()`로 정상·실패·중단 경로와 `RunRecorder` 단독 경로를 본다.
-- 다음: T062(등록부 시험, [P]) → T059(전체 검증·quickstart) → T060(기준선; `baseline/` 커밋 여부 확인 필요) → T061.
+- 다음: T062(등록부 시험, [P]) → T059(전체 검증·quickstart) → T060(기준선; `records/` 커밋 여부 확인 필요) → T061.
 
 ## 2026-12-14 17:09 · Claude Code · 실행 C T059–T062 멈춤 (Phase 9 끝, 전체 task 체크)
 - 상태: 사용자 요청대로 T062 → T059 → T060 → T061 순서로 진행했고 모두 체크했다. 전체 `pytest` 689 passed(672 + T062 17). ruff는 환경에 없어 실행하지 않았다. 미커밋(마지막 커밋 `1b5255d`).
@@ -173,7 +173,7 @@
   - §5: 직접 실행해 확인했다. 장면 ID, 0.0, Home TCP Pose, `VALID`.
   - §6: 3 passed.
   - 예상과 다른 점은 없다.
-- T060: `baseline/core-foundation/20261214T080829Z-81c4f0/summary.csv`를 남겼다. 사용자 결정에 따라 저장소에 커밋한다. 측정값: wall 34.1 s, CPU user 24.75 s / system 6.01 s, RSS peak 691 MiB / end 411 MiB, 689 passed. `git_dirty=true`인 것은 T062 시험과 tasks.md가 아직 커밋되지 않아서다. Core 코드는 `1b5255d`와 같다.
+- T060: `records/core-foundation/20261214T080829Z-81c4f0/summary.csv`를 남겼다. 사용자 결정에 따라 저장소에 커밋한다. 측정값: wall 34.1 s, CPU user 24.75 s / system 6.01 s, RSS peak 691 MiB / end 411 MiB, 689 passed. `git_dirty=true`인 것은 T062 시험과 tasks.md가 아직 커밋되지 않아서다. Core 코드는 `1b5255d`와 같다.
 - T061: 관문 7개 모두 PASS이고 `plan.md`는 고치지 않았다.
   - IV: core import는 MuJoCo·NumPy·PyYAML·psutil·표준 라이브러리뿐이고, SciPy는 core에서 쓰지 않는다.
   - VI: `secrets`는 RunId 접미사에만 쓰고 시뮬레이션 난수가 아니다.
@@ -182,8 +182,8 @@
 - 다음: 모든 task를 체크했으므로 converge를 제안한다. 로드맵 진행 상태 갱신은 docflow Update로 안내한다.
 
 ## 2026-12-14 17:27 · Claude Code · T060 기준선 재기록, quickstart §2 명령 정정
-- 상태: T062를 `5563f36`으로 커밋했다. 이전 기준선(`git_dirty=true`)을 지우고 다시 기록했다: `baseline/core-foundation/20261214T082637Z-380fbb/summary.csv`(`git_commit=5563f36`, `git_dirty=false`). 측정값: wall 35.6 s, CPU user 25.1 s / system 6.74 s, RSS peak 721 MiB / end 438 MiB, 689 passed.
-- 발견: `pytest --motionlab-record-dir baseline/core-foundation`(띄어 쓴 형태)는 기록 폴더가 이미 있으면 `unrecognized arguments`로 실패한다. pytest가 처음 conftest를 찾을 때 옵션 값을 시험 경로로 읽어 `tests/conftest.py`를 불러오지 않기 때문이다. 처음 기록할 때는 폴더가 없어서 통과했다. `--motionlab-record-dir=<dir>` 형태는 항상 동작한다.
+- 상태: T062를 `5563f36`으로 커밋했다. 이전 기준선(`git_dirty=true`)을 지우고 다시 기록했다: `records/core-foundation/20261214T082637Z-380fbb/summary.csv`(`git_commit=5563f36`, `git_dirty=false`). 측정값: wall 35.6 s, CPU user 25.1 s / system 6.74 s, RSS peak 721 MiB / end 438 MiB, 689 passed.
+- 발견: `pytest --motionlab-record-dir records/core-foundation`(띄어 쓴 형태)는 기록 폴더가 이미 있으면 `unrecognized arguments`로 실패한다. pytest가 처음 conftest를 찾을 때 옵션 값을 시험 경로로 읽어 `tests/conftest.py`를 불러오지 않기 때문이다. 처음 기록할 때는 폴더가 없어서 통과했다. `--motionlab-record-dir=<dir>` 형태는 항상 동작한다.
 - 수정: quickstart §2, run-config-and-records.md §pytest 세션 기록, `tests/conftest.py` docstring의 명령을 `=` 형태로 바꾸고 이유를 적었다. 동작 코드는 바꾸지 않았다. tasks.md T060 문구는 기록으로 남겨 두고 고치지 않았다.
 
 ## 2026-12-14 17:31 · Claude Code · converge 멈춤

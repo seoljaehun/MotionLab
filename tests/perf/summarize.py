@@ -19,7 +19,7 @@ REPRESENTATIVE = ("W-K-CYL", "W-P-CYL")
 P50_MIN_IMPROVEMENT_PCT = 10.0  # spec FR-022
 P95_MAX_REGRESSION_PCT = 5.0
 CPU_MAX_INCREASE_PCT = 5.0
-RSS_MAX_EXTRA_GROWTH_PP = 5.0  # latency-batch RSS diagnostic only (memory gate moved to memory.py, 2026-12-18)
+RSS_MAX_EXTRA_GROWTH_PP = 5.0  # latency-batch RSS diagnostic only (the memory gate is memdiag.py --judge)
 RSS_MAX_LATE_RATIO = 1.05
 TRIM_MAX_EXTRA_GROWTH_KB = 5 * 1024  # spec FR-022 memory gate (1): 5 MB, MB = 1,024 KiB (2026-12-18)
 TRIM_MAX_RATIO = 1.05  # spec FR-022 memory gate (2)
@@ -209,6 +209,7 @@ def summarize(batch, seed=SEED):
     for name, item in sources.items():
         tree = {k: v for k, v in item["hashes"].items() if k.split("/")[0] in ("core", "configs")}
         variants[name] = {"commit": item["commit"], "worktree_diff_sha256": item.get("diff_sha256"),
+                          "core_from": item.get("core_from"),
                           "tree_digest": hashlib.sha256(json.dumps(tree, sort_keys=True).encode()).hexdigest()}
     env = {name: json.loads((batch / f"env-{name}.json").read_text())
            for name in ("before", "after") if (batch / f"env-{name}.json").exists()}
@@ -227,8 +228,10 @@ def fmt(value, scale=1.0, digits=1, sign=False):
 
 def markdown(result):
     g = result["gates"]
+    core_from = result["variants"]["base"].get("core_from")
     lines = [f"# 성능 비교 요약 `{result['batch_id']}` ({result['stage']})", "",
-             f"- base `{result['variants']['base']['commit'][:9]}`, candidate "
+             f"- base `{result['variants']['base']['commit'][:9]}`"
+             + (f"(최적화 파일 3개는 `{core_from[:9]}`)" if core_from else "") + ", candidate "
              f"`{result['variants']['candidate']['commit'][:9]}`, 목표 {result['target_pairs']}쌍, "
              f"bootstrap {result['bootstrap']['resamples']}회 seed {result['bootstrap']['seed']}",
              "- 관문: " + ", ".join(f"{k} {'—' if v is None else ('통과' if v else '미달')}" for k, v in g.items()),
@@ -281,8 +284,10 @@ def commands(result, batch):
     prepare = ["$PY", "tests/perf/prepare.py", "--batch", batch.name, "--base", sources["base"]["commit"],
                "--candidate", sources["candidate"]["commit"] if not sources["candidate"]["worktree_diff_sha256"]
                else "WORKTREE"]
+    if sources["base"].get("core_from"):
+        prepare += ["--base-core-from", sources["base"]["core_from"]]
     bench = ["$PY", *result["bench"]["argv"]]
-    summary = ["$PY", "tests/perf/summarize.py", "--batch", batch.name, "--publish", "baseline/core-optimization/"]
+    summary = ["$PY", "tests/perf/summarize.py", "--batch", batch.name, "--publish", "records/core-optimization/"]
     tools = result["bench"]["tools_commit"] + (" with uncommitted tests/perf changes (see bench.tools_sha256)"
                                                if result["bench"]["tools_dirty"] else "")
     return "\n".join(["# repository root; tools at commit " + tools,

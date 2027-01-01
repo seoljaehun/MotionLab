@@ -27,7 +27,8 @@ Benchmark 추적 `specs/002-benchmark-path-execution/contracts/benchmark-trace.m
 수치·Windows 기준 `configs/validation/tolerances.yaml`, 충돌 기본 설정 `configs/collision/default.yaml`.
 
 **근거 자료** (보조 자료, 정본 아님): `kickoff/core-optimization.md`,
-E11 실험 설계·결과와 패치(`experiment/core-optimization/e11-integration-validation/`, 로컬 전용·Git 미추적).
+E11 실험 설계·결과와 패치(`experiment/core-optimization/e11-integration-validation/`, 로컬 전용·Git 미추적). 이 원본은 2027-01-01에 지웠다. 결론은 [preliminary-experiments.md](validation/preliminary-experiments.md)에 있다.
+`benchmark/e01_v6/`도 5단계에서 제거했다(`docs/decisions.md DEC-006`).
 
 ## Clarifications
 

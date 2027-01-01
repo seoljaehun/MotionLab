@@ -1,0 +1,14 @@
+# 해석 기준 후보(시험 자산). 형식: specs/005-benchmark-case-generation/contracts/casegen-cli.md §후보 파일
+type_id: open-space
+case_id: pan-left
+display_name: "왼쪽 회전"
+description: "Home에서 shoulder_pan만 +0.5 rad 돈다"
+motion_intent: "TCP가 수직축 둘레로 약 0.25 m 호를 그린다"
+representative: true
+scene: ../../../scenes/open-space-pan-left.yaml
+start_q: [-1.5708, -1.5708, 1.5708, -1.5708, -1.5708, 0.0]
+reference_goal_q: [-1.0708, -1.5708, 1.5708, -1.5708, -1.5708, 0.0]
+expected_direct:
+  verdict: VALID
+  reason: "pan만 돌면 로봇 전체가 Home 자세 그대로 강체 회전하고 장애물이 없다"
+appearance: {}

@@ -1,0 +1,20 @@
+# 물체 위와 기둥 옆으로: 낮은 상자 더미, 가는 기둥, 통이 놓인 앞쪽을 가로질러 간다
+name: cluttered-space-different-route
+base_proxy: pose_base_proxy
+obstacles:
+  - name: stack
+    shape: box
+    position: [0.1895, 0.4948, 0.153]
+    orientation: [0.9914448614, 0.0, 0.0, -0.1305261922]
+    size: [0.11, 0.15, 0.153]
+  - name: post
+    shape: cylinder
+    position: [-0.0125, 0.7415, 0.425]
+    orientation: [0.9914448614, 0.0, 0.0, -0.1305261922]
+    size: [0.05, 0.425]
+  - name: bin
+    shape: box
+    position: [0.4417, 0.6902, 0.224]
+    orientation: [0.9914448614, 0.0, 0.0, -0.1305261922]
+    size: [0.1, 0.08, 0.224]
+initial_joint_positions: [-1.2899, -1.1454, 1.4676, -1.893, -1.5708, 0.5427]

@@ -1,0 +1,20 @@
+# 여러 물체 한 번에 우회: 앞을 가로질러 선 상자·원기둥·상자 세 개의 한쪽 옆에서 반대쪽 옆으로 간다
+name: cluttered-space-multi-obstacle-detour
+base_proxy: pose_base_proxy
+obstacles:
+  - name: carton
+    shape: box
+    position: [-0.3573, 0.5714, 0.292]
+    orientation: [0.906307787, 0.0, 0.0, 0.4226182617]
+    size: [0.08, 0.08, 0.292]
+  - name: drum
+    shape: cylinder
+    position: [-0.5314, 0.395, 0.3805]
+    orientation: [0.906307787, 0.0, 0.0, 0.4226182617]
+    size: [0.07, 0.3805]
+  - name: crate
+    shape: box
+    position: [-0.6189, 0.2021, 0.2355]
+    orientation: [0.906307787, 0.0, 0.0, 0.4226182617]
+    size: [0.09, 0.08, 0.2355]
+initial_joint_positions: [-1.8065, -1.3516, 1.6276, -1.8468, -1.5708, -1.1084]

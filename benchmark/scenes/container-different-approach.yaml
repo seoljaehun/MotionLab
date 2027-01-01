@@ -1,0 +1,35 @@
+# 옆이 열린 용기로 접근: 위가 막히고 옆이 열린 용기의 윗면 위에서 옆 입구로 돌아 안으로 들어간다
+name: container-different-approach
+base_proxy: pose_base_proxy
+obstacles:
+  - name: panel_top
+    shape: box
+    position: [-0.0784, 0.5327, 0.539]
+    orientation: [0.8718428338, 0.0, 0.0, 0.4897857421]
+    size: [0.143, 0.241, 0.01]
+  - name: panel_bottom
+    shape: box
+    position: [-0.0784, 0.5327, 0.208]
+    orientation: [0.8718428338, 0.0, 0.0, 0.4897857421]
+    size: [0.143, 0.241, 0.01]
+  - name: panel_near
+    shape: box
+    position: [0.1189, 0.4126, 0.3735]
+    orientation: [0.8718428338, 0.0, 0.0, 0.4897857421]
+    size: [0.143, 0.01, 0.1555]
+  - name: panel_far
+    shape: box
+    position: [-0.2757, 0.6529, 0.3735]
+    orientation: [0.8718428338, 0.0, 0.0, 0.4897857421]
+    size: [0.143, 0.01, 0.1555]
+  - name: panel_end
+    shape: box
+    position: [-0.0092, 0.6463, 0.3735]
+    orientation: [0.8718428338, 0.0, 0.0, 0.4897857421]
+    size: [0.01, 0.221, 0.1555]
+  - name: stand
+    shape: box
+    position: [-0.0784, 0.5327, 0.099]
+    orientation: [0.8718428338, 0.0, 0.0, 0.4897857421]
+    size: [0.06, 0.06, 0.099]
+initial_joint_positions: [-2.0397, -1.6597, 1.2681, -1.1792, -0.2203, 0.0]

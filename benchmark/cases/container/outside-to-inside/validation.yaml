@@ -1,0 +1,196 @@
+# 사례 검증 기록. 형식: specs/005-benchmark-case-generation/data-model.md §CaseValidation
+identity:
+  type_id: container
+  case_id: outside-to-inside
+  model_id: menagerie/universal_robots_ur5e@8161bba264d7fa7c99ca301e91e7fb44737676ad+sha256:ffd0a7b336d3
+  scene_id: container-outside-to-inside@sha256:f281f0c623a6
+  scene_sha256: sha256:c542d63d878821851de7dad188d7c06b23602d50ddb2aa1574a5fe0b8f9651bc
+  collision_policy_sha256: sha256:7815bf1d8afa9dd40415fdf632d6ff0799db64316a44bbcc57b2d3542c4b2bbb
+  tolerances_sha256: sha256:dcb359057734b5b36e08c6e9a80405bd84ed2774689bff950886ffbbc4e8edb9
+  direct_sha256: sha256:c8b9bc70a60b761e9a8a9c946a24dbf06cee63d37a390bf99f4ee2b27aa44bdc
+  reference_sha256: sha256:c7fa89973f57531d04124c39bf9280293186d227516718f162a8c4dbd5f23212
+  candidate: experiment/benchmark-generation/container/outside-to-inside/candidate.yaml
+  candidate_sha256: sha256:f534f5fec7b42a48e846e376bdc2f16f28000a4571efce1e742112ecd5c12770
+  versions: {python: 3.14.8, mujoco: 3.17.0, numpy: 2.4.6, ompl: 2.0.2}
+  platform: Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39
+  command: python -m motionlab_casegen validate experiment/benchmark-generation/container/outside-to-inside/candidate.yaml
+  time_utc: '2026-12-22T13:07:36.632948+00:00'
+  git_commit: b017fd3d95855a34290746e4f2bc1abd397171f0
+  git_dirty: 'true'
+endpoints:
+  start_q: [-0.8513, -0.7201, 1.3106, -2.1612, -1.9181, 0.0]
+  reference_goal_q: [-1.6786, -1.2176, 1.9775, -2.3307, -1.7303, 0.0]
+  start_verdict: VALID
+  goal_verdict: VALID
+  start_tcp_pose:
+    position: [-0.5662117395749859, 0.4945412199876276, 0.13097505944326637]
+    quaternion: [0.060780958177265754, -0.9219057033206316, -0.3467517884446796, -0.1617366579299859]
+  goal_tcp_pose:
+    position: [-0.060280260495772814, 0.5407952584313162, 0.1930065108464673]
+    quaternion: [0.004290307751218971, 0.995373763612779, -0.05370464172824, 0.07955171542822338]
+  fk_check: {position_error_m: 0.0, orientation_error_rad: 3.361026734705063e-18, within_tolerance: true}
+  start_tcp_mm: [-566.2117395749859, 494.54121998762764, 130.97505944326636]
+  goal_tcp_mm: [-60.280260495772815, 540.7952584313161, 193.0065108464673]
+  position_diff_mm: 511.81441808415093
+  orientation_change_deg: 48.53843640088753
+  joint_delta_deg: [47.40079839117301, 28.50465030775846, 38.2105553572746, 9.711634627467465, 10.760147392556858, 0.0]
+  expected_direct: BLOCKED
+  expected_reason: 시작점은 왼쪽 벽 바깥의 벽보다 낮은 곳, 목표점은 용기 안이라서 두 끝점을 잇는 움직임이 왼쪽 벽을 가로지른다
+direct:
+  verdict: BLOCKED
+  expected: BLOCKED
+  intended_violation: obstacle
+  intent: MATCH
+  intent_reason: blocked only by 'obstacle' as intended
+  action: search
+  core_samples: {planned: 167, checked: 34}
+  first_invalid:
+    t: 0.19879518072289157
+    index: 33
+    joint_positions: [-1.0157632530120482, -0.8190006024096386, 1.4431765060240964, -2.19489578313253, -1.8807662650602408,
+      0.0]
+    category: obstacle
+    pairs:
+    - [wall_left, forearm_link/1, obstacle, 0.0006349848619755308]
+  incomplete_reason: null
+  error: null
+  categories: [obstacle]
+  category_first_t: {obstacle: 0.19637462235649547}
+  dense: {h_rad: 0.0025, sample_count: 332, incomplete: 0}
+  min_distance:
+    criterion_m: -0.05292351222672683
+    criterion_pair: [wall_left, wrist_3_link/0]
+    all_pairs_m: -0.05292351222672683
+    all_pairs_pair: [wall_left, wrist_3_link/0]
+search:
+  used: true
+  status: FOUND
+  budget_s: 330.0
+  range_rad: 0.5
+  attempts:
+  - index: 1
+    method: rrt_connect
+    seed: 101
+    time_limit_s: 30.0
+    result: EXACT
+    accepted: true
+    reason: exact solution
+    wall_time_s: 2.1910401150016696
+    exit_code: 0
+    signal: null
+    planner_status: Exact solution
+    waypoint_count: 5
+    callbacks: {state: 5, motion: 5}
+    verification: ok
+    folder: /home/seolj/Workspace/projects/MotionLab/experiment/benchmark-generation/container/outside-to-inside/plan/attempt-1-rrt_connect-101
+  adopted_attempt: 1
+  shortcut_used: true
+  shortcut_failure: null
+  raw_waypoint_count: 5
+  shortcut_waypoint_count: 3
+  raw_waypoints:
+  - [-0.8513, -0.7201, 1.3106, -2.1612, -1.9181, 0.0]
+  - [-1.0862455738763737, -0.9556108141704656, 1.3352426938933077, -2.043890417204538, -1.577327918660331, -0.09402564398147599]
+  - [-1.2616008879089469, -1.2715529792387854, 1.6127844391122288, -2.239510462674031, -1.5920921917947897, -0.15660723778221097]
+  - [-1.3728927123803756, -1.4720703126990937, 1.7889303823521379, -2.3636635964618082, -1.601462554496334, -0.19632556505867937]
+  - [-1.6786, -1.2176, 1.9775, -2.3307, -1.7303, 0.0]
+  record: /home/seolj/Workspace/projects/MotionLab/experiment/benchmark-generation/container/outside-to-inside/plan-result.yaml
+clearance:
+  threshold_m: 0.02
+  min_distance_m: 0.022172451030919214
+  min_distance_pair: [wall_left, wrist_1_link/0]
+  min_distance_all_pairs_m: 0.002999999999999989
+  min_distance_all_pairs_pair: [floor, shoulder_link/0]
+  excluded_fixed_pairs:
+  - [floor, shoulder_link/0]
+  - [pose_base_proxy, upper_arm_link/0]
+  meets_threshold: true
+path: {waypoint_count: 3, max_joint_interval_rad: 0.7519703126990938, joint_path_length_rad: 1.6162942133475293, tcp_path_length_m: 0.7445739684268726,
+  detour_m: 0.23275955034272167, joint_limit_margin_deg: 66.69228735322783, joint_limit_margin_joint: 3}
+checks:
+  summary: ok
+  core:
+    policy: {margin_m: 0.002, max_joint_step_rad: 0.005, max_samples: 10000}
+    planned_samples: 215
+    checked_samples: 215
+    violations: 0
+    incomplete: 0
+    segments:
+    - {segment: 0, verdict: VALID, samples: 152}
+    - {segment: 1, verdict: VALID, samples: 63}
+    min_distance_m: 0.022172451030919214
+    min_distance_pair: [wall_left, wrist_1_link/0]
+    min_distance_all_pairs_m: 0.002999999999999989
+    min_distance_all_pairs_pair: [floor, shoulder_link/0]
+    passed: true
+  dense:
+    h_rad: 0.0025
+    sample_count: 425
+    violations: 0
+    incomplete: 0
+    errors: 0
+    first_violation: null
+    first_incomplete: null
+    error_messages: []
+    min_distance_m: 0.02217487314839696
+    min_distance_pair: [wall_left, wrist_1_link/0]
+    min_distance_all_pairs_m: 0.002999999999999989
+    min_distance_all_pairs_pair: [floor, shoulder_link/0]
+    passed: true
+  reload: {passed: true, bit_exact: true, checks: ok, same_numbers: true}
+timing:
+  rule: constant_joint_speed
+  max_joint_speed_rad_s: 0.5
+  min_segment_s: 0.1
+  total_s: 2.1153552006374365
+  times: [0.0, 1.5039406253981875, 2.1153552006374365]
+kinematic:
+  mode: kinematic
+  ran: true
+  result: PASS
+  status: completed
+  reasons: []
+  verdict: VALID
+  core_acceptance: null
+  final_error_max_rad: null
+  final_reach_tolerance_rad: null
+  forbidden_contact_count: null
+  tracking: {}
+  start_matches: true
+  end_matches: true
+  sample_count: 214
+  invalid_count: 0
+  run_id: 20261222T130734Z-66a4b3
+  run_dir: /home/seolj/Workspace/projects/MotionLab/runs/casegen/20261222T130734Z-66a4b3
+physics:
+  mode: physics
+  ran: true
+  result: PASS
+  status: completed
+  reasons: []
+  verdict: null
+  core_acceptance: NOT_EVALUATED
+  final_error_max_rad: 0.012624998866986203
+  final_reach_tolerance_rad: 0.03
+  forbidden_contact_count: 0
+  tracking: {max_joint_error_rad: 0.11562419953049341, max_tcp_pos_err_m: 0.07978624523735167, max_tcp_rot_err_rad: 0.19938741390230916}
+  start_matches: null
+  end_matches: null
+  sample_count: null
+  invalid_count: null
+  run_id: 20261222T130735Z-e16b40
+  run_dir: /home/seolj/Workspace/projects/MotionLab/runs/casegen/20261222T130735Z-e16b40
+  acceptance: PASS
+resources:
+  wall_time_s: 6.279930823999166
+  cpu_user_s: 6.76
+  cpu_system_s: 0.31
+  rss_peak_mib: 246.1796875
+  rss_end_mib: 246.1796875
+  stages_s: {load: 2.4e-05, endpoints_direct: 1.666893, path_checks: 1.164223, write_reload: 1.128923, metrics: 0.088284,
+    kinematic: 0.556809, physics: 1.6433}
+external_refs: []
+auto_result:
+  result: PASS
+  failed_checks: []
+  checks: {endpoints: true, direct_intent: true, core: true, dense: true, clearance: true, reload: true, kinematic: true}

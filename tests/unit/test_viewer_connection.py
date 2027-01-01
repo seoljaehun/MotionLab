@@ -1,4 +1,7 @@
-"""T015: 앱 연결 상태기계 (specs/003-windows-integration/data-model.md §ViewerConnection)."""
+"""T015: 앱 연결 상태기계 (specs/003-windows-integration/data-model.md §ViewerConnection).
+
+프로토콜 버전은 2다(specs/005-benchmark-case-generation/contracts/catalog-protocol.md).
+"""
 
 import copy
 import hashlib
@@ -15,10 +18,10 @@ SHA = hashlib.sha256(BLOB).hexdigest()
 CONNECT_TIMEOUT_S, RETRY_S, HEARTBEAT_S, TIMEOUT_S = 3.0, 1.0, 0.5, 2.0
 
 WELCOME = dict(
-    type="welcome", protocol=1, server_id="server", model_id="model", model_sha256=SHA, model_size=len(BLOB),
+    type="welcome", protocol=2, server_id="server", model_id="model", model_sha256=SHA, model_size=len(BLOB),
     mujoco_version="3", timestep_s=0.002, joint_names=list("abcdef"), joint_ranges=[[-1, 1]] * 6,
     heartbeat_s=HEARTBEAT_S, timeout_s=TIMEOUT_S, tcp_position_tolerance_m=1e-6, tcp_rotation_tolerance_rad=1e-6,
-    catalog=dict(scenes=[], paths=[]))
+    catalog=dict(scenes=[], paths=[], benchmark=dict(types=[], show_review=False)))
 
 
 def scene(scene_id="s1"):
@@ -101,7 +104,7 @@ def test_handshake_is_live_only_after_everything_matches(h):
     m.tick()
     assert m.state is S.CONNECTING and h.opens == 1
     m.connected()
-    assert h.sent == [dict(type="hello", protocol=1, client_id="app", mujoco_version="3", model_sha256=None)]
+    assert h.sent == [dict(type="hello", protocol=2, client_id="app", mujoco_version="3", model_sha256=None)]
     h.receive(WELCOME)
     assert m.state is S.CONNECTING and types(h) == ["hello"]
     h.receive(dict(type="model", sha256=SHA), blob=BLOB)
@@ -175,7 +178,7 @@ def test_rejection_stops_retrying_until_the_user_tries(h, code):
 
 
 @pytest.mark.parametrize(("changes", "code"), [
-    (dict(protocol=2), "PROTOCOL_MISMATCH"), (dict(mujoco_version="4"), "MODEL_MISMATCH")])
+    (dict(protocol=1), "PROTOCOL_MISMATCH"), (dict(mujoco_version="4"), "MODEL_MISMATCH")])
 def test_app_checks_versions_itself(h, changes, code):
     h.machine.tick()
     h.machine.connected()

@@ -1,0 +1,30 @@
+# 용기 안에서 바깥으로: 위가 열린 용기 안에서 손을 빼내 오른쪽 바깥 낮은 곳에 내려놓는 자세로 간다
+name: container-inside-to-outside
+base_proxy: pose_base_proxy
+obstacles:
+  - name: wall_left
+    shape: box
+    position: [0.3466, -0.5067, 0.1565]
+    orientation: [-0.035980921, 0.0, 0.0, -0.999352477]
+    size: [0.01, 0.207, 0.1565]
+  - name: wall_right
+    shape: box
+    position: [-0.0623, -0.4772, 0.1565]
+    orientation: [-0.035980921, 0.0, 0.0, -0.999352477]
+    size: [0.01, 0.207, 0.1565]
+  - name: wall_near
+    shape: box
+    position: [0.1563, -0.2955, 0.1565]
+    orientation: [-0.035980921, 0.0, 0.0, -0.999352477]
+    size: [0.195, 0.01, 0.1565]
+  - name: wall_far
+    shape: box
+    position: [0.128, -0.6885, 0.1565]
+    orientation: [-0.035980921, 0.0, 0.0, -0.999352477]
+    size: [0.195, 0.01, 0.1565]
+  - name: bottom
+    shape: box
+    position: [0.1422, -0.492, 0.01]
+    orientation: [-0.035980921, 0.0, 0.0, -0.999352477]
+    size: [0.195, 0.187, 0.01]
+initial_joint_positions: [1.6546, -1.2516, 1.9259, -2.2451, -1.7282, 0.0]

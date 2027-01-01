@@ -1,0 +1,9 @@
+path_id: cluttered-space_clutter-to-clutter_direct
+scene: ../../../scenes/cluttered-space-clutter-to-clutter.yaml
+scene_id: cluttered-space-clutter-to-clutter@sha256:be5e9c591921
+purpose: expected_collision
+waypoints:
+- [-0.5736, -1.1051, 1.8397, -2.3054, -1.5708, 0.4736]
+- [-1.9064, -1.1932, 1.7861, -2.1638, -1.5708, -0.8592]
+provenance: {kind: benchmark_generated, source_case: cluttered-space/clutter-to-clutter, trace_ref: benchmark/cases/cluttered-space/clutter-to-clutter/validation.yaml,
+  author: MotionLab, created_on: '2026-12-22', basis: analytic}

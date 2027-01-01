@@ -1,0 +1,17 @@
+path_id: single-obstacle_box-side-detour_ref
+scene: ../../../scenes/single-obstacle-box-side-detour.yaml
+scene_id: single-obstacle-box-side-detour@sha256:fc2ed17bff80
+purpose: normal
+waypoints:
+- [-2.5243, -1.3104, 1.5834, -1.8438, -1.5708, -0.9535]
+- [-1.7030547554340825, -1.758622067188965, 1.4392091020414697, -1.8303200416822951, -2.3886389765541174, -0.5792921899702033]
+- [-0.9577, -1.3437, 1.5887, -1.8158, -1.5708, 0.613]
+times: [0.0, 1.6424904891318355, 4.027074869072242]
+provenance:
+  kind: benchmark_generated
+  source_case: single-obstacle/box-side-detour
+  trace_ref: benchmark/cases/single-obstacle/box-side-detour/validation.yaml
+  author: MotionLab
+  created_on: '2026-12-22'
+  basis: user_approval
+  approval: {approved_by: 프로젝트 사용자, approved_on: '2026-12-22', scope: 공식 Benchmark, revalidation_ref: validation.yaml, min_distance_m: 0.02246703739613054}

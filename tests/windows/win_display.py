@@ -14,7 +14,8 @@ from _core import core_state, replay, without_identity
 from motionlab_viewer.connection import ConnectionState
 from tests.reference.ref_kinematics import quat_wxyz_to_matrix, ref_tcp_pose
 
-SCENES = {"scene/default": 0, "scene/three-obstacles": 3, "case/DEV-OBS-MULTI-simple": None}
+# The case comes from the test catalog of tests/windows/service.yaml.
+SCENES = {"scene/default": 0, "scene/three-obstacles": 3, "case/single-obstacle/arc-detour": 1}
 GEOM_TYPES = {"box": mujoco.mjtGeom.mjGEOM_BOX, "cylinder": mujoco.mjtGeom.mjGEOM_CYLINDER,
               "sphere": mujoco.mjtGeom.mjGEOM_SPHERE}
 VERDICTS = {"VALID": "충돌 없음", "INVALID": "충돌", "INCOMPLETE": "검사 미완료"}
@@ -48,7 +49,8 @@ class DisplayTest(unittest.TestCase):
         self.assertEqual(state("stale"), "현재 상태")
         self.assertEqual(identity("model_id"), core["model_id"])
         self.assertEqual(identity("scene_id"), core["scene_id"])
-        self.assertEqual(identity("scene_title"), scene["scene_key"].split("/", 1)[1])
+        title = next(entry["title"] for entry in welcome["catalog"]["scenes"] if entry["key"] == scene["scene_key"])
+        self.assertEqual(identity("scene_title"), title)
         for name, value in zip(welcome["joint_names"], core["positions"], strict=True):
             text = state(f"joint.{name.removesuffix('_joint')}")
             self.assertTrue(text.endswith("°"))
@@ -187,7 +189,7 @@ class MismatchTest(unittest.TestCase):
         _, _, _, snapshot = recorded
         moved = dict(snapshot["tcp"], position=[value + 1e-4 for value in snapshot["tcp"]["position"]])
         cases = {
-            "protocol": (dict(welcome=dict(protocol=2)), ConnectionState.REJECTED, "통신 형식 버전 불일치"),
+            "protocol": (dict(welcome=dict(protocol=1)), ConnectionState.REJECTED, "통신 형식 버전 불일치"),  # current: 2
             "mujoco": (dict(welcome=dict(mujoco_version="0.0.1")), ConnectionState.REJECTED, "모델 불일치"),
             "model": (dict(snapshot=dict(model_id="other")), ConnectionState.MISMATCH, "모델 불일치"),
             "scene": (dict(snapshot=dict(scene_id="other")), ConnectionState.MISMATCH, "장면 불일치"),

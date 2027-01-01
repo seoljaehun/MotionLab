@@ -4,7 +4,7 @@ import unittest
 
 from _app import spin, viewer, wait_live, wait_until
 
-PATH = "dev-free-long-simple-direct"  # long enough to restore the window before the end
+PATH = "single-obstacle_arc-detour-high_ref"  # 4.5 s: long enough to restore the window before the end
 MODES = ("KINEMATIC", "PHYSICS")
 SLOW_FPS, NORMAL_FPS = 10, 60  # below and above the 30 states that Core publishes each second
 MINIMIZED_S = 1.0

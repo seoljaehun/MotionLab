@@ -1,0 +1,5 @@
+# 시험 카탈로그 장면. build_catalogs.py가 만든다.
+name: open-space-home
+base_proxy: pose_base_proxy
+initial_joint_positions: [-1.5708, -1.5708, 1.5708, -1.5708, -1.5708, 0.0]
+obstacles: []

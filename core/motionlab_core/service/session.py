@@ -219,6 +219,7 @@ class Session:
         with self.lock:
             scene = self.simulation.scene
             initial = scene.definition.initial_joint_positions
+            entry = self.catalog.scene(self._scene_key)
             return dict(
                 type="scene", scene_key=self._scene_key, scene_id=str(scene.scene_id), edited=self._edited,
                 definition=dict(
@@ -226,6 +227,8 @@ class Session:
                     obstacles=[_obstacle(obstacle) for obstacle in scene.definition.obstacles],
                     initial_joint_positions=None if initial is None else initial.tolist(),
                 ),
+                # specs/005-benchmark-case-generation/contracts/catalog-protocol.md §scene 메시지
+                case=entry.case, appearance=dict(entry.appearance or {}),
             )
 
     def snapshot(self) -> dict[str, Any]:

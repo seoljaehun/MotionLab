@@ -1,0 +1,40 @@
+# 상판 위 물체 돌아가기: 작업대 위에 높은 기둥 모양 물체와 상자가 떨어져 놓여 있고, 상판 가까이에서 한쪽 끝에서 반대쪽 끝으로 간다
+name: tabletop-object-detour
+base_proxy: pose_base_proxy
+obstacles:
+  - name: table
+    shape: box
+    position: [0.0, -0.667, 0.335]
+    orientation: [0.0, 0.0, 0.0, -1.0]
+    size: [0.487, 0.248, 0.015]
+  - name: table_leg_a
+    shape: cylinder
+    position: [0.452, -0.88, 0.16]
+    orientation: [1.0, 0.0, 0.0, 0.0]
+    size: [0.02, 0.16]
+  - name: table_leg_b
+    shape: cylinder
+    position: [-0.452, -0.88, 0.16]
+    orientation: [1.0, 0.0, 0.0, 0.0]
+    size: [0.02, 0.16]
+  - name: table_leg_c
+    shape: cylinder
+    position: [0.452, -0.454, 0.16]
+    orientation: [1.0, 0.0, 0.0, 0.0]
+    size: [0.02, 0.16]
+  - name: table_leg_d
+    shape: cylinder
+    position: [-0.452, -0.454, 0.16]
+    orientation: [1.0, 0.0, 0.0, 0.0]
+    size: [0.02, 0.16]
+  - name: post
+    shape: cylinder
+    position: [-0.01, -0.659, 0.6485]
+    orientation: [1.0, 0.0, 0.0, 0.0]
+    size: [0.045, 0.2985]
+  - name: box
+    shape: box
+    position: [-0.196, -0.674, 0.473]
+    orientation: [0.0, 0.0, 0.0, -1.0]
+    size: [0.04, 0.09, 0.123]
+initial_joint_positions: [-4.3714, -0.9781, 0.9206, -1.5134, -1.5708, 0.0]

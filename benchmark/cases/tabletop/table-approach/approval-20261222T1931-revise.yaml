@@ -1,0 +1,4 @@
+# 사용자 결정 기록. 형식: specs/005-benchmark-case-generation/data-model.md §CaseApproval
+{decision: revise, decided_on: '2026-12-22T19:31', recorded_on: '2026-12-22T19:31', quote: 단 table-approach는 아예 빼거나 수정을 해야될
+    것 같아. 이건 그냥 간단한 이동에 불과해. 시작점을 테이블 좌측 아래쪽 예를 들어 바닥에 가까운 곳에서 시작을 해서 테이블에 있는 원기둥과 상자 사이 빈 공간에 내려오도록 하면 좋을 것 같아. 즉 시작점이 좀
+    더 어렵도록 해줘., scope: 공식 Benchmark, validation_sha256: 'sha256:ba0329a48e662b589cdeb69cf4cfec00d53f91fd5e03f331682ed819eeb84228'}

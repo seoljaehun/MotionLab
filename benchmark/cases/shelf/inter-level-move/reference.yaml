@@ -1,0 +1,18 @@
+path_id: shelf_inter-level-move_ref
+scene: ../../../scenes/shelf-inter-level-move.yaml
+scene_id: shelf-inter-level-move@sha256:6013b6bee38c
+purpose: normal
+waypoints:
+- [-0.8758, -1.3909, 1.9416, -3.6923, -1.3932, 0.0]
+- [-0.8804922704202631, -1.6633370113868842, 1.930438741401629, -3.837959549167851, -1.6915744748111554, 0.2557097030790418]
+- [-0.5854613434938605, -1.749365671908544, 1.5262939776667346, -3.6152804941423065, -1.5975556362657493, 0.4325871276125235]
+- [-0.5283, -0.9488, 0.0, -2.1928, -2.0516, 0.0]
+times: [0.0, 0.5967489496223108, 1.4050384770920998, 4.4576264324255686]
+provenance:
+  kind: benchmark_generated
+  source_case: shelf/inter-level-move
+  trace_ref: benchmark/cases/shelf/inter-level-move/validation.yaml
+  author: MotionLab
+  created_on: '2026-12-22'
+  basis: user_approval
+  approval: {approved_by: 프로젝트 사용자, approved_on: '2026-12-22', scope: 공식 Benchmark, revalidation_ref: validation.yaml, min_distance_m: 0.020425533918834015}

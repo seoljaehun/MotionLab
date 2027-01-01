@@ -1,0 +1,11 @@
+path_id: cluttered-space_multi-obstacle-detour_ref
+scene: ../../../scenes/cluttered-space-multi-obstacle-detour.yaml
+scene_id: cluttered-space-multi-obstacle-detour@sha256:82e362162bd0
+purpose: normal
+waypoints:
+- [-1.8065, -1.3516, 1.6276, -1.8468, -1.5708, -1.1084]
+- [-0.7085759622086771, -1.8754719894605678, 1.4710819192081217, -1.919753212771386, -1.335599318473572, 0.04261396356629621]
+- [-0.0043, -1.3092, 1.5266, -1.7882, -1.5708, 0.6938]
+times: [0.0, 2.3020279271325927, 3.710579851549947]
+provenance: {kind: benchmark_generated, source_case: cluttered-space/multi-obstacle-detour, trace_ref: benchmark/cases/cluttered-space/multi-obstacle-detour/validation.yaml,
+  author: MotionLab, created_on: '2026-12-22', basis: user_approval}

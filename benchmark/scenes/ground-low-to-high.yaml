@@ -1,0 +1,5 @@
+# 바닥 근처에서 위로: 장애물 없이, 바닥 가까이 접혀 있던 팔이 바닥을 피해 높은 곳까지 올라간다
+name: ground-low-to-high
+base_proxy: pose_base_proxy
+obstacles: []
+initial_joint_positions: [-2.0071, -0.8649, 2.7, -3.6, -1.7444, 0.0]
