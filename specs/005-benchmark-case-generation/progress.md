@@ -87,7 +87,7 @@
 ## docflow 수정 필요
 - 위치: `docs/architecture.md §위험과 미결정` 공유 계약 표, "공식 Benchmark 카탈로그 및 선택·로드" 행
 - 현재: "세부 미결정 · 5단계 기능 설계에서 정의"
-- 제안: "확정 · [카탈로그 형식](../specs/005-benchmark-case-generation/contracts/catalog-format.md), [통신·화면](../specs/005-benchmark-case-generation/contracts/catalog-protocol.md), [데이터 모델](../specs/005-benchmark-case-generation/data-model.md), [코드](../core/motionlab_core/benchmark_catalog.py)". 확정 내용: 사례 키 `case/<type_id>/<case_id>`, 경로 ID `<type_id>_<case_id>_ref`·`_direct`, 공식 목록 `benchmark/catalog.yaml`(형식 `motionlab-benchmark-catalog/1`)·검토 목록 `benchmark/review.yaml`·유형과 팔레트 `benchmark/types.yaml`(10개 유형), 참조는 목록 파일 옆 `scenes/`·`cases/`만, 해시·모델·정책 불일치는 사례별 오류.
+- 제안: "확정 · [카탈로그 형식](contracts/catalog-format.md), [통신·화면](contracts/catalog-protocol.md), [데이터 모델](data-model.md), [코드](../../core/motionlab_core/benchmark_catalog.py)". 확정 내용: 사례 키 `case/<type_id>/<case_id>`, 경로 ID `<type_id>_<case_id>_ref`·`_direct`, 공식 목록 `benchmark/catalog.yaml`(형식 `motionlab-benchmark-catalog/1`)·검토 목록 `benchmark/review.yaml`·유형과 팔레트 `benchmark/types.yaml`(10개 유형), 참조는 목록 파일 옆 `scenes/`·`cases/`만, 해시·모델·정책 불일치는 사례별 오류.
 - 이유: Phase 2에서 형식·로더·서비스 연결이 구현·시험됨
 - 분류: 2
 - DEC 필요: 아니오(기능 설계 안에서 정한 세부)
@@ -95,8 +95,8 @@
 
 ## docflow 수정 필요
 - 위치: 같은 표, "Ubuntu–Windows 통신" 행 정의 위치
-- 현재: "확정 · [통신 계약](../specs/003-windows-integration/contracts/protocol.md), [공유 코드](../core/motionlab_protocol/)"
-- 제안: 끝에 "; 프로토콜 2 확장(5단계) [catalog-protocol.md](../specs/005-benchmark-case-generation/contracts/catalog-protocol.md)" 추가. 확정 내용: `PROTOCOL_VERSION = 2`, `welcome.catalog.benchmark = {types:[{order,type_id,title,case_keys}], show_review}`, `scene`의 선택 필드 `case`·`appearance`(RGBA), E01 비교 필드 제거, 프로토콜 1 클라이언트는 `PROTOCOL_MISMATCH`로 거절
+- 현재: "확정 · [통신 계약](../003-windows-integration/contracts/protocol.md), [공유 코드](../../core/motionlab_protocol/)"
+- 제안: 끝에 "; 프로토콜 2 확장(5단계) [catalog-protocol.md](contracts/catalog-protocol.md)" 추가. 확정 내용: `PROTOCOL_VERSION = 2`, `welcome.catalog.benchmark = {types:[{order,type_id,title,case_keys}], show_review}`, `scene`의 선택 필드 `case`·`appearance`(RGBA), E01 비교 필드 제거, 프로토콜 1 클라이언트는 `PROTOCOL_MISMATCH`로 거절
 - 이유: 통신 계약 버전이 바뀜(양쪽이 함께 따라야 함)
 - 분류: 2
 - DEC 필요: 아니오(plan Complexity Tracking에 근거)
@@ -105,7 +105,7 @@
 ## docflow 수정 필요
 - 위치: 같은 표, "재생 입력과 결과" 행 정의 위치
 - 현재: 데이터 모델·코드 계약·경로 파일 형식(002)
-- 제안: "; 경로 출처 `benchmark_generated` 확장(5단계) [catalog-format.md §참조 경로](../specs/005-benchmark-case-generation/contracts/catalog-format.md)" 추가. 확정 내용: `source_case`는 `<type_id>/<case_id>`, `trace_ref`는 `#<type>/<case>` 또는 경로 안 연속한 두 폴더가 사례와 같아야 함, 승인 대기 허용(`benchmark_candidate`와 같은 규칙)
+- 제안: "; 경로 출처 `benchmark_generated` 확장(5단계) [catalog-format.md §참조 경로](contracts/catalog-format.md)" 추가. 확정 내용: `source_case`는 `<type_id>/<case_id>`, `trace_ref`는 `#<type>/<case>` 또는 경로 안 연속한 두 폴더가 사례와 같아야 함, 승인 대기 허용(`benchmark_candidate`와 같은 규칙)
 - 이유: 공통 경로 계약의 출처 값이 늘어남
 - 분류: 2
 - DEC 필요: 아니오
@@ -414,7 +414,7 @@
 ## docflow 수정 필요
 - 위치: `docs/roadmap.md §단계` 5단계 행, 진행 상태 열
 - 현재: "착수 전"
-- 제안: "완료". 문서 머리의 근거에 "[5단계 완료 보고](../specs/005-benchmark-case-generation/validation/completion-report.md)" 추가
+- 제안: "완료". 문서 머리의 근거에 "[5단계 완료 보고](validation/completion-report.md)" 추가
 - 이유: B01–B09 관문을 모두 통과함
 - 분류: 3
 
@@ -428,14 +428,14 @@
 ## docflow 수정 필요
 - 위치: `docs/architecture.md §위험과 미결정`의 첫 문단과 공유 계약 표 "공식 Benchmark 카탈로그 및 선택·로드" 행
 - 현재: "1~4단계 공유 계약은 확정이다. 5단계의 … 세부 정의는 해당 기능 설계에서 확정한다." / "세부 미결정 · 5단계 기능 설계에서 정의"
-- 제안: 첫 문단은 "1~5단계 공유 계약은 확정이다." 표는 "확정 · [카탈로그 형식](../specs/005-benchmark-case-generation/contracts/catalog-format.md), [통신·화면](../specs/005-benchmark-case-generation/contracts/catalog-protocol.md), [데이터 모델](../specs/005-benchmark-case-generation/data-model.md), [코드](../core/motionlab_core/benchmark_catalog.py)"
+- 제안: 첫 문단은 "1~5단계 공유 계약은 확정이다." 표는 "확정 · [카탈로그 형식](contracts/catalog-format.md), [통신·화면](contracts/catalog-protocol.md), [데이터 모델](data-model.md), [코드](../../core/motionlab_core/benchmark_catalog.py)"
 - 이유: 형식·로더·서비스·화면이 구현됐고 회귀 시험과 사용자 확인을 통과함
 - 분류: 2
 
 ## docflow 수정 필요
 - 위치: 같은 표의 "Ubuntu–Windows 통신"·"재생 입력과 결과" 행, 정의 위치
 - 현재: 3단계와 2단계 계약만 가리킴
-- 제안: 통신 행에 "프로토콜 2 확장(5단계) [catalog-protocol.md](../specs/005-benchmark-case-generation/contracts/catalog-protocol.md)", 재생 행에 "경로 출처 `benchmark_generated`(5단계) [catalog-format.md](../specs/005-benchmark-case-generation/contracts/catalog-format.md)" 추가
+- 제안: 통신 행에 "프로토콜 2 확장(5단계) [catalog-protocol.md](contracts/catalog-protocol.md)", 재생 행에 "경로 출처 `benchmark_generated`(5단계) [catalog-format.md](contracts/catalog-format.md)" 추가
 - 이유: 두 계약이 5단계에서 확장됨. `specs/002`·`003` 문서는 고치지 않았음
 - 분류: 2
 
@@ -445,14 +445,14 @@
 - 제안: 다음 세 가지를 반영
   - "`benchmark/`에는 공식 자산(`catalog.yaml`, `review.yaml`, `types.yaml`, `scenes/`, `cases/`, `validation/`), 오프라인 제작 도구 `motionlab_casegen/`, 과거 증거(`e01_v6/`, `motionlab_benchmark/`)가 있다."
   - "사례 제작의 후보와 탐색 기록은 `experiment/benchmark-generation/`에 두며 Git이 추적하지 않는다."
-  - OMPL 문장은 "5단계에서 실행을 확인했다([착수 전 확인](../specs/005-benchmark-case-generation/validation/preflight.md))"로 바꿈
+  - OMPL 문장은 "5단계에서 실행을 확인했다([착수 전 확인](validation/preflight.md))"로 바꿈
 - 이유: 저장소 구성이 바뀌었고 OMPL 확인이 끝남
 - 분류: 3
 
 ## docflow 수정 필요
 - 위치: `docs/requirements.md §미결정`
 - 현재: "5단계 사례별 구체 수치·장면·경로 및 검증 절차는 해당 기능 설계와 제작·승인 과정에서 확정한다. 정량 수용 기준은 1~4단계 모두 확정이다."
-- 제안: "정량 수용 기준은 1~5단계 모두 확정이다."로 줄이고 [5단계 기준](../specs/005-benchmark-case-generation/spec.md)(§Success Criteria) 링크 추가
+- 제안: "정량 수용 기준은 1~5단계 모두 확정이다."로 줄이고 [5단계 기준](spec.md)(§Success Criteria) 링크 추가
 - 이유: 5단계 사례와 기준이 확정됨
 - 분류: 1
 
@@ -502,7 +502,7 @@
 ## docflow 수정 필요
 - 위치: `docs/roadmap.md §의존성과 위험`의 "E01 자산 제거"
 - 현재: "남은 변환 자산과 전용 도구·시험은 DEC-006에 따라 제거한다. 제거 뒤 Ubuntu·Windows 전체 회귀 시험을 통과해야 한다."
-- 제안: 제목을 "E01 자산 제거 — 해소"로, 내용을 "공식 카탈로그와 활성 실행 참조를 교체하고 DEC-006에 따라 변환 자산과 전용 도구·시험을 제거했다. 제거 뒤 회귀 시험을 통과했다([5단계 완료 보고 §6](../specs/005-benchmark-case-generation/validation/completion-report.md))."로 바꿈
+- 제안: 제목을 "E01 자산 제거 — 해소"로, 내용을 "공식 카탈로그와 활성 실행 참조를 교체하고 DEC-006에 따라 변환 자산과 전용 도구·시험을 제거했다. 제거 뒤 회귀 시험을 통과했다([5단계 완료 보고 §6](validation/completion-report.md))."로 바꿈
 - 이유: 제거와 회귀 확인이 끝남
 - 분류: 3
 
