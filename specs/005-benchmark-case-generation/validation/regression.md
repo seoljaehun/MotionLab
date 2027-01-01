@@ -5,7 +5,7 @@
 ## T061 — Ubuntu 전체 시험 (spec SC-007)
 
 - 명령: quickstart §6의 Ubuntu 명령(결과 목록용 `--junitxml`만 추가).
-- 기록: `baseline/benchmark-case-generation/pytest-final/20261231T082920Z-8c5ca8/summary.csv`(`git_dirty=false`)
+- 기록: `records/benchmark-case-generation/pytest-final/20261231T082920Z-8c5ca8/summary.csv`(`git_dirty=false`)
 
 | | 착수 기준선(T002, `a929465a3`) | 최종(`dff11f87d`) |
 | --- | --- | --- |

@@ -90,5 +90,5 @@ Warm 9조건 × 비교군별 새 워커 3개 × 요청 300회. 54개 워커 모�
 **최종 판정: PASS.** 공식 Benchmark에서도 4단계 최적화는 성능 기준을 충족한다. 이 문서는 Ubuntu Core 성능만 다시 판정하며, 이번 재측정에서
 Windows 시험은 실행하지 않았다.
 
-요약은 `baseline/core-optimization/official-{main,recheck}-20261231/`, `baseline/core-optimization/official-memory-20270101/`에 있고, 원본은 Git이
+요약은 `records/core-optimization/official-{main,recheck}-20261231/`, `records/core-optimization/official-memory-20270101/`에 있고, 원본은 Git이
 추적하지 않는 `runs/perf/`의 같은 이름 폴더에 있다.

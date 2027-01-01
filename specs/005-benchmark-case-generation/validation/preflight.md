@@ -42,10 +42,10 @@ Ubuntu는 venv Python으로 직접 import했다. Windows는 Windows PowerShell�
 
 ## T002 — 착수 기준선 Ubuntu 전체 시험
 
-- 명령: `/home/seolj/miniforge3/envs/motionlab/bin/python -m pytest -rs --motionlab-record-dir=baseline/benchmark-case-generation/pytest`
+- 명령: `/home/seolj/miniforge3/envs/motionlab/bin/python -m pytest -rs --motionlab-record-dir=records/benchmark-case-generation/pytest`
   (저장소 루트, WSL 셸, 샌드박스 밖 실행).
 - 결과: 수집 1,461개, 통과 1,461개, 실패 0, 오류 0, skip 0. 230.01 s. 종료 코드 0. skip 목록 없음.
-- 자원 기록: `baseline/benchmark-case-generation/pytest/20261221T125322Z-d06cee/summary.csv`
+- 자원 기록: `records/benchmark-case-generation/pytest/20261221T125322Z-d06cee/summary.csv`
   (pytest 9.0.2, SciPy 1.18.1, psutil 7.2.2, Menagerie `8161bba264d7fa7c99ca301e91e7fb44737676ad`, RSS 최대 788.8 MiB).
 - 기록의 `git_dirty=true`는 실행 중 이 기능의 새 문서(`validation/preflight.md`, `validation/e01-inventory.md`)가 미추적
   상태였기 때문이다. 코드·설정·시험·자산은 HEAD `a929465a3`와 같다.

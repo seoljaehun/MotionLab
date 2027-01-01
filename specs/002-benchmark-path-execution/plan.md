@@ -110,7 +110,7 @@ tests/
 ├── unit/                            # paths(형식·시간표·보간), benchmark source·convert 규칙
 └── integration/                     # 기구학적 재생, 물리 기반 실행, 실행 제어, 기록·CLI, 재검증, Benchmark 경로 재생, 원본 판독(원본 있을 때)
 
-baseline/benchmark-path-execution/   # 성능 기준선 기록
+records/benchmark-path-execution/   # 성능 기준선 기록
 ```
 
 **Structure Decision**: 경로 실행은 Core 책임(`C01`, `C07`, `C08`, `C09`, `C12`)이라 `core/motionlab_core/`에 모듈을 더한다. Benchmark 판독·변환은

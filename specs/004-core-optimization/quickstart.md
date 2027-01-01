@@ -41,7 +41,7 @@ $PY -m pytest -rs tests/integration/test_collision_result_selection.py tests/uni
 ## 3. 전체 Ubuntu 시험 (spec SC-001)
 
 ```bash
-$PY -m pytest -rs --motionlab-record-dir=baseline/core-optimization/pytest
+$PY -m pytest -rs --motionlab-record-dir=records/core-optimization/pytest
 ```
 
 기대: 실패 0. skip은 변경 전 실행과 같은 목록·사유(기존 환경 조건)만 허용(spec SC-001). 수집 수는 기존 수(E11 기준 1,359)에 새 시험 수를 더한 값이며 실제 수집 결과로 보고한다.
@@ -87,18 +87,18 @@ $PY tests/perf/summarize.py --batch <pilot-id>
 # 본 배치, 독립 재확인 (각각 새 배치, 약 20분)
 $PY tests/perf/prepare.py --batch <batch-id> --base 3dc47cc --candidate HEAD
 $PY tests/perf/bench.py --batch <batch-id> --stage main --pairs 40
-$PY tests/perf/summarize.py --batch <batch-id> --publish baseline/core-optimization/
+$PY tests/perf/summarize.py --batch <batch-id> --publish records/core-optimization/
 
 # 대상 재확인 (해당할 때만, 새 배치, 4조건 약 6분)
 $PY tests/perf/prepare.py --batch <target-id> --base 3dc47cc --candidate HEAD
 $PY tests/perf/bench.py --batch <target-id> --stage main --pairs 40 --conditions <ID,...>
-$PY tests/perf/summarize.py --batch <target-id> --publish baseline/core-optimization/
+$PY tests/perf/summarize.py --batch <target-id> --publish records/core-optimization/
 
 # 메모리 관문 (새 배치, 약 2시간, spec FR-022 메모리 관문 재판정)
 $PY tests/perf/prepare.py --batch <memory-id> --base 3dc47cc --candidate HEAD
 $PY tests/perf/memdiag.py --batch <memory-id> --conditions W-K-FREE,W-K-BOX,W-K-CYL,W-K-EDGE,W-P-FREE,W-P-BOX,W-P-CYL \
     --workers 3 --requests 300 --every 50 --trace-requests 0
-$PY tests/perf/memdiag.py --batch <memory-id> --judge --publish baseline/core-optimization/
+$PY tests/perf/memdiag.py --batch <memory-id> --judge --publish records/core-optimization/
 
 # 메모리 진단 (판정에 쓰지 않음, 기본 W-K 3조건·워커 3개·요청 150회와 tracemalloc 워커)
 $PY tests/perf/prepare.py --batch <diag-id> --base 3dc47cc --candidate HEAD
@@ -109,7 +109,7 @@ $PY tests/perf/memdiag.py --batch <diag-id> --summarize
 현재 공식 Benchmark 입력으로 다시 잴 때는 `prepare.py`의 `--base 3dc47cc` 대신 [tests/perf/README.md](../../tests/perf/README.md)의 되돌린 base 방식을 쓴다.
 §1의 E05·E06 패치 확인은 착수 시점의 절차이며, 패치 원본은 2027-01-01에 지웠다.
 
-기대: 지연 배치마다 `baseline/core-optimization/<batch-id>/summary.json`·`summary.md`·`commands.txt`, 메모리 관문 배치는
+기대: 지연 배치마다 `records/core-optimization/<batch-id>/summary.json`·`summary.md`·`commands.txt`, 메모리 관문 배치는
 `judge.json`·`judge.md`가 생긴다. 본 배치와 독립 재확인 모두 W-K-CYL·W-P-CYL p50 개선율 ≥10%, 11조건 p95 악화율 ≤5%, 11조건
 CPU p50 증가율 ≤5%, 모든 쌍의 기능 결과 일치. 메모리 관문 배치는 Warm 7조건에서 워커 3개 중앙값으로 후보
 `in_use(300) − in_use(50)` ≤ base + 5 MB와 후보 `in_use(300)` ≤ base × 1.05(`in_use` = `mallinfo2`의 `uordblks + hblkhd`).

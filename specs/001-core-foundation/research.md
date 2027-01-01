@@ -130,8 +130,8 @@
 - **Decision**: 실행마다 `run_id`(UTC 시각+짧은 난수) 폴더에 `run.log`, `summary.csv`(1행), 설정으로 켠 경우
   `timeseries.csv`를 쓴다. 실행 시간은 `time.perf_counter()` 초, CPU는 프로세스 user+system 초(psutil), 메모리는
   최대 RSS MiB와 종료 시 RSS MiB를 기록한다. 시뮬레이션 시간은 별도 열이다. 출력 폴더는 설정에서 반드시 명시하고 기본값을 두지 않는다.
-  성능 기준선은 `baseline/core-foundation/`에 저장한다. 기록을 쓰지 못하면 실행을 실패로 보고한다.
-- **Rationale**: `docs/requirements.md NFR-002`, spec FR-026–FR-029, clarify 답(요약 항상, 시계열 선택). `baseline/`은
+  성능 기준선은 `records/core-foundation/`에 저장한다. 기록을 쓰지 못하면 실행을 실패로 보고한다.
+- **Rationale**: `docs/requirements.md NFR-002`, spec FR-026–FR-029, clarify 답(요약 항상, 시계열 선택). `records/`는
   `docs/architecture.md §외부 의존성과 저장소 구조`의 예약 위치다.
 - **Alternatives considered**: 암묵 기본 출력 폴더(헌법 VI 위반), 별도 프로파일러(설치 필요).
 

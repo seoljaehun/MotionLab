@@ -74,7 +74,7 @@ $PY -m pytest tests/integration/test_replay_benchmark_paths.py
 ## 6. 기준선 기록
 
 ```bash
-$PY -m pytest --motionlab-record-dir=baseline/benchmark-path-execution
+$PY -m pytest --motionlab-record-dir=records/benchmark-path-execution
 ```
 
-기대: `baseline/benchmark-path-execution/<RunId>/summary.csv`에 실행 시간·CPU·메모리와 시험 통과 수가 있다. 합격 기준은 없다.
+기대: `records/benchmark-path-execution/<RunId>/summary.csv`에 실행 시간·CPU·메모리와 시험 통과 수가 있다. 합격 기준은 없다.

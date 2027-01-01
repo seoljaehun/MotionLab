@@ -287,7 +287,7 @@ def commands(result, batch):
     if sources["base"].get("core_from"):
         prepare += ["--base-core-from", sources["base"]["core_from"]]
     bench = ["$PY", *result["bench"]["argv"]]
-    summary = ["$PY", "tests/perf/summarize.py", "--batch", batch.name, "--publish", "baseline/core-optimization/"]
+    summary = ["$PY", "tests/perf/summarize.py", "--batch", batch.name, "--publish", "records/core-optimization/"]
     tools = result["bench"]["tools_commit"] + (" with uncommitted tests/perf changes (see bench.tools_sha256)"
                                                if result["bench"]["tools_dirty"] else "")
     return "\n".join(["# repository root; tools at commit " + tools,

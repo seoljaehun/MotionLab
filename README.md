@@ -32,7 +32,7 @@ Ubuntu 전체 시험은 `$PY -m pytest -rs`로 실행한다.
 | `benchmark/` | 공식 Benchmark와 제작 도구([안내](benchmark/README.md)) |
 | `configs/` | 장면, 충돌 정책, 허용차, 서비스 설정 |
 | `tests/` | Ubuntu·Windows 시험과 성능 비교 도구 |
-| `baseline/` | 시험·성능 기준선 기록 |
+| `records/` | 단계별 시험·성능 결과 요약 |
 | `docs/` | 프로젝트 문서([개요](docs/project-overview.md), [로드맵](docs/roadmap.md)) |
 | `specs/`, `kickoff/` | 단계별 명세·검증 기록과 착수 문서 |
 | `runs/`, `experiment/` | 로컬 실행 기록과 실험(Git 미추적) |

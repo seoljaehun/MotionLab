@@ -42,7 +42,7 @@ Windows의 장면·관절·실행 명령을 Core가 검증하고 처리한다. C
 - 환경 구성과 설치 정보의 출처는 2026-12-13 사용자 제공 첨부 `DEVELOPMENT-ENVIRONMENT.md` §2–5, §7이다. 실행 환경 확인의 근거는 같은 날 MotionLab 대화에 기록한 Ubuntu·Windows 읽기 전용 환경 점검이다.
 - `core/`, `visualization/`, `benchmark/`, `third_party/menagerie/`가 각 책임의 상위 위치다. `tests/`와 `configs/`는 지원 구조다.
 - `benchmark/`에는 공식 자산(`catalog.yaml`, `review.yaml`, `types.yaml`, `scenes/`, `cases/`, `validation/`)과 오프라인 제작 도구 `motionlab_casegen/`을 둔다. 사용 방법은 [Benchmark 안내](../benchmark/README.md)에 있다.
-- `baseline/`은 성능 기준선 기록을 보관한다. 1단계 `core-foundation`의 기준선은 [`baseline/core-foundation/`](../baseline/core-foundation/)에, 4단계 `core-optimization`의 성능·메모리 측정 요약은 [`baseline/core-optimization/`](../baseline/core-optimization/)에 있다. `experiment/`는 독립 실험 자료와 Benchmark 사례 제작의 후보·탐색 기록(`experiment/benchmark-generation/`)을 로컬에만 보관하며 Git이 추적하지 않는다.
+- `records/`는 단계별 시험·성능 결과 요약(성능 기준선)을 보관한다. 1단계 `core-foundation`의 기록은 [`records/core-foundation/`](../records/core-foundation/)에, 4단계 `core-optimization`의 성능·메모리 측정 요약은 [`records/core-optimization/`](../records/core-optimization/)에 있다. `experiment/`는 독립 실험 자료와 Benchmark 사례 제작의 후보·탐색 기록(`experiment/benchmark-generation/`)을 로컬에만 보관하며 Git이 추적하지 않는다.
 
 ## 위험과 미결정
 

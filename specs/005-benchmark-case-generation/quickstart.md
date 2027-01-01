@@ -19,7 +19,7 @@ PYTHONPATH=core:benchmark $PY -m motionlab_casegen env-check
 ## 1. 착수 기준선 (spec SC-007)
 
 ```bash
-$PY -m pytest -rs --motionlab-record-dir=baseline/benchmark-case-generation/pytest
+$PY -m pytest -rs --motionlab-record-dir=records/benchmark-case-generation/pytest
 ```
 
 기대: 통과 수·skip 목록이 기록된다. 최종 회귀(§6)는 이 skip 목록과 대조한다.
@@ -84,7 +84,7 @@ git grep -nP 'E01|e01_v6|motionlab_benchmark|\b(DEV|EDGE|NEAR|INVALID)-[A-Za-z0-
 ## 6. 전체 회귀 (spec SC-007, SC-008)
 
 ```bash
-$PY -m pytest -rs --motionlab-record-dir=baseline/benchmark-case-generation/pytest-final
+$PY -m pytest -rs --motionlab-record-dir=records/benchmark-case-generation/pytest-final
 ```
 
 ```powershell

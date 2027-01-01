@@ -127,5 +127,5 @@ Edge 315표본.
 `runs/perf/<batch-id>/` (Git 무시): `src/`, `config/`, `raw/<variant>/<condition>/`, `pairs.jsonl`(쌍별 값,
 [data-model §3.3](../data-model.md#33-pair)), `env-before.json`, `env-after.json`, `logs/`.
 
-`baseline/core-optimization/<batch-id>/` (커밋): `summary.json`(조건별 지표·CI·관문 판정, 무효·보충 기록, seed, 비교군 커밋·
+`records/core-optimization/<batch-id>/` (커밋): `summary.json`(조건별 지표·CI·관문 판정, 무효·보충 기록, seed, 비교군 커밋·
 해시, 환경), `summary.md`(사람이 읽는 표), `commands.txt`(재현 명령).

@@ -3,8 +3,7 @@
 - 작성일: 2026-12-18 (KST). 2026-12-19 메모리 재판정(T037)으로 최종 판정 갱신.
 - 2027-01-01 공식 Benchmark로 성능을 다시 측정했고 판정은 `PASS`다([official-benchmark.md](official-benchmark.md)). 아래 수치는 E01 입력으로 잰 값이다.
 - 2027-01-01 재측정 뒤 이전 측정 원본(`runs/`), 게시 요약(`baseline/core-optimization/`의 `phase7-*`, `memdiag-*`), 사전 실험 원본(`experiment/core-optimization/`),
-  `tests/perf/memory.py`를 지웠다(사용자 승인). 4단계 문서에 적힌 그 경로는 더 열 수 없다. 게시 요약과 `memory.py`는 커밋 `cdc9df561`에 있고, 사전
-  실험의 결론은 [preliminary-experiments.md](preliminary-experiments.md)에 있다.
+  `tests/perf/memory.py`를 지웠다(사용자 승인). 4단계 문서에 적힌 그 경로는 더 열 수 없다. 게시 요약과 `memory.py`는 커밋 `cdc9df561`에 있고, 사전 실험의 결론은 [preliminary-experiments.md](preliminary-experiments.md)에 있다. 결과 요약 폴더는 그 뒤 `baseline/`에서 `records/`로 바꿨다.
 - 기준: `3dc47cc7176bed7199d2fe15bbf565b30f7e3571` (E11 기준 `fccf01c`와 공식 소스 동일, [preflight.md](preflight.md) T001).
 - 승인 후보: `dacc22eeb5989906ae62769765935280f72ba46c` (E05 + E06 + E08-A, Phase 6 통합 회귀 승인 커밋).
 - Phase 8 확인 시점 HEAD: `974aa3302`. `git diff dacc22eeb HEAD -- core configs visualization benchmark`는 비어 있다. 이후
@@ -45,7 +44,7 @@
 | 실제 Windows 전체(T022) | `dacc22eeb` | 23 | 23 | 0 | 0 | `runs/windows/20261218T091223.885119Z/` |
 | 실제 Windows 전체(quickstart §5) | `974aa3302` | 23 | 23 | 0 | 0 | `runs/windows/20261218T141441.237930Z/`, 396초 |
 
-Phase 8 Ubuntu 기록: `baseline/core-optimization/pytest/20261218T140947Z-b79d05/summary.csv`.
+Phase 8 Ubuntu 기록: `records/core-optimization/pytest/20261218T140947Z-b79d05/summary.csv`.
 
 변경 전 기준(T003)은 단일 전체 세션에서 1,359개가 모두 통과한 결과를 얻지 못했다. 실패 1건은 E11에도 간헐 실패 이력이 있는
 시험이다. 변경 후 두 번의 전체 실행에서는 이 시험도 통과했다. 원인은 확인하지 않았다.

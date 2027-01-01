@@ -17,7 +17,7 @@
 
 ### 1. Ubuntu Core와 headless 시험, 수치 검증 — 충족
 
-- 1단계: 689개 통과. [기준선](../../../baseline/core-foundation/20261214T082637Z-380fbb/summary.csv), [수렴 기록](../../001-core-foundation/progress.md)
+- 1단계: 689개 통과. [기준선](../../../records/core-foundation/20261214T082637Z-380fbb/summary.csv), [수렴 기록](../../001-core-foundation/progress.md)
 - 독립 기준값: [기구학](../../../tests/reference/ref_kinematics.py), [형상 거리](../../../tests/reference/ref_geometry.py)를 [기구학 시험](../../../tests/integration/test_kinematics.py), [충돌·거리 시험](../../../tests/integration/test_collision_state.py)에서 쓴다.
 - 동역학·구동·외력: [동역학 시험](../../../tests/integration/test_dynamics.py), [구동·외력 시험](../../../tests/integration/test_actuation_forces.py)
 - 정상·경계·오류 사례: [구간 검사 시험](../../../tests/integration/test_collision_interval.py), [오류 구분 시험](../../../tests/integration/test_error_coverage.py)
@@ -51,12 +51,12 @@
 ### 5. 환경·설정·모델·데이터·결과와 시간·CPU·메모리 기록 — 충족
 
 - 기록 항목의 시험: [실행 기록](../../../tests/integration/test_recording.py), [경로 실행 기록](../../../tests/integration/test_replay_records.py), [화면에서 시작한 실행의 기록](../../../tests/integration/test_service_runs.py)
-- 시험 전체의 시간·CPU·메모리: [1단계 기준선](../../../baseline/core-foundation/20261214T082637Z-380fbb/summary.csv), [2단계 기준선](../../../baseline/benchmark-path-execution/20261215T062815Z-75a464/summary.csv)
+- 시험 전체의 시간·CPU·메모리: [1단계 기준선](../../../records/core-foundation/20261214T082637Z-380fbb/summary.csv), [2단계 기준선](../../../records/benchmark-path-execution/20261215T062815Z-75a464/summary.csv)
 - Windows 환경과 측정값: [환경](windows-environment.md), [측정값](windows-summary.csv)
 
 ## 남은 일과 한계
 
-- 판정 뒤 Phase 8에서 `d370bb5`로 Ubuntu 전체 시험(1353개)과 실제 Windows 시험(21개)을 다시 통과했고 [3단계 성능 기준선](../../../baseline/windows-integration/20261215T133046Z-3a463f/summary.csv)을 남겼다. 위 판정은 이 결과를 쓰지 않았고 바뀌지 않는다.
+- 판정 뒤 Phase 8에서 `d370bb5`로 Ubuntu 전체 시험(1353개)과 실제 Windows 시험(21개)을 다시 통과했고 [3단계 성능 기준선](../../../records/windows-integration/20261215T133046Z-3a463f/summary.csv)을 남겼다. 위 판정은 이 결과를 쓰지 않았고 바뀌지 않는다.
 - converge에서 찾은 4건(T064–T067)을 판정 뒤에 고쳤다. 고친 코드로 Ubuntu 전체 시험(1357개)과 실제 Windows 시험(22개)을 통과했다. 화면 식별 영역에 "실행" 줄이 늘었으며, 이 변경은 사용자 확인 11개 항목을 수행한 뒤에 생겼다.
 - T068(읽지 못한 경로의 이유를 화면에 표시) 뒤 Ubuntu 전체 시험 1358개를 통과했다. 실제 Windows 전체 시험은 23개 중 1개가 실패했다. `dev-free-short-complex-direct` 물리 기반 실행 한 번의 실시간 비율이 0.925로 허용(±5%)을 벗어났고, 판정과 기록은 GUI 없는 실행과 같았다. 이어서 실행 시험 파일을 3번 반복해 모두 통과했으며(오차 최대 0.083%), 원인은 확인하지 못했다.
 - T069(연결이 끊기면 "실행" 줄에 "현재 상태 아님"을 표시) 뒤 Ubuntu 전체 시험 1359개와 실제 Windows 전체 시험 23개를 모두 통과했다. 위의 실시간 비율 실패는 다시 나오지 않았다(오차 최대 0.11%).

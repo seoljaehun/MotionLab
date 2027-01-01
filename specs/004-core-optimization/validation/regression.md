@@ -8,7 +8,7 @@
 
 ```bash
 PY=/home/seolj/miniforge3/envs/motionlab/bin/python
-$PY -m pytest -rs --motionlab-record-dir=baseline/core-optimization/pytest
+$PY -m pytest -rs --motionlab-record-dir=records/core-optimization/pytest
 ```
 
 | 항목 | 변경 전(T003) | 후보 |
@@ -23,7 +23,7 @@ $PY -m pytest -rs --motionlab-record-dir=baseline/core-optimization/pytest
 기존 간헐적 실패 시험 `test_silent_connection_gives_way_to_another_app`도 통과했다.
 신규 시험은 충돌 14개, 회전 24개, Pose 오차 및 물리 실행 38개로 총 76개이며 1,359 + 76 = 1,435로 수집 수가 일치한다.
 
-세션 기록은 `baseline/core-optimization/pytest/20261218T090620Z-58f91f/summary.csv`에 있다.
+세션 기록은 `records/core-optimization/pytest/20261218T090620Z-58f91f/summary.csv`에 있다.
 Python 3.14.8, MuJoCo 3.17.0, NumPy 2.4.6, SciPy 1.18.1, Menagerie `8161bba264d7fa7c99ca301e91e7fb44737676ad`.
 기록상 경과 241.126초, CPU user 128.06초 및 system 25.20초, peak RSS 816.258 MiB.
 
